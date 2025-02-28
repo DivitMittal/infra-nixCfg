@@ -3,6 +3,7 @@ AlDente.app
 AltTab.app
 AmpliTube 5.app
 Aurora DSP
+BetterDisplay.app
 Bluesnooze.app
 Capo.app
 Cursor.app
@@ -29,6 +30,7 @@ Nembrini Audio Central.app
 NeuralAmpModeler.app
 Nix Apps
 ONLYOFFICE.app
+OneDrive.app
 PDF Expert.app
 Parallels Desktop.app
 R.app

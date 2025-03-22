@@ -1,7 +1,7 @@
-{ pkgs, repo, config, ... }:
+{ pkgs, self, config, ... }:
 
 let
-  programs = /${repo}/homes/programs;
+  programs = self + /homes/programs;
 in
 {
   imports = [

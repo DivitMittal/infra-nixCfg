@@ -1,9 +1,5 @@
-_:
+{ lib, ... }:
 
 {
-  imports = [
-    ./emulators
-    ./hammerspoon
-    ./raycast
-  ];
+  imports = lib.custom.scanPaths ./.;
 }

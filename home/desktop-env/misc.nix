@@ -1,8 +1,12 @@
-_: {
-  # home.packages = builtins.attrValues {
-  #   inherit
-  #     (pkgs)
-  #     onlyoffice-desktopeditors # build failure on darwin system using homebrew
-  #     ;
-  # };
+{
+  pkgs,
+  hostPlatform,
+  ...
+}: {
+  home.packages = builtins.attrValues {
+    onlyoffice =
+      if hostPlatform.isDarwin
+      then pkgs.brewCasks.onlyoffice
+      else pkgs.onlyoffice;
+  };
 }

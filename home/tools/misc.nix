@@ -7,7 +7,6 @@
     inherit
       (pkgs)
       ttyper
-      gcalcli
       ;
 
     # inherit
@@ -15,3 +14,4 @@
     #   cliclick-bin
     #   ;
   };
+}

@@ -1,3 +1,8 @@
+---
+description: Project-wide knowledge base for the OS-nixCfg multi-platform Nix flake
+applyTo: "**"
+---
+
 # PROJECT KNOWLEDGE BASE
 
 ## OVERVIEW

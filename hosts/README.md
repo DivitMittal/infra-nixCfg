@@ -268,10 +268,48 @@ bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --yes-destroy-disk
 
 | Host | Hardware                         | Role                                                 | LAN address                     |
 | ---- | -------------------------------- | ---------------------------------------------------- | ------------------------------- |
-| T1   | HP t640, lowest spec + USB 3 NIC | Edge router: ImmortalWrt VM (DMZ; PPPoE optional)    | host `192.168.2.3`, router `.1` |
-| T2   | HP t640, highest spec            | Sway GUI + API-backed AI agents + k3s worker         | DHCP, `T2.lan`                  |
-| T3   | HP t640, medium spec             | k3s server + RSSHub `:31200`, SSH portfolio `:30022` | DHCP, `T3.lan`                  |
-| MON1 | Lenovo S100 (Atom, 2 GiB)        | Prometheus `:9090`, Grafana `:3000`, blackbox probes | DHCP, `MON1.lan`                |
+| T1   | HP t640, 8 GiB RAM, 128 GB NVMe + USB 3 NIC | Edge router: ImmortalWrt VM (DMZ; PPPoE optional)    | host `192.168.2.3`, router `.1` |
+| T2   | HP t640, 32 GiB RAM, 256 GB NVMe            | Sway GUI + API-backed AI agents + k3s worker         | `192.168.2.171`                 |
+| T3   | HP t640, 16 GiB RAM, 256 GB NVMe            | k3s server + RSSHub `:31200`, SSH portfolio `:30022` | `192.168.2.8`                   |
+| MON1 | Lenovo S100 (Atom, 2 GiB; repo inventory)  | Prometheus `:9090`, Grafana `:3000`, blackbox probes | `192.168.2.5`                   |
+
+T1/T2/T3 hardware was checked over SSH on 2026-11-22 using CPU information,
+SMBIOS memory-device records and block-device capacity. All three use a Ryzen
+Embedded R1505G (2 cores / 4 threads). OS-visible RAM is approximately 5.7,
+29.3 and 13.6 GiB respectively; T3's former 4 GiB inventory is obsolete.
+MON1 hardware was not reverified in that check because its SSH host key was
+not present in the local trusted-host inventory.
+
+Household services live on T1. Lab applications live on T3 and can use T2 as a
+k3s worker. MON1 monitors the hosts independently. Keep home automation under
+T1's systemd so it can start and recover independently of the k3s control plane.
+
+#### Home Assistant on T1
+
+`T1/home-assistant.nix` declares the Home Assistant container, Mosquitto, MQTT
+topic permissions, and persistent storage. The stack is enabled once the
+pinned private flake input contains both `secrets/homelab/mqtt-home-assistant.age`
+and `secrets/homelab/mqtt-wled-desk.age`. Publish the encrypted entries in the
+secrets repo, update that input, and evaluate T1 in CI before rolling out the
+host change. Keep TCP 8123 and 1883 off WAN port forwards.
+
+1. Open `http://192.168.2.3:8123` on the trusted LAN and create the owner account.
+2. Add the MQTT integration using broker `192.168.2.3:1883` and username
+   `home-assistant`. Enter the decrypted client password at onboarding.
+3. Add WLED using its LAN address if discovery does not find it. In WLED MQTT
+   settings, use the same broker with username `wled-desk` and device topic
+   `wled/desk`. Leave the firmware's discovery prefix as `homeassistant`.
+   Check that temperature and humidity update after the ESP32 restarts.
+4. Keep Home Assistant backups off T1. Nix owns the base YAML. Onboarding,
+   integration credentials, UI automations, and history persist under
+   `/var/lib/home-assistant`. MQTT persistence is under `/var/lib/mosquitto`.
+
+On T1, check the services with
+`systemctl status podman-home-assistant mosquitto`. For Kubernetes practice,
+use the lab workloads on T3. Start with
+`sudo k3s kubectl -n rsshub get deployments,pods,services,pvc -o wide` and
+`sudo k3s kubectl -n rsshub logs deployment/rsshub --tail=30`, then trace
+those objects back to [the Nix manifest](nixos/T3/rsshub.nix).
 
 All four share `hosts/nixos/_homelab/base.nix` (key-only SSH, node-exporter
 for MON1 to scrape); the t640s also share `_homelab/t640.nix` (systemd-boot,
@@ -308,6 +346,42 @@ unmanaged switch S2, which carries the workstations (L1, M1). The port map was
 measured from S1's per-port counters on 2026-11-19, so re-measure after
 recabling. Neither switch is fully monitorable: S1 (Easy Smart) has no SNMP,
 so MON1 only pings it and probes its web UI, and S2 can't be monitored at all.
+
+### M1 (phone) on Ethernet
+
+M1 joins the LAN through its USB-C Ethernet adapter (Realtek, built into the
+kernel). The router reserves `192.168.2.7` for the adapter's MAC
+(`homelab.macs.M1-eth`), so `deploy .#M1` works as soon as it's plugged in.
+That depends on a few things outside this flake:
+
+- sshd starts at boot from `~/.termux/boot/sshd` (`common/hosts/droid/ssh.nix`),
+  which needs the `com.termux.launcher.nix.boot` add-on installed and opened
+  once.
+- Android must not stop the app in the background: keep it on the battery
+  allowlist (`adb shell dumpsys deviceidle whitelist +com.termux.launcher.nix`).
+- Turn off "Mobile data always active" so Ethernet carries the traffic:
+  `adb shell settings put global mobile_data_always_on 0`. Android already
+  prefers Ethernet once it passes the internet check through R1.
+
+Without Ethernet, use the USB route: `deploy-m1-adb` (or `m1-adb-forward`, then
+`ssh M1-adb`). This Mac can't build `aarch64-linux`, so for a first install or
+a missing build, copy the inputs over and build on the phone:
+
+```sh
+meta=$(nix flake archive --json --dry-run .)
+nix copy --no-check-sigs --to "ssh-ng://M1-adb?remote-program=$HOME_ON_PHONE/.nix-profile/bin/nix-daemon" \
+  "$(jq -r .path <<<"$meta")" "$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$meta")"
+# on the phone:
+nix build --impure "path:<archived source>#nixOnDroidConfigurations.M1.activationPackage" && ./result/activate
+```
+
+`--impure` is required: nix-on-droid's own modules call `builtins.storePath`,
+which `nix-on-droid switch` also builds around with `--impure`. Only the flake
+source and `infra-nixCfg-secrets` are copied: every other input is public and
+the phone downloads it compressed, which is far faster than `nix flake archive
+--to` pushing all of them uncompressed over adb.
+
+`$HOME_ON_PHONE` is `/data/data/com.termux.launcher.nix/files/home`.
 
 ### T1 (HP t640 thin client) — PXE/facter bootstrap
 
@@ -637,3 +711,64 @@ deploy .#VPS2-home
 Inside the devshell, `deploy-home VPS1 --dry-activate` is a shorthand for
 `deploy .#VPS1-home --dry-activate`. The local `hms` and `hts` commands still
 operate on the current machine's hostname and are not remote deploy wrappers.
+
+### Desk input sharing (Lan Mouse)
+
+L1 (`192.168.2.4`, wired USB adapter) is the centre of the desk. L2 Windows
+(`192.168.2.6`) is above it; T2 (`192.168.2.171`) is to its left. Move back
+through L2's bottom edge or T2's right edge to return to L1. The emergency
+release shortcut on all three machines is **Ctrl+Shift+Esc**.
+
+`lib/lan-mouse.nix` declares the peers, layout, certificate fingerprint
+allowlists and Windows task settings for all three machines.
+`home/tools/hid/lan-mouse.nix` consumes those settings and manages desktop
+startup. Linux builds enable layer-shell capture and
+wlroots emulation even though the GTK frontend is disabled. T2 requires a
+logged-in Sway session; Lan Mouse starts with `sway-session.target`, not at the
+login greeter. L1 starts its LaunchAgent at login. Home Manager installs and
+registers `~/Applications/Lan Mouse Desktop.app` and associates the agent with
+that app so macOS can identify it for Local Network privacy. Grant the app
+Accessibility and Local Network access in System Settings; those user grants
+are not managed by Nix. Other hosts do not join this desk automatically.
+
+T2 enables `programs.ydotool` to provide a virtual keyboard when no physical
+keyboard is attached. Lan Mouse's wlroots backend needs that keyboard's
+keymap to initialize. The ydotool socket remains restricted to its service
+group; no desktop user membership is required for this purpose.
+
+The text greeter runs before Lan Mouse, so the Mac's shared keyboard cannot
+type into it. With no physical keyboard attached to T2, run
+`./utils/t2_console_login.sh` in a terminal on L1. Enter the existing `div`
+password at its hidden SSH prompt; the helper types it through T2's virtual
+keyboard, then Sway starts the normal Lan Mouse service. The password is not
+stored or passed as a process argument. This requires L1's agenix SSH key and
+does not enable automatic login or change the password.
+
+For L2, build `nix build .#lan-mouse-windows`, copy `result/L2.json`,
+`result/Apply.ps1` and `result/Cursor.ps1` together to Windows, then run `./Apply.ps1` in PowerShell as
+`vanee`. The generated JSON is the desired state; the apply script consumes it
+to render the config and register the login task, without maintaining a second
+copy of the peer settings. Inspect it with `nix eval --json .#lanMouse.windows.L2`.
+The script backs up changed configuration and registers the `Lan Mouse` task
+to start in the interactive desktop session at login. The installed executable
+must be at `%LOCALAPPDATA%\lan-mouse\bin\lan-mouse.exe`. Windows must allow inbound
+UDP 4242 on the active network profile. Its daemon log is
+`%LOCALAPPDATA%\lan-mouse\daemon.log`; L1 logs to `~/.cache/lan-mouse.err.log`.
+T2 logs are available through `journalctl --user -u lan-mouse`.
+
+L2 declares `mouseKeys = true` because Windows can hide the cursor when no
+physical mouse is attached. The `Lan Mouse Cursor` login task applies the
+setting through the Windows desktop API in the interactive session and records
+the result in `%LOCALAPPDATA%\lan-mouse\cursor-state.json`. Num Lock continues
+to select the numeric keypad's normal typing mode with the default settings.
+
+The Darwin package omits the optional outbound version announcement (`Hello`,
+event 11). The released Windows 0.11 build rejects that newer event and closes
+the connection; omitting it preserves input sharing with that release while
+keeping the same DTLS authentication.
+
+Use `lan-mouse cli list` on each machine to check active peer directions.
+Connection logs and a pointer/keyboard handoff establish actual connectivity;
+an active peer entry alone does not. Certificate replacement requires updating
+the public fingerprint in `lib/lan-mouse.nix` and reapplying the affected
+configurations. Private PEM keys stay on their respective machines.

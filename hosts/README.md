@@ -689,6 +689,29 @@ DHCP lease in `/var/lib/dnsmasq/dnsmasq.leases`. An enabled AP and a working
 route do not prove the ESP32 has associated: check the lease and WLED's
 `/json/info` endpoint before reporting client connectivity.
 
+### SSH into L1 from the rest of the fleet
+
+`hosts/darwin/L1/services/ssh.nix` enables macOS Remote Login on L1 and
+authorizes the same shared pubkey every home-lab box already trusts
+(`hosts/nixos/_homelab/base.nix`). Any box that holds the matching private
+key — `~/.ssh/agenix/id_ed25519`, present on every `homeConfigurations.*`
+host per `common/home/age.nix` — can reach it:
+
+```bash
+ssh div@192.168.2.4   # from T2, T3, L2 (NixOS boot), L1N, M1, WSL, colima
+```
+
+L2's **Windows** boot slot (`vanee`) needs that same private key copied into
+its profile first, since nix-win can't deploy it without committing it to
+the store. Run once, from a box that already holds the key:
+
+```bash
+utils/provision_l2_ssh_key.sh
+```
+
+`hosts/win/L2/main.nix` then declares a `ssh L1` alias via `win.files`, so
+`vanee@L2` only needs `ssh L1` once the key exists.
+
 ### Desk input sharing (Lan Mouse)
 
 L1 (`192.168.2.4`, wired USB adapter) is the centre of the desk. L2 Windows
@@ -704,9 +727,13 @@ wlroots emulation even though the GTK frontend is disabled. T2 requires a
 logged-in Sway session; Lan Mouse starts with `sway-session.target`, not at the
 login greeter. L1 starts its LaunchAgent at login. Home Manager installs and
 registers `~/Applications/Lan Mouse Desktop.app` and associates the agent with
-that app so macOS can identify it for Local Network privacy. Grant the app
-Accessibility and Local Network access in System Settings; those user grants
-are not managed by Nix. Other hosts do not join this desk automatically.
+that app so macOS can identify it for Local Network privacy. L1's nix-darwin
+activation uses the packaged `tccutil` to refresh the app's Accessibility
+grant after the bundle is installed. Grant Local Network access separately
+in System Settings. L1 and L2 use the official v0.11.0 release artifacts.
+Update these together: a newer source build can report the same version but
+send an event L2 rejects as `invalid event id`, after a successful DTLS
+connection. Other hosts do not join this desk automatically.
 
 T2 enables `programs.ydotool` to provide a virtual keyboard when no physical
 keyboard is attached. Lan Mouse's wlroots backend needs that keyboard's
@@ -743,7 +770,30 @@ T2 logs are available through `journalctl --user -u lan-mouse`.
 
 Use `lan-mouse cli list` on each machine to check active peer directions.
 Connection logs and a pointer/keyboard handoff establish actual connectivity;
-an active peer entry alone does not. Certificate replacement requires updating
+an active peer entry alone does not. On L1, if `lan-mouse.err.log` says
+`accessibility permission is required`, the agent can be running with its
+peers marked active but cannot capture the pointer. Run the L1 host switch
+after installing the Home Manager bundle, or refresh just this grant and
+restart the agent:
+
+```bash
+sudo /run/current-system/sw/bin/tccutil -s kTCCServiceAccessibility \
+  -i org.divitmittal.lan-mouse -e org.divitmittal.lan-mouse
+launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.lan-mouse"
+```
+
+If the tool cannot update the system TCC database, use System Settings →
+Privacy & Security → Accessibility to enable the installed
+`~/Applications/Lan Mouse Desktop.app` (use **+** to add it if missing). If
+the entry is already enabled but capture is still denied, remove it and add
+the installed bundle again, then restart the agent as above.
+
+Check the new log entries for `using capture backend: macos`, then push the
+pointer through L1's top edge to test L2. If capture starts but L2 does not
+respond, check the app's Local Network permission and L2's daemon log for a
+connection attempt at the time of the test.
+
+Certificate replacement requires updating
 the public fingerprint in `lib/lan-mouse.nix` and reapplying the affected
 configurations. Private PEM keys stay on their respective machines.
 

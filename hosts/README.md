@@ -271,7 +271,7 @@ bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --yes-destroy-disk
 | T1   | HP t640, lowest spec + USB 3 NIC | Edge router: ImmortalWrt VM (DMZ; PPPoE optional)    | host `192.168.2.3`, router `.1` |
 | T2   | HP t640, highest spec            | Sway GUI + API-backed AI agents + k3s worker         | DHCP, `T2.lan`                  |
 | T3   | HP t640, medium spec             | k3s server + RSSHub `:31200`, SSH portfolio `:30022` | DHCP, `T3.lan`                  |
-| MON1 | Lenovo S100 (Atom, 2 GiB)        | Prometheus `:9090`, Grafana `:3000`, blackbox probes | DHCP, `MON1.lan`                |
+| MON1 | Lenovo S100 (Atom, 2 GiB)        | Prometheus `:9090`, Grafana `:3000`, panel on tty1   | DHCP, `MON1.lan`                |
 
 All four share `hosts/nixos/_homelab/base.nix` (key-only SSH, node-exporter
 for MON1 to scrape); the t640s also share `_homelab/t640.nix` (systemd-boot,
@@ -296,7 +296,9 @@ Bring them up in this order, because each step needs the one before it:
    `nix run .#t640-router root@192.168.2.1` from a machine wired to S1. That
    needs `secrets/network/T640.age` (the generated root password) in
    `infra-nixCfg-secrets`; see "WAN modes" for later switching to PPPoE.
-2. **MON1** — so you can watch the rest come up. The Grafana admin password is
+2. **MON1** — so you can watch the rest come up. The built-in panel shows node
+   and probe status on tty1. Use Alt+F2 for local login and Alt+F1 to return to
+   the board. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
 3. **T3**, then **T2** — the k3s server must be available before its worker
    joins. See [the k3s runbook](../docs/homelab-k3s.md) for token provisioning,

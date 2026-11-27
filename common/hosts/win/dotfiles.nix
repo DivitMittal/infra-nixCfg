@@ -42,10 +42,6 @@ in {
       type = lib.types.bool;
       default = true;
     };
-    featureFirefox = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-    };
   };
 
   config = {
@@ -401,32 +397,6 @@ in {
 
         [status]
         disabled = true
-      '';
-    };
-
-    # ── Firefox user.js ──────────────────────────────────────────────────────
-    # Firefox profile directory names have a random prefix (e.g.
-    # "xxxxxxxx.custom-default"), which win.files can't resolve at build time
-    # (it only assembles a fixed tree). Stage the built file under a fixed
-    # nix-win-managed path, then a custom activation step finds the real
-    # profile dir and copies it in — mirrors the win_find + win_copy pair the
-    # Ansible role used.
-    win.files.".local/share/nix-win/firefox-user.js" = lib.mkIf cfg.featureFirefox {
-      text = builtins.readFile ./firefox-user.js;
-    };
-
-    win.activationScripts.firefoxUserJs = lib.mkIf cfg.featureFirefox {
-      deps = ["files"];
-      text = ''
-        Write-Host "nix-win: deploying Firefox user.js..." -ForegroundColor Cyan
-        $staged = Join-Path $env:USERPROFILE ".local\share\nix-win\firefox-user.js"
-        $profilesRoot = Join-Path $env:APPDATA "Mozilla\Firefox\Profiles"
-        $profileDir = Get-ChildItem -Path $profilesRoot -Directory -Filter "*custom-default*" -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($profileDir) {
-            Copy-Item -Path $staged -Destination (Join-Path $profileDir.FullName "user.js") -Force
-        } else {
-            Write-Warning "No Firefox profile matching '*custom-default*' found under $profilesRoot — skipping."
-        }
       '';
     };
   };

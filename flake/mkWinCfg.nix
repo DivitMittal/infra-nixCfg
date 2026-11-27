@@ -26,9 +26,11 @@
     withSystem system (ctx: let
       inherit (ctx.pkgs.stdenvNoCC) hostPlatform;
       commonDir = self + "/common";
+      palette = import (self + "/lib/palette.nix") {inherit (ctx) pkgs;};
       specialArgs =
         {
           inherit self inputs hostPlatform;
+          inherit (palette) base16Scheme;
         }
         // extraSpecialArgs;
     in

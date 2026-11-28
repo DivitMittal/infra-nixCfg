@@ -96,19 +96,19 @@
       hostName = "VPS0";
       system = "aarch64-linux";
       # VPS Home Manager profiles deploy separately through deploy-rs `*-home` nodes.
-      additionalModules = [inputs.agenix.nixosModules.default];
+      additionalModules = [inputs.agenix.nixosModules.default ./_rex-linger.nix];
     };
     VPS1 = mkCfg {
       inherit class;
       hostName = "VPS1";
       system = "x86_64-linux";
-      additionalModules = [inputs.agenix.nixosModules.default];
+      additionalModules = [inputs.agenix.nixosModules.default ./_rex-linger.nix];
     };
     VPS2 = mkCfg {
       inherit class;
       hostName = "VPS2";
       system = "x86_64-linux";
-      additionalModules = [inputs.agenix.nixosModules.default];
+      additionalModules = [inputs.agenix.nixosModules.default ./_rex-linger.nix];
     };
   };
 }

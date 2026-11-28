@@ -1,0 +1,50 @@
+# Rex personal servers
+
+Rex (terminal multiplexer) runs as a **personal systemd user service** on
+T2, T3, VPS0, VPS1 and VPS2, via the official `homeManagerModules.default`
+from the prebuilt Rex flake.
+
+## Layout
+
+| Piece                              | File                                                           |
+| ---------------------------------- | -------------------------------------------------------------- |
+| Flake input `rex` (pinned)         | `flake.nix`, `flake.lock`                                      |
+| HM service (`services.rex.enable`) | `home/_rex-server.nix`, wired in `home/default.nix`            |
+| Linger for VPS0-2                  | `hosts/nixos/_rex-linger.nix`, wired in `hosts/nixos/enum.nix` |
+| Linger for T2/T3                   | already in `hosts/nixos/_homelab/agents.nix`                   |
+
+- No shared/system `nixosModules.default` server and no Rex login server: one
+  user, so each host runs only the personal server.
+- Listens only on the default per-user Unix socket. No `extraListen`, no
+  Tailscale node, no firewall changes. Reach it over existing SSH, e.g.
+  `ssh -t T3 rex`.
+
+## T1 (excluded)
+
+T1 is the router (router VM, WAN-facing). It gets no Rex server: it is not
+a workload box, extra long-lived user processes there add risk with no need,
+and SSH into T1 to administer it works without Rex. Revisit only if T1 ever
+needs persistent interactive sessions; then reuse `home/_rex-server.nix` and
+the linger module rather than adding listeners.
+
+## Deployment (not done automatically)
+
+1. Host first (linger): `deploy .#VPS0` (etc.) or `hts` on the box.
+   T2/T3 need no host change.
+2. Home: `deploy .#VPS0-home` (etc.) or `hms` on T2/T3.
+3. `home-manager switch` does not restart a running server. First start:
+   `systemctl --user start rex`; after upgrades:
+   `systemctl --user restart rex` (ends sessions).
+4. Check: `systemctl --user status rex`, `rex server status`,
+   `loginctl show-user $USER -p Linger`.
+
+## Pin limitations
+
+- Pinned to immutable `preview/0.1.0-preview.25` (commit `b070aae6`).
+  `preview.tar.gz` is a moving alias, so the URL names the version.
+  Bump: edit the URL version, `nix flake lock --update-input rex`.
+- Preview channel: pre-release, may change behaviour between pins.
+- Prebuilt binaries exist only for x86_64-linux, aarch64-linux,
+  aarch64-darwin. VPS0 is aarch64 (covered). x86_64-darwin (L1) has no
+  package, so Rex is not added to L1's profile.
+- `services.rex` is Linux-only (asserts).

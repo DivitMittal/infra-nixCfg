@@ -75,7 +75,7 @@
       hostName = "T2";
       system = "x86_64-linux";
       inherit class;
-      additionalModules = fullModules ++ [./_homelab-package-fixes.nix];
+      additionalModules = fullModules ++ [./_homelab-package-fixes.nix ./_rex-server.nix];
     };
 
     T3 = mkCfg {
@@ -86,6 +86,7 @@
         ttyDevModules
         ++ [
           ./_homelab-package-fixes.nix
+          ./_rex-server.nix
           # kolu (from term-nixCfg's tty profile) crash-looped here for a day,
           # exiting on an unset KOLU_STATE_DIR and restarting 8,000+ times at
           # ~280 MB each, before T3 hung on 2026-11-20. Off until fixed upstream.
@@ -132,21 +133,21 @@
       hostName = "VPS0";
       system = "aarch64-linux";
       inherit class;
-      additionalModules = headlessModules;
+      additionalModules = headlessModules ++ [./_rex-server.nix];
     };
 
     VPS1 = mkCfg {
       hostName = "VPS1";
       system = "x86_64-linux";
       inherit class;
-      additionalModules = headlessModules;
+      additionalModules = headlessModules ++ [./_rex-server.nix];
     };
 
     VPS2 = mkCfg {
       hostName = "VPS2";
       system = "x86_64-linux";
       inherit class;
-      additionalModules = headlessModules;
+      additionalModules = headlessModules ++ [./_rex-server.nix];
     };
 
     # ── droid ────────────────────────────────────────────────────────────────

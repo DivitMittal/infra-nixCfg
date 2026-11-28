@@ -420,6 +420,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    ## Rex terminal multiplexer: official prebuilt preview flake, pinned to an
+    ## immutable release (preview.tar.gz is a moving alias). Bump by editing
+    ## the version here and relocking `rex`.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/preview/0.1.0-preview.25.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ### macOS
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";

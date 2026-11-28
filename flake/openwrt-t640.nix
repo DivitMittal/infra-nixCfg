@@ -40,6 +40,11 @@
     t640Wan1Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-wan1.age";
     t640Wan2Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-wan2.age";
 
+    # One-time wgcf-generated WireGuard profile (secrets/network/T640-warp-profile.age
+    # in infra-nixCfg-secrets). Optional: if not yet created, deploy proceeds without
+    # it — 70-warp will log a soft skip and the interface remains unconfigured.
+    t640WarpProfileSecret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-warp-profile.age";
+
     nuci = "${uci.nuci}/bin/nuci";
     mkCommand = {
       router,
@@ -86,8 +91,8 @@
           local identity
           identity="''${HOME}/.ssh/agenix/id_ed25519"
           [ -f "$identity" ] || {
-            echo "missing agenix identity at $identity" >&2
-            exit 1
+            echo "missing agenix identity at $identity (WARP profile deploy skipped)" >&2
+            return 0
           }
           ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640Wan1Secret} \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan1-credentials'
@@ -95,10 +100,26 @@
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan2-credentials'
         }
 
+        set_warp_profile() {
+          local identity
+          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          [ -f "$identity" ] || {
+            echo "missing agenix identity at $identity (WARP profile deploy skipped)" >&2
+            return 0
+          }
+          if [ -f "${t640WarpProfileSecret}" ]; then
+            ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640WarpProfileSecret} \
+              | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/warp-profile.conf'
+          else
+            echo "WARP profile secret not found at ${t640WarpProfileSecret}; deploy without it. Run wgcf register && wgcf generate, then ragenix -e secrets/network/T640-warp-profile.age" >&2
+          fi
+        }
+
         case "$mode" in
           deploy)
             ${nuci} deploy "${router.json}" --target "$target" --identity "$deploy_identity" --watchdog-timeout 60
             set_root_password
+            set_warp_profile
             ${lib.optionalString withPppoe "set_wan_credentials"}
             "$ssh" "''${ssh_opts[@]}" "$target" /etc/nuci/reconcile-apk-world apply
             "$ssh" "''${ssh_opts[@]}" "$target" /etc/nuci/reconcile-services

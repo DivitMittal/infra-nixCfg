@@ -514,6 +514,43 @@ uci commit mwan3
 mwan3 restart
 ```
 
+#### Phone tethering as extra WANs
+
+A phone can join the router as an additional uplink in two ways, usable
+separately or both at once. Both are declared in every WAN mode and sit in
+mwan3 next to the primary WAN(s), so nothing needs redeploying to use them:
+
+| Way                | Plug in                                         | Guest interface       |
+| ------------------ | ----------------------------------------------- | --------------------- |
+| Ethernet tethering | phone's USB-C Ethernet adapter, any S1/S2 port  | `phone_eth` (`eth2`)  |
+| USB tethering      | phone straight into T1's front USB 3.0 port     | `phone_usb` (`usb0`)  |
+
+- **Ethernet:** the phone runs its own DHCP server on the flat LAN wire. The
+  guest has a third NIC (`phone-mvtap`, MAC `02:00:00:00:01:01`) on `lan0`
+  that only DHCPs from the phone. The router's dnsmasq ignores that MAC, but
+  other LAN devices may still get an answer from the phone's DHCP server
+  while tethering is on, so prefer the USB way for long sessions.
+- **USB:** T1 passes the phone through to the guest with qemu `usb-host`,
+  matched by common phone vendor IDs. Pin it to the front port instead by
+  setting `frontUsbPort` in `hosts/nixos/T1/router-vm.nix` (read bus/port from
+  `lsusb -t` with the phone plugged in).
+
+Policy: `balanced` by default. Each uplink that passes its `track_ip` probes
+(1.1.1.1, 8.8.8.8, 9.9.9.9) carries connections in proportion to its weight
+(primary 3, phones 2). Balancing is per connection, so parallel downloads get
+faster, a single stream does not. When R0 or the line goes down, its probes
+fail and everything moves to the phone(s) within about 15 s. To keep the
+phones idle until the primary fails, use the `failover` policy:
+
+```sh
+uci set mwan3.default_rule.use_policy='failover'
+uci commit mwan3 && mwan3 restart
+```
+
+(or change `default_rule` in `network.nix` to make it permanent).
+Check with `mwan3 status`. Requires the T1 host rebuild (new NIC and USB
+passthrough, restarts the VM) and a router deploy.
+
 #### WAN modes: DMZ (default) and PPPoE
 
 `hosts/openwrt/T1-T640` takes a `wanMode`, the same pattern R1 used:

@@ -54,6 +54,11 @@
           "luci-app-mwan3"
           "kmod-pppoe"
           "ppp-mod-pppoe"
+          # Phone USB tethering (hosts/openwrt/T1-T640/modules/network.nix).
+          "kmod-usb3"
+          "kmod-usb-net-rndis"
+          "kmod-usb-net-cdc-ncm"
+          "kmod-usb-net-cdc-ether"
           # Cloudflare WARP (hosts/openwrt/T1-T640/modules/warp.nix).
           "kmod-wireguard"
           "wireguard-tools"

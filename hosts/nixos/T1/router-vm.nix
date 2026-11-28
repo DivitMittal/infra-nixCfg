@@ -31,6 +31,39 @@
 
   wanMacvtap = "wan-mvtap";
   lanMacvtap = "lan-mvtap";
+
+  # --- Phone tethering as extra WANs (hosts/README.md, "Phone tethering") --
+  # Ethernet tethering: the phone (USB-C Ethernet adapter) sits on any S1/S2
+  # port and runs its own DHCP server on the flat LAN segment. The guest's
+  # LAN NIC can't lease from it: a bridge-mode macvtap only receives unicast
+  # for its own MAC, and br-lan is the LAN *server*. So the guest gets a third
+  # NIC on lan0 with its own MAC, used only as a DHCP client towards the phone.
+  phoneMacvtap = "phone-mvtap";
+
+  # USB tethering: the front USB 3.0 port is handed to the guest via qemu's
+  # usb-host, which re-attaches automatically whenever a device shows up, so
+  # replugging the phone or toggling tethering (the phone re-enumerates with a
+  # new product ID) needs nothing on the host.
+  # Pin by port once known: plug the phone into the front port, then on T1
+  # `lsusb -t` shows "Bus 00N" and the port chain (e.g. "2" or "1.3").
+  #   frontUsbPort = { bus = 2; port = "2"; };
+  # While null, any device from the vendors below is passed through on any
+  # port instead (the USB WAN NIC is Realtek 0bda, so it is never matched).
+  frontUsbPort = null;
+  phoneUsbVendorIds = [
+    "0x18d1" # Google (Pixel and AOSP tethering)
+    "0x04e8" # Samsung
+    "0x2717" # Xiaomi
+    "0x22d9" # OPPO / Realme
+    "0x2a70" # OnePlus
+    "0x22b8" # Motorola
+    "0x2d95" # vivo
+    "0x12d1" # Huawei
+  ];
+  usbHostArgs =
+    if frontUsbPort != null
+    then "-device usb-host,bus=xhci.0,hostbus=${toString frontUsbPort.bus},hostport=${frontUsbPort.port}"
+    else lib.concatMapStringsSep " " (v: "-device usb-host,bus=xhci.0,vendorid=${v}") phoneUsbVendorIds;
   # systemd's device units for the physical NICs. The runtime-created
   # macvtaps get no udev tag after a re-plug, so bind to their parents.
   uplinkDevices =
@@ -91,9 +124,11 @@
 
     wanIfindex=$(cat /sys/class/net/${wanMacvtap}/ifindex)
     lanIfindex=$(cat /sys/class/net/${lanMacvtap}/ifindex)
+    phoneIfindex=$(cat /sys/class/net/${phoneMacvtap}/ifindex)
 
     exec {wanFd}<>"/dev/tap$wanIfindex"
     exec {lanFd}<>"/dev/tap$lanIfindex"
+    exec {phoneFd}<>"/dev/tap$phoneIfindex"
 
     # q35, not microvm: microvm has no PCI bus by default and its qboot
     # firmware can't be relied on to boot a raw OpenWrt disk image.
@@ -102,6 +137,7 @@
     # eth1, the stock generic-x86 layout (br-lan on eth0, wan on eth1), so a
     # fresh image is reachable on the LAN before nuci has touched it. Each
     # NIC reuses its macvtap's MAC: macvtap drops frames for any other MAC.
+    # The phone NIC comes third, so it is eth2 in the guest.
     exec ${pkgs.qemu_kvm}/bin/qemu-system-x86_64 \
       -enable-kvm \
       -M q35 \
@@ -112,6 +148,10 @@
       -device virtio-net-pci,netdev=lan,mac=$(cat /sys/class/net/${lanMacvtap}/address) \
       -netdev tap,id=wan,fd=$wanFd \
       -device virtio-net-pci,netdev=wan,mac=$(cat /sys/class/net/${wanMacvtap}/address) \
+      -netdev tap,id=phone,fd=$phoneFd \
+      -device virtio-net-pci,netdev=phone,mac=$(cat /sys/class/net/${phoneMacvtap}/address) \
+      -device qemu-xhci,id=xhci \
+      ${usbHostArgs} \
       -drive file=${lib.escapeShellArg diskImage},if=virtio,format=raw \
       -nographic \
       -serial mon:stdio
@@ -156,6 +196,16 @@ in {
         };
         macvtapConfig.Mode = "bridge";
       };
+      "25-${phoneMacvtap}" = {
+        netdevConfig = {
+          Name = phoneMacvtap;
+          Kind = "macvtap";
+          # Fixed so the guest's dnsmasq can refuse it a LAN lease
+          # (phoneWanMac in hosts/openwrt/T1-T640/modules/network.nix).
+          MACAddress = "02:00:00:00:01:01";
+        };
+        macvtapConfig.Mode = "bridge";
+      };
       "25-${lanHostIface}" = {
         netdevConfig = {
           Name = lanHostIface;
@@ -172,7 +222,7 @@ in {
       "25-${lanPhysIface}" = {
         matchConfig.Name = lanPhysIface;
         networkConfig = {
-          MACVTAP = [lanMacvtap];
+          MACVTAP = [lanMacvtap phoneMacvtap];
           MACVLAN = [lanHostIface];
         };
       };
@@ -194,6 +244,7 @@ in {
       "interface-name:${lanPhysIface}"
       "interface-name:${wanMacvtap}"
       "interface-name:${lanMacvtap}"
+      "interface-name:${phoneMacvtap}"
       "interface-name:${lanHostIface}"
     ];
 
@@ -202,7 +253,7 @@ in {
     # these four so only systemd-networkd manages them — the physical
     # uplinks are passed through to the guest and shouldn't get a host-side
     # DHCP lease, and the macvtap devices are unaddressed passthrough taps.
-    interfaces = lib.genAttrs [wanPhysIface lanPhysIface wanMacvtap lanMacvtap lanHostIface] (_: {useDHCP = false;});
+    interfaces = lib.genAttrs [wanPhysIface lanPhysIface wanMacvtap lanMacvtap phoneMacvtap lanHostIface] (_: {useDHCP = false;});
 
     # Silence the nixpkgs networking module's own recommendation: with
     # `systemd.network.enable = true` (needed for the macvtap netdevs above)

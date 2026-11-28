@@ -6,7 +6,7 @@
 }: let
   inherit (lib.lists) range optionals;
   inherit (lib.strings) fixedWidthString;
-  inherit (lib.attrsets) listToAttrs nameValuePair optionalAttrs;
+  inherit (lib.attrsets) listToAttrs nameValuePair;
 
   # Two WAN modes (flake/openwrt-t1-t640.nix builds both):
   #   "dmz"   — default. R0 (the ISP router) stays in router mode and
@@ -62,6 +62,7 @@
     ipaddr = "192.168.1.254";
     netmask = "255.255.255.0";
     gateway = "192.168.1.1";
+    metric = "10";
     dns = [
       "192.168.1.1"
       "1.1.1.1"
@@ -80,7 +81,6 @@
 
   wanmvName = n: "wanmv${toString n}";
   wanName = n: "wan${toString n}";
-  memberName = n: "${wanName n}_m1_w3";
 
   wanmvDevices = listToAttrs (map (
       n:
@@ -101,6 +101,8 @@
           proto = "pppoe";
           device = wanmvName n;
           ipv6 = "auto";
+          # Distinct per uplink, as mwan3 requires.
+          metric = toString (10 + n);
           # Placeholders only. wan-credentials.nix overwrites them with the
           # real per-line login, injected at deploy time from
           # infra-nixCfg-secrets.
@@ -110,12 +112,78 @@
     )
     lineNums);
 
+  # ── Phone tethering (both always declared, in both modes) ──────────────
+  # Either one, or both at once, joins mwan3 next to the primary WAN(s):
+  # balanced for extra throughput, and the survivor when R0 / the line is
+  # down. An absent phone just leaves its interface down, and mwan3 ignores
+  # it. See hosts/README.md, "Phone tethering".
+  #
+  #   phone_eth: phone with Ethernet tethering on any S1/S2 port. eth2 is a
+  #     dedicated guest NIC on the LAN wire (phone-mvtap in
+  #     hosts/nixos/T1/router-vm.nix) that DHCPs from the phone.
+  #   phone_usb: phone with USB tethering in T1's front USB 3.0 port, passed
+  #     through to the guest. Android shows up as RNDIS or NCM, both usb0.
+  phoneEthDevice = "eth2";
+  # Must match phone-mvtap's MACAddress in hosts/nixos/T1/router-vm.nix.
+  phoneEthMac = "02:00:00:00:01:01";
+  phoneUsbDevice = "usb0";
+
+  phoneInterfaces = {
+    phone_eth = {
+      _type = "interface";
+      device = phoneEthDevice;
+      proto = "dhcp";
+      # mwan3 needs a distinct routing metric per uplink; the primaries
+      # use 10-12.
+      metric = "20";
+      peerdns = "0";
+    };
+    phone_usb = {
+      _type = "interface";
+      device = phoneUsbDevice;
+      proto = "dhcp";
+      metric = "30";
+      peerdns = "0";
+    };
+  };
+
+  # mwan3 sees every uplink the same way: name, routing metric, mwan3 weight.
+  primaryWans =
+    if isPppoe
+    then map wanName lineNums
+    else ["wan"];
+  wans =
+    map (name: {
+      inherit name;
+      metric = "1";
+      weight = "3";
+    })
+    primaryWans
+    ++ [
+      {
+        name = "phone_eth";
+        metric = "2";
+        weight = "2";
+      }
+      {
+        name = "phone_usb";
+        metric = "2";
+        weight = "2";
+      }
+    ];
+  wanMember = w: "${w.name}_m${w.metric}_w${w.weight}";
+  # mwan3 never picks a higher-metric member while a lower one is online.
+  balancedMember = w: "${w.name}_m1_w${w.weight}";
+
   mwan3Interfaces = listToAttrs (map (
-      n:
-        nameValuePair (wanName n) {
+      w:
+        nameValuePair w.name {
           _type = "interface";
           enabled = "1";
           family = "ipv4";
+          # Probe real hosts *through* the link: in DMZ mode the static WAN
+          # stays "up" while R0 or the fibre is down, so only these detect it.
+          track_ip = ["1.1.1.1" "8.8.8.8" "9.9.9.9"];
           reliability = "1";
           count = "1";
           timeout = "2";
@@ -124,27 +192,45 @@
           up = "3";
         }
     )
-    lineNums);
+    wans);
 
-  mwan3Members = listToAttrs (map (
-      n:
-        nameValuePair (memberName n) {
-          _type = "member";
-          interface = wanName n;
-          metric = "1";
-          weight = "3";
-        }
-    )
-    lineNums);
+  mwan3Members =
+    listToAttrs (map (
+        w:
+          nameValuePair (balancedMember w) {
+            _type = "member";
+            interface = w.name;
+            metric = "1";
+            inherit (w) weight;
+          }
+      )
+      wans)
+    // listToAttrs (map (
+        w:
+          nameValuePair (wanMember w) {
+            _type = "member";
+            interface = w.name;
+            inherit (w) metric weight;
+          }
+      )
+      wans);
 in {
   uci = {
-    packages = optionals isPppoe [
-      "kmod-macvlan"
-      "mwan3"
-      "luci-app-mwan3"
-      "kmod-pppoe"
-      "ppp-mod-pppoe"
-    ];
+    packages =
+      [
+        "mwan3"
+        "luci-app-mwan3"
+        # USB tethering (Android RNDIS / NCM, some CDC-ECM phones).
+        "kmod-usb3"
+        "kmod-usb-net-rndis"
+        "kmod-usb-net-cdc-ncm"
+        "kmod-usb-net-cdc-ether"
+      ]
+      ++ optionals isPppoe [
+        "kmod-macvlan"
+        "kmod-pppoe"
+        "ppp-mod-pppoe"
+      ];
 
     settings =
       {
@@ -154,6 +240,7 @@ in {
         # `lan` section at all).
         network =
           baseNetwork
+          // phoneInterfaces
           // (
             if isPppoe
             then wanmvDevices // wanInterfaces
@@ -179,6 +266,14 @@ in {
             _type = "dhcp";
             interface = "wan";
             ignore = "1";
+          };
+          # eth2 shares the LAN wire, so without this our own dnsmasq would
+          # answer its DHCP requests and race the phone.
+          phone_eth_nic = {
+            _type = "host";
+            name = "phone-eth-wan";
+            mac = phoneEthMac;
+            ip = "ignore";
           };
           S1 = {
             _type = "host";
@@ -230,18 +325,33 @@ in {
           };
         };
       }
-      // optionalAttrs isPppoe {
-        # Balanced (equal-weight) by default. For primary/backup failover,
-        # give the backup line a higher metric — see hosts/README.md.
+      // {
+        # Every uplink that is up shares the load (balanced), so a plugged-in
+        # phone adds throughput and is all that's left when R0 is down.
+        # Switch default_rule to "failover" to keep the phones idle as pure
+        # backups. Per-connection balancing: a single download stays on one
+        # link, many parallel ones spread. See hosts/README.md.
         mwan3 =
           mwan3Interfaces
           // mwan3Members
           // {
             balanced = {
               _type = "policy";
-              use_member = map memberName lineNums;
+              use_member = map balancedMember wans;
+              last_resort = "unreachable";
+            };
+            failover = {
+              _type = "policy";
+              use_member = map wanMember wans;
+              last_resort = "unreachable";
             };
 
+            # Keep the LAN and RFC1918 nets out of the WAN policies.
+            lan_local = {
+              _type = "rule";
+              dest_ip = "192.168.0.0/16";
+              use_policy = "default";
+            };
             default_rule = {
               _type = "rule";
               dest_ip = "0.0.0.0/0";
@@ -306,6 +416,9 @@ in {
             zone_del wan
             ${lib.concatMapStringsSep "\n" (n: "zone_add ${wanName n}") lineNums}
           ''}
+          # Tethered phones are WANs too: NAT and the wan zone's input policy.
+          zone_add phone_eth
+          zone_add phone_usb
           if [ "$changed_net" -eq 1 ]; then uci commit network; fi
           if [ "$changed_fw" -eq 1 ]; then uci commit firewall; fi
           if [ "$changed_net" -eq 1 ] || [ "$changed_fw" -eq 1 ]; then

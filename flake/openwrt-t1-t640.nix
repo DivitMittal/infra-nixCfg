@@ -60,11 +60,6 @@
         target="$1"
         mode="''${2:-deploy}"
         ssh=${pkgs.openssh}/bin/ssh
-        ssh_opts=(
-          -o StrictHostKeyChecking=no
-          -o BatchMode=yes
-          -o UserKnownHostsFile=/dev/null
-        )
 
         # nuci's deploy transport hardcodes IdentitiesOnly=yes; without an
         # explicit -i it then refuses to fall back to agent-offered keys, so
@@ -74,6 +69,14 @@
           echo "missing SSH deploy identity at $deploy_identity (override with OPENWRT_SSH_IDENTITY)" >&2
           exit 1
         }
+        # Same key for the follow-up steps, so they work without an agent.
+        ssh_opts=(
+          -o StrictHostKeyChecking=no
+          -o BatchMode=yes
+          -o UserKnownHostsFile=/dev/null
+          -o IdentitiesOnly=yes
+          -i "$deploy_identity"
+        )
 
         set_root_password() {
           local identity password

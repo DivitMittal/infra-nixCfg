@@ -47,10 +47,15 @@ in {
         fi
 
         # Guests booted from an image older than the wireguard packages.
+        # netifd only learns new protocol handlers when it starts, so restart
+        # it once after installing (brief network blip, deploy-time only).
         if [ ! -x /lib/netifd/proto/wireguard.sh ]; then
           echo "WARP: installing kmod-wireguard wireguard-tools"
-          apk add kmod-wireguard wireguard-tools \
-            || echo "WARP: package install failed; interface is configured but cannot come up yet" >&2
+          if apk add kmod-wireguard wireguard-tools; then
+            /etc/init.d/network restart
+          else
+            echo "WARP: package install failed; interface is configured but cannot come up yet" >&2
+          fi
         fi
 
         # First value of KEY inside [SECTION] of the wgcf profile.

@@ -40,10 +40,10 @@ hosts/
 │   └── t1-netboot/              # x86_64-linux — facter report + install source for T1
 ├── openwrt/                    # OpenWrt router configurations
 │   ├── enum.nix
-│   ├── R1/                      # historical/rollback router config (superseded by T640, no longer deployed)
+│   ├── R1/                      # historical/rollback router config (superseded by T1-T640, no longer deployed)
 │   │   ├── default.nix         # primary configuration
 │   │   └── modules/            # auto-imported UCI modules
-│   └── T640/                    # multi-PPPoE router VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
+│   └── T1-T640/                 # multi-PPPoE router VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
 │       ├── default.nix         # primary configuration
 │       └── modules/            # auto-imported UCI modules
 └── switch/                     # Terraform-managed (terranix) switches
@@ -293,8 +293,8 @@ Bring them up in this order, because each step needs the one before it:
 
 1. **T1** — until the router is up, nothing else gets a `.lan` name or
    internet. On R0, set the DMZ host to `192.168.1.254`, then run
-   `nix run .#t640-router root@192.168.2.1` from a machine wired to S1. That
-   needs `secrets/network/T640.age` (the generated root password) in
+   `nix run .#t1-t640-router root@192.168.2.1` from a machine wired to S1. That
+   needs `secrets/network/T1-T640.age` (the generated root password) in
    `infra-nixCfg-secrets`; see "WAN modes" for later switching to PPPoE.
 2. **MON1** — so you can watch the rest come up. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
@@ -411,14 +411,14 @@ The router VM's config is split the same way as everything else in this
 repo:
 
 - **Imagebuilder** (`flake/openwrt-images.nix`) builds a minimal bootable
-  base image — `openwrt-t640-router` / `immortalwrt-t640-router` — with the
+  base image — `openwrt-t1-t640-router` / `immortalwrt-t1-t640-router` — with the
   multi-PPPoE-related packages (`kmod-macvlan`, `mwan3`, `luci-app-mwan3`,
   `kmod-pppoe`, `ppp-mod-pppoe`, ...) baked in, so a fresh boot is
   immediately capable offline. It does not configure any UCI itself.
-- **nuci** (`hosts/openwrt/T640/`, deployed via `flake/openwrt-t640.nix`)
+- **nuci** (`hosts/openwrt/T1-T640/`, deployed via `flake/openwrt-t1-t640.nix`)
   owns all ongoing declarative config — the multi-PPPoE WAN interfaces,
   `mwan3` balanced policy, and moving the LAN to `192.168.2.1` —
-  pushed post-boot the same way R1's config is (`nix run .#t640-router
+  pushed post-boot the same way R1's config is (`nix run .#t1-t640-router
 <target>`, see `hosts/openwrt/R1`/`flake/openwrt.nix` for the pattern this
   mirrors). This replaced an earlier one-shot `uci-defaults` script that
   used to be baked into the image at build time.
@@ -439,14 +439,14 @@ via `ip link` and adjust before relying on this.
 #### Building both images
 
 ```bash
-nix build .#openwrt-t640-router
-nix build .#immortalwrt-t640-router
+nix build .#openwrt-t1-t640-router
+nix build .#immortalwrt-t1-t640-router
 ```
 
 Both are `x86_64-linux`-only outputs (the upstream ImageBuilders only support
 an `x86_64-linux` builder host — build these from a Linux machine or a
 Linux remote builder, not from macOS directly). `router-vm.nix` defaults to
-booting `immortalwrt-t640-router`; switch to `openwrt-t640-router` by
+booting `immortalwrt-t1-t640-router`; switch to `openwrt-t1-t640-router` by
 changing the one `routerImagePackage` line.
 
 #### VM service lifecycle
@@ -465,25 +465,25 @@ router VM up across crashes/kernel panics inside the guest.
 
 #### Entering real PPPoE credentials
 
-The declarative UCI config (`hosts/openwrt/T640/modules/network.nix`)
+The declarative UCI config (`hosts/openwrt/T1-T640/modules/network.nix`)
 intentionally does **not** bake real PPPoE credentials into the Nix store or
 this repo, matching this project's existing no-secrets-in-store convention
 — it only ever contains clearly-commented `CHANGEME` placeholders.
 
 Real per-line credentials are injected the same way R1's root password and
 Wi-Fi-backup PSK are: two agenix-encrypted secrets in `infra-nixCfg-secrets`
-(`secrets/network/T640-wan1.age`, `secrets/network/T640-wan2.age`, each
+(`secrets/network/T1-T640-wan1.age`, `secrets/network/T1-T640-wan2.age`, each
 containing `username\npassword`), decrypted at deploy time and written over
-SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/openwrt-t640.nix`'s
+SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/openwrt-t1-t640.nix`'s
 `set_wan_credentials` step. A `nuci` reconcile.d hook
-(`hosts/openwrt/T640/modules/wan-credentials.nix`) then applies them to live
-UCI on every `nix run .#t640-router <target>` deploy — no manual LuCI/`uci
+(`hosts/openwrt/T1-T640/modules/wan-credentials.nix`) then applies them to live
+UCI on every `nix run .#t1-t640-router <target>` deploy — no manual LuCI/`uci
 set` step needed once those two secrets exist. Create them first (from
 inside `infra-nixCfg-secrets`, in its devshell):
 
 ```bash
-ragenix -e secrets/network/T640-wan1.age
-ragenix -e secrets/network/T640-wan2.age
+ragenix -e secrets/network/T1-T640-wan1.age
+ragenix -e secrets/network/T1-T640-wan2.age
 ```
 
 If you'd rather enter credentials manually instead (e.g. before the secrets
@@ -516,18 +516,31 @@ mwan3 restart
 
 #### WAN modes: DMZ (default) and PPPoE
 
-`hosts/openwrt/T640` takes a `wanMode`, the same pattern R1 used:
+`hosts/openwrt/T1-T640` takes a `wanMode`, the same pattern R1 used:
 
-| Mode    | R0 setup                              | WAN on the T640 guest                            | Deploy                                 |
+| Mode    | R0 setup                              | WAN on the T1-T640 guest                         | Deploy                                 |
 | ------- | ------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `dmz`   | Router mode, DMZ host `192.168.1.254` | static `192.168.1.254/24`, gateway `192.168.1.1` | `nix run .#t640-router <target>`       |
-| `pppoe` | Bridge mode                           | two PPPoE lines balanced by mwan3                | `nix run .#t640-router-pppoe <target>` |
+| `dmz`   | Router mode, DMZ host `192.168.1.254` | static `192.168.1.254/24`, gateway `192.168.1.1` | `nix run .#t1-t640-router <target>`       |
+| `pppoe` | Bridge mode                           | two PPPoE lines balanced by mwan3                | `nix run .#t1-t640-router-pppoe <target>` |
 
-DMZ mode needs only `secrets/network/T640.age`. In this mode, R0 still
+DMZ mode needs only `secrets/network/T1-T640.age`. In this mode, R0 still
 NATs, so the home LAN sits behind double NAT (fine for normal use; port
-forwards must be opened on the T640 only, since R0's DMZ forwards everything).
-PPPoE mode also needs the two `T640-wan{1,2}.age` credentials above. Deploying
+forwards must be opened on the T1-T640 only, since R0's DMZ forwards everything).
+PPPoE mode also needs the two `T1-T640-wan{1,2}.age` credentials above. Deploying
 one mode over the other converts the router declaratively.
+
+#### Cloudflare WARP (ad hoc, off by default)
+
+`hosts/openwrt/T1-T640/modules/warp.nix` declares a WireGuard interface
+`warp` from a free WARP account made with `wgcf` (no Cloudflare Zero Trust).
+The profile lives in `secrets/network/T1-T640-warp-profile.age` and is pushed
+on every `nix run .#t1-t640-router <target>` deploy. The interface is
+configured but left down, so normal routing is unchanged.
+
+```sh
+ssh root@192.168.2.1 ifup warp     # all internet traffic via WARP
+ssh root@192.168.2.1 ifdown warp   # back to the normal WAN
+```
 
 ### T1 Tailscale (subnet router)
 

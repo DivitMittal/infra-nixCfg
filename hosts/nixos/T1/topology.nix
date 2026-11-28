@@ -61,7 +61,7 @@ _: {
       # home/gui/vpn.nix) is a per-user client, but R1's was the one
       # router-level instance — advertising/exit-noding the whole home LAN
       # over Tailscale. That's a function of *being the router*, which
-      # transfers to T1 (and its T640 router VM) wholesale along with
+      # transfers to T1 (and its T1-T640 router VM) wholesale along with
       # wan/lan0/wlan above.
       tailscale0 = {
         network = "tailnet";

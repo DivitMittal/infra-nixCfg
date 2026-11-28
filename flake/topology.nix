@@ -69,7 +69,7 @@
           nodes.r0 = {
             name = "R0";
             deviceType = "router";
-            hardware.info = "GN XPON ONT/router (ISP-provided, fiber in) in router mode (192.168.1.1), DMZ-forwarding to the T640 router's static WAN (192.168.1.254). Later option: bridge mode, passing PPPoE through for T640 to dial itself (`nix run .#t640-router-pppoe`) — see hosts/README.md. Also keeps its own Wi-Fi AP, which L1 currently uses (unmanaged by this flake)";
+            hardware.info = "GN XPON ONT/router (ISP-provided, fiber in) in router mode (192.168.1.1), DMZ-forwarding to the T1-T640 router's static WAN (192.168.1.254). Later option: bridge mode, passing PPPoE through for T1-T640 to dial itself (`nix run .#t1-t640-router-pppoe`) — see hosts/README.md. Also keeps its own Wi-Fi AP, which L1 currently uses (unmanaged by this flake)";
             interfaces.wan = {
               network = "internet";
               type = "wan";

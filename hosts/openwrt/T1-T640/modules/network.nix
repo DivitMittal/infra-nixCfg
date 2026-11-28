@@ -8,7 +8,7 @@
   inherit (lib.strings) fixedWidthString;
   inherit (lib.attrsets) listToAttrs nameValuePair optionalAttrs;
 
-  # Two WAN modes (flake/openwrt-t640.nix builds both):
+  # Two WAN modes (flake/openwrt-t1-t640.nix builds both):
   #   "dmz"   — default. R0 (the ISP router) stays in router mode and
   #             DMZ-forwards everything to this router's static WAN address.
   #   "pppoe" — R0 in bridge mode; this router dials two PPPoE lines itself

@@ -1,15 +1,15 @@
 {inputs, ...}: {
-  # Split of responsibilities for T640 (the OpenWrt/ImmortalWrt guest VM T1
+  # Split of responsibilities for T1-T640 (the OpenWrt/ImmortalWrt guest VM T1
   # boots — see hosts/nixos/T1/router-vm.nix):
   #   - imagebuilder (this file): produces a minimal bootable base image
   #     with the multi-PPPoE-related packages baked in, so a from-scratch
   #     image is immediately capable offline even before its first nuci
   #     deploy. It does not configure any UCI beyond the upstream
   #     ImageBuilder's own defaults.
-  #   - nuci (flake/openwrt-t640.nix, hosts/openwrt/T640/): all ongoing
+  #   - nuci (flake/openwrt-t1-t640.nix, hosts/openwrt/T1-T640/): all ongoing
   #     declarative UCI config — the multi-PPPoE WAN, mwan3 policy, and the
   #     home LAN address — deployed post-boot the same way R1's
-  #     config is (`nix run .#t640-router <target>`). This replaces what
+  #     config is (`nix run .#t1-t640-router <target>`). This replaces what
   #     used to be a one-shot `uci-defaults` script baked into the image at
   #     build time. See hosts/README.md's "T1 as an edge router" section.
   #
@@ -41,8 +41,8 @@
         variant = "64";
         profile = "generic";
         # Baked into the image so a fresh boot is immediately capable
-        # offline, ahead of the first `nix run .#t640-router` deploy. nuci's
-        # `reconcile-apk-world` (hosts/openwrt/T640/modules/reconcile.nix)
+        # offline, ahead of the first `nix run .#t1-t640-router` deploy. nuci's
+        # `reconcile-apk-world` (hosts/openwrt/T1-T640/modules/reconcile.nix)
         # only reconciles what's declared on top of whatever's already
         # installed — it doesn't need to be the thing that first gets these
         # onto a from-scratch image.
@@ -54,13 +54,16 @@
           "luci-app-mwan3"
           "kmod-pppoe"
           "ppp-mod-pppoe"
+          # Cloudflare WARP (hosts/openwrt/T1-T640/modules/warp.nix).
+          "kmod-wireguard"
+          "wireguard-tools"
         ];
 
         # The one setting that can't wait for the first nuci deploy: in DMZ
         # mode R0 serves 192.168.1.0/24 on the WAN side, so a stock LAN on
         # 192.168.1.1 would overlap it and break routing on first boot. Must
-        # match lanAddress in hosts/openwrt/T640/modules/network.nix.
-        files = pkgs.runCommand "t640-image-files" {} ''
+        # match lanAddress in hosts/openwrt/T1-T640/modules/network.nix.
+        files = pkgs.runCommand "t1-t640-image-files" {} ''
           mkdir -p $out/etc/uci-defaults
           cat > $out/etc/uci-defaults/90-lan-address <<'EOF'
           uci set network.lan.ipaddr='192.168.2.1'
@@ -71,12 +74,12 @@
       };
     in {
       packages = {
-        openwrt-t640-router = inputs.openwrt-imagebuilder.lib.build (commonArgs
+        "openwrt-t1-t640-router" = inputs.openwrt-imagebuilder.lib.build (commonArgs
           // {
             release = "25.12.6";
             fetchurl = openwrtFetchurl;
           });
-        immortalwrt-t640-router = inputs.immortalwrt-imagebuilder.lib.build commonArgs;
+        "immortalwrt-t1-t640-router" = inputs.immortalwrt-imagebuilder.lib.build commonArgs;
       };
     });
 }

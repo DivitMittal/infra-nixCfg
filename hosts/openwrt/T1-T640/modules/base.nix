@@ -12,7 +12,7 @@ _: {
       system.system = [
         {
           _type = "system";
-          hostname = "T640";
+          hostname = "T1-T640";
         }
       ];
 

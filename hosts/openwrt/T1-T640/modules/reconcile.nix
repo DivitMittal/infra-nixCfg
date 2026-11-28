@@ -2,9 +2,9 @@
   # Carried over from hosts/openwrt/R1/modules/reconcile.nix's exclusion
   # list — the stock generic OpenWrt/ImmortalWrt image still ships a default
   # LuCI/uhttpd web-UI stack in /rom/etc/apk/world that isn't part of this
-  # module's declared `uci.packages`. Unconfirmed for the T640 image
+  # module's declared `uci.packages`. Unconfirmed for the T1-T640 image
   # specifically (no real hardware/image built yet); adjust once
-  # `nix run .#t640-router -- <target> --check-apk-world` shows drift that
+  # `nix run .#t1-t640-router -- <target> --check-apk-world` shows drift that
   # shouldn't be there.
   excludedBasePackages = [
     "luci"

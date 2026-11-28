@@ -3,14 +3,14 @@
   self,
   ...
 }: {
-  # Declarative nuci deploy for T640, the OpenWrt/ImmortalWrt guest VM that
+  # Declarative nuci deploy for T1-T640, the OpenWrt/ImmortalWrt guest VM that
   # hosts/nixos/T1/router-vm.nix boots on T1 — mirrors flake/openwrt.nix's
   # R1 pattern (uci.writeUci + a `nuci deploy` app), with one app per WAN
-  # mode (hosts/openwrt/T640/modules/network.nix): `t640-router` for DMZ
-  # behind R0, `t640-router-pppoe` for two PPPoE lines with R0 bridged.
+  # mode (hosts/openwrt/T1-T640/modules/network.nix): `t1-t640-router` for DMZ
+  # behind R0, `t1-t640-router-pppoe` for two PPPoE lines with R0 bridged.
   #
   # This app is deliberately image-flavor-agnostic: the same UCI JSON
-  # deploys onto either `openwrt-t640-router` or `immortalwrt-t640-router`
+  # deploys onto either `openwrt-t1-t640-router` or `immortalwrt-t1-t640-router`
   # (flake/openwrt-images.nix's imagebuilder outputs) — the split there is
   # imagebuilder = minimal bootable base + baked packages, nuci (here) = all
   # ongoing declarative config, same explanation as hosts/README.md.
@@ -21,36 +21,36 @@
   }: let
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
     mkRouter = wanMode:
-      uci.writeUci (self.openwrtConfigurations.T640 {inherit inputs wanMode;});
+      uci.writeUci (self.openwrtConfigurations."T1-T640" {inherit inputs wanMode;});
     dmzRouter = mkRouter "dmz";
     pppoeRouter = mkRouter "pppoe";
 
     # Router root password (generated, not a human-chosen one).
-    t640Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T640.age";
+    t1T640Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T1-T640.age";
 
     # Real per-line PPPoE username+password, one two-line ("username\n
     # password") secret file per line — same reasoning as R1's
     # r1WifiPskSecret: a real external secret we can't generate, decrypted
-    # here at deploy time and injected onto T640 over SSH; it never touches
+    # here at deploy time and injected onto T1-T640 over SSH; it never touches
     # the Nix store or the declarative UCI JSON (which only ever contains
-    # the CHANGEME placeholders from hosts/openwrt/T640/modules/network.nix).
+    # the CHANGEME placeholders from hosts/openwrt/T1-T640/modules/network.nix).
     # Neither secret exists yet in infra-nixCfg-secrets — create both
-    # (secrets/network/T640-wan1.age, secrets/network/T640-wan2.age) before
+    # (secrets/network/T1-T640-wan1.age, secrets/network/T1-T640-wan2.age) before
     # the first real deploy.
-    t640Wan1Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-wan1.age";
-    t640Wan2Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-wan2.age";
+    t1T640Wan1Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T1-T640-wan1.age";
+    t1T640Wan2Secret = inputs.infra-nixCfg-secrets + "/secrets/network/T1-T640-wan2.age";
 
-    # One-time wgcf-generated WireGuard profile (secrets/network/T640-warp-profile.age
+    # One-time wgcf-generated WireGuard profile (secrets/network/T1-T640-warp-profile.age
     # in infra-nixCfg-secrets). Optional: if not yet created, deploy proceeds without
     # it — 70-warp will log a soft skip and the interface remains unconfigured.
-    t640WarpProfileSecret = inputs.infra-nixCfg-secrets + "/secrets/network/T640-warp-profile.age";
+    t1T640WarpProfileSecret = inputs.infra-nixCfg-secrets + "/secrets/network/T1-T640-warp-profile.age";
 
     nuci = "${uci.nuci}/bin/nuci";
     mkCommand = {
       router,
       withPppoe,
     }:
-      pkgs.writeShellScript "openwrt-t640-router-deploy" ''
+      pkgs.writeShellScript "openwrt-t1-t640-router-deploy" ''
         set -eu
 
         if [ "$#" -eq 0 ]; then
@@ -82,7 +82,7 @@
             echo "missing agenix identity at $identity" >&2
             exit 1
           }
-          password="$(${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640Secret})"
+          password="$(${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Secret})"
           printf '%s\n%s\n' "$password" "$password" \
             | "$ssh" "''${ssh_opts[@]}" "$target" passwd root
         }
@@ -91,12 +91,12 @@
           local identity
           identity="''${HOME}/.ssh/agenix/id_ed25519"
           [ -f "$identity" ] || {
-            echo "missing agenix identity at $identity (WARP profile deploy skipped)" >&2
-            return 0
+            echo "missing agenix identity at $identity" >&2
+            exit 1
           }
-          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640Wan1Secret} \
+          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Wan1Secret} \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan1-credentials'
-          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640Wan2Secret} \
+          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Wan2Secret} \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan2-credentials'
         }
 
@@ -107,11 +107,11 @@
             echo "missing agenix identity at $identity (WARP profile deploy skipped)" >&2
             return 0
           }
-          if [ -f "${t640WarpProfileSecret}" ]; then
-            ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t640WarpProfileSecret} \
+          if [ -f "${t1T640WarpProfileSecret}" ]; then
+            ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640WarpProfileSecret} \
               | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/warp-profile.conf'
           else
-            echo "WARP profile secret not found at ${t640WarpProfileSecret}; deploy without it. Run wgcf register && wgcf generate, then ragenix -e secrets/network/T640-warp-profile.age" >&2
+            echo "WARP profile secret not found at ${t1T640WarpProfileSecret}; deploy without it. Run wgcf register && wgcf generate, then ragenix -e secrets/network/T1-T640-warp-profile.age" >&2
           fi
         }
 
@@ -135,23 +135,23 @@
       '';
   in {
     packages = {
-      t640-router-uci = dmzRouter.json;
-      t640-router-pppoe-uci = pppoeRouter.json;
-      t640-router-nuci = uci.nuci;
+      "t1-t640-router-uci" = dmzRouter.json;
+      "t1-t640-router-pppoe-uci" = pppoeRouter.json;
+      "t1-t640-router-nuci" = uci.nuci;
     };
 
-    # `nix run .#t640-router <target>`: DMZ mode (R0 forwards to a static WAN).
-    # `nix run .#t640-router-pppoe <target>`: once R0 is bridged and the
-    # T640-wan{1,2}.age PPPoE secrets exist.
+    # `nix run .#t1-t640-router <target>`: DMZ mode (R0 forwards to a static WAN).
+    # `nix run .#t1-t640-router-pppoe <target>`: once R0 is bridged and the
+    # T1-T640-wan{1,2}.age PPPoE secrets exist.
     apps = {
-      t640-router = {
+      "t1-t640-router" = {
         type = "app";
         program = toString (mkCommand {
           router = dmzRouter;
           withPppoe = false;
         });
       };
-      t640-router-pppoe = {
+      "t1-t640-router-pppoe" = {
         type = "app";
         program = toString (mkCommand {
           router = pppoeRouter;

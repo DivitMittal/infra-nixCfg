@@ -1,6 +1,10 @@
 ## L1 — Windows boot slot on the triple-boot MacBook (user: div).
 ## Ported from playbooks-4-windows' hosts/L1/{main,packages}.yml.
-{inputs, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   win.user.name = "div";
 
   win.scoop.packages = {
@@ -29,7 +33,14 @@
     ".config/wezterm/smartSplits.lua".source = ./files/wezterm/smartSplits.lua;
     ".config/wezterm/tabline.lua".source = ./files/wezterm/tabline.lua;
 
-    ".config/fastfetch/config.jsonc".source = ./files/fastfetch/config.jsonc;
+    # Same settings as home-manager (lib/fastfetch.nix); Windows can't read
+    # /nix/store paths, so use the builtin logo instead of the image.
+    ".config/fastfetch/config.jsonc".text = builtins.toJSON (import (self + "/lib/fastfetch.nix") {
+      logo = {
+        type = "builtin";
+        source = "windows";
+      };
+    });
     ".config/tridactyl/tridactylrc".source = ./files/tridactyl/tridactylrc;
     ".config/whkdrc".source = ./files/whkdrc;
   };

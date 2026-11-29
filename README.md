@@ -231,7 +231,7 @@ Functionality is deliberately extracted into satellite repositories and consumed
 - [DivitMittal/Emacs-Cfg](https://github.com/DivitMittal/Emacs-Cfg): An Elisp Doom Emacs configuration, consumed as a flake input via `nix-doom-emacs-unstraightened`.
 - [DivitMittal/TLTR](https://github.com/DivitMittal/TLTR): Cross-platform, multi-layer keyboard layout engineered for programmers.
 - [DivitMittal/hammerspoon-nix](https://github.com/DivitMittal/hammerspoon-nix): Home-manager module for Hammerspoon, bundling a companion Lua automation configuration.
-- [DivitMittal/firefox-nixCfg](https://github.com/DivitMittal/firefox-nixCfg): Home-manager module and configuration set for Firefox.
+- [DivitMittal/firefox-nixCfg](https://github.com/DivitMittal/firefox-nixCfg): Shared Firefox configuration for Home Manager and Windows (nix-win).
 - [DivitMittal/tidalcycles-nix](https://github.com/DivitMittal/tidalcycles-nix): A Nix flake for the TidalCycles live-coding environment.
 - [DivitMittal/term-nixCfg](https://github.com/DivitMittal/term-nixCfg): Terminal emulator configuration module.
 - [DivitMittal/forge-tofu](https://github.com/DivitMittal/forge-tofu): Terraform configurations for managing the GitHub organization's infrastructure.

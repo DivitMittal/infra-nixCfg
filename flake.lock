@@ -64,22 +64,6 @@
         "type": "github"
       }
     },
-    "OS-nixCfg_4": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791592305,
-        "narHash": "sha256-va07wUM+mgLda2gFOwdpIFwOW87zqr+XMSNFIEAQgBk=",
-        "owner": "DivitMittal",
-        "repo": "OS-nixCfg",
-        "rev": "9904254dbd52e5805fca0d3b39185fb7bece604b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "DivitMittal",
-        "repo": "OS-nixCfg",
-        "type": "github"
-      }
-    },
     "PKMS": {
       "flake": false,
       "locked": {
@@ -862,7 +846,6 @@
     },
     "firefox-nixCfg": {
       "inputs": {
-        "OS-nixCfg": "OS-nixCfg_2",
         "actions-nix": [
           "actions-nix"
         ],
@@ -878,7 +861,14 @@
         "git-hooks": [
           "git-hooks"
         ],
+        "home-manager": [
+          "home-manager"
+        ],
         "import-tree": "import-tree_3",
+        "infra-nixCfg": "infra-nixCfg",
+        "nix-win": [
+          "nix-win"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -892,11 +882,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792861605,
-        "narHash": "sha256-zq0dznC72ASBNpA0ktkL6KyGy1gkFI7QdYjPPSFl6V8=",
+        "lastModified": 1795947557,
+        "narHash": "sha256-k1WJgZvf0uTwKLh/8bxu2IGqqiW3sc4v6oOjTCB7hkk=",
         "owner": "DivitMittal",
         "repo": "firefox-nixCfg",
-        "rev": "f81a58b751f0a3878fd827100576b328020a20f3",
+        "rev": "7bc7c2bdf1d4c841fd225bacd2f75f72c0912021",
         "type": "github"
       },
       "original": {
@@ -1376,11 +1366,11 @@
     "fx-csshacks": {
       "flake": false,
       "locked": {
-        "lastModified": 1792047217,
-        "narHash": "sha256-iIuUfNjQ6miVHrKm3ZBafCRNXEVnHDu0QSiR81PwLdE=",
+        "lastModified": 1794742166,
+        "narHash": "sha256-rMQ24tJmSUvIUfN9Pf0O4ZH/60rl6lOmn8h2TUJGMf8=",
         "owner": "MrOtherGuy",
         "repo": "firefox-csshacks",
-        "rev": "4869329f67522f17cd86bf504a552089d07261d5",
+        "rev": "cfe91830a850c4284f65cef22e4d39eba43eae1f",
         "type": "github"
       },
       "original": {
@@ -1474,7 +1464,7 @@
     },
     "hammerspoon-nix": {
       "inputs": {
-        "OS-nixCfg": "OS-nixCfg_3",
+        "OS-nixCfg": "OS-nixCfg_2",
         "actions-nix": [
           "actions-nix"
         ],
@@ -1790,6 +1780,22 @@
       "original": {
         "owner": "vic",
         "repo": "import-tree",
+        "type": "github"
+      }
+    },
+    "infra-nixCfg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795720434,
+        "narHash": "sha256-nuQQMWT8ICsIWRl0HCFGZZBvYJ9Jcw4HVRVRf2c6Fek=",
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
+        "rev": "d971ae8f485b809de97090ac92d48ea0f6448b21",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
         "type": "github"
       }
     },
@@ -2493,11 +2499,11 @@
     },
     "nixpkgs-2605_3": {
       "locked": {
-        "lastModified": 1792208400,
-        "narHash": "sha256-c+NgsnPFEfvGOLxJEQkxkpOESw7mPjnh/H9qDVEWFkQ=",
+        "lastModified": 1795219583,
+        "narHash": "sha256-0RIIMBi/qnDlcr+Xxjb00sXeuvC1mqIdL23Mwhnn6hk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "42966a9c76f2cdb95b108c9fac939a27b0b8f2c5",
+        "rev": "c78b9f9c117e3ad7a6c1a161a48dc388693049b0",
         "type": "github"
       },
       "original": {
@@ -2643,11 +2649,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792204088,
-        "narHash": "sha256-/lqCdjlF0DwcHh34vp1uc+wLDzWURsz4RBA3XIlbRjo=",
+        "lastModified": 1795151467,
+        "narHash": "sha256-OjCS+b52jrErJ1JXj8xPTyg9VF9raru+j+jU9LzivuY=",
         "owner": "bandithedoge",
         "repo": "nixpkgs-firefox-darwin",
-        "rev": "aab785dfb6e76d19f925298286c70cb1dbbbdbad",
+        "rev": "d2c016488e766769ba12173110fdf40ef92ac7e6",
         "type": "github"
       },
       "original": {
@@ -3405,7 +3411,7 @@
     },
     "qezta-ssh": {
       "inputs": {
-        "OS-nixCfg": "OS-nixCfg_4",
+        "OS-nixCfg": "OS-nixCfg_3",
         "actions-nix": [
           "actions-nix"
         ],

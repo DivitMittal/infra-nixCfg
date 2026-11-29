@@ -38,7 +38,6 @@
 
       # ── Applications ─────────────────────────────────────────────────────
       wezterm.bucket = "extras";
-      firefox.bucket = "extras";
       starship.bucket = "main";
       fastfetch.bucket = "main";
       dark.bucket = "main";

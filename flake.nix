@@ -209,6 +209,8 @@
       #url = "path:/Users/div/Projects/Cfgs/firefox-nixCfg";
       inputs = {
         nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+        nix-win.follows = "nix-win";
         flake-parts.follows = "flake-parts";
         systems.follows = "systems";
         devshell.follows = "devshell";

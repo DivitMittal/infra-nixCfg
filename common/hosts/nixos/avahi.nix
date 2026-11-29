@@ -1,5 +1,4 @@
 # mDNS/DNS-SD: <host>.local names + service discovery (Finder, AirPlay, ESPHome...).
-# Trial: delete this file to turn it back off.
 {lib, ...}: {
   services.avahi = {
     enable = lib.mkDefault true;

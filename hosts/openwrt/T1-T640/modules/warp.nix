@@ -1,4 +1,8 @@
-{lib, wanMode, ...}: let
+{
+  lib,
+  wanMode,
+  ...
+}: let
   # Cloudflare WARP for the whole LAN, on demand. Declared on every deploy,
   # but never started automatically.
   #

@@ -3,11 +3,11 @@
     "Emacs-Cfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1792861388,
-        "narHash": "sha256-1EvjLIperMSagTaz8uyJ0tkN0mvUKdclV2LH3PB81YI=",
+        "lastModified": 1795987308,
+        "narHash": "sha256-1FvHei7vPORluUge9MsfFPcCLTlH2OwP/6r0/G9pMw8=",
         "owner": "DivitMittal",
         "repo": "emacs-cfg",
-        "rev": "cd91661639972393271daab3ff53ff7d49117af7",
+        "rev": "b832e21f131ae17d034370d43e928579bbc7c76c",
         "type": "github"
       },
       "original": {

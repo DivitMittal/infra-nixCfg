@@ -60,7 +60,7 @@ TP-Link Easy Smart switch managed via
 [terraform-provider-tplink-easysmart](https://github.com/lucavb/terraform-provider-tplink-easysmart).
 Each host is registered in `hosts/switch/enum.nix` under
 `flake.switchConfigurations.<name>` and compiled to `config.tf.json` by
-`flake/terranix.nix`.
+`flake/network/switch-s1.nix`.
 
 Unlike the NixOS-style hosts above, these aren't `mkCfg`-generated systems —
 there's nothing to activate on the switch itself, so `terraform`/`tofu` runs
@@ -520,10 +520,10 @@ A phone can join the router as an additional uplink in two ways, usable
 separately or both at once. Both are declared in every WAN mode and sit in
 mwan3 next to the primary WAN(s), so nothing needs redeploying to use them:
 
-| Way                | Plug in                                         | Guest interface       |
-| ------------------ | ----------------------------------------------- | --------------------- |
-| Ethernet tethering | phone's USB-C Ethernet adapter, any S1/S2 port  | `phone_eth` (`eth2`)  |
-| USB tethering      | phone straight into T1's front USB 3.0 port     | `phone_usb` (`usb0`)  |
+| Way                | Plug in                                        | Guest interface      |
+| ------------------ | ---------------------------------------------- | -------------------- |
+| Ethernet tethering | phone's USB-C Ethernet adapter, any S1/S2 port | `phone_eth` (`eth2`) |
+| USB tethering      | phone straight into T1's front USB 3.0 port    | `phone_usb` (`usb0`) |
 
 - **Ethernet:** the phone runs its own DHCP server on the flat LAN wire. The
   guest has a third NIC (`phone-mvtap`, MAC `02:00:00:00:01:01`) on `lan0`
@@ -555,8 +555,8 @@ passthrough, restarts the VM) and a router deploy.
 
 `hosts/openwrt/T1-T640` takes a `wanMode`, the same pattern R1 used:
 
-| Mode    | R0 setup                              | WAN on the T1-T640 guest                         | Deploy                                 |
-| ------- | ------------------------------------- | ------------------------------------------------ | -------------------------------------- |
+| Mode    | R0 setup                              | WAN on the T1-T640 guest                         | Deploy                                    |
+| ------- | ------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
 | `dmz`   | Router mode, DMZ host `192.168.1.254` | static `192.168.1.254/24`, gateway `192.168.1.1` | `nix run .#t1-t640-router <target>`       |
 | `pppoe` | Bridge mode                           | two PPPoE lines balanced by mwan3                | `nix run .#t1-t640-router-pppoe <target>` |
 

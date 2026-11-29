@@ -9,7 +9,7 @@ from the prebuilt Rex flake.
 | Piece                              | File                                                           |
 | ---------------------------------- | -------------------------------------------------------------- |
 | Flake input `rex` (pinned)         | `flake.nix`, `flake.lock`                                      |
-| HM service (`services.rex.enable`) | `home/_rex-server.nix`, wired in `home/default.nix`            |
+| HM service (`services.rex.enable`) | `home/tty/_rex-server.nix`, wired in `home/configurations.nix` |
 | Linger for VPS0-2                  | `hosts/nixos/_rex-linger.nix`, wired in `hosts/nixos/enum.nix` |
 | Linger for T2/T3                   | already in `hosts/nixos/_homelab/agents.nix`                   |
 
@@ -24,7 +24,7 @@ from the prebuilt Rex flake.
 T1 is the router (router VM, WAN-facing). It gets no Rex server: it is not
 a workload box, extra long-lived user processes there add risk with no need,
 and SSH into T1 to administer it works without Rex. Revisit only if T1 ever
-needs persistent interactive sessions; then reuse `home/_rex-server.nix` and
+needs persistent interactive sessions; then reuse `home/tty/_rex-server.nix` and
 the linger module rather than adding listeners.
 
 ## Deployment (not done automatically)

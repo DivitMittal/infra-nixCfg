@@ -113,13 +113,13 @@ jobs:
     - master
     paths:
     - topology/**
-    - flake/topology.nix
+    - flake/network/topology.nix
     - hosts/nixos/**
   push:
     branches:
     - master
     paths:
     - topology/**
-    - flake/topology.nix
+    - flake/network/topology.nix
     - hosts/nixos/**
   workflow_dispatch: {}

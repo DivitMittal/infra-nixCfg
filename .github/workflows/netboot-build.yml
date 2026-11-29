@@ -102,7 +102,7 @@ jobs:
 'on':
   push:
     paths:
-    - flake/netboot.nix
+    - flake/packages/netboot.nix
     - .github/workflows/netboot-build.yml
     - hosts/netboot/**
     - common/hosts/netboot/**

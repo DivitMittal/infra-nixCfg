@@ -44,6 +44,10 @@ in {
 
   home.packages = calibreWrappers;
 
+  # sioyek uses RGB 0.0-1.0 color format; stylix generates hex which is incompatible.
+  # The custom colors below are intentional, so disable stylix's target.
+  stylix.targets.sioyek.enable = false;
+
   ## PDF viewer for research papers and technical books
   programs.sioyek = {
     enable = true;

@@ -53,7 +53,9 @@
     common-post-actions = [
       {
         name = "Install Nix";
-        uses = "nixbuild/nix-quick-install-action@master";
+        # v36 dropped x86_64-darwin archives (404 on macos-15-intel); v35
+        # still ships them.
+        uses = "nixbuild/nix-quick-install-action@v35";
       }
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";

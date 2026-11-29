@@ -2,7 +2,8 @@
 # the same binary on demand, but it is no longer an always-on service.
 #
 # OAuth state stays in /var/lib/cliproxyapi/auth. The management hash and
-# lappkart key stay in /var/lib/cliproxyapi/secrets. Neither belongs in git.
+# provider keys (secrets/<provider-name>-api-key) stay in
+# /var/lib/cliproxyapi/secrets. Neither belongs in git.
 {
   inputs,
   pkgs,
@@ -190,6 +191,15 @@
       };
     };
     openai-compatibility = [
+      ## Subscribed OpenAI-compatible proxy. Its models are namespaced as
+      ## `proxion/<model>` so they cannot shadow the OAuth accounts' IDs.
+      ## List the ones to expose once /v1/models answers.
+      {
+        name = "proxion";
+        prefix = "proxion";
+        base-url = "https://api.proxion.in/v1";
+        models = [];
+      }
       {
         name = "z-ai";
         base-url = "https://api.z.ai/api/paas/v4";
@@ -298,11 +308,16 @@
     if management_key:
         merged.setdefault("management", {})["secret-key"] = management_key
 
-    provider_key = secret(secrets / "lappkart-api-key")
-    if provider_key:
-        for provider in merged.get("claude-api-key", []):
-            if provider.get("name") == "lappkart":
-                provider["api-key"] = provider_key
+    # Per-provider keys: secrets/<name>-api-key fills openai-compatibility
+    # `keys` and claude-api-key `api-key` for the provider with that name.
+    for provider in merged.get("openai-compatibility", []):
+        provider_key = secret(secrets / f"{provider['name']}-api-key")
+        if provider_key:
+            provider["keys"] = [{"api-key": provider_key}]
+    for provider in merged.get("claude-api-key", []):
+        provider_key = secret(secrets / f"{provider['name']}-api-key")
+        if provider_key:
+            provider["api-key"] = provider_key
 
     with tempfile.NamedTemporaryFile("w", dir=destination.parent, delete=False) as output:
         temporary = pathlib.Path(output.name)

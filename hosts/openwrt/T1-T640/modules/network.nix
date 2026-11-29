@@ -63,6 +63,13 @@
     netmask = "255.255.255.0";
     gateway = "192.168.1.1";
     metric = "10";
+    # R0 dials PPPoE upstream, so the path MTU past it is 1492 (measured:
+    # 1464-byte DF pings + 28 header bytes pass, 1465 fail). At the default
+    # 1500, fw4's mtu_fix clamps MSS to 1460 and servers that ignore ICMP
+    # frag-needed (e.g. proxion.in) stall on full-size TLS records. 1492
+    # makes mtu_fix clamp to 1452. DMZ only: in PPPoE mode eth1 must stay
+    # 1500 to carry 1492-byte PPP frames.
+    mtu = "1492";
     dns = [
       "192.168.1.1"
       "1.1.1.1"

@@ -194,6 +194,66 @@
     },
     "version": "948a1fb84c15a71910456561cec384a978b13412"
   },
+  "diskwatch-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "diskwatch-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-AXoVXcUX/h8xeP/VuEbvI8oVoroGCeZVO8DsHyadbDc=",
+      "type": "url",
+      "url": "https://github.com/matthart1983/diskwatch/releases/download/v0.5.2/diskwatch-macos-aarch64.tar.gz"
+    },
+    "version": "0.5.2"
+  },
+  "diskwatch-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "diskwatch-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-0YK21bu7TiXCiYQwHkqCVKjUa+8kWEK2sOwMvixtjgY=",
+      "type": "url",
+      "url": "https://github.com/matthart1983/diskwatch/releases/download/v0.5.2/diskwatch-linux-aarch64-static.tar.gz"
+    },
+    "version": "0.5.2"
+  },
+  "diskwatch-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "diskwatch-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-02Nt4CL6omQrFwID1tCE/rkFRs/+RHKs4fAR9gVncUk=",
+      "type": "url",
+      "url": "https://github.com/matthart1983/diskwatch/releases/download/v0.5.2/diskwatch-macos-x86_64.tar.gz"
+    },
+    "version": "0.5.2"
+  },
+  "diskwatch-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "diskwatch-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-tkC6IfpRk6edUkVIzycmzATou8IOq4Yg2EuXtPPeEPM=",
+      "type": "url",
+      "url": "https://github.com/matthart1983/diskwatch/releases/download/v0.5.2/diskwatch-linux-x86_64-static.tar.gz"
+    },
+    "version": "0.5.2"
+  },
   "dmgwiz": {
     "cargoLock": null,
     "date": null,
@@ -259,6 +319,66 @@
       "url": "https://github.com/awawa-dev/HyperHDR/releases/download/v22.0.0.0/HyperHDR-22.0.0-macOS-x86_64.dmg"
     },
     "version": "22.0.0"
+  },
+  "iSMC": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "iSMC",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-BpM7vB2UKL5fSeo5OidWScWJxnAoIie7VDWNL0f2JUE=",
+      "type": "url",
+      "url": "https://github.com/dkorunic/iSMC/releases/download/v0.17.2/iSMC_Darwin_all.tar.gz"
+    },
+    "version": "0.17.2"
+  },
+  "konnect-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "konnect-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-AFKrGK3TwwFLzt0ycTHCv/edusWh2W5Fyp9rwoIsk8k=",
+      "type": "url",
+      "url": "https://github.com/mixelpixx/Konnect/releases/download/v0.13.0/konnect-v0.13.0-aarch64-apple-darwin.tar.gz"
+    },
+    "version": "0.13.0"
+  },
+  "konnect-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "konnect-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-4bMwUosdqjR3YxKEEsiz+ooSXhSeYDd4YsMGUH/NLnw=",
+      "type": "url",
+      "url": "https://github.com/mixelpixx/Konnect/releases/download/v0.13.0/konnect-v0.13.0-x86_64-apple-darwin.tar.gz"
+    },
+    "version": "0.13.0"
+  },
+  "konnect-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "konnect-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-nJ0o59kF2OhRkzmniJAZPyUryBNJkzSbQNgOOme5NRI=",
+      "type": "url",
+      "url": "https://github.com/mixelpixx/Konnect/releases/download/v0.13.0/konnect-v0.13.0-x86_64-unknown-linux-gnu.tar.gz"
+    },
+    "version": "0.13.0"
   },
   "lan-mouse-windows-x86_64": {
     "cargoLock": null,
@@ -335,6 +455,51 @@
     },
     "version": "v4.8.1"
   },
+  "moviebox-tui-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "moviebox-tui-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-0w+9XPoSG9G3fQMw3xN349512dcq6UWVMHcBlTIXk+w=",
+      "type": "url",
+      "url": "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.8/MovieBox_Linux_arm64.tar.gz"
+    },
+    "version": "0.1.8"
+  },
+  "moviebox-tui-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "moviebox-tui-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-wznJ99xu6WbAn7yZam9LDl4DJqJPOxurPAU4PrqVh6Q=",
+      "type": "url",
+      "url": "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.8/MovieBox_macOS_Universal.tar.gz"
+    },
+    "version": "0.1.8"
+  },
+  "moviebox-tui-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "moviebox-tui-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-7RkvZ1z8UknJYLNTAZJNDNWw4CXepVieeFcvEdqqdkE=",
+      "type": "url",
+      "url": "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.8/MovieBox_Linux_x64.tar.gz"
+    },
+    "version": "0.1.8"
+  },
   "mutt": {
     "cargoLock": null,
     "date": "2026-10-10",
@@ -355,6 +520,51 @@
       "type": "github"
     },
     "version": "844fcfe7861631359ee789e4231d322144a1bd3b"
+  },
+  "nchat-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "nchat-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-xNYpQOok2Ts5E5ITbjzbDBLmOA+eN/hnk/QUYObSvAU=",
+      "type": "url",
+      "url": "https://github.com/d99kris/nchat/releases/download/v5.17.26/nchat-5.17.26-macos-arm64.tar.gz"
+    },
+    "version": "5.17.26"
+  },
+  "nchat-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "nchat-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-ooIsPj6PM8fHG8HrgDtRhK4CV8YychpS/o9w0GgjDqU=",
+      "type": "url",
+      "url": "https://github.com/d99kris/nchat/releases/download/v5.17.26/nchat-5.17.26-linux-arm64-glibc.tar.gz"
+    },
+    "version": "5.17.26"
+  },
+  "nchat-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "nchat-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-9wyc1euQhQ/1/kazpzkXkLR5Jwak3xTasmlEZljuUAU=",
+      "type": "url",
+      "url": "https://github.com/d99kris/nchat/releases/download/v5.17.26/nchat-5.17.26-linux-x86_64-glibc.tar.gz"
+    },
+    "version": "5.17.26"
   },
   "option-analysis": {
     "cargoLock": null,
@@ -466,6 +676,66 @@
       "url": "https://github.com/reaper-oss/sws/releases/download/v2.14.0.7/reaper_sws-x86_64.dylib"
     },
     "version": "2.14.0.7"
+  },
+  "simplex-chat-cli-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "simplex-chat-cli-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-soN7jR54IoW9rvypi2HwPLA4SUirQydbG+17KWRZNZA=",
+      "type": "url",
+      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.0.0/simplex-chat-macos-aarch64"
+    },
+    "version": "7.0.0"
+  },
+  "simplex-chat-cli-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "simplex-chat-cli-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-cKQ5aZBTwdm3+D/vnc3V45GltmSKKKeXtOG3MKCLHBs=",
+      "type": "url",
+      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.0.0/simplex-chat-ubuntu-24_04-aarch64"
+    },
+    "version": "7.0.0"
+  },
+  "simplex-chat-cli-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "simplex-chat-cli-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-JSxWasGrrRg85sjoJM24Mg7n3UIMnl+XM4XS8g5tW1Y=",
+      "type": "url",
+      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.0.0/simplex-chat-macos-x86-64"
+    },
+    "version": "7.0.0"
+  },
+  "simplex-chat-cli-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "simplex-chat-cli-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-hScqVYzWkFnw36mWNLLFztsX83RGDJzsRNl3evEAUME=",
+      "type": "url",
+      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.0.0/simplex-chat-ubuntu-24_04-x86_64"
+    },
+    "version": "7.0.0"
   },
   "smcFanControl": {
     "cargoLock": null,
@@ -604,6 +874,66 @@
       "url": "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-x86_64-pc-windows-msvc.zip"
     },
     "version": "1.4.0"
+  },
+  "wacli-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "wacli-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-9NFiyKMfts3Z6tWV5U6AqlPUFwi5xXUhcX7Lt6xuMPc=",
+      "type": "url",
+      "url": "https://github.com/openclaw/wacli/releases/download/v0.15.2/wacli_0.15.2_darwin_arm64.tar.gz"
+    },
+    "version": "0.15.2"
+  },
+  "wacli-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "wacli-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-W4h4WqLF2ahta2Z51IIqTEkBEAOtivOVgIl5fXoLggc=",
+      "type": "url",
+      "url": "https://github.com/openclaw/wacli/releases/download/v0.15.2/wacli_0.15.2_linux_arm64.tar.gz"
+    },
+    "version": "0.15.2"
+  },
+  "wacli-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "wacli-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-ciAH20RPzn9MFsp5L8IlPlnueRU4P1ArRUw9l3Gm0ps=",
+      "type": "url",
+      "url": "https://github.com/openclaw/wacli/releases/download/v0.15.2/wacli_0.15.2_darwin_amd64.tar.gz"
+    },
+    "version": "0.15.2"
+  },
+  "wacli-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "wacli-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-a6iOzss0qLxilVvArC1BSAvVXMKX/GG2hRNeH7IWuvY=",
+      "type": "url",
+      "url": "https://github.com/openclaw/wacli/releases/download/v0.15.2/wacli_0.15.2_linux_amd64.tar.gz"
+    },
+    "version": "0.15.2"
   },
   "warpd": {
     "cargoLock": null,

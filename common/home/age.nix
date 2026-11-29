@@ -18,6 +18,7 @@ in {
     "id_passage" = mkSecret "passage.age";
     "google/client_id.age" = mkSecret "comms/email/client_id.age";
     "google/client_secret.age" = mkSecret "comms/email/client_secret.age";
+    "ai/openrouter.age" = mkSecret "ai/openrouter.age";
     ## Shared credential store read by nvchecker/nvfetcher (Python's netrc
     ## ignores $NETRC, so it must live at ~/.netrc), git (via libcurl), wget,
     ## aria2, yt-dlp `--netrc` and Python requests. Add hosts with

@@ -5,13 +5,25 @@
   inputs,
   ...
 }: {
-  home.packages = lib.attrsets.attrValues {
-    telegram-tui = inputs.tgt.packages.${hostPlatform.system}.default;
-    inherit
-      (pkgs)
-      gomuks # Matrix client TUI
-      ;
-  };
+  home.packages = lib.attrsets.attrValues (
+    {
+      inherit
+        (pkgs.custom)
+        simplex-chat-cli # SimpleX messaging CLI
+        wacli # WhatsApp CLI
+        ;
+    }
+    // lib.optionalAttrs (lib.elem hostPlatform.system pkgs.custom.nchat.meta.platforms) {
+      inherit (pkgs.custom) nchat; # Telegram CLI; no x86_64-darwin release
+    }
+    // {
+      telegram-tui = inputs.tgt.packages.${hostPlatform.system}.default;
+      inherit
+        (pkgs)
+        gomuks # Matrix client TUI
+        ;
+    }
+  );
 
   programs.discordo = {
     enable = true;

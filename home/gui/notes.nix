@@ -29,6 +29,8 @@ in {
     #  if hostPlatform.isDarwin
     #  then pkgs.brewCasks.notion.override {variation = "tahoe";}
     #  else null;
+    # Official Excalidraw CLI (render .excalidraw to PNG, Excalidraw+ workspace)
+    excalidraw-cli = lib.custom.mkBunxBin "excalidraw" "@excalidraw/cli@latest";
   });
 
   programs.obsidian = {

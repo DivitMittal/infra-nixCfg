@@ -12,6 +12,7 @@
       ./3d-printing.nix
       ./comms.nix
       ./docs.nix
+      ./electronics.nix
       ./lan.nix
       ./notes.nix
       ./office.nix

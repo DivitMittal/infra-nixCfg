@@ -43,7 +43,7 @@ while IFS= read -r f; do
   # One host, plus the hosts that import it.
   hosts/nixos/_homelab/*) add "$homelab" ;;
   # T1 boots the T1-T640 router image these build.
-  hosts/openwrt/* | flake/openwrt*.nix) add '^nixosConfigurations\.T1\.' ;;
+  hosts/openwrt/* | flake/network/openwrt/*) add '^nixosConfigurations\.T1\.' ;;
   # ASL1 imports L1's defaults, programs and services.
   hosts/darwin/L1/*) add '^darwinConfigurations\.(L1|ASL1)\.' ;;
   hosts/nixos/*/* | hosts/darwin/*/* | hosts/iso/*/*)

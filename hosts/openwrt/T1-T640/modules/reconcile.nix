@@ -51,7 +51,7 @@ in {
         # The x86 image T1 boots is ext4, with no squashfs /rom to hold the
         # factory package list, so there is nothing to diff against. Skip
         # rather than fail the deploy: the image already ships the packages
-        # it needs (flake/openwrt-images.nix).
+        # it needs (flake/network/openwrt/openwrt-images.nix).
         [ -r "$base_world" ] || {
           echo "Skipping APK world reconcile: $base_world is unavailable (ext4 image, no /rom)" >&2
           exit 0

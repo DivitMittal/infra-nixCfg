@@ -4,7 +4,7 @@
   self,
   ...
 }: let
-  customLib = import ../lib/custom.nix {inherit lib;};
+  customLib = import ../../lib/custom.nix {inherit lib;};
 in {
   imports = [inputs.devshell.flakeModule];
 

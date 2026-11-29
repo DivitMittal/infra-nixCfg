@@ -2,7 +2,7 @@
 
 The personal tailnet is owned by `infra-nixCfg`, with one policy resource and
 one encrypted OpenTofu state. `network/tailscale/personal.nix` declares the
-control plane; `flake/tailscale.nix` exposes its JSON and command. Host daemon
+control plane; `flake/network/tailscale.nix` exposes its JSON and command. Host daemon
 settings remain in `hosts/nixos/{T1,T3}/tailscale.nix`. Qezta-owned tailnets
 belong in Qezta/infra. Never manage the same tailnet policy from both repos.
 

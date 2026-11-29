@@ -41,7 +41,7 @@ in {
         # secret (not one we can generate), so it never lands in git or the
         # Nix store. It's injected into live UCI by the
         # /etc/nuci/reconcile.d/65-wifi-psk hook below, from a root-only
-        # file the deploy flow writes over SSH (see flake/openwrt.nix).
+        # file the deploy flow writes over SSH (see flake/network/openwrt/openwrt.nix).
         wan_sta = {
           _type = "wifi-iface";
           device = "radio0";

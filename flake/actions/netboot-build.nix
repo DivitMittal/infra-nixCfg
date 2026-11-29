@@ -5,7 +5,7 @@
   ...
 }: {
   # Builds the t1-netboot PXE bundle (kernel, initrd, iPXE binaries + script;
-  # flake/netboot.nix) on a Linux runner and uploads it as an artifact, so a
+  # flake/packages/netboot.nix) on a Linux runner and uploads it as an artifact, so a
   # Mac on the LAN can serve it with `nix run .#pxe-serve-darwin`. The push
   # trigger lets it run from a feature branch, since workflow_dispatch only
   # works once the workflow is on the default branch.
@@ -13,7 +13,7 @@
     on = {
       workflow_dispatch = {};
       push.paths = [
-        "flake/netboot.nix"
+        "flake/packages/netboot.nix"
         ".github/workflows/netboot-build.yml"
         "hosts/netboot/**"
         "common/hosts/netboot/**"

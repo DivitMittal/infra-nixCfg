@@ -6,11 +6,11 @@ _: {
   # unique identifier if your hostnames are not unique or don't reflect the
   # name you use to refer to that node.") — so a custom id IS supported.
   #
-  # T1 now takes over R1's old router role entirely (see flake/topology.nix
+  # T1 now takes over R1's old router role entirely (see flake/network/topology.nix
   # comment above nodes.r0), so register it under R1's old node id
   # ("router") instead of the default "T1". This means every existing
   # `physicalConnections = [{node = "router"; ...}]` reference on S1/ASL1/
-  # windows-host/L2-windows (flake/topology.nix) now resolves to T1
+  # windows-host/L2-windows (flake/network/topology.nix) now resolves to T1
   # automatically, with zero edits needed on those nodes' side.
   topology.id = "router";
 
@@ -38,7 +38,7 @@ _: {
 
       # LAN uplink to S1 (same physical role R1's old lan0 had). No
       # physicalConnections needed here — S1.port1 already declares this
-      # edge from its side (flake/topology.nix), and now resolves to this
+      # edge from its side (flake/network/topology.nix), and now resolves to this
       # node via the topology.id override above.
       lan0 = {
         network = "home";

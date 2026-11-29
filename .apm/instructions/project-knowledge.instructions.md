@@ -30,7 +30,7 @@ Multi-platform Nix flake (flake-parts) covering darwin, NixOS/WSL, nix-on-droid,
 | Task              | Location                                     | Notes                                                    |
 | ----------------- | -------------------------------------------- | -------------------------------------------------------- |
 | Build/CI          | .github/workflows, flake/actions             | Cachix + magic-nix-cache; per-platform builds            |
-| Host add/modify   | flake/mkCfg.nix, hosts/\*                    | mkCfg class switch; scanPaths auto-import                |
+| Host add/modify   | flake/builders/mkCfg.nix, hosts/\*           | mkCfg class switch; scanPaths auto-import                |
 | Home modules      | home/\*, common/home                         | Drop-in via scanPaths; platform subdirs under gui/       |
 | Packages/overlays | overlays/custom.nix, pkgs/\*                 | packagesFromDirectoryRecursive; darwin binaries separate |
 | Scripts           | utils/\*.sh                                  | Shared functions in common.sh; tags successful builds    |
@@ -38,14 +38,14 @@ Multi-platform Nix flake (flake-parts) covering darwin, NixOS/WSL, nix-on-droid,
 
 ## CODE MAP (key files)
 
-| Symbol/File | Type        | Location                | Role                                                     |
-| ----------- | ----------- | ----------------------- | -------------------------------------------------------- |
-| flake.nix   | flake entry | flake.nix               | Defines inputs (17+), perSystem, imports major dirs      |
-| mkCfg       | function    | flake/mkCfg.nix         | Universal builder for classes nixos/darwin/droid/home    |
-| scanPaths   | helper      | lib/custom.nix          | Auto-imports modules in dir (excludes default.nix)       |
-| hostSpec    | data        | common/all/hostSpec.nix | User/host identity pulled from secrets input             |
-| devshell    | config      | flake/devshells.nix     | Provides hms/hts, LSPs, formatters                       |
-| overlays    | overlay     | overlays/custom.nix     | Exposes pkgs.custom/customDarwin via recursive discovery |
+| Symbol/File | Type        | Location                 | Role                                                     |
+| ----------- | ----------- | ------------------------ | -------------------------------------------------------- |
+| flake.nix   | flake entry | flake.nix                | Defines inputs (17+), perSystem, imports major dirs      |
+| mkCfg       | function    | flake/builders/mkCfg.nix | Universal builder for classes nixos/darwin/droid/home    |
+| scanPaths   | helper      | lib/custom.nix           | Auto-imports modules in dir (excludes default.nix)       |
+| hostSpec    | data        | common/all/hostSpec.nix  | User/host identity pulled from secrets input             |
+| devshell    | config      | flake/dev/devshells.nix  | Provides hms/hts, LSPs, formatters                       |
+| overlays    | overlay     | overlays/custom.nix      | Exposes pkgs.custom/customDarwin via recursive discovery |
 
 ## CONVENTIONS
 

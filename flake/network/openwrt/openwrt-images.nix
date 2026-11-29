@@ -6,7 +6,7 @@
   #     image is immediately capable offline even before its first nuci
   #     deploy. It does not configure any UCI beyond the upstream
   #     ImageBuilder's own defaults.
-  #   - nuci (flake/openwrt-t1-t640.nix, hosts/openwrt/T1-T640/): all ongoing
+  #   - nuci (flake/network/openwrt/openwrt-t1-t640.nix, hosts/openwrt/T1-T640/): all ongoing
   #     declarative UCI config — the multi-PPPoE WAN, mwan3 policy, and the
   #     home LAN address — deployed post-boot the same way R1's
   #     config is (`nix run .#t1-t640-router <target>`). This replaces what

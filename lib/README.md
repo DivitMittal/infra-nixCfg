@@ -21,7 +21,7 @@ Extends nixpkgs' `lib` via `flake.nix → specialArgs.lib`. Access at call sites
 | `mkBunxBin` | Run an npm CLI on demand via `bunx --package`, with Node available for its shebang.                                          |
 | `scanPaths` | Auto-import all `.nix` files in a directory (excluding `default.nix`). **Deprecated** — use `inputs.import-tree` everywhere. |
 
-The first three are partially-applied with `pkgs` inside `flake/mkCfg.nix` so call sites only need to pass the formula/tool name and arguments.
+The first three are partially-applied with `pkgs` inside `flake/builders/mkCfg.nix` so call sites only need to pass the formula/tool name and arguments.
 
 ## `palette.nix` — theme source of truth
 

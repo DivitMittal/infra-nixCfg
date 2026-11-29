@@ -9,7 +9,7 @@
         enable = true;
         package = pkgs.prek;
         gitPackage = pkgs.gitFull;
-        src = ../.;
+        src = ../../.;
         excludes = ["flake.lock"];
         default_stages = ["pre-commit"];
         hooks = {

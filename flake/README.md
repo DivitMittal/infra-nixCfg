@@ -38,16 +38,29 @@ The pkgs handed to each config is extended with `master` / `stable` channels (an
 
 ## Contents
 
-- **apps.nix** - Runnable flake app outputs (`tty`, `desktop` shells)
-- **checks.nix** - Pre-commit hooks
-- **devshells.nix** - Development environment (`nix develop`)
-- **formatters.nix** - Code formatting (`nix fmt`: alejandra, deadnix, statix)
-- **iso-packages.nix** - ISO build packages
-- **mkCfg.nix** - Universal host builder (nixos/darwin/droid/home)
-- **openwrt-images.nix** - OpenWrt/ImmortalWrt multi-PPPoE router images for T1 (x86_64-linux only, see `hosts/README.md`)
-- **topology.nix** - Infrastructure visualization (nix-topology)
+Everything here is auto-imported via `import-tree ./flake`, so subdirectories are purely organisational.
+
+- **builders/** - Configuration builders
+  - mkCfg.nix - Universal host builder (nixos/darwin/droid/home/iso)
+  - mkWinCfg.nix - Windows builder (nix-win)
+- **dev/** - Developer tooling
+  - apps.nix - Runnable flake app outputs (`tty`, `desktop` shells)
+  - devshells.nix - Development environment (`nix develop`)
+  - formatters.nix - Code formatting (`nix fmt`: alejandra, deadnix, statix)
+- **checks/** - `nix flake check` outputs
+  - checks.nix - Pre-commit hooks
+  - tests.nix - Test suites from `tests/`
+  - windows-checks.nix - Windows config validation
+- **packages/** - Extra package outputs
+  - iso-packages.nix - ISO images derived from nixosConfigurations
+  - netboot.nix - Netboot artifacts
+  - lazy-packages.nix - Exposed but not installed packages
+- **network/** - Network infra outputs
+  - topology.nix - Infrastructure visualization (nix-topology)
+  - tailscale.nix, terranix.nix - Tailnet and Terraform (terranix) configs
+  - lan-mouse.nix - Lan-mouse desk layout
+  - openwrt/ - OpenWrt/ImmortalWrt router images for T1 and T640 (x86_64-linux only, see `hosts/README.md`)
 - **actions/** - GitHub Actions workflows
-  - default.nix - Actions module exports
   - darwin-build.nix - macOS build actions
   - flake-check.nix - Flake validation
   - flake-lock-update.nix - Dependency updates

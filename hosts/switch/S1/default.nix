@@ -1,5 +1,5 @@
 # Ports, measured from S1's per-port counters on 2026-11-19 (see also
-# flake/topology.nix):
+# flake/network/topology.nix):
 #   1 T3 · 2 T1 (router VM lan0) · 3 MON1 (100 Mbit/s NIC) · 4 T2 · 5 S2 uplink
 _: {
   terraform.required_providers.tplinkeasysmart = {

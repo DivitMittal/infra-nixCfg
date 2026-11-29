@@ -322,7 +322,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ## OpenWrt/ImmortalWrt image builders (Nix-native wrappers around the
-    ## upstream binary ImageBuilder, x86_64-linux only — see flake/openwrt-images.nix)
+    ## upstream binary ImageBuilder, x86_64-linux only — see flake/network/openwrt/openwrt-images.nix)
     openwrt-imagebuilder = {
       url = "github:astro/nix-openwrt-imagebuilder";
       inputs.nixpkgs.follows = "nixpkgs";

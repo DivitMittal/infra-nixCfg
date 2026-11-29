@@ -1,6 +1,6 @@
 # tests
 
-Test suites wired into `nix flake check` by `flake/tests.nix`.
+Test suites wired into `nix flake check` by `flake/checks/tests.nix`.
 
 | Check                  | Suite                | Covers                                                          |
 | ---------------------- | -------------------- | --------------------------------------------------------------- |
@@ -23,4 +23,4 @@ nix build .#checks.$(nix eval --impure --raw --expr builtins.currentSystem).shel
 
 Adding a test: add a `testFoo = { expr = ...; expected = ...; };` entry to the
 matching suite, or a `@test` to the matching `.bats` file. New suites go in
-`flake/tests.nix`.
+`flake/checks/tests.nix`.

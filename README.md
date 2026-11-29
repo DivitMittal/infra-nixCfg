@@ -88,7 +88,7 @@ Each command drops you into `$SHELL` with the environment's packages prepended t
 
 ## Architecture
 
-Every host — NixOS, nix-darwin, nix-on-droid, ISO, or standalone home-manager — is built by a single universal function `mkCfg` (`flake/mkCfg.nix`). It dispatches by `class` to the right configuration builder, then composes a layered module bundle: universal defaults from `common/all/`, platform defaults from `common/hosts/<class>/`, host-specific overrides from `hosts/<class>/<name>/`, and (for home-manager configs) user-domain modules from `home/<domain>/`.
+Every host — NixOS, nix-darwin, nix-on-droid, ISO, or standalone home-manager — is built by a single universal function `mkCfg` (`flake/builders/mkCfg.nix`). It dispatches by `class` to the right configuration builder, then composes a layered module bundle: universal defaults from `common/all/`, platform defaults from `common/hosts/<class>/`, host-specific overrides from `hosts/<class>/<name>/`, and (for home-manager configs) user-domain modules from `home/<domain>/`.
 
 ```mermaid
 flowchart LR
@@ -113,7 +113,7 @@ flowchart LR
     L1 --> L4
   end
 
-  mkCfg(["<b>flake/mkCfg.nix</b><br/>universal builder"])
+  mkCfg(["<b>flake/builders/mkCfg.nix</b><br/>universal builder"])
 
   subgraph outs["Flake outputs"]
     direction TB
@@ -130,7 +130,7 @@ flowchart LR
 
 `mkCfg` is class-driven; each class picks a different system builder and a different slice of modules. See [`flake/README.md`](./flake/README.md) for the dispatch flowchart and [`common/README.md`](./common/README.md) for the override hierarchy.
 
-Windows hosts use `flake/mkWinCfg.nix` and expose `winConfigurations.l1` and
+Windows hosts use `flake/builders/mkWinCfg.nix` and expose `winConfigurations.l1` and
 `winConfigurations.l2`. On L2, `nixosConfigurations.L2W` manages the `NixOS`
 WSL distro and its Linux tools; nix-win manages Windows apps, PowerShell, Git,
 and Starship. The separate `homeConfigurations.WSL` dotfile sync applies only

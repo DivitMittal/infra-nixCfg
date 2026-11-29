@@ -4,14 +4,14 @@
   ...
 }: {
   # Declarative nuci deploy for T1-T640, the OpenWrt/ImmortalWrt guest VM that
-  # hosts/nixos/T1/router-vm.nix boots on T1 — mirrors flake/openwrt.nix's
+  # hosts/nixos/T1/router-vm.nix boots on T1 — mirrors flake/network/openwrt/openwrt.nix's
   # R1 pattern (uci.writeUci + a `nuci deploy` app), with one app per WAN
   # mode (hosts/openwrt/T1-T640/modules/network.nix): `t1-t640-router` for DMZ
   # behind R0, `t1-t640-router-pppoe` for two PPPoE lines with R0 bridged.
   #
   # This app is deliberately image-flavor-agnostic: the same UCI JSON
   # deploys onto either `openwrt-t1-t640-router` or `immortalwrt-t1-t640-router`
-  # (flake/openwrt-images.nix's imagebuilder outputs) — the split there is
+  # (flake/network/openwrt/openwrt-images.nix's imagebuilder outputs) — the split there is
   # imagebuilder = minimal bootable base + baked packages, nuci (here) = all
   # ongoing declarative config, same explanation as hosts/README.md.
   perSystem = {

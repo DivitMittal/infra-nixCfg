@@ -27,16 +27,16 @@
     suite = file: import file (builtins.intersectAttrs (lib.functionArgs (import file)) args);
 
     scripts = lib.fileset.toSource {
-      root = ../.;
-      fileset = lib.fileset.unions [../utils ../tests/shell];
+      root = ../../.;
+      fileset = lib.fileset.unions [../../utils ../../tests/shell];
     };
   in {
     checks =
       {
-        tests-lib = mkEvalCheck "lib" (suite ../tests/lib.nix);
-        tests-hosts = mkEvalCheck "hosts" (suite ../tests/hosts.nix);
-        tests-packages = mkEvalCheck "packages" (suite ../tests/packages.nix);
-        tests-modules-home = mkEvalCheck "modules-home" (suite ../tests/modules-home.nix);
+        tests-lib = mkEvalCheck "lib" (suite ../../tests/lib.nix);
+        tests-hosts = mkEvalCheck "hosts" (suite ../../tests/hosts.nix);
+        tests-packages = mkEvalCheck "packages" (suite ../../tests/packages.nix);
+        tests-modules-home = mkEvalCheck "modules-home" (suite ../../tests/modules-home.nix);
 
         shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
           cd ${scripts}
@@ -56,8 +56,8 @@
         ## checks, so a darwin-only check would never run in CI.
         tests-modules-darwin = mkEvalCheck "modules-darwin" (
           if isDarwin
-          then suite ../tests/modules-darwin.nix
-          else withSystem "aarch64-darwin" ({pkgs, ...}: import ../tests/modules-darwin.nix (args // {inherit pkgs;}))
+          then suite ../../tests/modules-darwin.nix
+          else withSystem "aarch64-darwin" ({pkgs, ...}: import ../../tests/modules-darwin.nix (args // {inherit pkgs;}))
         );
       };
   };

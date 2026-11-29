@@ -1,4 +1,4 @@
-## Windows hosts managed via jacobbrugh/nix-win (see flake/mkWinCfg.nix).
+## Windows hosts managed via jacobbrugh/nix-win (see flake/builders/mkWinCfg.nix).
 ##
 ## Attribute names MUST be the lowercased Windows computer name — nix-win.ps1
 ## resolves `winConfigurations.$((hostname).ToLower())` when no -FlakeAttr is

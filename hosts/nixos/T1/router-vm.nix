@@ -1,6 +1,6 @@
 # T1's second role: host the multi-PPPoE OpenWrt/ImmortalWrt router as a
 # hand-rolled qemu-kvm VM (see hosts/README.md for the full write-up and
-# `flake/openwrt-images.nix` for the image build). This is genuinely new
+# `flake/network/openwrt/openwrt-images.nix` for the image build). This is genuinely new
 # territory for this repo — no existing systemd-networkd/qemu precedent to
 # reuse — so it's flagged here for extra review scrutiny, same as
 # `disko.nix`'s "confirm before relying on it" note below.
@@ -81,7 +81,7 @@
 
   # VM defaults to ImmortalWrt (more actively maintained fork). Both
   # `openwrt-t1-t640-router` and `immortalwrt-t1-t640-router` are always built by
-  # flake/openwrt-images.nix — switching images is this one line.
+  # flake/network/openwrt/openwrt-images.nix — switching images is this one line.
   routerImagePackage = self.packages.${pkgs.stdenv.hostPlatform.system}."immortalwrt-t1-t640-router";
 
   stateDir = "/var/lib/openwrt-router";
@@ -90,7 +90,7 @@
   # from, so ExecStartPre only re-extracts when the built image actually
   # changes (e.g. after switching openwrt-t1-t640-router <-> immortalwrt-t1-t640-router,
   # or a rebuild with a different baked-in package set — see
-  # flake/openwrt-images.nix; ongoing UCI config is deployed separately via
+  # flake/network/openwrt/openwrt-images.nix; ongoing UCI config is deployed separately via
   # `nix run .#t1-t640-router`, not baked into the image).
   sourceStamp = "${stateDir}/disk.img.source";
 

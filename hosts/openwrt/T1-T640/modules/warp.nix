@@ -6,7 +6,7 @@
   # with wgcf (https://github.com/ViRb3/wgcf). No Cloudflare Zero Trust org.
   # The wgcf profile (it holds the private key) is a secret:
   # secrets/network/T1-T640-warp-profile.age, pushed to
-  # /etc/nuci/warp-profile.conf by flake/openwrt-t1-t640.nix's
+  # /etc/nuci/warp-profile.conf by flake/network/openwrt/openwrt-t1-t640.nix's
   # set_warp_profile. The hook below turns it into UCI.
   #
   #   ssh root@192.168.2.1 ifup warp     # all LAN internet traffic via WARP
@@ -28,7 +28,7 @@
   #   and redeploy with nix run .#t1-t640-router root@192.168.2.1.
   isDmz = wanMode == "dmz";
 in {
-  # Baked into the image too (flake/openwrt-images.nix). Declared here so the
+  # Baked into the image too (flake/network/openwrt/openwrt-images.nix). Declared here so the
   # requirement is explicit; the hook installs them on an older image.
   uci.packages = ["kmod-wireguard" "wireguard-tools"];
 

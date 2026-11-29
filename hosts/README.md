@@ -81,7 +81,7 @@ State lives outside the repo, in
 
 `secrets/network/R1.age` is a symlink to `secrets/network/S1.age` — R1's OpenWrt
 root password (set over SSH during `nix run .#openwrt-ont <target>`, see
-`flake/openwrt.nix`) intentionally shares S1's admin password, one
+`flake/network/openwrt/openwrt.nix`) intentionally shares S1's admin password, one
 ciphertext for both.
 
 To create the secret itself (from inside `infra-nixCfg-secrets`, after entering
@@ -410,22 +410,22 @@ netdevs) + systemd service definition.
 The router VM's config is split the same way as everything else in this
 repo:
 
-- **Imagebuilder** (`flake/openwrt-images.nix`) builds a minimal bootable
+- **Imagebuilder** (`flake/network/openwrt/openwrt-images.nix`) builds a minimal bootable
   base image — `openwrt-t1-t640-router` / `immortalwrt-t1-t640-router` — with the
   multi-PPPoE-related packages (`kmod-macvlan`, `mwan3`, `luci-app-mwan3`,
   `kmod-pppoe`, `ppp-mod-pppoe`, ...) baked in, so a fresh boot is
   immediately capable offline. It does not configure any UCI itself.
-- **nuci** (`hosts/openwrt/T1-T640/`, deployed via `flake/openwrt-t1-t640.nix`)
+- **nuci** (`hosts/openwrt/T1-T640/`, deployed via `flake/network/openwrt/openwrt-t1-t640.nix`)
   owns all ongoing declarative config — the multi-PPPoE WAN interfaces,
   `mwan3` balanced policy, and moving the LAN to `192.168.2.1` —
   pushed post-boot the same way R1's config is (`nix run .#t1-t640-router
-<target>`, see `hosts/openwrt/R1`/`flake/openwrt.nix` for the pattern this
+<target>`, see `hosts/openwrt/R1`/`flake/network/openwrt/openwrt.nix` for the pattern this
   mirrors). This replaced an earlier one-shot `uci-defaults` script that
   used to be baked into the image at build time.
 
 The VM attaches the LAN NIC first, so the guest sees `eth0` = LAN and `eth1` =
 WAN, which matches a stock x86 image. The image bakes in one setting, the LAN
-address `192.168.2.1` (a `uci-defaults` file in `flake/openwrt-images.nix`).
+address `192.168.2.1` (a `uci-defaults` file in `flake/network/openwrt/openwrt-images.nix`).
 A stock `192.168.1.1` LAN would overlap R0's `192.168.1.0/24` on the WAN side
 in DMZ mode, so even a fresh guest answers at `192.168.2.1`. The T1 host keeps its own LAN address,
 `192.168.2.3`, on a `lan-host` macvlan, so you can still SSH in while the
@@ -474,7 +474,7 @@ Real per-line credentials are injected the same way R1's root password and
 Wi-Fi-backup PSK are: two agenix-encrypted secrets in `infra-nixCfg-secrets`
 (`secrets/network/T1-T640-wan1.age`, `secrets/network/T1-T640-wan2.age`, each
 containing `username\npassword`), decrypted at deploy time and written over
-SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/openwrt-t1-t640.nix`'s
+SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/network/openwrt/openwrt-t1-t640.nix`'s
 `set_wan_credentials` step. A `nuci` reconcile.d hook
 (`hosts/openwrt/T1-T640/modules/wan-credentials.nix`) then applies them to live
 UCI on every `nix run .#t1-t640-router <target>` deploy — no manual LuCI/`uci

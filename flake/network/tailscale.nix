@@ -6,15 +6,15 @@
   }: let
     configuration = inputs.terranix.lib.terranixConfiguration {
       inherit system;
-      modules = [../network/tailscale/personal.nix];
+      modules = [../../network/tailscale/personal.nix];
     };
     command = pkgs.writeShellApplication {
       name = "tailscale-personal";
       runtimeInputs = [pkgs.opentofu pkgs.python3 pkgs.rage];
       text = ''
         export TAILSCALE_TF_CONFIG=${configuration}
-        export TAILSCALE_TF_LOCK=${../network/tailscale/.terraform.lock.hcl}
-        exec python3 ${../network/tailscale/manage.py} "$@"
+        export TAILSCALE_TF_LOCK=${../../network/tailscale/.terraform.lock.hcl}
+        exec python3 ${../../network/tailscale/manage.py} "$@"
       '';
     };
   in {
@@ -23,7 +23,7 @@
       pkgs.runCommand "tailscale-operations" {
         nativeBuildInputs = [pkgs.python3];
       } ''
-        cp -r ${../network/tailscale} tailnet
+        cp -r ${../../network/tailscale} tailnet
         chmod -R u+w tailnet
         python3 -m unittest discover -s tailnet -p 'test_*.py'
         touch "$out"

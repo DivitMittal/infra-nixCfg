@@ -12,7 +12,7 @@
           ## Global Topology configuration
           "topology/**"
           ## Flake topology module
-          "flake/topology.nix"
+          "flake/network/topology.nix"
           ## Host configurations
           "hosts/nixos/**"
         ];

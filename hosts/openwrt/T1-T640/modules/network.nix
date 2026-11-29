@@ -8,7 +8,7 @@
   inherit (lib.strings) fixedWidthString;
   inherit (lib.attrsets) listToAttrs nameValuePair;
 
-  # Two WAN modes (flake/openwrt-t1-t640.nix builds both):
+  # Two WAN modes (flake/network/openwrt/openwrt-t1-t640.nix builds both):
   #   "dmz"   — default. R0 (the ISP router) stays in router mode and
   #             DMZ-forwards everything to this router's static WAN address.
   #   "pppoe" — R0 in bridge mode; this router dials two PPPoE lines itself
@@ -23,7 +23,7 @@
   wanDevice = "eth1";
 
   # Home LAN, taken over from R1 (hosts/openwrt/R1/modules/network.nix).
-  # Also baked into the image (flake/openwrt-images.nix), because a stock
+  # Also baked into the image (flake/network/openwrt/openwrt-images.nix), because a stock
   # image's 192.168.1.1 LAN would collide with R0's subnet in DMZ mode.
   lanAddress = "192.168.2.1";
 

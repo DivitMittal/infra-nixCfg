@@ -60,9 +60,18 @@ jobs:
         if [ "$RUNNER_OS" = Linux ]; then
           sudo tailscale set --accept-routes=true --accept-dns=false
         fi
-        # An offline optional home cache must not hold up unrelated CI.
-        curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
-          http://192.168.2.8:8080/infra/nix-cache-info > /dev/null
+        # The subnet route can take a while to reach a freshly joined
+        # runner; retry briefly, but an offline optional home cache must
+        # not hold up unrelated CI.
+        ok=
+        for _ in 1 2 3 4 5 6; do
+          if curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+            http://192.168.2.8:8080/infra/nix-cache-info > /dev/null; then
+            ok=1; break
+          fi
+          sleep 5
+        done
+        [ -n "$ok" ] || { echo "::warning::attic on T3 unreachable; continuing without it"; exit 1; }
         nix profile install "github:NixOS/nixpkgs/$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)#attic-client"
         # Keep the JWT out of process arguments and the Nix store.
         install -d -m 700 "$HOME/.config/attic"
@@ -167,9 +176,18 @@ jobs:
         if [ "$RUNNER_OS" = Linux ]; then
           sudo tailscale set --accept-routes=true --accept-dns=false
         fi
-        # An offline optional home cache must not hold up unrelated CI.
-        curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
-          http://192.168.2.8:8080/infra/nix-cache-info > /dev/null
+        # The subnet route can take a while to reach a freshly joined
+        # runner; retry briefly, but an offline optional home cache must
+        # not hold up unrelated CI.
+        ok=
+        for _ in 1 2 3 4 5 6; do
+          if curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+            http://192.168.2.8:8080/infra/nix-cache-info > /dev/null; then
+            ok=1; break
+          fi
+          sleep 5
+        done
+        [ -n "$ok" ] || { echo "::warning::attic on T3 unreachable; continuing without it"; exit 1; }
         nix profile install "github:NixOS/nixpkgs/$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)#attic-client"
         # Keep the JWT out of process arguments and the Nix store.
         install -d -m 700 "$HOME/.config/attic"

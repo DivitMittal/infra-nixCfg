@@ -1,4 +1,14 @@
 {lib, ...}: {
+  # Re-evaluate a flake input's outputs with some of its inputs swapped, e.g.
+  # `withFlakeInputs inputs.yazi {nixpkgs = inputs.nixpkgs-2605;}`. Lets Intel
+  # Macs (x86_64-darwin, dropped by nixpkgs 26.11) keep using inputs that
+  # otherwise follow unstable nixpkgs.
+  withFlakeInputs = flake: overrides: let
+    outputs = (import "${flake}/flake.nix").outputs (flake.inputs // overrides // {self = result;});
+    result = flake // outputs;
+  in
+    result;
+
   # The installable must be a string, not a derivation: only the launcher is
   # retained by the profile. nix run fetches/builds the target on first use.
   mkNixRunBin = pkgs: name: installable:

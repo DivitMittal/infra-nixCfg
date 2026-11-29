@@ -16,6 +16,10 @@ in {
 
   programs.kanata-tray = {
     enable = true;
+    # Upstream flake dropped x86_64-darwin from its systems; build it ourselves
+    package = lib.mkIf (hostPlatform.system == "x86_64-darwin") (
+      pkgs.callPackage "${inputs.kanata-tray}/nix/package.nix" {self = inputs.kanata-tray;}
+    );
 
     settings = {
       general = {

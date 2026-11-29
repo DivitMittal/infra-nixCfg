@@ -48,15 +48,21 @@
       );
       # Re-extend lib with pkgs now available, partially applying it into the helpers
       # so call sites don't need to pass pkgs explicitly.
-      lib' = lib.extend (_: prev: {
-        custom =
-          prev.custom
-          // {
-            mkZbxBin = prev.custom.mkZbxBin pkgs;
-            mkUvxBin = prev.custom.mkUvxBin pkgs;
-            mkBunxBin = prev.custom.mkBunxBin pkgs;
-          };
-      });
+      lib' = lib.extend (_: prev:
+        {
+          custom =
+            prev.custom
+            // {
+              mkZbxBin = prev.custom.mkZbxBin pkgs;
+              mkUvxBin = prev.custom.mkUvxBin pkgs;
+              mkBunxBin = prev.custom.mkBunxBin pkgs;
+            };
+        }
+        # Intel Macs: unstable lib dropped x86_64-darwin from platforms.darwin,
+        # which makes HM's assertPlatform reject darwin-only modules there.
+        // optionalAttrs (hostPlatform.system == "x86_64-darwin") {
+          inherit (inputs."nixpkgs-2605".lib) platforms;
+        });
       palette = import (self + "/lib/palette.nix") {inherit pkgs;};
       specialArgs =
         {

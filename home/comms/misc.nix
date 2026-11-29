@@ -10,7 +10,7 @@
       inherit
         (pkgs.custom)
         simplex-chat-cli # SimpleX messaging CLI
-        wacli # WhatsApp CLI
+        # wacli (WhatsApp CLI) comes from ai-nixCfg's messaging module
         ;
     }
     // lib.optionalAttrs (lib.elem hostPlatform.system pkgs.custom.nchat.meta.platforms) {

@@ -25,7 +25,14 @@ in {
     getPlugin = src: pluginName: {${pluginName} = src + "/${pluginName}.yazi";};
   in {
     enable = true;
-    package = inputs.yazi.packages.${hostPlatform.system}.yazi;
+    package =
+      (
+        if hostPlatform.system == "x86_64-darwin"
+        then lib.custom.withFlakeInputs inputs.yazi {nixpkgs = inputs.nixpkgs-2605;}
+        else inputs.yazi
+      ).packages.${
+        hostPlatform.system
+      }.yazi;
 
     enableFishIntegration = false;
     enableZshIntegration = false;

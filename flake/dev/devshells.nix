@@ -160,7 +160,12 @@ in {
             apm = customLib.mkUvxBin pkgs "apm" "--from apm-cli apm";
           }
           ++ [
-            inputs.deploy-rs.packages.${pkgs.stdenvNoCC.hostPlatform.system}.default # Deploy-rs for remote deployment
+            # Intel Macs: deploy-rs's flake follows unstable, which no longer evaluates there
+            (
+              if isIntelDarwin
+              then pkgs.deploy-rs
+              else inputs.deploy-rs.packages.${pkgs.stdenvNoCC.hostPlatform.system}.default
+            ) # Deploy-rs for remote deployment
             uci.nuci
           ];
       };

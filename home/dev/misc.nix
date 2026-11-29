@@ -18,7 +18,11 @@
         ## lua
         lua
         ;
-      leetcode-tui = let
+    }
+    # leetcode-tui's flake uses darwin.apple_sdk_11_0, removed even from the
+    # 26.05 nixpkgs that Intel Macs are pinned to
+    ++ lib.optional (hostPlatform.system != "x86_64-darwin") (
+      let
         upstream = inputs.leetcode-tui.packages.${hostPlatform.system}.default;
       in
         if hostPlatform.isLinux
@@ -43,8 +47,8 @@
                 };
             });
           })
-        else upstream;
-    }
+        else upstream
+    )
     ++ lib.optionals hostPlatform.isDarwin [
       pkgs.xcodes
       (lib.custom.mkZbxBin "unxip")

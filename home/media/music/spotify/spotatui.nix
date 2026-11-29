@@ -5,7 +5,8 @@
   ...
 }: {
   programs.spotatui = {
-    enable = true;
+    # Neither spotatui's flake nor nixpkgs supports x86_64-darwin (L1)
+    enable = hostPlatform.system != "x86_64-darwin";
     package = inputs.spotatui.packages.${hostPlatform.system}.default.overrideAttrs (old: {
       cargoDeps = pkgs.rustPlatform.importCargoLock {
         lockFile = "${old.src}/Cargo.lock";

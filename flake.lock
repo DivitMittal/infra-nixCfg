@@ -878,6 +878,7 @@
         "git-hooks": [
           "git-hooks"
         ],
+        "home-manager": "home-manager_2",
         "import-tree": "import-tree_3",
         "nixpkgs": [
           "nixpkgs"
@@ -892,16 +893,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1792861605,
-        "narHash": "sha256-zq0dznC72ASBNpA0ktkL6KyGy1gkFI7QdYjPPSFl6V8=",
+        "lastModified": 1795943885,
+        "narHash": "sha256-x0MNYz8kcr1alwGmjNISlN3Fjh9h6nRVU5XvVOrbqmE=",
         "owner": "DivitMittal",
         "repo": "firefox-nixCfg",
-        "rev": "f81a58b751f0a3878fd827100576b328020a20f3",
+        "rev": "20cde1e4dcf130837aa13dd5c4327a0cbe7fa1a9",
         "type": "github"
       },
       "original": {
         "owner": "DivitMittal",
         "repo": "firefox-nixCfg",
+        "rev": "20cde1e4dcf130837aa13dd5c4327a0cbe7fa1a9",
         "type": "github"
       }
     },
@@ -1598,6 +1600,27 @@
     "home-manager_2": {
       "inputs": {
         "nixpkgs": [
+          "firefox-nixCfg",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795748630,
+        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_3": {
+      "inputs": {
+        "nixpkgs": [
           "nixpkgs"
         ]
       },
@@ -1615,7 +1638,7 @@
         "type": "github"
       }
     },
-    "home-manager_3": {
+    "home-manager_4": {
       "inputs": {
         "nixpkgs": [
           "quant-nixCfg",
@@ -3487,7 +3510,7 @@
         "git-hooks": [
           "git-hooks"
         ],
-        "home-manager": "home-manager_3",
+        "home-manager": "home-manager_4",
         "import-tree": "import-tree_7",
         "nixpkgs": [
           "nixpkgs"
@@ -3570,7 +3593,7 @@
         "flake-utils": "flake-utils_4",
         "git-hooks": "git-hooks_2",
         "hammerspoon-nix": "hammerspoon-nix",
-        "home-manager": "home-manager_2",
+        "home-manager": "home-manager_3",
         "home-manager-brew": "home-manager-brew",
         "immortalwrt-imagebuilder": "immortalwrt-imagebuilder",
         "import-tree": "import-tree_5",
@@ -4019,16 +4042,17 @@
         "wezterm": "wezterm"
       },
       "locked": {
-        "lastModified": 1795532653,
-        "narHash": "sha256-Vxb8DojJ/YOwaIC2YSGBZwoEiEjWZmt7loF1ypep6/w=",
+        "lastModified": 1795943902,
+        "narHash": "sha256-iutArorSSDzZlWg1O/+PGAHojHzDGjKcgPGXNUO73rY=",
         "owner": "DivitMittal",
         "repo": "term-nixCfg",
-        "rev": "41b7c70518ee4d17177ca0ca5f545f2a0d44407c",
+        "rev": "4d20bc9c627030dca5d4b40a89ddd896ded7e5cc",
         "type": "github"
       },
       "original": {
         "owner": "DivitMittal",
         "repo": "term-nixCfg",
+        "rev": "4d20bc9c627030dca5d4b40a89ddd896ded7e5cc",
         "type": "github"
       }
     },

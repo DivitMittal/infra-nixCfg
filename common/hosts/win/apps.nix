@@ -5,11 +5,10 @@
 ## Darwin and NixOS already import, so L1's old Catppuccin copies are not a
 ## second source.
 ##
-## term-nixCfg and firefox-nixCfg are still home-manager modules. Windows
-## consumes their files, not programs.wezterm / programs.firefox. The Firefox
-## package below is the local checkout's profile build, because the published
-## flake has no such output yet. Once that output is on github:DivitMittal/
-## firefox-nixCfg, drop the path override.
+## Windows consumes files from term-nixCfg and firefox-nixCfg rather than
+## importing their Home Manager programs modules.
+## The companion revisions in flake.nix include the Windows WezTerm fallback
+## and the Firefox profile-only package.
 {
   config,
   lib,

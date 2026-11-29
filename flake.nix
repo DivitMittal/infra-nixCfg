@@ -189,7 +189,7 @@
 
     ## Terminal Emulator
     term-nixCfg = {
-      url = "github:DivitMittal/term-nixCfg";
+      url = "github:DivitMittal/term-nixCfg/4d20bc9c627030dca5d4b40a89ddd896ded7e5cc";
       #url = "git+file:///Users/div/Projects/Cfgs/term-nixCfg";
       inputs = {
         nixpkgs.follows = "nixpkgs";
@@ -205,7 +205,7 @@
 
     ## Firefox
     firefox-nixCfg = {
-      url = "github:DivitMittal/firefox-nixCfg";
+      url = "github:DivitMittal/firefox-nixCfg/20cde1e4dcf130837aa13dd5c4327a0cbe7fa1a9";
       #url = "path:/Users/div/Projects/Cfgs/firefox-nixCfg";
       inputs = {
         nixpkgs.follows = "nixpkgs";

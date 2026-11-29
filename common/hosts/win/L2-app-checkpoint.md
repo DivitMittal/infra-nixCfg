@@ -1,0 +1,8 @@
+# L2 Windows app checkpoint
+
+This branch preserves the nix-win deployment to the existing Scoop apps. It does not merge or activate the configuration.
+
+- **WezTerm:** The shared Lua and color scheme are deployed to `~/.config/wezterm`. The Windows config starts `pwsh.exe -NoLogo` and skips smart-splits and tabline. Linux and macOS still load the plugins.
+- **Firefox:** nix-win writes the managed preferences and CSS entry points into `~/scoop/persist/firefox/profile`. That is not necessarily the profile selected by a normal Firefox launch. Close Firefox normally, then launch the registered `Scoop` profile with `& "$HOME/scoop/apps/firefox/current/firefox.exe" -P Scoop`. Check the profile directory in `about:support`. This is an explicit test launch, not a default-profile migration. Do not copy over or delete existing browsing data. Imported CSS assets and the AutoConfig user scripts are not deployed by this checkpoint, so it does not reproduce the full Linux or macOS UI.
+- **Starship:** The managed PowerShell 7 profile initializes `starship init powershell` and uses the Windows `STARSHIP_CONFIG`. Test with a fresh `pwsh` session, not `pwsh -NoProfile`. The L2 Windows PowerShell 5.1 profile copy was a local test, not an additional managed profile. This checkpoint does not reconcile the Windows Starship TOML with the Unix version.
+- **Activation:** The DSC and WinRM steps need an administrator shell. The L2 run initially hit an `Invoke-DscResource` busy error, then the elevated DSC retry succeeded. Windows and `git --version` worked after a reboot, but the cause of the earlier DLL initialization failures was not established.

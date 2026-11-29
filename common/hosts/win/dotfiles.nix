@@ -245,7 +245,7 @@ in {
 
       ${lib.optionalString cfg.featureStarship ''
         if (Get-Command starship -ErrorAction SilentlyContinue) {
-            Invoke-Expression (&starship init powershell)
+          Invoke-Expression (& starship init powershell | Out-String)
         }
       ''}
     '';

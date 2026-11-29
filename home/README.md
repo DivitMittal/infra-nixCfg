@@ -6,6 +6,9 @@ Home-manager module catalog defining the user-level environment, organized by do
 
 ```
 home/
+├── default.nix         # Standalone Home Manager flake entry
+├── configurations.nix  # Host names, platforms, profiles, and extra modules
+├── profiles.nix        # Shared full, ttyDev, headless, and tty module lists
 ├── comms/        # Email, IRC, RSS
 ├── dev/          # Development (JS, Python, cloud)
 ├── gui/          # GUI apps, desktop managers
@@ -16,6 +19,9 @@ home/
 ```
 
 ## Usage
+
+Edit `configurations.nix` to add a standalone home or change its profile.
+Edit `profiles.nix` to change the modules shared by a profile.
 
 Platform-specific subdirs (e.g., `gui/darwin/`, `gui/linux/`).
 Auto-imported via `scanPaths`.

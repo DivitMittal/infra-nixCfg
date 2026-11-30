@@ -94,6 +94,11 @@
           inputs.disko.nixosModules.disko
         ]
         ++ optionals (class == "darwin") [self.outputs.darwinModules.default]
+        # The bundled uninstaller re-evaluates nix-darwin with its own release
+        # check, which x86_64-darwin's nixpkgs-2605 pin can't pass.
+        ++ optionals (class == "darwin" && hostPlatform.system == "x86_64-darwin") [
+          {system.tools.darwin-uninstaller.enable = lib.mkForce false;}
+        ]
         ++ additionalModules;
     in
       # hostSystem lets tooling (flake/actions/eval.nix) pick a runner without
@@ -102,6 +107,11 @@
         {inherit pkgs modules;}
         (optionalAttrs (class != "droid" && class != "home") {inherit specialArgs;})
         (optionalAttrs (class != "droid") {lib = lib';})
+        # x86_64-darwin pkgs come from nixpkgs-2605 while nix-darwin tracks
+        # master (26.11); the mismatch is deliberate, so skip the release check.
+        (optionalAttrs (class == "darwin" && hostPlatform.system == "x86_64-darwin") {
+          enableNixpkgsReleaseCheck = false;
+        })
         (
           optionalAttrs (class == "home") {
             extraSpecialArgs = specialArgs;

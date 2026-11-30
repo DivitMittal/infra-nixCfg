@@ -13,12 +13,7 @@
   mullvadCliWrapper = pkgs.writeShellScriptBin "mullvad" ''
     exec "${pkgs.brewCasks.mullvad-vpn}/Applications/Mullvad VPN.app/Contents/Resources/mullvad" "$@"
   '';
-
-  # Same pattern for Tailscale: the tailscale-app cask ships the `tailscale` CLI
-  # at Tailscale.app/Contents/MacOS/Tailscale.
-  tailscaleCliWrapper = pkgs.writeShellScriptBin "tailscale" ''
-    exec "${pkgs.brewCasks.tailscale-app}/Applications/Tailscale.app/Contents/MacOS/Tailscale" "$@"
-  '';
+  # Tailscale's darwin CLI comes from nix-darwin's services.tailscale.
 in {
   options.programs.vpn = {
     mullvadPackage = lib.mkPackageOption pkgs "mullvad" {
@@ -37,6 +32,6 @@ in {
   config = lib.mkIf cfg.enable {
     home.packages =
       lib.lists.optionals hostPlatform.isLinux [cfg.mullvadPackage pkgs.tailscale]
-      ++ lib.lists.optionals hostPlatform.isDarwin [mullvadCliWrapper tailscaleCliWrapper];
+      ++ lib.lists.optionals hostPlatform.isDarwin [mullvadCliWrapper];
   };
 }

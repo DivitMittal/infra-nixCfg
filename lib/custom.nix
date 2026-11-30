@@ -19,6 +19,9 @@
       exec nix run ${lib.escapeShellArg installable} -- "$@"
     '';
 
+  # Packages a pinned release binary from an Aqua-generated manifest (see lib/README.md).
+  mkAquaBin = pkgs: manifest: (import ./aqua.nix {inherit pkgs;}).mkAquaBin manifest;
+
   # Creates a $out/bin/<formula> that runs a Homebrew formula ephemerally via zerobrew.
   # Darwin-only: pkgs.customDarwin must be present.
   mkZbxBin = pkgs: formula:

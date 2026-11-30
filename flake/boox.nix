@@ -4,8 +4,8 @@
     pkgs,
     ...
   }: let
-    source = ../android/B1;
-    keyboard = ../android/keyboard;
+    source = ../hosts/android/B1;
+    keyboard = ../hosts/android/keyboard;
     identity = builtins.fromJSON (builtins.readFile (source + /identity.json));
     profile = pkgs.writeText "b1-device-profile.json" (builtins.toJSON (identity
       // {

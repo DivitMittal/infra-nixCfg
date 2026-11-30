@@ -1,7 +1,7 @@
 """Device-agnostic reconciler: pin Unexpected Keyboard's TLTR layout and make
-it the default IME. Shared by android/B1/keyboard.py and android/M1/keyboard.py,
+it the default IME. Shared by hosts/android/B1/keyboard.py and android/M1/keyboard.py,
 which each supply a `device` object exposing `.adb(*args)` and `.shell(*args)`
-(see android/B1/controller.py's Controller for the shape expected here)."""
+(see hosts/android/B1/controller.py's Controller for the shape expected here)."""
 
 import json
 from pathlib import Path

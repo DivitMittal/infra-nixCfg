@@ -7,7 +7,7 @@
 # here instead of on the device.
 #
 # usage: sdk25-check.sh BASH CONVERGE_E1 CONVERGE_PROBE
-#   CONVERGE_E1    — the converge wrapper built from android/E1/device.nix
+#   CONVERGE_E1    — the converge wrapper built from hosts/android/E1/device.nix
 #   CONVERGE_PROBE — the same profile plus the SDK 25-safe primitives
 #                    (raw settings, packages.disabled)
 set -euo pipefail
@@ -70,7 +70,7 @@ grep -q 'device matches manifest' "$tmp/out" || fail "E1 plan did not report a m
 : >"$LOG"
 [ "$(run "$converge_e1" --apply --record)" = 0 ] || fail "E1 switch failed"
 ! grep -q WRITE "$LOG" || fail "E1 switch wrote to the device"
-[ -f "$XDG_STATE_HOME/nix-android/E1/generations/1.json" ] || fail "E1 switch recorded no generation"
+[ -f "$XDG_STATE_HOME/nix-hosts/android/E1/generations/1.json" ] || fail "E1 switch recorded no generation"
 
 ## ABI guard: a 64-bit device is refused before any other read.
 echo arm64-v8a >"$T/abi"

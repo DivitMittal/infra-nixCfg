@@ -26,7 +26,7 @@ while IFS= read -r f; do
   # outputs these define (deploy nodes, devshells, topology, droid/android).
   *.md | *.adoc | docs/* | openspec/* | utils/* | .github/* | .git* | .claude/* | .serena/*) ;;
   hosts/droid/* | common/hosts/droid/* | common/hosts/droid-launcher/*) ;;
-  android/* | flake/android.nix) ;;
+  hosts/android/*) ;;
   hosts/switch/* | hosts/deploy.nix) ;;
   flake/devshells.nix | flake/formatters.nix | flake/checks.nix | flake/topology.nix) ;;
   hosts/win/* | common/hosts/win/* | flake/mkWinCfg.nix) ;;

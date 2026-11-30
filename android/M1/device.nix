@@ -19,4 +19,7 @@
   # The installed build is the GitHub one (dev.imranr.obtainium), not the
   # F-Droid flavour.
   apps.release."dev.imranr.obtainium".github = "ImranR98/Obtainium";
+
+  # Android client for the Rex terminal multiplexer (GitHub release APK).
+  apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
 }

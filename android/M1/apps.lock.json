@@ -1,0 +1,47 @@
+{
+  "abi": "arm64-v8a",
+  "lockedAt": 1796022536,
+  "packages": {
+    "org.fdroid.fdroid": {
+      "versionCode": 2000053,
+      "versionName": "2.0.3",
+      "url": "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk",
+      "sha256": "dac55a0d17b1edf7e7286b48cfbd70c7c52fbb32a00af062c68830a437c47959",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab"
+      ],
+      "preferredSigner": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "size": 12774751,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/org.fdroid.fdroid_2000053.apk",
+        "https://ftp.agdsn.de/fdroid/repo/org.fdroid.fdroid_2000053.apk",
+        "https://ftp.fau.de/fdroid/repo/org.fdroid.fdroid_2000053.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/org.fdroid.fdroid_2000053.apk"
+      ]
+    },
+    "dev.imranr.obtainium": {
+      "versionCode": 2363,
+      "versionName": "1.7.5",
+      "url": "https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-release.apk",
+      "sha256": "36a7e1020c27157df61606e8459fbdc6cafba147c045a1110f58d3c8b78678ef",
+      "signerSha256": [
+        "b353601f6a1d5fd6603ae2f50be80cf301367b86b6ab8b1f66243da96cd57362"
+      ],
+      "source": "github:ImranR98/Obtainium"
+    },
+    "me.leaver.rexpocket": {
+      "versionCode": 37,
+      "versionName": "0.1.12",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.1.12/RexPocket-0.1.12.apk",
+      "sha256": "1014a94353bf7ad1327f612b9b412f583ad1e537dd5f2bf7534b929234bbf9bc",
+      "signerSha256": [
+        "0d8899d99afeb198229bf5a71c3747116b60853c69c5d4fb9936a0a9acf4002c"
+      ],
+      "source": "github:leizhiyuan/rexpocket"
+    }
+  },
+  "repoTimestamps": {
+    "https://f-droid.org/repo": 1795901290851
+  }
+}

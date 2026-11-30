@@ -203,10 +203,10 @@ in {
         fetchAll = true;
         autoRefresh = true;
         parseEmoji = true;
-        pagers = [
+        diffRenderers = [
           {
             colorArg = "always";
-            pager = "${pkgs.delta}/bin/delta --paging=never";
+            command = "${pkgs.delta}/bin/delta --paging=never";
           }
         ];
       };

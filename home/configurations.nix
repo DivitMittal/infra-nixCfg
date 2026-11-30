@@ -16,7 +16,18 @@ in {
 
   # Linux workstations and guests
   L2 = mkHome "L2" "x86_64-linux" profiles.full;
-  L1N = mkHome "L1N" "x86_64-linux" profiles.full;
+  L1N = mkHome "L1N" "x86_64-linux" (profiles.full
+    ++ [
+      ({pkgs, ...}: {
+        infra.lazyPackages.blender = true;
+        programs.deferredApps = {
+          cliPackages = [pkgs.ncdu];
+          # Keep the existing desktop theme, and allow GC to reclaim idle apps.
+          iconTheme.enable = false;
+          gcRoot = false;
+        };
+      })
+    ]);
   ASL1N = mkHome "ASL1N" "aarch64-linux" profiles.full;
   WSL = mkHome "WSL" "x86_64-linux" profiles.ttyDev;
   colima = mkHome "colima" "x86_64-linux" profiles.ttyDev;

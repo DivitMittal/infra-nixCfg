@@ -27,11 +27,11 @@ same Windows `adb.exe` that listed the reader and its exact serial:
 
 ```powershell
 & 'C:\path\to\platform-tools\adb.exe' devices -l
-python android/B1/controller.py --adb 'C:\path\to\platform-tools\adb.exe' --serial SERIAL audit
+python hosts/android/B1/controller.py --adb 'C:\path\to\platform-tools\adb.exe' --serial SERIAL audit
 ```
 
 ```sh
-python3 android/B1/controller.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL audit
+python3 hosts/android/B1/controller.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL audit
 ```
 
 The audit verifies firmware identity and reads the timeout, button settings,
@@ -60,7 +60,7 @@ Run from this worktree's root:
 ```sh
 nix develop
 adb devices
-bash android/B1/inspect.sh SERIAL
+bash hosts/android/B1/inspect.sh SERIAL
 ```
 
 Use the reader's serial explicitly; M1 or E1 might also be connected. The script
@@ -170,7 +170,7 @@ not dependencies of this profile. No external desktop utility is executed.
 
 [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)
 (`juloo.keyboard2`, declared in `apps.nix`) replaces Onyx's bundled keyboards.
-The shared `android/keyboard/layout.xml` is the
+The shared `hosts/android/keyboard/layout.xml` is the
 [TLTR](https://github.com/DivitMittal/TLTR) QWERTY layout. Run the CLI with
 B1 switched to its Android owner user (user 0), and grant **Shell** superuser
 access in Magisk.
@@ -314,8 +314,8 @@ disables user patches. See [the KOReader setup](koreader/README.md) for the
 pinned plugins, Lua profiles and their deployment:
 
 ```sh
-nix run .#android-rebuild -- update --flake .#B1 --lock android/B1/apps.lock.json
-git diff -- android/B1/device.nix android/B1/apps.lock.json
+nix run .#android-rebuild -- update --flake .#B1 --lock hosts/android/B1/apps.lock.json
+git diff -- hosts/android/B1/device.nix hosts/android/B1/apps.lock.json
 nix run .#b1-device -- --serial SERIAL plan
 ```
 

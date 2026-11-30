@@ -7,14 +7,14 @@
   e1 = extraModules:
     inputs.nix-android.lib.mkDevice {
       system = "x86_64-linux"; # T2
-      modules = [../android/E1/device.nix] ++ extraModules;
-      lockFile = ../android/E1/apps.lock.json;
+      modules = [./E1/device.nix] ++ extraModules;
+      lockFile = ./E1/apps.lock.json;
     };
 in {
   flake.androidConfigurations.M1 = inputs.nix-android.lib.mkDevice {
     system = "x86_64-darwin"; # L1 — the controller, not the phone
-    modules = [../android/M1/device.nix];
-    lockFile = ../android/M1/apps.lock.json;
+    modules = [./M1/device.nix];
+    lockFile = ./M1/apps.lock.json;
   };
 
   # Echo Show 5, plugged into T2 by USB; T2 is its controller.
@@ -23,8 +23,8 @@ in {
   # Boox C69 HD, managed over USB from L1. Confirm its ABI before adding APKs.
   flake.androidConfigurations.B1 = inputs.nix-android.lib.mkDevice {
     system = "x86_64-darwin";
-    modules = [../android/B1/device.nix];
-    lockFile = ../android/B1/apps.lock.json;
+    modules = [./B1/device.nix];
+    lockFile = ./B1/apps.lock.json;
   };
 
   perSystem = {
@@ -47,7 +47,7 @@ in {
         ];
       in
         pkgs.runCommand "android-E1-sdk25" {} ''
-          ${pkgs.bash}/bin/bash ${../android/E1/sdk25-check.sh} ${pkgs.bash}/bin/bash \
+          ${pkgs.bash}/bin/bash ${./E1/sdk25-check.sh} ${pkgs.bash}/bin/bash \
             ${(e1 []).converge}/bin/nix-android-converge-E1 \
             ${probe.converge}/bin/nix-android-converge-E1
           touch "$out"

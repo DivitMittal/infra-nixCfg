@@ -1,7 +1,7 @@
 # Shared-storage KOReader configuration is separate from nix-android's APK state.
 _: {
   perSystem = {pkgs, ...}: let
-    source = ../android/B1/koreader;
+    source = ../hosts/android/B1/koreader;
     pins = builtins.fromJSON (builtins.readFile (source + /sources.json));
     assistant = pkgs.fetchurl {
       inherit (pins.koassistant) url sha256;

@@ -89,6 +89,8 @@ in {
       yabai -m rule --add app="^Obsidian$"    opacity=0.97
       yabai -m rule --add app="^REAPER$"      opacity=0.97
       yabai -m rule --add app="^Finder$"      opacity=0.97
+      # Rex has no native opacity setting, match lib/palette.nix opacity.terminal
+      yabai -m rule --add app="^Rex$"         opacity=0.85
     '';
   };
 

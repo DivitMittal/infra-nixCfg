@@ -50,6 +50,20 @@
           touch $out
         '';
       }
+      // lib.optionalAttrs (!isDarwin) {
+        tests-deferred-apps = import ../../tests/deferred-apps.nix {inherit inputs pkgs;};
+      }
+      // {
+        tests-aqua = import ../../tests/aqua.nix {inherit pkgs;};
+        tests-aqua-updater = pkgs.runCommandLocal "tests-aqua-updater" {nativeBuildInputs = [pkgs.python3];} ''
+          cd ${lib.fileset.toSource {
+            root = ../../.;
+            fileset = lib.fileset.unions [../../utils/update-aqua-manifest.py ../../tests/test_aqua_manifest.py ../../tests/fixtures];
+          }}
+          python3 -B tests/test_aqua_manifest.py
+          touch $out
+        '';
+      }
       // {
         ## Eval-only, so Linux evaluates it against aarch64-darwin pkgs: CI's
         ## `nix flake check` runs on a Linux runner, and eval.yml never runs

@@ -28,7 +28,27 @@
   xdg.enable = true;
   news.display = "show";
 
-  # Keep Claude Code's state where it already lives instead of the 26.11
-  # XDG default, which would orphan ~/.claude.
-  programs.claude-code.configDir = lib.mkDefault "${config.home.homeDirectory}/.claude";
+  # Claude Code lives under XDG (the 26.11 default). HM exports
+  # CLAUDE_CONFIG_DIR, and Claude then keeps .claude.json inside it too.
+  programs.claude-code.configDir = lib.mkDefault "${config.xdg.configHome}/claude";
+
+  # One-time move of legacy state before HM writes into the new dir. Skips
+  # anything already present at the destination rather than overwriting it.
+  home.activation.migrateClaudeToXdg = let
+    dir = config.programs.claude-code.configDir;
+    home = config.home.homeDirectory;
+  in
+    lib.hm.dag.entryBefore ["writeBoundary"] ''
+      if [ -d "${home}/.claude" ] && [ ! -L "${home}/.claude" ] && [ ! -e "${dir}" ]; then
+        run mkdir -p "$(dirname "${dir}")"
+        run mv "${home}/.claude" "${dir}"
+      fi
+      if [ -f "${home}/.claude.json" ] && [ ! -e "${dir}/.claude.json" ]; then
+        run mkdir -p "${dir}"
+        run mv "${home}/.claude.json" "${dir}/.claude.json"
+      fi
+      if [ -e "${home}/.claude" ] || [ -e "${home}/.claude.json" ]; then
+        warnEcho "Legacy ~/.claude or ~/.claude.json still present; merge into ${dir} by hand."
+      fi
+    '';
 }

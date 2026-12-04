@@ -1,12 +1,14 @@
 {pkgs, ...}: let
+  # adbfs-rootless left nixpkgs with fuse2. M1 already runs sshd under
+  # nix-on-droid (`Host M1` in ~/.ssh/config, port 8022), so mount its home
+  # over sshfs (fuse3) instead.
   droid-m1 = pkgs.writeShellScriptBin "Droid-M1" ''
     mountpoint="$HOME/mnt/Droid-M1"
     mkdir -p "$mountpoint"
-    exec ${pkgs.adbfs-rootless}/bin/adbfs "$mountpoint" -d
+    exec ${pkgs.sshfs}/bin/sshfs M1: "$mountpoint" -f -o reconnect,ServerAliveInterval=15
   '';
 in {
   home.packages = [
-    pkgs.adbfs-rootless
     pkgs.android-tools
     pkgs.scrcpy
     droid-m1

@@ -31,17 +31,21 @@ in {
   };
   hma_oss_zygisk = tracked "hma_oss_zygisk";
   zygisk-detach = tracked "zygisk-detach";
-  # Replaced by MeowDump/Integrity-Box below (same module ID); kept for rollback.
+  # Earlier occupants of the playintegrityfix ID, kept for rollback.
   # playintegrityfix = {
   #   url = gh "KOWX712/PlayIntegrityFix" "v4.9-inject-s" "PlayIntegrityFix_v4.9-inject-s.zip";
   #   sha256 = "bc7a9d92638a6bd90a41b70d3aaf86bc549dd8d3a1e5e901b315a6c425852697";
   # };
-  # KernelSU-Next flags it ("possible bootloop / ai-generated code") and waits for
-  # volume-down; its Safemode prompt also reads volume keys (down = disabled).
-  # Its bundled TrickyStoreOSS stands down when another keystore module (OMK) runs.
+  # MeowDump/Integrity-Box bundle (PIF + TrickyStoreOSS + extras); KernelSU-Next flagged it
+  # as possible bootloop / AI-generated code and it read volume keys during install.
+  # playintegrityfix = {
+  #   url = gh "MeowDump/Integrity-Box" "v51" "v51-Integrity-Box-04-12-2026.zip";
+  #   sha256 = "fbf3bba02aae911aba1069c39061bebda3154a2201ca349b984a6e22a0b05e5c";
+  # };
+  # Standalone upstream PIF; keystore/keybox duties stay with OhMyKeymint below.
   playintegrityfix = {
-    url = gh "MeowDump/Integrity-Box" "v51" "v51-Integrity-Box-04-12-2026.zip";
-    sha256 = "fbf3bba02aae911aba1069c39061bebda3154a2201ca349b984a6e22a0b05e5c";
+    url = gh "osm0sis/PlayIntegrityFork" "v19" "PlayIntegrityFork-v19.zip";
+    sha256 = "83b4d5f32743805c5b5a69361d73b8ab9c095325e24f20711afa1abea837b58f";
   };
   # Replaced by OhMyKeymint (oh_my_keymint below); kept for rollback.
   # teesim = {

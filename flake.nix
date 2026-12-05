@@ -395,7 +395,8 @@
     nix-android = {
       url = "github:devindudeman/nix-android";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
+        # M1/B1 are controlled from L1 (x86_64-darwin), which nixpkgs 26.11 dropped.
+        nixpkgs.follows = "nixpkgs-2605";
         flake-parts.follows = "flake-parts";
       };
     };

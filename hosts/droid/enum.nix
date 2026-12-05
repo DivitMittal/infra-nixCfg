@@ -15,7 +15,7 @@
         additionalModules = [(inputs.import-tree ../../common/hosts/droid-launcher)];
       };
   in {
-    # The phone (DN2103). Stock nix-on-droid was retired for the launcher.
+    # The phone (OnePlus 15R, CPH2767; was the Nord 2, DN2103). Stock nix-on-droid was retired for the launcher.
     M1 = mkLauncherHost "M1";
   };
 }

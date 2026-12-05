@@ -1,0 +1,43 @@
+# Run android-sources-update from the repo devshell. Review the generated diff
+# before updating the Android app lock or applying KernelSU modules.
+
+[termux-launcher-nix]
+src.github_tag = "PickleHik3/termux-launcher"
+src.include_regex = '^nix-v[0-9]+\.[0-9]+\.[0-9]+$'
+src.prefix = "nix-v"
+fetch.url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v$ver/termux-app_v$ver_nix_nix_arm64-v8a.apk"
+
+[re-malwack]
+src.github_tag = "ZG089/Re-Malwack"
+src.include_regex = '^v[0-9]+(\.[0-9]+)+$'
+fetch.url = "https://github.com/ZG089/Re-Malwack/releases/download/$ver/Re-Malwack_$ver.zip"
+
+[livebootmagisk]
+src.github_tag = "symbuzzer/livebootmodule"
+src.include_regex = '^v[0-9]+(\.[0-9]+)+$'
+fetch.url = "https://github.com/symbuzzer/livebootmodule/releases/download/$ver/livebootmodule.zip"
+
+[rclone]
+src.github_tag = "NewFuture/rclone-fuse3-magisk"
+src.include_regex = '^v[0-9]+(\.[0-9]+)+$'
+fetch.url = "https://github.com/NewFuture/rclone-fuse3-magisk/releases/download/$ver/magisk-rclone_arm64-v8a.zip"
+
+[zygisk-detach]
+src.github_tag = "j-hc/zygisk-detach"
+src.include_regex = '^v[0-9]+(\.[0-9]+)+$'
+fetch.url = "https://github.com/j-hc/zygisk-detach/releases/download/$ver/zygisk-detach-$ver.zip"
+
+[hma_oss_zygisk]
+src.github_tag = "frknkrc44/HMA-OSS"
+src.include_regex = '^oss-[0-9]+$'
+fetch.url = "https://github.com/frknkrc44/HMA-OSS/releases/download/$ver/HMA-OSS-ZYGISK-$ver-release.zip"
+
+[ih8SecureLock]
+src.github_tag = "j-hc/ih8SecureLock"
+src.include_regex = '^v[0-9]+$'
+fetch.url = "https://github.com/j-hc/ih8SecureLock/releases/download/$ver/ih8SecureLock-$ver.zip"
+
+[system_app_nuker]
+src.github_tag = "chisewaguri/systemapp_nuker"
+src.include_regex = '^v[0-9]+(\.[0-9]+)+$'
+fetch.url = "https://github.com/chisewaguri/systemapp_nuker/releases/download/$ver/SAN_$ver.zip"

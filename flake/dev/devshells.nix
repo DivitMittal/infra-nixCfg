@@ -233,6 +233,24 @@ in {
         }
         ++ [
           {
+            name = "android-sources-update";
+            help = "Refresh pinned Android release sources without deploying to a device";
+            command = ''
+              REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel)}"
+              SOURCES="$REPO_ROOT/hosts/android/_sources"
+              nvfetcher build \
+                -c "$REPO_ROOT/hosts/android/nvfetcher.toml" \
+                -o "$SOURCES" "$@" || exit $?
+              if [ -f "$SOURCES/generated.nix" ] && [ -f "$SOURCES/generated.json" ]; then
+                cd "$REPO_ROOT" || exit $?
+                # Deadnix removes unused fetchers after Alejandra's first pass.
+                nix fmt -- hosts/android/_sources/generated.nix hosts/android/_sources/generated.json &&
+                  nix fmt -- hosts/android/_sources/generated.nix
+              fi
+            '';
+            category = "packages";
+          }
+          {
             name = "pkgs-update";
             help = "Update all custom package sources (pkgs/_sources/generated.nix) via nvfetcher";
             command = ''

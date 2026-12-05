@@ -40,6 +40,23 @@
         touch "$out"
       '';
 
+    checks.m1-termux-source-lock = let
+      sources = import ../hosts/android/release-sources.nix;
+      pin = sources.termux-launcher-nix.src;
+      lock = (builtins.fromJSON (builtins.readFile ../hosts/android/M1/apps.lock.json)).packages."com.termux.launcher.nix";
+    in
+      pkgs.runCommand "m1-termux-source-lock" {nativeBuildInputs = [pkgs.python3];} ''
+        python3 - ${lib.escapeShellArgs [pin.url pin.sha256 lock.url lock.sha256]} <<'PY'
+        import base64
+        import sys
+
+        pin_url, pin_hash, lock_url, lock_hash = sys.argv[1:]
+        if pin_url != lock_url or base64.b64decode(pin_hash.removeprefix("sha256-")).hex() != lock_hash:
+            sys.exit("Termux Launcher nvfetcher pin and M1 APK lock differ; refresh and review the APK lock.")
+        PY
+        touch "$out"
+      '';
+
     packages.m1-keyboard = pkgs.writeShellApplication {
       name = "m1-keyboard";
       runtimeInputs = [pkgs.android-tools pkgs.python3];

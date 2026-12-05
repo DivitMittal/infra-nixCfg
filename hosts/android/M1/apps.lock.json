@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796512083,
+  "lockedAt": 1796512736,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -67,16 +67,6 @@
         "b00ef1ed30829fb451d05bdaff91dd219af17307f46c9fa9ba78392c3abbda24"
       ],
       "source": "url:https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk"
-    },
-    "com.byxiaorun.detector": {
-      "versionCode": 15,
-      "versionName": "1.1.1",
-      "url": "https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk",
-      "sha256": "8a2856cd13353c18402f1ba31bb1a7320d8aaa4aedd7391f1bd7d75ef889b056",
-      "signerSha256": [
-        "8a679fa4cdf64c18a8024b963dd8a3a3ab658dc0740ca9b9ec96f0bf1538ef10"
-      ],
-      "source": "url:https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk"
     },
     "com.eltavine.duckdetector": {
       "versionCode": 1168,

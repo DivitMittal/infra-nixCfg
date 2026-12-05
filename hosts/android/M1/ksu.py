@@ -44,7 +44,7 @@ def receipt(device, module_id):
     path = f"{RECEIPTS}/{module_id}.sha256"
     output = deploy.root_shell(device, "sh", "-c", f"""
         if [ -f /data/adb/modules_update/{module_id}/module.prop ] || [ -f /data/adb/modules/{module_id}/module.prop ]; then
-            [ -f {path} ] && cat {path}
+            if [ -f {path} ]; then cat {path}; fi
         fi
     """)
     return output.splitlines()[0] if output else None

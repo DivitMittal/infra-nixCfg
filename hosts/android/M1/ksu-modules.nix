@@ -35,9 +35,17 @@ in {
     url = gh "KOWX712/PlayIntegrityFix" "v4.9-inject-s" "PlayIntegrityFix_v4.9-inject-s.zip";
     sha256 = "bc7a9d92638a6bd90a41b70d3aaf86bc549dd8d3a1e5e901b315a6c425852697";
   };
-  teesim = {
-    url = gh "JingMatrix/TEESimulator" "v4.0" "TEESimulator-v4.0-34-Release.zip";
-    sha256 = "a1ff73f687d6e0341c023e3ea108fc31b7c5dc713175531c9848fa505ac6e0f1";
+  # Replaced by OhMyKeymint (oh_my_keymint below); kept for rollback.
+  # teesim = {
+  #   url = gh "JingMatrix/TEESimulator" "v4.0" "TEESimulator-v4.0-34-Release.zip";
+  #   sha256 = "a1ff73f687d6e0341c023e3ea108fc31b7c5dc713175531c9848fa505ac6e0f1";
+  # };
+  teesim.absent = true;
+  # Full AOSP-style keystore replacement (Rust). Runtime config lives in
+  # /data/misc/keystore/omk/{config,injector}.toml.
+  oh_my_keymint = {
+    url = gh "qwq233/OhMyKeymint" "1.3.0-7742865" "OhMyKeymint-release-arm64-v8a-1.3.0-7742865.zip";
+    sha256 = "8991387df497c2b0feb1a61f101d1cfc5513a859c54633358a45ef65a642d8c8";
   };
   susfs4ksu = {
     url = gh "sidex15/susfs4ksu-module" "v1.5.2%2B_R28" "ksu_module_susfs_1.5.2%2B.zip";
@@ -57,7 +65,11 @@ in {
     url = jhc "20221133" "youtube-morphe-module-v21.35.448-all.zip";
     sha256 = "8e2c4f3ca09ceffc561ff397edd5975613294947e770f06aeac3b84e1d0ec9ca";
   };
-  # Removed by request; `m1-ksu apply` stages its uninstall.
+  # Removed by request; `m1-ksu apply` stages its uninstall. Kept for re-enable.
+  # music-morphe-jhc-arm64 = {
+  #   url = jhc "20221133" "music-morphe-module-v9.35.54-arm64-v8a.zip";
+  #   sha256 = "c49e2b7ef9a292a23cede855f561d72105388d4780e9d65b4c95c46e97a51190";
+  # };
   music-morphe-jhc-arm64.absent = true;
   reddit-morphe-jhc = {
     url = jhc "20221123" "reddit-morphe-module-v2026.40.0-all.zip";

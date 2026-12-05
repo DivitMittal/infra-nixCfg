@@ -30,6 +30,13 @@ in {
     sha256 = "9ee8323575d615f7b3f1076ff60b2a63a49390ef11881b52632311a37f6f79cc";
   };
   hma_oss_zygisk = tracked "hma_oss_zygisk";
+  # Hides USB/wireless debugging and Developer Options from chosen apps. Needs Zygisk
+  # (installer aborts otherwise); targets are picked in the separate DuckUSB-zygisk-manager.apk
+  # and persist in /data/adb/modules/duckusb_zygisk/config.json across updates.
+  duckusb_zygisk = {
+    url = gh "Bouteillepleine/DuckUSB" "zygisk-v2.2.0" "DuckUSB-Zygisk-2.2.0-release.zip";
+    sha256 = "5ffe0b35db9eb264ad00d699d0818548382ed5a81f16c33cf2607f8510ef71f7";
+  };
   zygisk-detach = tracked "zygisk-detach";
   # Earlier occupants of the playintegrityfix ID, kept for rollback.
   # playintegrityfix = {

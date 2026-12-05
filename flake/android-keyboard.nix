@@ -5,6 +5,7 @@
     ...
   }: let
     keyboard = ../hosts/android/keyboard;
+    aeraTheme = pkgs.writeText "m1-aera-theme.json" (builtins.toJSON (import ../hosts/android/M1/aera-theme.nix));
     # Every module is fetched into the store by hash; `enable` defaults to true.
     ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m: {
       enable = m.enable or true;
@@ -15,6 +16,22 @@
       };
     }) (import ../hosts/android/M1/ksu-modules.nix)));
   in {
+    packages.m1-aera-theme = pkgs.writeShellApplication {
+      name = "m1-aera-theme";
+      runtimeInputs = [pkgs.android-tools pkgs.python3];
+      text = ''
+        exec python3 -B ${../hosts/android/M1/aera_theme.py} --manifest ${aeraTheme} "$@"
+      '';
+    };
+
+    checks.m1-aera-theme =
+      pkgs.runCommand "m1-aera-theme-tests" {
+        nativeBuildInputs = [pkgs.python3];
+      } ''
+        python3 -B -m unittest discover -s ${../hosts/android/M1} -p test_aera_theme.py
+        touch "$out"
+      '';
+
     packages.m1-keyboard = pkgs.writeShellApplication {
       name = "m1-keyboard";
       runtimeInputs = [pkgs.android-tools pkgs.python3];

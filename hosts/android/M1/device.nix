@@ -2,7 +2,9 @@
 # nix-on-droid host at hosts/droid/M1/M1.nix — this manages Android/adb-level
 # state instead of the Termux/proot environment). See docs/OPTIONS.md at
 # github:devindudeman/nix-android for the full option surface.
-{
+let
+  sources = import ../release-sources.nix;
+in {
   device.name = "M1";
   # OnePlus 15R (CPH2767, Snapdragon 8 Gen 5), replacing the Nord 2 (DN2103)
   # in 2026-12. Read from the phone (CPH2767IN / OP612DL1, Android 16,
@@ -27,6 +29,6 @@
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)
-  # flavour, so pin the `nix-*` tag's asset directly. Bump the tag to update.
-  apps.release."com.termux.launcher.nix".url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v1.3.0/termux-app_v1.3.0_nix_nix_arm64-v8a.apk";
+  # flavour. The release lock additionally records the APK hash and signer.
+  apps.release."com.termux.launcher.nix".url = sources.termux-launcher-nix.src.url;
 }

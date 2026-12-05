@@ -39,6 +39,23 @@ mounted. Modules should remain staged until an explicit reboot unless the select
 module and installed ReSukiSU version both support hot installation. Do not treat
 a Magisk module ZIP as automatically installable or behavior-compatible on M1.
 
+## Android release source updates
+
+Run `android-sources-update` in the repo devshell and review the diff under
+`hosts/android/_sources/` before committing. This updates Termux Launcher's
+`nix-v*` arm64 APK and KernelSU modules with predictable release asset names. It
+does not change install order, enablement, or anything on the phone. Modules
+without predictable asset names still have explicit pins in `ksu-modules.nix`.
+AERA plugins, kernel images, recovery images, and OTAs are not tracked here.
+If tag discovery returns HTTP 401, check the GitHub entry in `~/.netrc` or
+pass `--keyfile` with a valid nvchecker GitHub token.
+
+For a Termux URL change, also refresh the APK lock with
+`nix run .#android-rebuild -- update --flake .#M1 --lock hosts/android/M1/apps.lock.json`.
+The `m1-termux-source-lock` flake check compares the URL and SHA-256. Review the
+signing certificate for changes before deploying. Review new KernelSU archives and run
+`m1-ksu plan` separately before applying them.
+
 ## AERA recovery palette
 
 Edit [aera-theme.nix](aera-theme.nix) to set AERA's native preset, six-digit

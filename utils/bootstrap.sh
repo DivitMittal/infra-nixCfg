@@ -58,6 +58,14 @@ run_preflight_checks() {
     green "agenix SSH key present at $HOME/.ssh/agenix/id_ed25519"
   fi
 
+  if [[ ! -f "$HOME/.ssh/agenix/id_mlkem" ]]; then
+    yellow "WARN: missing post-quantum age identity $HOME/.ssh/agenix/id_mlkem"
+    yellow "      Create it with: age-keygen -pq -o ~/.ssh/agenix/id_mlkem"
+    yellow "      then add its age1pq1... recipient in infra-nixCfg-secrets and rekey."
+  else
+    green "post-quantum age identity present at $HOME/.ssh/agenix/id_mlkem"
+  fi
+
   echo
 }
 

@@ -20,6 +20,8 @@
     AuthorizedKeysFile ${home}/.ssh/authorized_keys
     PasswordAuthentication no
     KbdInteractiveAuthentication no
+    # Post-quantum hybrid KEX only (see common/hosts/nixos/ssh-pq.nix).
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
     # sshd hands sessions a bare /usr/bin:/bin, so non-interactive commands
     # (deploy-rs, `ssh M1 cmd`) and fish's own config can't find anything.
     SetEnv PATH=${home}/.nix-profile/bin:/usr/bin:/bin

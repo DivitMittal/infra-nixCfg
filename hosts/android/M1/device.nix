@@ -11,10 +11,11 @@ in {
   # CPH2767_16.0.1.302(EX01), kernel 6.12 GKI) on 2026-12-05.
   device.abi = "arm64-v8a";
 
-  # Default-app roles (`cmd role`), pinned to the holders read on 2026-12-05.
+  # Default-app roles (`cmd role`). Default keyboard is not a role: `m1-keyboard
+  # apply` makes Unexpected Keyboard the system IME.
   # Change a value to switch the default; null leaves that role unmanaged.
   android.defaultApps = {
-    browser = "com.android.chrome";
+    browser = "net.quetta.browser";
     home = "com.android.launcher";
     dialer = "com.android.contacts";
     sms = "com.google.android.apps.messaging";

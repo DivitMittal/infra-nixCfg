@@ -137,7 +137,8 @@ class KsuTests(unittest.TestCase):
             return "yes"
 
         output = io.StringIO()
-        with patch("ksu.ksu", return_value="Value: 0"), patch("ksu.deploy.root_shell", side_effect=shell), redirect_stdout(output):
+        with patch("ksu.ksu", return_value="Value: 0"), patch("ksu.deploy.root_shell", side_effect=shell), \
+             patch("ksu.profile", return_value={"key": "com.android.shell", "allow_su": True, "stored": True}), redirect_stdout(output):
             self.assertEqual(ksu.reconcile_hiding(device, hiding, False), 3)
         self.assertIn("feature kernel_umount: 0 -> 1", output.getvalue())
         self.assertIn("susfs spoof_uname: 0 -> 1", output.getvalue())
@@ -151,6 +152,15 @@ class KsuTests(unittest.TestCase):
             path.write_text(json.dumps({"susfs": {"x": "1; rm -rf /"}}))
             with self.assertRaises(ValueError):
                 ksu.read_hiding(path)
+
+    def test_adb_root_off_stores_shell_grant_first(self):
+        device = FakeDevice([])
+        output = io.StringIO()
+        with patch("ksu.ksu", return_value="Value: 0"), \
+             patch("ksu.profile", return_value={"key": "com.android.shell", "allow_su": False, "stored": False}), \
+             redirect_stdout(output):
+            self.assertEqual(ksu.reconcile_hiding(device, {"features": {"adb_root": 0}}, False), 3)
+        self.assertIn("com.android.shell: store root grant", output.getvalue())
 
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])

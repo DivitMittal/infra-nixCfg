@@ -1,21 +1,57 @@
-# M1 system keyboard
+# M1 (OnePlus 15R, Android)
 
-With Unexpected Keyboard (`juloo.keyboard2`) installed and the ADB shell granted
-root through KernelSU, run from the repository root:
+Android/adb-level state for M1. The Termux/nix-on-droid side lives in
+`hosts/droid/M1`. Run every command from the repository root.
 
-```sh
-nix run .#m1-keyboard -- --serial SERIAL plan
-nix run .#m1-keyboard -- --serial SERIAL apply
+```
+M1/
+├── device.nix              # nix-android: apps, default-app roles
+├── apps.lock.json          # APK lock (url, sha256, signer) for device.nix
+├── kernelsu/               # m1-ksu: modules, root grants, zygisk-detach list
+│   ├── modules.nix
+│   ├── root.nix
+│   ├── zygisk-detach.nix
+│   ├── ksu.py
+│   └── test_ksu.py
+├── keyboard/               # m1-keyboard: Unexpected Keyboard as system IME
+│   ├── keyboard.py
+│   └── test_keyboard.py
+├── recovery/               # m1-aera-theme / m1-aera-plugins: AERA recovery
+│   ├── theme.nix
+│   ├── plugins.nix
+│   ├── aera_theme.py
+│   └── test_aera_theme.py
+└── vector/                 # m1-vector-scopes: Vector (LSPosed) module scopes
+    └── scopes.nix
 ```
 
-`plan` is read-only and returns exit code 3 if changes are pending. `apply`
-manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
-as B1 and makes it the default input method for Android's owner user. It
-updates and checks both the settings screen's preferences and the live input
-method's direct-boot preferences. It does not modify Termux Launcher's
-embedded layout or disable M1's other input methods.
+Retired pins stay in their file as comments (with `absent = true` where the
+tool must also uninstall them) so they can be restored by uncommenting.
 
-## Kernel module management
+## Apps and default apps
+
+[device.nix](device.nix) declares installed apps and `android.defaultApps`
+(browser, home, dialer, sms). Apply with
+`nix run .#android-rebuild -- switch --flake .#M1 --serial SERIAL`.
+
+## Release source updates
+
+Run `android-sources-update` in the repo devshell and review the diff under
+`hosts/android/_sources/` before committing. This updates Termux Launcher's
+`nix-v*` arm64 APK and KernelSU modules with predictable release asset names. It
+does not change install order, enablement, or anything on the phone. Modules
+without predictable asset names still have explicit pins in [kernelsu/modules.nix](kernelsu/modules.nix).
+AERA plugins, kernel images, recovery images, and OTAs are not tracked here.
+If tag discovery returns HTTP 401, check the GitHub entry in `~/.netrc` or
+pass `--keyfile` with a valid nvchecker GitHub token.
+
+For a Termux URL change, also refresh the APK lock with
+`nix run .#android-rebuild -- update --flake .#M1 --lock hosts/android/M1/apps.lock.json`.
+The `m1-termux-source-lock` flake check compares the URL and SHA-256. Review the
+signing certificate for changes before deploying. Review new KernelSU archives and run
+`m1-ksu plan` separately before applying them.
+
+## KernelSU (`kernelsu/`)
 
 M1's planned declarative root-module management should target ReSukiSU/KernelSU,
 not B1's Magisk wrapper. The shared module format, `/data/adb/modules` layout,
@@ -24,9 +60,9 @@ not interchangeable. M1 should use `ksud module install` (or the manager-support
 equivalent exposed by the installed ReSukiSU build), while B1 continues to use
 `magisk --install-module`.
 
-`m1-ksu` implements this boundary. Modules are declared in `ksu-modules.nix` (URL,
+`m1-ksu` implements this boundary. Modules are declared in [kernelsu/modules.nix](kernelsu/modules.nix) (URL,
 sha256, optional `enable`/`order`), fetched into the Nix store by hash, and passed to
-`ksu.py` as its manifest. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
+[kernelsu/ksu.py](kernelsu/ksu.py) as its manifest. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
 Planning exits 3 for a missing module, hash drift, or
 enabled-state drift. Apply uses `ksud module install`, then `enable` or
 `disable`, and records the ZIP SHA-256 in `/data/adb/infra-nixcfg/<id>.sha256`
@@ -49,35 +85,39 @@ Reboot after `m1-ksu apply` to activate a staged `zygisksu` replacement. If
 NeoZygisk must be rolled back, restore the previous Zygisk Next URL and hash
 from git, apply it with the same module ID, and reboot again.
 
-`device.nix` and `apps.lock.json` pin WAEnhancer, InstaEclipse, and Telegami.
-Build `nix build .#m1-vector-scopes` to get one gzip backup per APK, generated
-from `vector-scopes.nix`. Use Vector Manager's Restore action for only the
-modules whose target apps are present. The historical Android `system` scope
-is deliberately not restored. Telegami's recorded target is Cherrygram, not
-the standard Telegram APK. These files do not restore private module settings.
-The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
-and payment backgrounds; it is not a second LSPosed scope export.
+### Root grants
 
-## Android release source updates
+[kernelsu/root.nix](kernelsu/root.nix) lists the only apps allowed root in the KernelSU-Next
+manager. `m1-ksu plan` shows grant/revoke drift and `m1-ksu apply` writes App
+Profiles via `ksud profile set`, revoking root from every unlisted app.
+`com.android.shell` is never touched so adb deploys keep working.
 
-Run `android-sources-update` in the repo devshell and review the diff under
-`hosts/android/_sources/` before committing. This updates Termux Launcher's
-`nix-v*` arm64 APK and KernelSU modules with predictable release asset names. It
-does not change install order, enablement, or anything on the phone. Modules
-without predictable asset names still have explicit pins in `ksu-modules.nix`.
-AERA plugins, kernel images, recovery images, and OTAs are not tracked here.
-If tag discovery returns HTTP 401, check the GitHub entry in `~/.netrc` or
-pass `--keyfile` with a valid nvchecker GitHub token.
+### zygisk-detach list
 
-For a Termux URL change, also refresh the APK lock with
-`nix run .#android-rebuild -- update --flake .#M1 --lock hosts/android/M1/apps.lock.json`.
-The `m1-termux-source-lock` flake check compares the URL and SHA-256. Review the
-signing certificate for changes before deploying. Review new KernelSU archives and run
-`m1-ksu plan` separately before applying them.
+[kernelsu/zygisk-detach.nix](kernelsu/zygisk-detach.nix) is the exact set of apps hidden from Play
+Store updates. `m1-ksu apply` serializes it with the module's own `detach`
+binary into `/data/adb/zygisk-detach/detach.bin` and restarts Play Store.
 
-## AERA recovery palette
+## Keyboard (`keyboard/`)
 
-Edit [aera-theme.nix](aera-theme.nix) to set AERA's native preset, six-digit
+With Unexpected Keyboard (`juloo.keyboard2`) installed and the ADB shell granted
+root through KernelSU, run from the repository root:
+
+```sh
+nix run .#m1-keyboard -- --serial SERIAL plan
+nix run .#m1-keyboard -- --serial SERIAL apply
+```
+
+`plan` is read-only and returns exit code 3 if changes are pending. `apply`
+manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
+as B1 and makes it the default input method for Android's owner user. It
+updates and checks both the settings screen's preferences and the live input
+method's direct-boot preferences. It does not modify Termux Launcher's
+embedded layout or disable M1's other input methods.
+
+## Recovery (`recovery/`)
+
+Edit [recovery/theme.nix](recovery/theme.nix) to set AERA's native preset, six-digit
 accent color (without `#`), and themed home icons. The initial values preserve
 M1's Graphite/cyan palette. Fonts, wallpapers, and other settings remain unmanaged.
 
@@ -94,24 +134,22 @@ and file metadata. No flash, reboot, or passcode handling is performed. Re-enter
 recovery to load the palette, including on the passcode screen. To roll back,
 revert the theme values in Nix and apply again.
 
-### Recovery plugins
+### Plugins
 
-[aera-plugins.nix](aera-plugins.nix) pins the approved SysInfo and Atkinson
+[recovery/plugins.nix](recovery/plugins.nix) pins the approved SysInfo and Atkinson
 Hyperlegible Next releases. Build with `nix build .#m1-aera-plugins`. With
 storage unlocked in AERA, copy the two `.aerap` files into `Download/AERA-plugins`
 and open each in AERA's package picker. Use **Install plugin**, not a partition
 flash, and stop if either package is flagged unofficial. This nightly does not
 support plugin installation by CLI. Select Atkinson in Theme Engine after install.
 
-## Root grants
+## Vector scopes (`vector/`)
 
-[ksu-root.nix](ksu-root.nix) lists the only apps allowed root in the KernelSU-Next
-manager. `m1-ksu plan` shows grant/revoke drift and `m1-ksu apply` writes App
-Profiles via `ksud profile set`, revoking root from every unlisted app.
-`com.android.shell` is never touched so adb deploys keep working.
-
-## zygisk-detach list
-
-[zygisk-detach.nix](zygisk-detach.nix) is the exact set of apps hidden from Play
-Store updates. `m1-ksu apply` serializes it with the module's own `detach`
-binary into `/data/adb/zygisk-detach/detach.bin` and restarts Play Store.
+`device.nix` and `apps.lock.json` pin WAEnhancer, InstaEclipse, and Telegami.
+Build `nix build .#m1-vector-scopes` to get one gzip backup per APK, generated
+from [vector/scopes.nix](vector/scopes.nix). Use Vector Manager's Restore action for only the
+modules whose target apps are present. The historical Android `system` scope
+is deliberately not restored. Telegami's recorded target is Cherrygram, not
+the standard Telegram APK. These files do not restore private module settings.
+The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
+and payment backgrounds; it is not a second LSPosed scope export.

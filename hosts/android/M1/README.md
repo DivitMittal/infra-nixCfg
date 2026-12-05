@@ -38,3 +38,22 @@ nor reboots M1. A module that changes
 mounted. Modules should remain staged until an explicit reboot unless the selected
 module and installed ReSukiSU version both support hot installation. Do not treat
 a Magisk module ZIP as automatically installable or behavior-compatible on M1.
+
+## AERA recovery palette
+
+Edit [aera-theme.nix](aera-theme.nix) to set AERA's native preset, six-digit
+accent color (without `#`), and themed home icons. The initial values preserve
+M1's Graphite/cyan palette. Fonts, wallpapers, and other settings remain unmanaged.
+
+Boot M1 into AERA, unlock `/data` on the phone, then run from the repository root:
+
+```sh
+nix run .#m1-aera-theme -- --serial SERIAL plan
+nix run .#m1-aera-theme -- --serial SERIAL apply
+```
+
+`plan` is read-only and exits 3 on drift. `apply` replaces only the managed
+keys in the native preferences and early UI cache, preserving unrelated settings
+and file metadata. No flash, reboot, or passcode handling is performed. Re-enter
+recovery to load the palette, including on the passcode screen. To roll back,
+revert the theme values in Nix and apply again.

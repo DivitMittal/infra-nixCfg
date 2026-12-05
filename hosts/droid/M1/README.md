@@ -36,13 +36,20 @@ session exits at once. `adb`'s `su 10062` is not confined the same way, so tests
 from adb still pass. After any root-side copy, relabel:
 
 ```sh
-adb shell "su -c 'cd /data/data/com.termux.launcher.nix/files && \
-  find . -context u:object_r:app_data_file:s0 -print0 | \
-  xargs -0 -n 200 chcon -h u:object_r:app_data_file:s0:c62,c256,c512,c768'"
+adb shell "su -c 'chcon -hR u:object_r:app_data_file:s0:c62,c256,c512,c768 \
+  /data/data/com.termux.launcher.nix/files'"
 ```
 
 (`restorecon` does not apply the per-app categories; read them with
-`ls -Z /data/data/com.termux.launcher.nix`.)
+`ls -Z /data/data/com.termux.launcher.nix`. Toybox `find -context` skips
+symlinks, so don't filter with it: `usr/bin/sh` is a symlink and was the blocker.)
+
+Verify as the app itself (plain `su 10062` is not confined, so it hides this):
+
+```sh
+adb shell "su -c 'su 10062 -Z u:r:untrusted_app_27:s0:c62,c256,c512,c768 -c \
+  \"/data/data/com.termux.launcher.nix/files/usr/bin/login sh -c \\\"echo OK\\\"\"'"
+```
 
 From adb, run commands inside the environment as the app user, e.g.
 `adb shell "su -c 'su 10062 -c \"/data/data/com.termux.launcher.nix/files/usr/bin/login x\" < script.sh'"`

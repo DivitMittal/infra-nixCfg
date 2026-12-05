@@ -12,7 +12,9 @@ from zipfile import BadZipFile, ZipFile
 import deploy
 
 
-RECEIPT = ".infra-nixcfg-sha256"
+# Receipts live outside the module directories: Zygisk Next (and other modules that
+# check their own files) flag any extra file as "Module files corrupted".
+RECEIPTS = "/data/adb/infra-nixcfg"
 MODULE_ID = re.compile(r"[A-Za-z][A-Za-z0-9._-]+")
 
 
@@ -38,12 +40,23 @@ def modules(device):
 
 
 def receipt(device, module_id):
-    path = f"/data/adb/modules/{module_id}/{RECEIPT}"
-    staged = f"/data/adb/modules_update/{module_id}/{RECEIPT}"
+    path = f"{RECEIPTS}/{module_id}.sha256"
     output = deploy.root_shell(device, "sh", "-c", f"""
-        if [ -f {staged} ]; then cat {staged}; elif [ -f {path} ]; then cat {path}; fi
+        if [ -f /data/adb/modules_update/{module_id}/module.prop ] || [ -f /data/adb/modules/{module_id}/module.prop ]; then
+            [ -f {path} ] && cat {path}
+        fi
     """)
     return output.splitlines()[0] if output else None
+
+
+def locate(device, module_id):
+    # Staged installs land in modules_update; hot installs (KernelSU Next) go
+    # straight to modules.
+    return deploy.root_shell(device, "sh", "-c", f"""
+        for d in /data/adb/modules_update/{module_id} /data/adb/modules/{module_id}; do
+            if [ -f $d/module.prop ]; then echo $d; break; fi
+        done
+    """).strip()
 
 
 def install(device, module_id, archive, digest):
@@ -55,9 +68,10 @@ def install(device, module_id, archive, digest):
             raise RuntimeError(f"{module_id}: transferred module checksum mismatch")
         print(ksu(device, "module", "install", remote), flush=True)
         if receipt(device, module_id) != digest:
-            target = f"/data/adb/modules_update/{module_id}"
-            deploy.root_shell(device, "test", "-f", f"{target}/module.prop")
-            deploy.root_shell(device, "sh", "-c", f"printf '%s\\n' {digest} > {target}/{RECEIPT}")
+            target = locate(device, module_id)
+            if not target:
+                raise RuntimeError(f"{module_id}: installed module not found")
+            deploy.root_shell(device, "sh", "-c", f"mkdir -p {RECEIPTS} && printf '%s\\n' {digest} > {RECEIPTS}/{module_id}.sha256")
     finally:
         device.shell("rm", "-f", remote)
         device.shell("rmdir", directory)
@@ -108,7 +122,10 @@ def reconcile(device, declared, apply):
 
 def read_manifest(path):
     declared = []
-    for module_id, entry in json.loads(path.read_text(encoding="utf-8")).items():
+    entries = json.loads(path.read_text(encoding="utf-8")).items()
+    # Lower `order` installs first (e.g. Zygisk Next before modules whose installer
+    # checks for it); ties keep name order.
+    for module_id, entry in sorted(entries, key=lambda item: (item[1].get("order", 100), item[0])):
         if not MODULE_ID.fullmatch(module_id) or not isinstance(entry.get("enable"), bool):
             raise ValueError(f"Invalid KernelSU declaration: {module_id}")
         archive = entry.get("archive")

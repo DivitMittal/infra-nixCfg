@@ -24,11 +24,15 @@ not interchangeable. M1 should use `ksud module install` (or the manager-support
 equivalent exposed by the installed ReSukiSU build), while B1 continues to use
 `magisk --install-module`.
 
-`m1-ksu` implements this boundary. Declare module IDs, ZIP paths, and enabled
-state in a JSON manifest, then run `nix run .#m1-ksu -- --manifest manifest.json
---serial SERIAL plan`. Planning exits 3 for a missing module, hash drift, or
+`m1-ksu` implements this boundary. Modules are declared in `ksu-modules.nix` (URL,
+sha256, optional `enable`/`order`), fetched into the Nix store by hash, and passed to
+`ksu.py` as its manifest. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
+Planning exits 3 for a missing module, hash drift, or
 enabled-state drift. Apply uses `ksud module install`, then `enable` or
-`disable`, and records the ZIP SHA-256. It neither removes undeclared modules
+`disable`, and records the ZIP SHA-256 in `/data/adb/infra-nixcfg/<id>.sha256`
+(outside the module, since Zygisk Next flags extra files as corruption). A
+metamodule (NoMount) blocks further installs until reboot, so a fresh phone needs
+apply, reboot, apply. It neither removes undeclared modules
 nor reboots M1. A module that changes
 `system/` also needs the appropriate KernelSU metamodule before its files can be
 mounted. Modules should remain staged until an explicit reboot unless the selected

@@ -16,6 +16,35 @@
       };
     }) (import ../hosts/android/M1/ksu-modules.nix)));
   in {
+    packages.m1-vector-scopes = let
+      scopes = import ../hosts/android/M1/vector-scopes.nix;
+      payload = name: targets:
+        pkgs.writeText "m1-vector-${name}.json" (builtins.toJSON {
+          version = 1;
+          build = "infra-nixCfg/M1";
+          createdAt = 0;
+          modules = [
+            {
+              packageName = name;
+              enabled = true;
+              scope =
+                map (packageName: {
+                  inherit packageName;
+                  userId = 0;
+                })
+                targets;
+            }
+          ];
+        });
+    in
+      pkgs.runCommand "m1-vector-scopes" {nativeBuildInputs = [pkgs.gzip];} ''
+        mkdir -p "$out"
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: targets: ''
+            gzip -n -c ${payload name targets} > "$out/${name}.json.gz"
+          '')
+          scopes)}
+      '';
+
     packages.m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
       (_: plugin: let
         name = builtins.baseNameOf plugin.url;

@@ -40,11 +40,23 @@ module and installed ReSukiSU version both support hot installation. Do not trea
 a Magisk module ZIP as automatically installable or behavior-compatible on M1.
 
 The November 27, 2026 Nord inventory (`009c1db3`) recorded root module IDs only.
-It included `zygisksu`, but did not capture its display name or version. The
-15R pin for that ID is specifically Zygisk Next. Vector (`zygisk_vector`) is
-the framework, not the APKs and per-app scopes it manages. The separate April
+It included `zygisksu`, but did not capture its display name or version. Both
+NeoZygisk and Zygisk Next use that same ID; M1 now pins NeoZygisk. Vector
+(`zygisk_vector`) is the framework, not the APKs and per-app scopes it manages. The separate April
 1, 2026 LSPosed export in the Nord backup is a historical scope snapshot, not
 the final on-device configuration. Nothing in `m1-ksu` restores those scopes.
+Reboot after `m1-ksu apply` to activate a staged `zygisksu` replacement. If
+NeoZygisk must be rolled back, restore the previous Zygisk Next URL and hash
+from git, apply it with the same module ID, and reboot again.
+
+`device.nix` and `apps.lock.json` pin WAEnhancer, InstaEclipse, and Telegami.
+Build `nix build .#m1-vector-scopes` to get one gzip backup per APK, generated
+from `vector-scopes.nix`. Use Vector Manager's Restore action for only the
+modules whose target apps are present. The historical Android `system` scope
+is deliberately not restored. Telegami's recorded target is Cherrygram, not
+the standard Telegram APK. These files do not restore private module settings.
+The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
+and payment backgrounds; it is not a second LSPosed scope export.
 
 ## Android release source updates
 

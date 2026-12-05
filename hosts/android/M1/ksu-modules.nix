@@ -19,10 +19,11 @@ in {
     sha256 = "f430f0c881521dc8e3bf84d29ef8c6ac1ff86af152a44ef0735613f30bac445e";
   };
   # Installed first: HMA-OSS, Vector and zygisk-detach installers abort without a Zygisk framework.
+  # Both NeoZygisk and Zygisk Next use this ID; the pinned archive selects NeoZygisk.
   zygisksu = {
     order = 10;
-    url = gh "Dr-TSNG/ZygiskNext" "v1.5.3" "Zygisk-Next-1.5.3-880-22a1bf5-release.zip";
-    sha256 = "186a0a26c9fcb895af1954b42de831433c23d72d1bd0758b986069154359db67";
+    url = gh "JingMatrix/NeoZygisk" "v2.4" "NeoZygisk-v2.4-289-release.zip";
+    sha256 = "93a1425c67bb89f58a0dcb9fc823ec93f6472214f221e667a70b67c6a6e061a1";
   };
   zygisk_vector = {
     url = gh "JingMatrix/Vector" "v2.2" "Vector-v2.2-3080-Release.zip";

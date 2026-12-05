@@ -5,7 +5,8 @@
 {
   device.name = "M1";
   # OnePlus 15R (CPH2767, Snapdragon 8 Gen 5), replacing the Nord 2 (DN2103)
-  # in 2026-12. Re-check with `adb shell getprop ro.product.cpu.abi`.
+  # in 2026-12. Read from the phone (CPH2767IN / OP612DL1, Android 16,
+  # CPH2767_16.0.1.302(EX01), kernel 6.12 GKI) on 2026-12-05.
   device.abi = "arm64-v8a";
 
   apps.fdroid.packages = [

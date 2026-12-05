@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796475233,
+  "lockedAt": 1796504640,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -40,6 +40,16 @@
       ],
       "source": "github:leizhiyuan/rexpocket"
     },
+    "com.aoya.telegami": {
+      "versionCode": 30304,
+      "versionName": "3.3.4",
+      "url": "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk",
+      "sha256": "aa5ce442d448c35777a0560617d2b283345130d1a1047c5d399d11c4838903cb",
+      "signerSha256": [
+        "b00ef1ed30829fb451d05bdaff91dd219af17307f46c9fa9ba78392c3abbda24"
+      ],
+      "source": "url:https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk"
+    },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
       "versionName": "1.3.0",
@@ -49,6 +59,26 @@
         "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
       ],
       "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v1.3.0/termux-app_v1.3.0_nix_nix_arm64-v8a.apk"
+    },
+    "com.wmods.wppenhacer": {
+      "versionCode": 169,
+      "versionName": "1.6.9 (8FCC9D81)",
+      "url": "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk",
+      "sha256": "a4008250e8f739ea897d6b63dfb5686135cf7a8eafafde736a3ad929674328fa",
+      "signerSha256": [
+        "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
+      ],
+      "source": "url:https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk"
+    },
+    "ps.reso.instaeclipse": {
+      "versionCode": 20,
+      "versionName": "0.8.2",
+      "url": "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk",
+      "sha256": "b1308bdf4edc2956671fe5a0ec04972ba77a25edd51e144072b9b157755d2dc5",
+      "signerSha256": [
+        "4321d0f0c83ec798730df10ad79ca7455d6213b9925051dcf05117e6ded29daa"
+      ],
+      "source": "url:https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk"
     }
   },
   "repoTimestamps": {

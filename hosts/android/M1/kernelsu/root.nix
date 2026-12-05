@@ -5,4 +5,6 @@
   "com.aurora.store"
   # zygisk-detach companion: writes the module's detach list.
   "com.jhc.detach"
+  # DuckUSB (Zygisk) manager: edits /data/adb/modules/duckusb_zygisk/config.json.
+  "com.strawing.duckusb.zygisk"
 ]

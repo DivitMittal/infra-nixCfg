@@ -13,6 +13,8 @@ in {
 
   apps.fdroid.packages = [
     "org.fdroid.fdroid"
+    # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
+    "juloo.keyboard2"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`

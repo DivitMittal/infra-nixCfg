@@ -115,6 +115,18 @@ class KsuTests(unittest.TestCase):
                 path.write_text('["com.android.shell"]')
                 ksu.read_root(path)
 
+    def test_detach_list_drift_and_validation(self):
+        device = FakeDevice([])
+        with patch("ksu.deploy.root_shell", return_value="drift"), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_detach(device, {"a.b"}, False), 3)
+        with patch("ksu.deploy.root_shell", return_value="match"), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_detach(device, {"a.b"}, False), 0)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "detach.json"
+            path.write_text('["bad name; rm -rf /"]')
+            with self.assertRaises(ValueError):
+                ksu.read_detach(path)
+
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])
         with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "plan"]), \

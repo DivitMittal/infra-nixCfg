@@ -218,6 +218,47 @@ def read_root(path):
     return allowed
 
 
+DETACH_BIN = "/data/adb/modules/zygisk-detach/detach"
+DETACH_STATE = "/data/adb/zygisk-detach/detach.bin"
+
+
+def reconcile_detach(device, packages, apply):
+    # Serialize with the module's own binary so the format tracks its version.
+    work = "/data/local/tmp/m1-detach"
+    text = "\\n".join(sorted(packages))
+    script = (
+        f'set -e; rm -rf {work}; mkdir -p {work}; printf "{text}\\n" > {work}/detach.txt; '
+        f'{DETACH_BIN} serialize {work}/detach.txt {work}/detach.bin >/dev/null; '
+        f'if cmp -s {work}/detach.bin {DETACH_STATE}; then echo match; else echo drift; fi'
+    )
+    if not packages:
+        script = f'if [ -s {DETACH_STATE} ]; then echo drift; else echo match; fi'
+    state = deploy.root_shell(device, "sh", "-c", script).splitlines()[-1]
+    if state == "match":
+        print("zygisk-detach list: match")
+        return 0
+    print(f"zygisk-detach list: set to {sorted(packages) or 'nothing'}")
+    if not apply:
+        return 3
+    if packages:
+        deploy.root_shell(device, "sh", "-c", f"mkdir -p {DETACH_STATE.rsplit('/', 1)[0]} && cp {work}/detach.bin {DETACH_STATE} && chmod 644 {DETACH_STATE}")
+    else:
+        deploy.root_shell(device, "rm", "-f", DETACH_STATE)
+    deploy.root_shell(device, "rm", "-rf", work)
+    # The hook reads the list when Play Store starts.
+    device.shell("am", "force-stop", "com.android.vending")
+    print("zygisk-detach list: written, Play Store restarted")
+    return 0
+
+
+def read_detach(path):
+    packages = set(json.loads(path.read_text(encoding="utf-8")))
+    bad = sorted(p for p in packages if not PACKAGE.fullmatch(p))
+    if bad:
+        raise ValueError(f"Invalid zygisk-detach declaration: {bad}")
+    return packages
+
+
 def read_manifest(path):
     declared = []
     entries = json.loads(path.read_text(encoding="utf-8")).items()
@@ -250,6 +291,7 @@ def main():
     parser.add_argument("--serial", required=True)
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
+    parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -269,6 +311,8 @@ def main():
     status = reconcile(device, declared, args.command == "apply")
     if args.root is not None:
         status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))
+    if args.detach is not None:
+        status = max(status, reconcile_detach(device, read_detach(args.detach), args.command == "apply"))
     return status
 
 

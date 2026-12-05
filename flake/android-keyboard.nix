@@ -5,7 +5,7 @@
     ...
   }: let
     keyboard = ../hosts/android/keyboard;
-    aeraTheme = pkgs.writeText "m1-aera-theme.json" (builtins.toJSON (import ../hosts/android/M1/aera-theme.nix));
+    aeraTheme = pkgs.writeText "m1-aera-theme.json" (builtins.toJSON (import ../hosts/android/M1/recovery/theme.nix));
     # Every module is fetched into the store by hash; `enable` defaults to true.
     # `absent = true` stages an uninstall instead of fetching an archive.
     ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m:
@@ -18,12 +18,12 @@
           inherit (m) url sha256;
           name = "${id}.zip";
         };
-      }) (import ../hosts/android/M1/ksu-modules.nix)));
-    ksuRoot = pkgs.writeText "m1-ksu-root.json" (builtins.toJSON (import ../hosts/android/M1/ksu-root.nix));
-    ksuDetach = pkgs.writeText "m1-zygisk-detach.json" (builtins.toJSON (import ../hosts/android/M1/zygisk-detach.nix));
+      }) (import ../hosts/android/M1/kernelsu/modules.nix)));
+    ksuRoot = pkgs.writeText "m1-ksu-root.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/root.nix));
+    ksuDetach = pkgs.writeText "m1-zygisk-detach.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/zygisk-detach.nix));
   in {
     packages.m1-vector-scopes = let
-      scopes = import ../hosts/android/M1/vector-scopes.nix;
+      scopes = import ../hosts/android/M1/vector/scopes.nix;
       payload = name: targets:
         pkgs.writeText "m1-vector-${name}.json" (builtins.toJSON {
           version = 1;
@@ -57,13 +57,13 @@
       in {
         inherit name;
         path = pkgs.fetchurl {inherit (plugin) url sha256;};
-      }) (import ../hosts/android/M1/aera-plugins.nix));
+      }) (import ../hosts/android/M1/recovery/plugins.nix));
 
     packages.m1-aera-theme = pkgs.writeShellApplication {
       name = "m1-aera-theme";
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
-        exec python3 -B ${../hosts/android/M1/aera_theme.py} --manifest ${aeraTheme} "$@"
+        exec python3 -B ${../hosts/android/M1/recovery/aera_theme.py} --manifest ${aeraTheme} "$@"
       '';
     };
 
@@ -71,7 +71,7 @@
       pkgs.runCommand "m1-aera-theme-tests" {
         nativeBuildInputs = [pkgs.python3];
       } ''
-        python3 -B -m unittest discover -s ${../hosts/android/M1} -p test_aera_theme.py
+        python3 -B -m unittest discover -s ${../hosts/android/M1/recovery} -p test_aera_theme.py
         touch "$out"
       '';
 
@@ -97,7 +97,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1}/keyboard.py --layout ${keyboard}/layout.xml "$@"
+        exec python3 -B ${../hosts/android/M1/keyboard}/keyboard.py --layout ${keyboard}/layout.xml "$@"
       '';
     };
 
@@ -107,8 +107,8 @@
       } ''
         export PYTHONPATH=${keyboard}
         python3 -B -m unittest discover -s ${keyboard} -p test_deploy.py
-        python3 -B -m unittest discover -s ${../hosts/android/M1} -p test_keyboard.py
-        python3 -B -m unittest discover -s ${../hosts/android/M1} -p test_ksu.py
+        python3 -B -m unittest discover -s ${../hosts/android/M1/keyboard} -p test_keyboard.py
+        python3 -B -m unittest discover -s ${../hosts/android/M1/kernelsu} -p test_ksu.py
         touch "$out"
       '';
 
@@ -117,7 +117,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} "$@"
+        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} "$@"
       '';
     };
   };

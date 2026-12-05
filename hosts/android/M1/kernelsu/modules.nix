@@ -5,7 +5,7 @@
 # `susfs_manager` from the Nord's list is not here: it was the built-in SUSFS module some KernelSU forks
 # generate, not a standalone release, and KernelSU Next has no equivalent.
 let
-  sources = import ../release-sources.nix;
+  sources = import ../../release-sources.nix;
   tracked = name: {inherit (sources.${name}.src) url sha256;};
   gh = repo: tag: file: "https://github.com/${repo}/releases/download/${tag}/${file}";
   jhc = gh "j-hc/revanced-magisk-module";

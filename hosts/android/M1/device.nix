@@ -24,4 +24,9 @@
 
   # Android client for the Rex terminal multiplexer (GitHub release APK).
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
+
+  # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
+  # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)
+  # flavour, so pin the `nix-*` tag's asset directly. Bump the tag to update.
+  apps.release."com.termux.launcher.nix".url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v1.3.0/termux-app_v1.3.0_nix_nix_arm64-v8a.apk";
 }

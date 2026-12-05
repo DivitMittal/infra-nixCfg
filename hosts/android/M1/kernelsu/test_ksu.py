@@ -127,6 +127,31 @@ class KsuTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ksu.read_detach(path)
 
+    def test_hiding_drift_and_validation(self):
+        device = FakeDevice([])
+        hiding = {"features": {"kernel_umount": 1}, "susfs": {"spoof_uname": "1"}, "absentPaths": ["/data/adb/modules/disable"]}
+
+        def shell(_device, *args):
+            if args[0] == "cat":
+                return "spoof_uname=0\nkernel_version='default'"
+            return "yes"
+
+        output = io.StringIO()
+        with patch("ksu.ksu", return_value="Value: 0"), patch("ksu.deploy.root_shell", side_effect=shell), redirect_stdout(output):
+            self.assertEqual(ksu.reconcile_hiding(device, hiding, False), 3)
+        self.assertIn("feature kernel_umount: 0 -> 1", output.getvalue())
+        self.assertIn("susfs spoof_uname: 0 -> 1", output.getvalue())
+        self.assertIn("remove /data/adb/modules/disable", output.getvalue())
+        with patch("ksu.ksu", return_value="Value: 1"), \
+             patch("ksu.deploy.root_shell", side_effect=lambda _d, *a: "spoof_uname=1" if a[0] == "cat" else "no"), \
+             redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_hiding(device, hiding, False), 0)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "hiding.json"
+            path.write_text(json.dumps({"susfs": {"x": "1; rm -rf /"}}))
+            with self.assertRaises(ValueError):
+                ksu.read_hiding(path)
+
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])
         with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "plan"]), \

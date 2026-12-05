@@ -259,6 +259,89 @@ def read_detach(path):
     return packages
 
 
+SUSFS_CONFIG = "/data/adb/susfs4ksu/config.sh"
+FEATURE = re.compile(r"[a-z_]+")
+SUSFS_KEY = re.compile(r"[a-z_]+")
+SUSFS_VALUE = re.compile(r"[0-9]+|'[A-Za-z0-9 #:._-]*'")
+ABSENT_PATH = re.compile(r"/data/adb/[A-Za-z0-9._/-]+")
+
+
+def feature_value(device, name):
+    for line in ksu(device, "feature", "get", name).splitlines():
+        if line.startswith("Value:"):
+            return int(line.split(":", 1)[1])
+    raise RuntimeError(f"ksud feature get {name}: no value reported")
+
+
+def read_susfs(device):
+    config = {}
+    for line in deploy.root_shell(device, "cat", SUSFS_CONFIG).splitlines():
+        key, sep, value = line.partition("=")
+        if sep and SUSFS_KEY.fullmatch(key):
+            config[key] = value
+    return config
+
+
+def reconcile_hiding(device, hiding, apply):
+    pending = False
+    changed_features = False
+    for name, want in sorted(hiding.get("features", {}).items()):
+        have = feature_value(device, name)
+        if have == want:
+            continue
+        pending = True
+        print(f"feature {name}: {have} -> {want}")
+        if apply:
+            ksu(device, "feature", "set", name, str(want))
+            changed_features = True
+    if changed_features:
+        ksu(device, "feature", "save")
+
+    susfs = hiding.get("susfs", {})
+    if susfs:
+        current = read_susfs(device)
+        drift = {k: v for k, v in sorted(susfs.items()) if current.get(k) != v}
+        for key, value in drift.items():
+            pending = True
+            print(f"susfs {key}: {current.get(key, '<unset>')} -> {value}")
+        if apply and drift:
+            # Replace existing keys in place, append missing ones.
+            script = "set -e; " + "; ".join(
+                f"if grep -q '^{k}=' {SUSFS_CONFIG}; then sed -i \"s|^{k}=.*|{k}={v}|\" {SUSFS_CONFIG}; "
+                f"else echo \"{k}={v}\" >> {SUSFS_CONFIG}; fi"
+                for k, v in drift.items()
+            )
+            deploy.root_shell(device, "sh", "-c", script)
+            after = read_susfs(device)
+            if any(after.get(k) != v for k, v in drift.items()):
+                raise RuntimeError("susfs config did not take the declared values")
+
+    for path in hiding.get("absentPaths", []):
+        present = deploy.root_shell(device, "sh", "-c", f"[ -e {path} ] && echo yes || echo no")
+        if present != "yes":
+            continue
+        pending = True
+        print(f"remove {path}")
+        if apply:
+            deploy.root_shell(device, "rm", "-f", path)
+
+    if not pending:
+        print("hiding: match")
+    elif apply:
+        print("hiding: applied, reboot to activate")
+    return 3 if pending and not apply else 0
+
+
+def read_hiding(path):
+    hiding = json.loads(path.read_text(encoding="utf-8"))
+    bad = [k for k, v in hiding.get("features", {}).items() if not FEATURE.fullmatch(k) or v not in (0, 1)]
+    bad += [k for k, v in hiding.get("susfs", {}).items() if not SUSFS_KEY.fullmatch(k) or not SUSFS_VALUE.fullmatch(v)]
+    bad += [p for p in hiding.get("absentPaths", []) if not ABSENT_PATH.fullmatch(p) or ".." in p]
+    if bad:
+        raise ValueError(f"Invalid hiding declaration: {sorted(bad)}")
+    return hiding
+
+
 def read_manifest(path):
     declared = []
     entries = json.loads(path.read_text(encoding="utf-8")).items()
@@ -292,6 +375,7 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
+    parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -313,6 +397,8 @@ def main():
         status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))
     if args.detach is not None:
         status = max(status, reconcile_detach(device, read_detach(args.detach), args.command == "apply"))
+    if args.hiding is not None:
+        status = max(status, reconcile_hiding(device, read_hiding(args.hiding), args.command == "apply"))
     return status
 
 

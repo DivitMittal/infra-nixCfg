@@ -12,7 +12,7 @@ import deploy
 def verify(device):
     if device.adb("get-state") != "device":
         raise RuntimeError("Unlock M1 and authorize this computer for USB debugging")
-    for key, expected in {"ro.product.model": "DN2103", "ro.product.device": "denniz"}.items():
+    for key, expected in {"ro.product.model": "CPH2767", "ro.product.device": "OP612DL1"}.items():
         actual = device.shell("getprop", key)
         if actual != expected:
             raise RuntimeError(f"M1 identity mismatch for {key}: expected {expected!r}, got {actual!r}")

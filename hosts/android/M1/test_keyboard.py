@@ -10,7 +10,7 @@ class IdentityTests(unittest.TestCase):
     def test_accepts_m1(self):
         device = Mock()
         device.adb.return_value = "device"
-        device.shell.side_effect = ["DN2103", "denniz"]
+        device.shell.side_effect = ["CPH2767", "OP612DL1"]
         keyboard.verify(device)
 
     def test_rejects_b1(self):

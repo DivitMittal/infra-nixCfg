@@ -31,7 +31,7 @@ class FakeDevice:
         if args[0] == "sha256sum":
             return self.digest
         if args[0] == "getprop":
-            return {"ro.product.model": "DN2103", "ro.product.device": "denniz"}[args[1]]
+            return {"ro.product.model": "CPH2767", "ro.product.device": "OP612DL1"}[args[1]]
         return ""
 
 

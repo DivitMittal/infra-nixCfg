@@ -4,7 +4,8 @@
 # github:devindudeman/nix-android for the full option surface.
 {
   device.name = "M1";
-  # Read from the phone (DN2103, Android 16) on 2026-11-19.
+  # OnePlus 15R (CPH2767, Snapdragon 8 Gen 5), replacing the Nord 2 (DN2103)
+  # in 2026-12. Re-check with `adb shell getprop ro.product.cpu.abi`.
   device.abi = "arm64-v8a";
 
   apps.fdroid.packages = [

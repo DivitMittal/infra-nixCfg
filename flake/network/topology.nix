@@ -285,7 +285,7 @@
           nodes.M1 = {
             name = "M1";
             deviceType = "device";
-            hardware.info = "Android 16 phone (DN2103, aarch64 MediaTek) - Termux Launcher Nix edition (nix-on-droid fork); SSH on 8022 with the home-lab key";
+            hardware.info = "Android 16 phone (OnePlus 15R CPH2767, aarch64 Snapdragon 8 Gen 5) - Termux Launcher Nix edition (nix-on-droid fork); SSH on 8022 with the home-lab key";
             interfaces.wlan0 = {
               network = "home";
               type = "wifi";

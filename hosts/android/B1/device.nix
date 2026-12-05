@@ -1,7 +1,7 @@
 # B1: owner-confirmed C69_M_STAR firmware; verify the received unit with b1-device.
 {
   imports = [
-    ./debloat.nix
+    ./debloat/debloat.nix
     ./apps.nix
   ];
 

@@ -18,7 +18,7 @@ in {
     apply = packages:
       if lib.all (package: builtins.elem package candidates) packages
       then packages
-      else throw "B1: disable only reviewed candidates from hosts/android/B1/catalog.nix; preserve Onyx sleep-screen dependencies";
+      else throw "B1: disable only reviewed candidates from hosts/android/B1/debloat/catalog.nix; preserve Onyx sleep-screen dependencies";
   };
 
   config = {

@@ -9,6 +9,22 @@ kernel and SDK in `identity.json`. The manifest sets a five-minute screen timeou
 and the front-button mapping, manages the reading apps, and disables selected
 packages.
 
+## Layout
+
+```
+B1/
+├── device.nix, apps.nix    # nix-android: settings, apps, debloat import
+├── apps.lock.json          # APK lock for apps.nix
+├── identity.json           # pinned device identity, kernel/SDK, TWRP image
+├── controller/             # b1-device: inspect/audit/plan/apply (+ inspect.sh)
+├── debloat/                # reviewed disable candidates (catalog.nix, debloat.nix)
+├── magisk/                 # b1-magisk: modules (magisk.nix) + boot media build
+├── keyboard/               # b1-keyboard: Unexpected Keyboard TLTR layout + IME
+└── koreader/               # b1-koreader: KOReader config payload + deploy
+```
+
+Retired entries stay in their file as comments so they can be restored.
+
 ## First connection
 
 A USB data cable and authorization on the reader are required. Enable debugging
@@ -27,11 +43,11 @@ same Windows `adb.exe` that listed the reader and its exact serial:
 
 ```powershell
 & 'C:\path\to\platform-tools\adb.exe' devices -l
-python hosts/android/B1/controller.py --adb 'C:\path\to\platform-tools\adb.exe' --serial SERIAL audit
+python hosts/android/B1/controller/controller.py --adb 'C:\path\to\platform-tools\adb.exe' --serial SERIAL audit
 ```
 
 ```sh
-python3 hosts/android/B1/controller.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL audit
+python3 hosts/android/B1/controller/controller.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL audit
 ```
 
 The audit verifies firmware identity and reads the timeout, button settings,
@@ -60,7 +76,7 @@ Run from this worktree's root:
 ```sh
 nix develop
 adb devices
-bash hosts/android/B1/inspect.sh SERIAL
+bash hosts/android/B1/controller/inspect.sh SERIAL
 ```
 
 Use the reader's serial explicitly; M1 or E1 might also be connected. The script
@@ -139,7 +155,7 @@ slot's original recovery image to undo the change.
 ### Magisk modules
 
 Declare module IDs, pinned archives, and the desired enabled state in
-`magisk.nix`. Use a Nix-built ZIP or a hash-pinned download matching the ID
+[magisk/magisk.nix](magisk/magisk.nix). Use a Nix-built ZIP or a hash-pinned download matching the ID
 in `module.prop`. Grant **Shell** superuser access in Magisk for the CLI.
 
 ```sh
@@ -157,7 +173,7 @@ explicitly to activate changes. Removing an entry leaves it unmanaged. Set
 
 The `b1-media` output builds the first managed module, which supplies
 standby and shutdown art and an uncompressed boot animation. Edit
-`media/build.py` to customize the artwork. To use the 758 × 1024 image
+[magisk/media/build.py](magisk/media/build.py) to customize the artwork. To use the 758 × 1024 image
 without the overlay, copy `B1-standby.png` from the same output into
 `/sdcard/Pictures/Screensaver/` and select it in BOOX's screensaver settings.
 
@@ -223,7 +239,7 @@ stock packages again.
 The reference is [RodrickRK/boox-debloat](https://github.com/RodrickRK/boox-debloat),
 specifically `apps.json` at revision
 `e045a46d0d694f94814838aac1a33b7e601e7382`. It targets **C69_M_STAR education
-firmware**, not every C69 HD. `catalog.nix` records its candidates and protected
+firmware**, not every C69 HD. [debloat/catalog.nix](debloat/catalog.nix) records its candidates and protected
 packages. The B1 manifest selects printing, print recommendations, the Android
 Easter egg, the education app, Onyx Mail, NFC and the two Onyx diagnostic apps.
 

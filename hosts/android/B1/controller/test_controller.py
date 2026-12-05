@@ -13,7 +13,7 @@ from controller import Controller
 
 
 def profile():
-    identity = json.loads(Path(__file__).with_name("identity.json").read_text())
+    identity = json.loads(Path(__file__).resolve().parents[1].joinpath("identity.json").read_text())
     identity["settings"] = {
         "global": {"KEYCODE_BACK": "managed", "key_custom_side_key_short_press_enable": 0},
         "system": {"screen_off_timeout": 300000},

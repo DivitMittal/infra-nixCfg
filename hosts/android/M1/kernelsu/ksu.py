@@ -282,8 +282,30 @@ def read_susfs(device):
     return config
 
 
+def ensure_shell_grant(device, apply):
+    # With adb_root off, `adb shell su` only works through a stored Shell grant.
+    current = profile(device, "com.android.shell")
+    if current.get("allow_su") and current.get("stored"):
+        return False
+    print("com.android.shell: store root grant (needed once adb_root is off)")
+    if apply:
+        updated = dict(current, stored=True, allow_su=True)
+        updated.pop("non_root", None)
+        updated.setdefault("root", {
+            "use_default": True, "uid": 0, "gid": 0, "groups": [], "capabilities": [],
+            "selinux_domain": "u:r:ksu:s0", "namespace": "inherited", "flags": ["NO_NEW_PRIVS"],
+        })
+        set_profile(device, updated)
+        after = profile(device, "com.android.shell")
+        if not (after.get("allow_su") and after.get("stored")):
+            raise RuntimeError("com.android.shell: root grant did not take effect")
+    return True
+
+
 def reconcile_hiding(device, hiding, apply):
     pending = False
+    if hiding.get("features", {}).get("adb_root") == 0:
+        pending = ensure_shell_grant(device, apply)
     changed_features = False
     for name, want in sorted(hiding.get("features", {}).items()):
         have = feature_value(device, name)

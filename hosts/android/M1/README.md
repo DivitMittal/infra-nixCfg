@@ -102,3 +102,10 @@ storage unlocked in AERA, copy the two `.aerap` files into `Download/AERA-plugin
 and open each in AERA's package picker. Use **Install plugin**, not a partition
 flash, and stop if either package is flagged unofficial. This nightly does not
 support plugin installation by CLI. Select Atkinson in Theme Engine after install.
+
+## Root grants
+
+[ksu-root.nix](ksu-root.nix) lists the only apps allowed root in the KernelSU-Next
+manager. `m1-ksu plan` shows grant/revoke drift and `m1-ksu apply` writes App
+Profiles via `ksud profile set`, revoking root from every unlisted app.
+`com.android.shell` is never touched so adb deploys keep working.

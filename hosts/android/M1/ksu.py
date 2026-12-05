@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 from zipfile import BadZipFile, ZipFile
 
 import deploy
@@ -138,6 +139,85 @@ def reconcile(device, declared, apply):
     return 3 if pending and not apply else 0
 
 
+# Never revoke these: the deploy tooling itself runs through `adb shell su`.
+PROTECTED = {"com.android.shell"}
+PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
+
+
+def profile(device, package):
+    raw = ksu(device, "profile", "get", package)
+    data = json.loads(raw)
+    if data.get("key") != package:
+        raise RuntimeError(f"{package}: ksud returned a profile for {data.get('key')!r}")
+    return data
+
+
+def profiles(device):
+    # One root shell for every package; each `ksud profile get` prints pretty JSON.
+    script = 'for p in $(pm list packages | cut -d: -f2); do ksud profile get "$p" | tr -d "\\n"; echo; done'
+    result = {}
+    for line in deploy.root_shell(device, "sh", "-c", script).splitlines():
+        if line.strip():
+            data = json.loads(line)
+            result[data["key"]] = data
+    return result
+
+
+def set_profile(device, data):
+    remote = f"/data/local/tmp/ksu-profile-{data['key']}.json"
+    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+        local = Path(directory) / "profile.json"
+        local.write_text(json.dumps(data), encoding="utf-8")
+        device.adb("push", str(local), remote)
+    try:
+        ksu(device, "profile", "set", remote)
+    finally:
+        deploy.root_shell(device, "rm", "-f", remote)
+
+
+def reconcile_root(device, allowed, apply):
+    current_profiles = profiles(device)
+    installed = set(current_profiles)
+    pending = False
+    for package in sorted(installed - PROTECTED):
+        if not PACKAGE.fullmatch(package):
+            continue
+        current = current_profiles[package]
+        want = package in allowed
+        if bool(current.get("allow_su")) == want:
+            continue
+        pending = True
+        print(f"{package}: {'grant' if want else 'revoke'} root")
+        if not apply:
+            continue
+        updated = dict(current, stored=True, allow_su=want)
+        # ksud ignores the new mode if the opposite mode's block is still present.
+        updated.pop("non_root" if want else "root", None)
+        if want:
+            updated.setdefault("root", {
+                "use_default": True, "uid": 0, "gid": 0, "groups": [], "capabilities": [],
+                "selinux_domain": "u:r:ksu:s0", "namespace": "inherited", "flags": ["NO_NEW_PRIVS"],
+            })
+        else:
+            updated.setdefault("non_root", {"use_default": True, "umount_modules": True})
+        set_profile(device, updated)
+        if bool(profile(device, package).get("allow_su")) != want:
+            raise RuntimeError(f"{package}: root grant did not take effect")
+    for package in sorted(allowed - installed):
+        print(f"{package}: root declared but app not installed")
+    if not pending:
+        print("root grants: match")
+    return 3 if pending and not apply else 0
+
+
+def read_root(path):
+    allowed = set(json.loads(path.read_text(encoding="utf-8")))
+    bad = [p for p in allowed if not PACKAGE.fullmatch(p) or p in PROTECTED]
+    if bad:
+        raise ValueError(f"Invalid root declaration: {sorted(bad)}")
+    return allowed
+
+
 def read_manifest(path):
     declared = []
     entries = json.loads(path.read_text(encoding="utf-8")).items()
@@ -169,6 +249,7 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--adb", default="adb")
+    parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -185,7 +266,10 @@ def main():
         ksu(device, "debug", "version")
     except subprocess.CalledProcessError as error:
         raise RuntimeError("KernelSU/ReSukiSU ksud is not available to this rooted shell") from error
-    return reconcile(device, declared, args.command == "apply")
+    status = reconcile(device, declared, args.command == "apply")
+    if args.root is not None:
+        status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))
+    return status
 
 
 if __name__ == "__main__":

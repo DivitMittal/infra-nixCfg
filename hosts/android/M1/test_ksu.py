@@ -96,6 +96,25 @@ class KsuTests(unittest.TestCase):
             self.assertEqual(ksu.reconcile(device, [("m", Path("m.zip"), "abc", True)], False), 3)
         self.assertIn("m: reflash pinned archive", output.getvalue())
 
+    def test_root_grants_follow_declaration(self):
+        device = FakeDevice([])
+        current = {
+            "a.keep": {"key": "a.keep", "allow_su": True},
+            "b.drop": {"key": "b.drop", "allow_su": True},
+            "c.add": {"key": "c.add", "allow_su": False},
+        }
+        output = io.StringIO()
+        with patch("ksu.profiles", return_value=current), redirect_stdout(output):
+            self.assertEqual(ksu.reconcile_root(device, {"a.keep", "c.add"}, False), 3)
+        self.assertIn("b.drop: revoke root", output.getvalue())
+        self.assertIn("c.add: grant root", output.getvalue())
+        self.assertNotIn("a.keep", output.getvalue())
+        with self.assertRaises(ValueError):
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "root.json"
+                path.write_text('["com.android.shell"]')
+                ksu.read_root(path)
+
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])
         with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "plan"]), \

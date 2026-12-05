@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 
 if [[ $# -ne 1 || -z $1 ]]; then
-  echo "Usage: bash hosts/android/B1/inspect.sh ADB_SERIAL" >&2
+  echo "Usage: bash hosts/android/B1/controller/inspect.sh ADB_SERIAL" >&2
   exit 2
 fi
 command -v adb >/dev/null || {

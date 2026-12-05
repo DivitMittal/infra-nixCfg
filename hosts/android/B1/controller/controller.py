@@ -50,7 +50,7 @@ class Controller:
         return actual
 
     def audit(self, identity):
-        lock = json.loads(Path(__file__).with_name("apps.lock.json").read_text(encoding="utf-8"))
+        lock = json.loads(Path(__file__).resolve().parents[1].joinpath("apps.lock.json").read_text(encoding="utf-8"))
         inventory = self.shell("pm", "list", "packages", "--user", "0", "--show-versioncode")
         versions = dict(re.findall(r"^package:(\S+)\s+versionCode:(\d+)\s*$", inventory, re.MULTILINE))
         if not versions:
@@ -129,7 +129,7 @@ def main():
         parser.error("--adb is only supported for inspect and audit; plan and apply use the Nix environment")
     if args.command == "apply" and args.profile is None:
         parser.error("apply needs a Nix-generated profile; use nix run .#b1-device")
-    with (args.profile or Path(__file__).with_name("identity.json")).open(encoding="utf-8") as source:
+    with (args.profile or Path(__file__).resolve().parents[1].joinpath("identity.json")).open(encoding="utf-8") as source:
         profile = json.load(source)
     if args.command == "apply" and not profile.get("settings"):
         parser.error("apply requires a profile with managed settings to back up")

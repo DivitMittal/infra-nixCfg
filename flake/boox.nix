@@ -11,7 +11,7 @@
       // {
         settings = self.androidConfigurations.B1.config.android.settings;
       }));
-    magiskManifest = pkgs.writeText "b1-magisk-manifest.json" (builtins.toJSON (import (source + /magisk.nix) {
+    magiskManifest = pkgs.writeText "b1-magisk-manifest.json" (builtins.toJSON (import (source + /magisk/magisk.nix) {
       media = config.packages.b1-media;
     }));
   in {
@@ -20,7 +20,7 @@
         name = "b1-device";
         runtimeInputs = [pkgs.android-tools pkgs.nix pkgs.python3];
         text = ''
-          exec python3 ${source + /controller.py} --profile ${profile} "$@"
+          exec python3 ${source + /controller/controller.py} --profile ${profile} "$@"
         '';
       };
 
@@ -29,14 +29,15 @@
           nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.pillow]))];
           dejavu = pkgs.dejavu_fonts;
         } ''
-          python3 ${source + /media/build.py} "$out" "$dejavu/share/fonts/truetype/DejaVuSans.ttf"
+          python3 ${source + /magisk/media/build.py} "$out" "$dejavu/share/fonts/truetype/DejaVuSans.ttf"
         '';
 
       b1-magisk = pkgs.writeShellApplication {
         name = "b1-magisk";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          exec python3 -B ${source}/magisk.py --profile ${profile} --manifest ${magiskManifest} "$@"
+          export PYTHONPATH=${source}/controller
+          exec python3 -B ${source}/magisk/magisk.py --profile ${profile} --manifest ${magiskManifest} "$@"
         '';
       };
 
@@ -44,8 +45,8 @@
         name = "b1-keyboard";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          export PYTHONPATH=${keyboard}
-          exec python3 -B ${source}/keyboard.py --profile ${profile} --layout ${keyboard}/layout.xml "$@"
+          export PYTHONPATH=${keyboard}:${source}/controller
+          exec python3 -B ${source}/keyboard/keyboard.py --profile ${profile} --layout ${keyboard}/layout.xml "$@"
         '';
       };
 
@@ -60,7 +61,7 @@
       pkgs.runCommand "b1-device-tests" {
         nativeBuildInputs = [pkgs.python3];
       } ''
-        python3 -B -m unittest discover -s ${source} -p test_controller.py
+        python3 -B -m unittest discover -s ${source}/controller -p test_controller.py
         touch "$out"
       '';
 
@@ -68,8 +69,8 @@
       pkgs.runCommand "b1-keyboard-tests" {
         nativeBuildInputs = [pkgs.python3];
       } ''
-        export PYTHONPATH=${keyboard}
-        python3 -B -m unittest discover -s ${source} -p test_keyboard.py
+        export PYTHONPATH=${keyboard}:${source}/controller
+        python3 -B -m unittest discover -s ${source}/keyboard -p test_keyboard.py
         touch "$out"
       '';
   };

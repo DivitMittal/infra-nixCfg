@@ -51,7 +51,7 @@ class RootAwareFakeController(FakeController):
 
 
 def run_main(command, device=None, **controller_kwargs):
-    profile_path = Path(__file__).with_name("identity.json")
+    profile_path = Path(__file__).resolve().parents[1].joinpath("identity.json")
     with patch.object(keyboard, "Controller", return_value=device or RootAwareFakeController(**controller_kwargs)), \
             patch.object(sys, "argv", ["b1-keyboard", "--profile", str(profile_path),
                                        "--layout", str(LAYOUT), "--serial", "B1-test", command]):

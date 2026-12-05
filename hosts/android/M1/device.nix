@@ -54,9 +54,10 @@ in {
   # Duck Detector only publishes nightlies; bump the tag when re-testing.
   apps.release."com.eltavine.duckdetector".url = "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk";
   apps.release."com.reveny.nativecheck".url = "https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk";
-  apps.release."com.byxiaorun.detector".url = "https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk";
   apps.release."io.github.vvb2060.keyattestation".url = "https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk";
-  # Play Integrity verdicts; MIT source, but only distributed through the Play Store.
+  # Play Integrity verdicts (github.com/1nikolas/play-integrity-checker-app, MIT). The repo
+  # publishes no APKs and a source build would need its own Google Cloud project for the
+  # verdict server, so the Play Store build is the only usable one.
   apps.play = ["gr.nikolasspyr.integritycheck"];
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.

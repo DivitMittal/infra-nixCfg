@@ -292,7 +292,12 @@ def reconcile_hiding(device, hiding, apply):
         pending = True
         print(f"feature {name}: {have} -> {want}")
         if apply:
-            ksu(device, "feature", "set", name, str(want))
+            try:
+                ksu(device, "feature", "set", name, str(want))
+            except subprocess.CalledProcessError:
+                # selinux_hide reports EAGAIN while its hook initializes but still takes the value.
+                if feature_value(device, name) != want:
+                    raise
             changed_features = True
     if changed_features:
         ksu(device, "feature", "save")

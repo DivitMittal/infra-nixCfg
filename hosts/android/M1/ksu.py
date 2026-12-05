@@ -83,20 +83,38 @@ def flag(value, default=False):
     return default if value is None else bool(value)
 
 
+def needs_reflash(module):
+    # jhc/rvmm modules rewrite their description when their bind mount cannot be restored.
+    return str(module.get("description", "")).startswith("\u26a0\ufe0f Needs reflash")
+
+
 def reconcile(device, declared, apply):
     installed = modules(device)
     pending = False
     for module_id, archive, digest, enabled in declared:
         current = installed.get(module_id, {})
+        if enabled is None:
+            present = bool(current) and not flag(current.get("remove"))
+            print(f"{module_id}: {'uninstall' if present else 'absent'}")
+            pending |= present
+            if apply and present:
+                ksu(device, "module", "uninstall", module_id)
+                if not flag(modules(device).get(module_id, {"remove": True}).get("remove")):
+                    raise RuntimeError(f"{module_id}: uninstall was not staged")
+                print(f"{module_id}: uninstall staged, reboot required")
+            continue
         current_digest = receipt(device, module_id) if archive is not None else None
-        needs_install = archive is not None and (current_digest != digest or flag(current.get("remove")))
+        needs_install = archive is not None and (
+            current_digest != digest or flag(current.get("remove")) or needs_reflash(current)
+        )
         current_enabled = flag(current.get("enabled"), not flag(current.get("disable")))
         needs_toggle = bool(current) and enabled != current_enabled
         missing = module_id not in installed
         if missing and archive is None:
             print(f"{module_id}: missing from device")
         elif missing or needs_install:
-            print(f"{module_id}: install pinned archive ({'enabled' if enabled else 'disabled'})")
+            action = "reflash" if needs_reflash(current) and current_digest == digest else "install"
+            print(f"{module_id}: {action} pinned archive ({'enabled' if enabled else 'disabled'})")
         elif needs_toggle:
             print(f"{module_id}: {'enable' if enabled else 'disable'}")
         elif flag(current.get("update")):
@@ -126,7 +144,12 @@ def read_manifest(path):
     # Lower `order` installs first (e.g. Zygisk Next before modules whose installer
     # checks for it); ties keep name order.
     for module_id, entry in sorted(entries, key=lambda item: (item[1].get("order", 100), item[0])):
-        if not MODULE_ID.fullmatch(module_id) or not isinstance(entry.get("enable"), bool):
+        if not MODULE_ID.fullmatch(module_id):
+            raise ValueError(f"Invalid KernelSU declaration: {module_id}")
+        if entry.get("absent") is True:
+            declared.append((module_id, None, None, None))
+            continue
+        if not isinstance(entry.get("enable"), bool):
             raise ValueError(f"Invalid KernelSU declaration: {module_id}")
         archive = entry.get("archive")
         if archive is None:

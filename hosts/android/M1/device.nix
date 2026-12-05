@@ -32,6 +32,9 @@ in {
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
 
+  # Companion UI for the zygisk-detach KernelSU module.
+  apps.release."com.jhc.detach".url = "https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk";
+
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)
   # flavour. The release lock additionally records the APK hash and signer.

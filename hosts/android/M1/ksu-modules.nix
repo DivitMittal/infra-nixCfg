@@ -57,10 +57,8 @@ in {
     url = jhc "20221133" "youtube-morphe-module-v21.35.448-all.zip";
     sha256 = "8e2c4f3ca09ceffc561ff397edd5975613294947e770f06aeac3b84e1d0ec9ca";
   };
-  music-morphe-jhc-arm64 = {
-    url = jhc "20221133" "music-morphe-module-v9.35.54-arm64-v8a.zip";
-    sha256 = "c49e2b7ef9a292a23cede855f561d72105388d4780e9d65b4c95c46e97a51190";
-  };
+  # Removed by request; `m1-ksu apply` stages its uninstall.
+  music-morphe-jhc-arm64.absent = true;
   reddit-morphe-jhc = {
     url = jhc "20221123" "reddit-morphe-module-v2026.40.0-all.zip";
     sha256 = "0071a6383563d661675c821649e557098e37357ae65f4900ed1c61637ca580af";

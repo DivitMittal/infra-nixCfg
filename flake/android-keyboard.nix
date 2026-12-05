@@ -7,14 +7,18 @@
     keyboard = ../hosts/android/keyboard;
     aeraTheme = pkgs.writeText "m1-aera-theme.json" (builtins.toJSON (import ../hosts/android/M1/aera-theme.nix));
     # Every module is fetched into the store by hash; `enable` defaults to true.
-    ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m: {
-      enable = m.enable or true;
-      order = m.order or 100;
-      archive = pkgs.fetchurl {
-        inherit (m) url sha256;
-        name = "${id}.zip";
-      };
-    }) (import ../hosts/android/M1/ksu-modules.nix)));
+    # `absent = true` stages an uninstall instead of fetching an archive.
+    ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m:
+      if m.absent or false
+      then {absent = true;}
+      else {
+        enable = m.enable or true;
+        order = m.order or 100;
+        archive = pkgs.fetchurl {
+          inherit (m) url sha256;
+          name = "${id}.zip";
+        };
+      }) (import ../hosts/android/M1/ksu-modules.nix)));
   in {
     packages.m1-vector-scopes = let
       scopes = import ../hosts/android/M1/vector-scopes.nix;

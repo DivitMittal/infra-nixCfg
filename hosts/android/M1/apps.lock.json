@@ -50,6 +50,16 @@
       ],
       "source": "url:https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk"
     },
+    "com.jhc.detach": {
+      "versionCode": 4,
+      "versionName": "1.4",
+      "url": "https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk",
+      "sha256": "5bb5263c8bd65c3b037a256e243b2c09476a95ad4b0a9a5c1dfa489e52ee83f9",
+      "signerSha256": [
+        "13aa0aa614b10d3dac757add793501f96494d7d9dab01125b732a39f602778af"
+      ],
+      "source": "url:https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk"
+    },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
       "versionName": "1.3.0",

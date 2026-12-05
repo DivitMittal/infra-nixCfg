@@ -1,6 +1,19 @@
 {
-  perSystem = {pkgs, ...}: let
+  perSystem = {
+    pkgs,
+    lib,
+    ...
+  }: let
     keyboard = ../hosts/android/keyboard;
+    # Every module is fetched into the store by hash; `enable` defaults to true.
+    ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m: {
+      enable = m.enable or true;
+      order = m.order or 100;
+      archive = pkgs.fetchurl {
+        inherit (m) url sha256;
+        name = "${id}.zip";
+      };
+    }) (import ../hosts/android/M1/ksu-modules.nix)));
   in {
     packages.m1-keyboard = pkgs.writeShellApplication {
       name = "m1-keyboard";
@@ -27,7 +40,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1}/ksu.py "$@"
+        exec python3 -B ${../hosts/android/M1}/ksu.py --manifest ${ksuManifest} "$@"
       '';
     };
   };

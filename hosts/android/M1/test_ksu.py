@@ -63,7 +63,8 @@ class KsuTests(unittest.TestCase):
             device.digest = digest
             with redirect_stdout(io.StringIO()):
                 with patch("ksu.modules", side_effect=({}, {"example-module": {"id": "example-module", "enabled": True}})), \
-                     patch("ksu.receipt", side_effect=(None, None, digest)):
+                     patch("ksu.receipt", side_effect=(None, None, digest)), \
+                     patch("ksu.locate", return_value="/data/adb/modules_update/example-module"):
                     self.assertEqual(ksu.reconcile(device, [("example-module", archive, digest, True)], True), 0)
         self.assertTrue(any("ksud module install" in " ".join(command) for command in device.commands))
         self.assertTrue(any("ksud module enable" in " ".join(command) for command in device.commands))

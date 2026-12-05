@@ -109,3 +109,9 @@ support plugin installation by CLI. Select Atkinson in Theme Engine after instal
 manager. `m1-ksu plan` shows grant/revoke drift and `m1-ksu apply` writes App
 Profiles via `ksud profile set`, revoking root from every unlisted app.
 `com.android.shell` is never touched so adb deploys keep working.
+
+## zygisk-detach list
+
+[zygisk-detach.nix](zygisk-detach.nix) is the exact set of apps hidden from Play
+Store updates. `m1-ksu apply` serializes it with the module's own `detach`
+binary into `/data/adb/zygisk-detach/detach.bin` and restarts Play Store.

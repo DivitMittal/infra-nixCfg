@@ -47,6 +47,18 @@ in {
   # Companion UI for the zygisk-detach KernelSU module.
   apps.release."com.jhc.detach".url = "https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk";
 
+  # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
+  apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk";
+
+  # Open-source root/integrity detectors for checking that hiding works. None get root.
+  # Duck Detector only publishes nightlies; bump the tag when re-testing.
+  apps.release."com.eltavine.duckdetector".url = "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk";
+  apps.release."com.reveny.nativecheck".url = "https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk";
+  apps.release."com.byxiaorun.detector".url = "https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk";
+  apps.release."io.github.vvb2060.keyattestation".url = "https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk";
+  # Play Integrity verdicts; MIT source, but only distributed through the Play Store.
+  apps.play = ["gr.nikolasspyr.integritycheck"];
+
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)
   # flavour. The release lock additionally records the APK hash and signer.

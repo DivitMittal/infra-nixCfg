@@ -1,25 +1,7 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796504640,
+  "lockedAt": 1796512083,
   "packages": {
-    "juloo.keyboard2": {
-      "versionCode": 58,
-      "versionName": "2.2.1",
-      "url": "https://f-droid.org/repo/juloo.keyboard2_58_0fd96da.apk",
-      "sha256": "14296902591e5e3c8f9040b3fc8a309d0071cd0fa4085c159f1187a48722881d",
-      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
-      "signerSha256": [
-        "0fd96daf7a70981edc7af42d14a20ff19e90514c9966de93abb7af251453efc4"
-      ],
-      "preferredSigner": "0fd96daf7a70981edc7af42d14a20ff19e90514c9966de93abb7af251453efc4",
-      "size": 852628,
-      "mirrors": [
-        "https://fdroid.tetaneutral.net/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
-        "https://ftp.agdsn.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
-        "https://ftp.fau.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
-        "https://ftp.gwdg.de/pub/android/fdroid/repo/juloo.keyboard2_58_0fd96da.apk"
-      ]
-    },
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
       "versionName": "2.0.3",
@@ -38,6 +20,24 @@
         "https://ftp.gwdg.de/pub/android/fdroid/repo/org.fdroid.fdroid_2000053.apk"
       ]
     },
+    "juloo.keyboard2": {
+      "versionCode": 58,
+      "versionName": "2.2.1",
+      "url": "https://f-droid.org/repo/juloo.keyboard2_58_0fd96da.apk",
+      "sha256": "14296902591e5e3c8f9040b3fc8a309d0071cd0fa4085c159f1187a48722881d",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "0fd96daf7a70981edc7af42d14a20ff19e90514c9966de93abb7af251453efc4"
+      ],
+      "preferredSigner": "0fd96daf7a70981edc7af42d14a20ff19e90514c9966de93abb7af251453efc4",
+      "size": 852628,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
+        "https://ftp.agdsn.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
+        "https://ftp.fau.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/juloo.keyboard2_58_0fd96da.apk"
+      ]
+    },
     "dev.imranr.obtainium": {
       "versionCode": 2363,
       "versionName": "1.7.5",
@@ -49,10 +49,10 @@
       "source": "github:ImranR98/Obtainium"
     },
     "me.leaver.rexpocket": {
-      "versionCode": 40,
-      "versionName": "0.1.15",
-      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.1.15/RexPocket-0.1.15.apk",
-      "sha256": "a67fb3b64ae63a5dc34cfbd091e6ecb353e5bd4bb8ab80a6788720a11a46b84d",
+      "versionCode": 41,
+      "versionName": "0.2.0",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.2.0/RexPocket-0.2.0.apk",
+      "sha256": "88263861b8b55ead51b49d4669e70e090b8216fb783c6f8cfe90485c371d1663",
       "signerSha256": [
         "0d8899d99afeb198229bf5a71c3747116b60853c69c5d4fb9936a0a9acf4002c"
       ],
@@ -68,6 +68,26 @@
       ],
       "source": "url:https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk"
     },
+    "com.byxiaorun.detector": {
+      "versionCode": 15,
+      "versionName": "1.1.1",
+      "url": "https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk",
+      "sha256": "8a2856cd13353c18402f1ba31bb1a7320d8aaa4aedd7391f1bd7d75ef889b056",
+      "signerSha256": [
+        "8a679fa4cdf64c18a8024b963dd8a3a3ab658dc0740ca9b9ec96f0bf1538ef10"
+      ],
+      "source": "url:https://github.com/byxiaorun/Ruru/releases/download/v1.1.1/Ruru.1.1.1.15.apk"
+    },
+    "com.eltavine.duckdetector": {
+      "versionCode": 1168,
+      "versionName": "2026.12.05-e239af0646b3",
+      "url": "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk",
+      "sha256": "1f75f962110858c02bc3ef3e2ce8462d4a082bb564ad4624ee9fc49e708cefd2",
+      "signerSha256": [
+        "1dc8172888f96aba54a0a2fe419a67d524c67cb2ce84a206ba36606f47368e35"
+      ],
+      "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
+    },
     "com.jhc.detach": {
       "versionCode": 4,
       "versionName": "1.4",
@@ -77,6 +97,26 @@
         "13aa0aa614b10d3dac757add793501f96494d7d9dab01125b732a39f602778af"
       ],
       "source": "url:https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk"
+    },
+    "com.reveny.nativecheck": {
+      "versionCode": 761,
+      "versionName": "7.7.0",
+      "url": "https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk",
+      "sha256": "1033d24102af2632fe5c379e28c9ea9a20bc1d570e171ac3e50f8afd35fc4bd6",
+      "signerSha256": [
+        "63c5c229ebd0badf1c784f8988bb2884193abddcfe3e400c71c7980a29e763ee"
+      ],
+      "source": "url:https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk"
+    },
+    "com.strawing.duckusb.zygisk": {
+      "versionCode": 36,
+      "versionName": "2.2.0",
+      "url": "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk",
+      "sha256": "15f95b287f43d71d404633483fc5fd9b807483784add17b49d636e0371e91373",
+      "signerSha256": [
+        "89a8bef3d2bf55ddbd170356491f87821a966315f2be2c2cdc12fdb9443a088f"
+      ],
+      "source": "url:https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk"
     },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
@@ -97,6 +137,16 @@
         "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
       ],
       "source": "url:https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk"
+    },
+    "io.github.vvb2060.keyattestation": {
+      "versionCode": 198,
+      "versionName": "1.8.4",
+      "url": "https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk",
+      "sha256": "e22ae305deca589fc9af2dc8940f5c62bac7120bed817f80da1f345a9ec69897",
+      "signerSha256": [
+        "1f650ec4103e3ccaadf8cae20a81693b9177eea4a8f35ea0e0ae14ebfa72c4f9"
+      ],
+      "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
     },
     "ps.reso.instaeclipse": {
       "versionCode": 20,

@@ -19,6 +19,7 @@
           name = "${id}.zip";
         };
       }) (import ../hosts/android/M1/ksu-modules.nix)));
+    ksuRoot = pkgs.writeText "m1-ksu-root.json" (builtins.toJSON (import ../hosts/android/M1/ksu-root.nix));
   in {
     packages.m1-vector-scopes = let
       scopes = import ../hosts/android/M1/vector-scopes.nix;
@@ -115,7 +116,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1}/ksu.py --manifest ${ksuManifest} "$@"
+        exec python3 -B ${../hosts/android/M1}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} "$@"
       '';
     };
   };

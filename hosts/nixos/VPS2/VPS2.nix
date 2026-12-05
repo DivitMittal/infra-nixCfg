@@ -52,7 +52,8 @@ in {
 
   # --- Login passwords via agenix (yescrypt hashes from infra-nixCfg-secrets) ---
   # The age private key is seeded at /var/lib/agenix/id_ed25519 during provisioning.
-  age.identityPaths = ["/var/lib/agenix/id_ed25519"];
+  # Hybrid ML-KEM (post-quantum) identity first; ed25519 kept for not-yet-rekeyed files.
+  age.identityPaths = ["/var/lib/agenix/id_mlkem" "/var/lib/agenix/id_ed25519"];
   age.secrets."users/div".file = secretsPath + "/users/div.age";
   age.secrets."users/root".file = secretsPath + "/users/root.age";
   # Mullvad WG private key — decrypted at activation by ragenix, same path-input

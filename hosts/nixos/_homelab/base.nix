@@ -45,7 +45,8 @@ in {
   };
 
   imports = [inputs.agenix.nixosModules.default];
-  age.identityPaths = ["/var/lib/agenix/id_ed25519"];
+  # Hybrid ML-KEM (post-quantum) identity first; ed25519 kept for not-yet-rekeyed files.
+  age.identityPaths = ["/var/lib/agenix/id_mlkem" "/var/lib/agenix/id_ed25519"];
   age.secrets."users/div".file = inputs.infra-nixCfg-secrets + "/secrets/users/div.age";
   age.secrets."users/root".file = inputs.infra-nixCfg-secrets + "/secrets/users/root.age";
 

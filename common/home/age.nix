@@ -5,10 +5,19 @@
 }: let
   secretsPath = inputs.infra-nixCfg-secrets + "/secrets";
   mkSecret = path: {file = secretsPath + "/${path}";};
+  agenixDir = "${config.home.homeDirectory}/.ssh/agenix";
 in {
   imports = [inputs.ragenix.homeManagerModules.default];
 
-  age.identityPaths = ["${config.home.homeDirectory}/.ssh/agenix/id_ed25519"];
+  ## Post-quantum: `id_mlkem` is a hybrid ML-KEM-768 + X25519 age identity
+  ## (`age-keygen -pq`, age >= 1.3), recipient `age1pq1...`. Secrets encrypted
+  ## to it stay confidential against "harvest now, decrypt later". The
+  ## ed25519 SSH identity is kept as a fallback so files not yet rekeyed in
+  ## infra-nixCfg-secrets still decrypt; agenix skips unreadable identities.
+  age.identityPaths = [
+    "${agenixDir}/id_mlkem"
+    "${agenixDir}/id_ed25519"
+  ];
   age.secretsDir = "${config.xdg.configHome}/agenix";
 
   age.secrets = {

@@ -41,6 +41,9 @@ Options:
   --disk <path>           Block device to check before install; default: /dev/sda.
   --agenix-identity <path>
                           Copy this local private key to /var/lib/agenix/id_ed25519.
+                          A hybrid post-quantum age identity next to it
+                          (<dir>/id_mlkem, from `age-keygen -pq`) is also
+                          copied to /var/lib/agenix/id_mlkem when present.
   --no-agenix             Do not seed an agenix identity with --extra-files.
   --build-on <mode>       nixos-anywhere build mode: remote, local, or auto. Default: remote.
   --phases <list>         nixos-anywhere phases, e.g. disko,install,reboot to skip kexec
@@ -379,6 +382,11 @@ run_install() {
     extra_files="$(mktemp -d)"
     cleanup+=("$extra_files")
     install -D -m 0600 "$agenix_identity" "$extra_files/var/lib/agenix/id_ed25519"
+    # Post-quantum (ML-KEM-768 + X25519) age identity, preferred by agenix.
+    agenix_pq_identity="$(dirname "$agenix_identity")/id_mlkem"
+    if [[ -f $agenix_pq_identity ]]; then
+      install -D -m 0600 "$agenix_pq_identity" "$extra_files/var/lib/agenix/id_mlkem"
+    fi
     nixos_anywhere_args+=(--extra-files "$extra_files")
   fi
 

@@ -78,6 +78,24 @@ class KsuTests(unittest.TestCase):
         with patch("ksu.modules", return_value={"example-module": json.loads(raw)[0]}), patch("ksu.receipt", return_value="abc"):
             self.assertEqual(ksu.reconcile(device, declared, False), 0)
 
+    def test_absent_module_is_uninstalled(self):
+        device = FakeDevice([])
+        present = {"gone": {"id": "gone", "remove": "false"}}
+        with patch("ksu.modules", return_value=present), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile(device, [("gone", None, None, None)], False), 3)
+        with patch("ksu.modules", side_effect=(present, {"gone": {"remove": "true"}})), \
+             patch("ksu.ksu") as call, redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile(device, [("gone", None, None, None)], True), 0)
+        call.assert_called_once_with(device, "module", "uninstall", "gone")
+
+    def test_broken_rvmm_module_is_reflashed(self):
+        device = FakeDevice([])
+        broken = {"m": {"id": "m", "enabled": "true", "description": "\u26a0\ufe0f Needs reflash: 'App not installed'"}}
+        output = io.StringIO()
+        with patch("ksu.modules", return_value=broken), patch("ksu.receipt", return_value="abc"), redirect_stdout(output):
+            self.assertEqual(ksu.reconcile(device, [("m", Path("m.zip"), "abc", True)], False), 3)
+        self.assertIn("m: reflash pinned archive", output.getvalue())
+
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])
         with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "plan"]), \

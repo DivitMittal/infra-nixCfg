@@ -39,6 +39,13 @@ mounted. Modules should remain staged until an explicit reboot unless the select
 module and installed ReSukiSU version both support hot installation. Do not treat
 a Magisk module ZIP as automatically installable or behavior-compatible on M1.
 
+The November 27, 2026 Nord inventory (`009c1db3`) recorded root module IDs only.
+It included `zygisksu`, but did not capture its display name or version. The
+15R pin for that ID is specifically Zygisk Next. Vector (`zygisk_vector`) is
+the framework, not the APKs and per-app scopes it manages. The separate April
+1, 2026 LSPosed export in the Nord backup is a historical scope snapshot, not
+the final on-device configuration. Nothing in `m1-ksu` restores those scopes.
+
 ## Android release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under

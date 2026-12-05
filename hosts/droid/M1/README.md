@@ -26,6 +26,24 @@ TMPDIR=/tmp $GEN/activate
 nix-env -p /nix/var/nix/profiles/per-user/nix-on-droid/nix-on-droid --set $GEN
 ```
 
+## SELinux labels (sessions close instantly otherwise)
+
+Anything written into the app's data as root (the `nix-store --import` above when
+run via `su`, `adb push` + `cp`) gets `app_data_file:s0` without the app's MLS
+categories. The app (`untrusted_app_27`, `s0:c62,c256,c512,c768`) then cannot see
+those store paths, proot reports `usr/bin/sh not found`, and every new terminal
+session exits at once. `adb`'s `su 10062` is not confined the same way, so tests
+from adb still pass. After any root-side copy, relabel:
+
+```sh
+adb shell "su -c 'cd /data/data/com.termux.launcher.nix/files && \
+  find . -context u:object_r:app_data_file:s0 -print0 | \
+  xargs -0 -n 200 chcon -h u:object_r:app_data_file:s0:c62,c256,c512,c768'"
+```
+
+(`restorecon` does not apply the per-app categories; read them with
+`ls -Z /data/data/com.termux.launcher.nix`.)
+
 From adb, run commands inside the environment as the app user, e.g.
 `adb shell "su -c 'su 10062 -c \"/data/data/com.termux.launcher.nix/files/usr/bin/login x\" < script.sh'"`
 (any argument makes login-inner run the command instead of the interactive shell;

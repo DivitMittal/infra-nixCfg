@@ -31,9 +31,9 @@
     # and spoof_cmdline only rewrites verifiedbootstate=orange, which is already green.
   };
 
-  # Leftover files that must not exist.
-  absentPaths = [
-    # Empty stray file in the modules directory; not a module.
-    "/data/adb/modules/disable"
-  ];
+  # Paths that must not exist. /data/adb/modules/disable is deliberately not listed:
+  # Re-Malwack's post-fs-data.sh recreates it every boot (it touches
+  # /data/adb/modules/$id/disable for an id it reads as empty). It is not a module,
+  # and apps cannot read /data/adb, so it is harmless.
+  absentPaths = [];
 }

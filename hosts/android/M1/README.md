@@ -57,3 +57,12 @@ keys in the native preferences and early UI cache, preserving unrelated settings
 and file metadata. No flash, reboot, or passcode handling is performed. Re-enter
 recovery to load the palette, including on the passcode screen. To roll back,
 revert the theme values in Nix and apply again.
+
+### Recovery plugins
+
+[aera-plugins.nix](aera-plugins.nix) pins the approved SysInfo and Atkinson
+Hyperlegible Next releases. Build with `nix build .#m1-aera-plugins`. With
+storage unlocked in AERA, copy the two `.aerap` files into `Download/AERA-plugins`
+and open each in AERA's package picker. Use **Install plugin**, not a partition
+flash, and stop if either package is flagged unofficial. This nightly does not
+support plugin installation by CLI. Select Atkinson in Theme Engine after install.

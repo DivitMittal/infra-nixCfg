@@ -16,6 +16,14 @@
       };
     }) (import ../hosts/android/M1/ksu-modules.nix)));
   in {
+    packages.m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
+      (_: plugin: let
+        name = builtins.baseNameOf plugin.url;
+      in {
+        inherit name;
+        path = pkgs.fetchurl {inherit (plugin) url sha256;};
+      }) (import ../hosts/android/M1/aera-plugins.nix));
+
     packages.m1-aera-theme = pkgs.writeShellApplication {
       name = "m1-aera-theme";
       runtimeInputs = [pkgs.android-tools pkgs.python3];

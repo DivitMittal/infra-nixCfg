@@ -17,7 +17,8 @@ Endpoint = engage.cloudflareclient.com:2408
 class ProvisionTests(unittest.TestCase):
     def test_profile_generates_loopback_only_redirects(self):
         config = configuration(PROFILE, 19879)
-        self.assertEqual([entry["listen"] for entry in config["inbounds"]], ["127.0.0.1", "::1"])
+        self.assertEqual([entry["listen"] for entry in config["inbounds"]], ["127.0.0.1", "::1", "127.0.0.1"])
+        self.assertEqual(config["inbounds"][2]["listen_port"], 19880)
         self.assertEqual(config["route"]["final"], "warp")
         self.assertFalse(config["endpoints"][0]["system"])
 

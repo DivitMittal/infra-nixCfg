@@ -14,4 +14,6 @@
   "com.example.edgegesture" = ["android"];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
+  # Core Patch N: weakens Android's package-install protections system-wide.
+  # "org.lsposed.corepatch" = ["android"];
 }

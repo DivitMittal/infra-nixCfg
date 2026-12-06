@@ -48,3 +48,21 @@ the linger module rather than adding listeners.
   aarch64-darwin. VPS0 is aarch64 (covered). x86_64-darwin (L1) has no
   package, so Rex is not added to L1's profile.
 - `services.rex` is Linux-only (asserts).
+
+## L2 (Windows boot) via L2W
+
+Rex has no Windows binary, so L2's Windows side uses the Linux server inside
+its NixOS-WSL distro (L2W):
+
+| Piece                                    | File                      |
+| ---------------------------------------- | ------------------------- |
+| System `services.rex` running as `vanee` | `hosts/nixos/L2W/rex.nix` |
+| pwsh `rex` shim + `.wslconfig` keepalive | `hosts/win/L2/main.nix`   |
+
+- Uses the NixOS module (not the HM user service) so systemd starts it at
+  distro boot without linger. Socket `/run/rex/server.sock`, mode 0600, no
+  TCP or Tailscale listener. `REX_RUNTIME_DIR=/run/rex` points clients at it.
+- `.wslconfig` disables WSL's idle shutdown so sessions survive with no
+  `wsl.exe` attached. Takes effect after `wsl --shutdown`.
+- Deploy: `nixos-rebuild switch --flake .#L2W` inside WSL, then nix-win
+  switch on Windows. Check with `rex server status` from pwsh.

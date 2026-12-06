@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from modules/android plus M1-only root tooling (KernelSU, AERA recovery, WARP).
+# from modules/hosts/android plus M1-only root tooling (KernelSU, AERA recovery, WARP).
 {
   lib,
   pkgs,
@@ -40,7 +40,7 @@
     uninstall = json "m1-uninstall.json" (import (kernelsu + /uninstall.nix));
   };
   aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
-  keyboardShared = ../../../modules/android/keyboard;
+  keyboardShared = ../../../modules/hosts/android/keyboard;
 in {
   extensions = {
     keyboard = {

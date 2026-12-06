@@ -8,7 +8,7 @@ include `androidModules.extensions`.
 
 ## Layout
 
-- `modules/android`: reusable typed options, builders and shared deployment code.
+- `modules/hosts/android`: reusable typed options, builders and shared deployment code.
 - `hosts/android/{M1,B1}/extensions.nix`: device declarations and root-specific tools.
 - `hosts/android/enum.nix`: injects controller `pkgs` and `flake = {self, inputs;}`
   via `_module.args`, then exports `config.extensions.packages` and

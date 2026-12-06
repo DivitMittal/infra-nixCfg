@@ -115,6 +115,26 @@ class KsuTests(unittest.TestCase):
                 path.write_text('["com.android.shell"]')
                 ksu.read_root(path)
 
+    def test_merge_config_keeps_unknown_keys_and_exact_scope(self):
+        current = {"configVersion": 95, "detailLog": True, "targets": ["b", "a"],
+                   "scope": {"old.app": {}, "x.y": {"useWhitelist": True, "excludeSystemApps": True}}}
+        declared = {"targets": ["a", "b"], "scope": {"x.y": {"useWhitelist": False}}}
+        merged, drift = ksu.merge_config(current, declared, ("scope",))
+        self.assertEqual(merged["configVersion"], 95)
+        self.assertEqual(merged["scope"], {"x.y": {"useWhitelist": False, "excludeSystemApps": True}})
+        self.assertEqual(drift, ["scope.old.app: remove", "scope.x.y: useWhitelist"])
+        self.assertEqual(ksu.merge_config(merged, declared, ("scope",))[1], [])
+
+    def test_duck_and_hma_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "c.json"
+            path.write_text('{"paused": "no"}')
+            with self.assertRaises(ValueError):
+                ksu.read_duck(path)
+            path.write_text('{"scope": {"bad; rm": {}}}')
+            with self.assertRaises(ValueError):
+                ksu.read_hma(path)
+
     def test_detach_list_drift_and_validation(self):
         device = FakeDevice([])
         with patch("ksu.deploy.root_shell", return_value="drift"), redirect_stdout(io.StringIO()):

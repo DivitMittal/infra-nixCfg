@@ -31,7 +31,7 @@ in {
   };
   hma_oss_zygisk = tracked "hma_oss_zygisk";
   # Hides USB/wireless debugging and Developer Options from chosen apps. Needs Zygisk
-  # (installer aborts otherwise); targets are picked in the separate DuckUSB-zygisk-manager.apk
+  # (installer aborts otherwise); config and targets are declared in duckusb.nix (`m1-ksu apply`)
   # and persist in /data/adb/modules/duckusb_zygisk/config.json across updates.
   duckusb_zygisk = {
     url = gh "Bouteillepleine/DuckUSB" "zygisk-v2.2.0" "DuckUSB-Zygisk-2.2.0-release.zip";

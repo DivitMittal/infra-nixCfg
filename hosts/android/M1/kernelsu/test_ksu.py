@@ -135,6 +135,22 @@ class KsuTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ksu.read_hma(path)
 
+    def test_vector_scope_drift(self):
+        device = FakeDevice([])
+        replies = {
+            ("modules", "ls"): [{"PACKAGE": "m.a", "STATUS": "enabled"}, {"PACKAGE": "m.b", "STATUS": "enabled"}],
+            ("scope", "ls", "m.a"): [{"APP_PACKAGE": "t.a", "USER_ID": 0}],
+            ("scope", "ls", "m.b"): [],
+        }
+        output = io.StringIO()
+        with patch("ksu.vector", side_effect=lambda _d, *a: replies[a]), redirect_stdout(output):
+            self.assertEqual(ksu.reconcile_vector(device, {"m.a": ["t.a"]}, False), 3)
+            self.assertIn("vector m.b: disable", output.getvalue())
+            self.assertEqual(ksu.reconcile_vector(device, {"m.a": ["t.a"], "m.b": []}, False), 3)
+        replies[("modules", "ls")][1]["STATUS"] = "disabled"
+        with patch("ksu.vector", side_effect=lambda _d, *a: replies[a]), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_vector(device, {"m.a": ["t.a"], "m.b": []}, False), 0)
+
     def test_nuke_list_drift_and_validation(self):
         device = FakeDevice([])
         listed = "com.a.b /product/app/B/B.apk B\n"

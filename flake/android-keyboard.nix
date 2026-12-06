@@ -24,37 +24,9 @@
     ksuDuck = pkgs.writeText "m1-duckusb.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/duckusb.nix));
     ksuHma = pkgs.writeText "m1-hma-oss.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hma.nix));
     ksuNuke = pkgs.writeText "m1-app-nuker.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/nuke.nix));
+    ksuVector = pkgs.writeText "m1-vector-scopes.json" (builtins.toJSON (import ../hosts/android/M1/vector/scopes.nix));
     ksuHiding = pkgs.writeText "m1-ksu-hiding.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hiding.nix));
   in {
-    packages.m1-vector-scopes = let
-      scopes = import ../hosts/android/M1/vector/scopes.nix;
-      payload = name: targets:
-        pkgs.writeText "m1-vector-${name}.json" (builtins.toJSON {
-          version = 1;
-          build = "infra-nixCfg/M1";
-          createdAt = 0;
-          modules = [
-            {
-              packageName = name;
-              enabled = true;
-              scope =
-                map (packageName: {
-                  inherit packageName;
-                  userId = 0;
-                })
-                targets;
-            }
-          ];
-        });
-    in
-      pkgs.runCommand "m1-vector-scopes" {nativeBuildInputs = [pkgs.gzip];} ''
-        mkdir -p "$out"
-        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: targets: ''
-            gzip -n -c ${payload name targets} > "$out/${name}.json.gz"
-          '')
-          scopes)}
-      '';
-
     packages.m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
       (_: plugin: let
         name = builtins.baseNameOf plugin.url;
@@ -121,7 +93,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} --nuke ${ksuNuke} "$@"
+        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} --nuke ${ksuNuke} --vector ${ksuVector} "$@"
       '';
     };
   };

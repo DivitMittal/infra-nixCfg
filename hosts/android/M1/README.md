@@ -21,7 +21,7 @@ M1/
 │   ├── plugins.nix
 │   ├── aera_theme.py
 │   └── test_aera_theme.py
-└── vector/                 # m1-vector-scopes: Vector (LSPosed) module scopes
+└── vector/                 # Vector (LSPosed) module scopes, enforced by m1-ksu
     └── scopes.nix
 ```
 
@@ -146,10 +146,10 @@ support plugin installation by CLI. Select Atkinson in Theme Engine after instal
 ## Vector scopes (`vector/`)
 
 `device.nix` and `apps.lock.json` pin WAEnhancer, InstaEclipse, and Telegami.
-Build `nix build .#m1-vector-scopes` to get one gzip backup per APK, generated
-from [vector/scopes.nix](vector/scopes.nix). Use Vector Manager's Restore action for only the
-modules whose target apps are present. The historical Android `system` scope
-is deliberately not restored. Telegami's recorded target is Cherrygram, not
-the standard Telegram APK. These files do not restore private module settings.
+[vector/scopes.nix](vector/scopes.nix) declares each module's app scope; `m1-ksu apply`
+enforces it through Vector's own CLI (`/data/adb/lspd/cli`): listed modules get exactly
+that scope and are enabled (an empty list disables), unlisted modules are disabled. The
+historical Android `system` scope is deliberately not restored. Telegami's Nord target was
+Cherrygram, which M1 doesn't have, so it is disabled. Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.

@@ -25,6 +25,7 @@
     ksuHma = pkgs.writeText "m1-hma-oss.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hma.nix));
     ksuNuke = pkgs.writeText "m1-app-nuker.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/nuke.nix));
     ksuVector = pkgs.writeText "m1-vector-scopes.json" (builtins.toJSON (import ../hosts/android/M1/vector/scopes.nix));
+    ksuUninstall = pkgs.writeText "m1-uninstall.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/uninstall.nix));
     ksuHiding = pkgs.writeText "m1-ksu-hiding.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hiding.nix));
   in {
     packages.m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
@@ -93,7 +94,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} --nuke ${ksuNuke} --vector ${ksuVector} "$@"
+        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} --nuke ${ksuNuke} --vector ${ksuVector} --uninstall ${ksuUninstall} "$@"
       '';
     };
   };

@@ -8,8 +8,15 @@ in {
   device.name = "M1";
   # OnePlus 15R (CPH2767, Snapdragon 8 Gen 5), replacing the Nord 2 (DN2103)
   # in 2026-12. Read from the phone (CPH2767IN / OP612DL1, Android 16,
-  # CPH2767_16.0.1.302(EX01), kernel 6.12 GKI) on 2026-12-05.
+  # CPH2767_16.0.1.302(EX01), kernel 6.12 GKI) on 2026-12-05; updated to Android 17
+  # (SDK 37) by 2026-12-06.
   device.abi = "arm64-v8a";
+
+  # Name shown in Settings > About, to Bluetooth peers and on the network.
+  android.settings = {
+    global.device_name = "M1";
+    secure.bluetooth_name = "M1";
+  };
 
   # Default-app roles (`cmd role`). Default keyboard is not a role: `m1-keyboard
   # apply` makes Unexpected Keyboard the system IME.

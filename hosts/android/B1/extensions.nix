@@ -23,8 +23,8 @@ in {
   extensions = {
     keyboard = {
       enable = true;
-      driver = "${./.}/keyboard";
-      pythonPath = [./controller];
+      driver = "${source}/keyboard";
+      pythonPath = ["${source}/controller"];
       args = ["--profile" "${profile}"];
     };
 

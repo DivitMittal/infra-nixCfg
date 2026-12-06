@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796512736,
+  "lockedAt": 1796532183,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -49,14 +49,24 @@
       "source": "github:ImranR98/Obtainium"
     },
     "me.leaver.rexpocket": {
-      "versionCode": 41,
-      "versionName": "0.2.0",
-      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.2.0/RexPocket-0.2.0.apk",
-      "sha256": "88263861b8b55ead51b49d4669e70e090b8216fb783c6f8cfe90485c371d1663",
+      "versionCode": 42,
+      "versionName": "0.2.1",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.2.1/RexPocket-0.2.1.apk",
+      "sha256": "22eb55695f699f962d5d5754a44f457fc77d74cf6a2cbc0abcd80762e477e30a",
       "signerSha256": [
         "0d8899d99afeb198229bf5a71c3747116b60853c69c5d4fb9936a0a9acf4002c"
       ],
       "source": "github:leizhiyuan/rexpocket"
+    },
+    "moe.shizuku.privileged.api": {
+      "versionCode": 1086,
+      "versionName": "13.6.0.r1086.2650830c",
+      "url": "https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk",
+      "sha256": "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f",
+      "signerSha256": [
+        "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30"
+      ],
+      "source": "github:RikkaApps/Shizuku"
     },
     "com.aoya.telegami": {
       "versionCode": 30304,

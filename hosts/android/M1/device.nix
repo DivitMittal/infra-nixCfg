@@ -81,6 +81,10 @@ in {
   # Android client for the Rex terminal multiplexer (GitHub release APK).
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
 
+  # Shizuku: privileged API for other apps, started with root (granted in kernelsu/root.nix).
+  # HMA's shizuku_dhizuku preset hides it from the scoped apps.
+  apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";
+
   # Vector modules are Android APKs, not KernelSU ZIPs.
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";

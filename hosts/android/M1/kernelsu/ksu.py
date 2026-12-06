@@ -368,6 +368,28 @@ def read_vector(path):
     return scopes
 
 
+def reconcile_uninstall(device, packages, apply):
+    # `pm list packages --user 0` lists only apps installed for the owner.
+    present = {line.removeprefix("package:") for line in device.shell("pm", "list", "packages", "--user", "0").splitlines()}
+    pending = sorted(packages & present)
+    if not pending:
+        print("uninstall list: match")
+        return 0
+    for package in pending:
+        print(f"uninstall {package}")
+        if apply:
+            device.shell("pm", "uninstall", "--user", "0", package)
+    return 0 if apply else 3
+
+
+def read_uninstall(path):
+    packages = set(json.loads(path.read_text(encoding="utf-8")))
+    bad = sorted(p for p in packages if not PACKAGE.fullmatch(p) or p in PROTECTED)
+    if bad:
+        raise ValueError(f"Invalid uninstall declaration: {bad}")
+    return packages
+
+
 NUKER_DIR = "/data/adb/system_app_nuker"
 NUKER_LIST = f"{NUKER_DIR}/nuke_list.txt"
 NUKER_SCRIPT = "/data/adb/modules/system_app_nuker/nuke.sh"
@@ -598,6 +620,7 @@ def main():
     parser.add_argument("--hma", type=Path, help="JSON of HMA-OSS config keys and per-app scope")
     parser.add_argument("--nuke", type=Path, help="JSON list of system packages System App Nuker removes")
     parser.add_argument("--vector", type=Path, help="JSON of Vector module -> app scope list")
+    parser.add_argument("--uninstall", type=Path, help="JSON list of preinstalled user apps to pm uninstall")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -629,6 +652,8 @@ def main():
         status = max(status, reconcile_nuke(device, read_nuke(args.nuke), args.command == "apply"))
     if args.vector is not None:
         status = max(status, reconcile_vector(device, read_vector(args.vector), args.command == "apply"))
+    if args.uninstall is not None:
+        status = max(status, reconcile_uninstall(device, read_uninstall(args.uninstall), args.command == "apply"))
     return status
 
 

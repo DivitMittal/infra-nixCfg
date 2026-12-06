@@ -1,0 +1,7 @@
+# Preinstalled user-removable apps (ColorOS ships them under /my_product/del-app-pre, so they
+# install as ordinary user apps that App Nuker can't whiteout). `m1-ksu apply` runs
+# `pm uninstall --user 0` on each one still present. Reinstall from Play if needed.
+[
+  # YouTube Music.
+  "com.google.android.apps.youtube.music"
+]

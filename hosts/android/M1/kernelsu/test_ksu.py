@@ -151,6 +151,18 @@ class KsuTests(unittest.TestCase):
         with patch("ksu.vector", side_effect=lambda _d, *a: replies[a]), redirect_stdout(io.StringIO()):
             self.assertEqual(ksu.reconcile_vector(device, {"m.a": ["t.a"], "m.b": []}, False), 0)
 
+    def test_uninstall_only_targets_present_packages(self):
+        class Device(FakeDevice):
+            def shell(self, *args):
+                self.commands.append(args)
+                return "package:a.b\npackage:c.d" if args[:3] == ("pm", "list", "packages") else ""
+        device = Device([])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_uninstall(device, {"x.y"}, False), 0)
+            self.assertEqual(ksu.reconcile_uninstall(device, {"a.b"}, False), 3)
+            self.assertEqual(ksu.reconcile_uninstall(device, {"a.b"}, True), 0)
+        self.assertIn(("pm", "uninstall", "--user", "0", "a.b"), device.commands)
+
     def test_nuke_list_drift_and_validation(self):
         device = FakeDevice([])
         listed = "com.a.b /product/app/B/B.apk B\n"

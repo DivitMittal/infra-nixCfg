@@ -50,8 +50,8 @@ until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done
 [ -d "$STATE" ] && [ -f "$STATE/config.json" ] && [ ! -e "$STATE/stop" ] || exit 0
 [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || exit 0
 
-# Toybox flock owns the lock while it waits for this supervisor to exit.
-[ "${1:-}" = locked ] || exec flock -n "$STATE/lock" /system/bin/sh "$0" locked
+# KernelSU BusyBox supports pathname locks and waits for the supervisor to exit.
+[ "${1:-}" = locked ] || exec /data/adb/ksu/bin/busybox flock -n "$STATE/lock" /system/bin/sh "$0" locked
 rules_off
 app_uid || {
   echo "m1-warp: application UID unavailable or shared"

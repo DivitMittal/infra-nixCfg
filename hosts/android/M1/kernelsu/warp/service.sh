@@ -21,13 +21,14 @@ rules_off() {
 }
 
 app_uid() {
-  row=$(cmd package list packages --user 0 -U "$PACKAGE") || return 1
-  uid=$(printf '%s\n' "$row" | awk -v p="package:$PACKAGE" '$1 == p && $2 ~ /^uid:[0-9]+$/ {sub(/^uid:/,"",$2); print $2}')
+  # Binder package CLI can fail from a detached boot shell; this root-owned
+  # PackageManager file provides the user-0 app ID directly.
+  uid=$(awk -v p="$PACKAGE" '$1 == p {print $2}' /data/system/packages.list) || return 1
   case "$uid" in '' | *[!0-9]*) return 1 ;; esac
   [ "$uid" -ge 10000 ] && [ "$uid" -lt 20000 ] || return 1
   # Refuse to redirect a shared UID or an absent package.
-  row=$(cmd package list packages --user 0 --uid "$uid") || return 1
-  [ "$row" = "package:$PACKAGE uid:$uid" ]
+  row=$(awk -v uid="$uid" '$2 == uid {print $1}' /data/system/packages.list) || return 1
+  [ "$row" = "$PACKAGE" ]
 }
 
 rules_on() {

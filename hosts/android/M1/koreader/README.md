@@ -31,9 +31,9 @@ the repository root and use M1's serial from `adb devices -l`:
 
 ```sh
 nix build .#m1-koreader --no-link
-python3 hosts/android/B1/koreader/deploy.py --host M1 --serial SERIAL
-python3 hosts/android/B1/koreader/deploy.py --host M1 --serial SERIAL --apply
-python3 hosts/android/B1/koreader/deploy.py --host M1 --serial SERIAL --verify
+python3 modules/android/koreader/deploy.py --host M1 --serial SERIAL
+python3 modules/android/koreader/deploy.py --host M1 --serial SERIAL --apply
+python3 modules/android/koreader/deploy.py --host M1 --serial SERIAL --verify
 ```
 
 The first deployer invocation is read-only. `--apply` verifies the staged files

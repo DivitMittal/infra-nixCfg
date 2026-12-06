@@ -157,7 +157,7 @@ def main():
         reader.preflight()
     bundle = args.bundle
     if bundle is None:
-        repo = Path(__file__).resolve().parents[4]
+        repo = Path(__file__).resolve().parents[3]
         output = subprocess.run(
             ["nix", "build", "--no-link", "--no-write-lock-file", "--print-out-paths", f"path:.#{reader.prefix}-koreader"],
             cwd=repo, check=True, text=True, capture_output=True,

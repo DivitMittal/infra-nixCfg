@@ -1,0 +1,138 @@
+# M1 extensions beyond nix-android's adb-shell surface: shared feature modules
+# from modules/android plus M1-only root tooling (KernelSU, AERA recovery, WARP).
+{
+  lib,
+  pkgs,
+  flake,
+  ...
+}: let
+  kernelsu = ./kernelsu;
+  json = name: value: pkgs.writeText name (builtins.toJSON value);
+  # Every module is fetched into the store by hash; `enable` defaults to true.
+  # `absent = true` stages an uninstall instead of fetching an archive.
+  ksuManifest = json "m1-ksu-modules.json" (lib.mapAttrs (id: m:
+      if m.absent or false
+      then {absent = true;}
+      else {
+        enable = m.enable or true;
+        order = m.order or 100;
+        archive = pkgs.fetchurl {
+          inherit (m) url sha256;
+          name = "${id}.zip";
+        };
+      }) (import (kernelsu + /modules.nix))
+    // {
+      m1_warp = {
+        enable = true;
+        archive = import (kernelsu + /warp) {inherit pkgs;};
+      };
+    });
+  ksuArgs = {
+    manifest = ksuManifest;
+    tailscale = json "m1-tailscale.json" (import (kernelsu + /tailscale.nix));
+    root = json "m1-ksu-root.json" (import (kernelsu + /root.nix));
+    detach = json "m1-zygisk-detach.json" (import (kernelsu + /zygisk-detach.nix));
+    hiding = json "m1-ksu-hiding.json" (import (kernelsu + /hiding.nix));
+    duck = json "m1-duckusb.json" (import (kernelsu + /duckusb.nix));
+    hma = json "m1-hma-oss.json" (import (kernelsu + /hma.nix));
+    nuke = json "m1-app-nuker.json" (import (kernelsu + /nuke.nix));
+    vector = json "m1-vector-scopes.json" (import ./vector/scopes.nix);
+    uninstall = json "m1-uninstall.json" (import (kernelsu + /uninstall.nix));
+  };
+  aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
+  keyboardShared = ../../../modules/android/keyboard;
+in {
+  extensions = {
+    keyboard = {
+      enable = true;
+      driver = ./keyboard;
+    };
+
+    koreader = {
+      enable = true;
+      source = ./koreader;
+      plugins = ["koassistant" "fastreader"];
+    };
+
+    thunderbird = {
+      enable = true;
+      accounts = flake.self.homeConfigurations.L1.config.accounts.email.accounts;
+      passwordSecret = "${flake.inputs.infra-nixCfg-secrets}/secrets/comms/email/app-passwords.age";
+      package = "net.thunderbird.android.beta";
+    };
+
+    packages = {
+      m1-ksu = pkgs.writeShellApplication {
+        name = "m1-ksu";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          export PYTHONPATH=${keyboardShared}
+          exec python3 -B ${kernelsu}/ksu.py ${lib.cli.toGNUCommandLineShell {} ksuArgs} "$@"
+        '';
+      };
+
+      m1-warp-provision = pkgs.writeShellApplication {
+        name = "m1-warp-provision";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          exec python3 -B ${kernelsu + /warp/provision.py} --port ${toString (import (kernelsu + /warp/pilot.nix)).port} "$@"
+        '';
+      };
+
+      m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
+        (_: plugin: {
+          name = builtins.baseNameOf plugin.url;
+          path = pkgs.fetchurl {inherit (plugin) url sha256;};
+        }) (import ./recovery/plugins.nix));
+
+      m1-aera-theme = pkgs.writeShellApplication {
+        name = "m1-aera-theme";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          exec python3 -B ${./recovery/aera_theme.py} --manifest ${aeraTheme} "$@"
+        '';
+      };
+    };
+
+    checks = {
+      m1-ksu =
+        pkgs.runCommand "m1-ksu-tests" {
+          nativeBuildInputs = [pkgs.python3];
+        } ''
+          export PYTHONPATH=${keyboardShared}
+          python3 -B -m unittest discover -s ${kernelsu} -p test_ksu.py
+          python3 -B -m unittest discover -s ${kernelsu + /warp} -p test_provision.py
+          touch "$out"
+        '';
+
+      m1-aera-theme =
+        pkgs.runCommand "m1-aera-theme-tests" {
+          nativeBuildInputs = [pkgs.python3];
+        } ''
+          python3 -B -m unittest discover -s ${./recovery} -p test_aera_theme.py
+          touch "$out"
+        '';
+
+      m1-termux-source-lock = let
+        pin = (import ../release-sources.nix).termux-launcher-nix.src;
+        lock = (builtins.fromJSON (builtins.readFile ./apps.lock.json)).packages."com.termux.launcher.nix";
+      in
+        pkgs.runCommand "m1-termux-source-lock" {nativeBuildInputs = [pkgs.python3];} ''
+          python3 - ${lib.escapeShellArgs [pin.url pin.sha256 lock.url lock.sha256]} <<'PY'
+          import base64
+          import sys
+
+          pin_url, pin_hash, lock_url, lock_hash = sys.argv[1:]
+          if pin_url != lock_url or base64.b64decode(pin_hash.removeprefix("sha256-")).hex() != lock_hash:
+              sys.exit("Termux Launcher nvfetcher pin and M1 APK lock differ; refresh and review the APK lock.")
+          PY
+          touch "$out"
+        '';
+
+      m1-termux-x11-repair = pkgs.runCommand "m1-termux-x11-repair" {} ''
+        bash ${../../../tests/shell/termux-x11-repair.sh} ${../../../common/hosts/droid-launcher/repair-x11.sh}
+        touch "$out"
+      '';
+    };
+  };
+}

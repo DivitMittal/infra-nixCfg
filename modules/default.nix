@@ -3,6 +3,15 @@
   inputs,
   ...
 }: {
+  flake.androidModules = {
+    all = {imports = [./android/extensions.nix ./android/keyboard.nix ./android/koreader.nix ./android/thunderbird.nix];};
+    default = self.outputs.androidModules.all;
+    extensions = import ./android/extensions.nix;
+    keyboard = import ./android/keyboard.nix;
+    koreader = import ./android/koreader.nix;
+    thunderbird = import ./android/thunderbird.nix;
+  };
+
   flake.homeManagerModules = {
     all = inputs.import-tree (self + "/modules/home");
     default = self.outputs.homeManagerModules.all;

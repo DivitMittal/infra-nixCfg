@@ -12,10 +12,19 @@ in {
   # (SDK 37) by 2026-12-06.
   device.abi = "arm64-v8a";
 
-  # Name shown in Settings > About, to Bluetooth peers and on the network.
+  # Raw `settings put` values. device_name/bluetooth_name: shown in About, to BT peers, on the network.
   android.settings = {
-    global.device_name = "M1";
-    secure.bluetooth_name = "M1";
+    global = {
+      device_name = "M1";
+      # Private DNS (DNS-over-TLS) via Cloudflare.
+      private_dns_mode = "hostname";
+      private_dns_specifier = "one.one.one.one";
+    };
+    secure = {
+      bluetooth_name = "M1";
+      # OxygenOS: hide the gesture navigation pill (replaces HideNavBar, which can't install on 14+).
+      hide_gesture_bar_enable = 1;
+    };
   };
 
   # Default-app roles (`cmd role`). Default keyboard is not a role: `m1-keyboard

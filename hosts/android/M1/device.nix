@@ -68,6 +68,10 @@ in {
     "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
+    # RootlessJamesDSP: system-wide audio DSP. Its GitHub releases (timschneeb/RootlessJamesDSP)
+    # ship no APKs, so F-Droid is the open-source source. Settings: Nord backup in
+    # Sync/Bak/JamesDSP, restore from the app's Settings > Backup.
+    "me.timschneeberger.rootlessjamesdsp"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -106,6 +110,7 @@ in {
   apps.release."chat.simplex.app".github = "simplex-chat/simplex-chat";
   apps.release."com.jerboa".github = "LemmyNet/jerboa";
   apps.release."org.joinmastodon.android".github = "mastodon/mastodon-android";
+  apps.release."xyz.blueskyweb.app".github = "bluesky-social/social-app";
   # Termux Launcher (Nix edition) plugins, signed to match com.termux.launcher.nix. Pinned by URL
   # because each repo's "latest" release is the plain com.termux flavour; bump the nix-v tags.
   apps.release."com.termux.launcher.nix.api".url = "https://github.com/PickleHik3/termux-api/releases/download/nix-v0.53.2/termux-api-nix-app_nix-v0.53.2+github.release.apk";

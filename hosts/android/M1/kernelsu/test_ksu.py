@@ -1,5 +1,6 @@
 """Device-free checks for M1's KernelSU module planner."""
 
+import base64
 import hashlib
 import io
 import json
@@ -45,6 +46,33 @@ def manifest(directory, enabled=True):
 
 
 class KsuTests(unittest.TestCase):
+    def test_shellscaled_plan_does_not_mutate_preferences(self):
+        desired = {"hostname": "m1", "magicDNS": True, "acceptRoutes": False}
+        with patch("ksu.modules", return_value={"shellscaled": {"enabled": True}}), \
+             patch("ksu.deploy.root_shell", side_effect=["ready", '{"Hostname":"android","RouteAll":false,"CorpDNS":false}', "absent"]) as shell, \
+             redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_tailscale(FakeDevice([]), desired, False), 3)
+        self.assertEqual(shell.call_count, 3)
+
+    def test_shellscaled_applies_only_drift_and_verifies(self):
+        desired = {"hostname": "m1", "magicDNS": True, "acceptRoutes": False}
+        prior = '{"Hostname":"android","RouteAll":false,"CorpDNS":true}'
+        after = '{"Hostname":"m1","RouteAll":false,"CorpDNS":false}'
+        device = FakeDevice([])
+        with patch("ksu.modules", return_value={"shellscaled": {"enabled": True}}), \
+             patch("ksu.deploy.root_shell", side_effect=["ready", prior, "absent", "", '{"ok":true}', after, '{"enabled":true}']) as shell, \
+             redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_tailscale(device, desired, True), 0)
+        shell.assert_any_call(device, ksu.TAILSCALE, "set", "--hostname=m1", "--accept-dns=false")
+        rpc = shell.call_args_list[4].args
+        self.assertEqual(json.loads(base64.b64decode(rpc[-1])), {"action": "magicdns", "magicDNSEnabled": True})
+
+    def test_shellscaled_staged_module_does_not_touch_daemon(self):
+        with patch("ksu.modules", return_value={"shellscaled": {"update": True}}), \
+             patch("ksu.deploy.root_shell") as shell, redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.reconcile_tailscale(FakeDevice([]), {}, False), 3)
+        shell.assert_not_called()
+
     def test_plan_reports_missing_module_without_installing(self):
         device = FakeDevice([])
         declared = [("example-module", Path("archive.zip"), "abc", True)]

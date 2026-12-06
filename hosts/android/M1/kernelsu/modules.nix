@@ -11,6 +11,11 @@ let
   jhc = gh "j-hc/revanced-magisk-module";
 in {
   Re-Malwack = tracked "re-malwack";
+  # Mountless, offline ARM64 payload. Authentication state is outside the module tree.
+  shellscaled = {
+    url = gh "KyuubiRan/Shellscaled" "v1.104.7-r1" "Shellscaled-1.104.7-r1-arm64.zip";
+    sha256 = "688b3849a985580fc9fc4e24b85d6e7180c5c1f3c09958bfa109a49acb1109ea";
+  };
   # Metamodule: once staged, KernelSU blocks every other install until a reboot, so it goes first
   # and the first apply on a fresh phone needs apply -> reboot -> apply.
   nomount = {

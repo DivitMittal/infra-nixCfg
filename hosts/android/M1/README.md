@@ -90,6 +90,34 @@ Reboot after `m1-ksu apply` to activate a staged `zygisksu` replacement. If
 NeoZygisk must be rolled back, restore the previous Zygisk Next URL and hash
 from git, apply it with the same module ID, and reboot again.
 
+### Tailscale (Shellscaled)
+
+The ARM64 Shellscaled ZIP and its bundled daemon are pinned in `kernelsu/modules.nix`.
+Use `m1-ksu --serial SERIAL --tailscale-only plan` and `apply` to reconcile only
+this module and [`kernelsu/tailscale.nix`](kernelsu/tailscale.nix). If activation is
+staged, reboot and apply again. Upgrade through the Nix pin, not the module UI.
+Termux Launcher stays unprivileged and uses its existing proot environment.
+
+Keep the official Android app installed for rollback, but disconnect its VPN
+before enrolling the daemon. For one-time enrollment, run:
+
+```sh
+adb -s SERIAL shell "su -c '/data/adb/modules/shellscaled/bin/tailscale login --hostname=m1 --accept-routes=false --accept-dns=false'"
+```
+
+Open the URL it prints to authorize the new node, or supply a one-time auth key
+from a private on-device file with `--auth-key=file:/path/to/key`. Never put the
+key in Git or the Nix store. Run `m1-ksu --serial SERIAL --tailscale-only apply`
+afterward to verify preferences. The module preserves the node identity in
+`/data/adb/shellscaled/state` across upgrades; uninstall erases it.
+
+Before retiring the official app, verify that a normal Android app can reach a
+tailnet service by IP and full MagicDNS name, after a reboot and after switching
+between Wi-Fi and cellular. Strict Private DNS or app-level encrypted DNS can
+bypass the split resolver. To roll back, set `shellscaled.enable = false` in the
+module declaration, apply and reboot, and reconnect the official app. Disabling
+the module, unlike uninstalling it, preserves its node state.
+
 ### OhMyKeymint health
 
 `m1-ksu plan` and `apply` check that `/data/misc/keystore/omk/config.toml` has the

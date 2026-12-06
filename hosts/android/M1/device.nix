@@ -27,6 +27,8 @@ in {
       bluetooth_name = "M1";
       # ColorOS/OxygenOS: hide the gesture navigation pill (replaces HideNavBar, which can't install on 14+).
       hide_gesture_bar_enable = 1;
+      # Dark theme (UiModeManager: 1 = light, 2 = dark).
+      ui_night_mode = 2;
     };
   };
 

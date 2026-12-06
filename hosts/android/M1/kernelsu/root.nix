@@ -7,4 +7,6 @@
   "com.jhc.detach"
   # DuckUSB (Zygisk) manager: edits /data/adb/modules/duckusb_zygisk/config.json.
   "com.strawing.duckusb.zygisk"
+  # Shizuku: starts its server as root on boot, no adb pairing needed.
+  "moe.shizuku.privileged.api"
 ]

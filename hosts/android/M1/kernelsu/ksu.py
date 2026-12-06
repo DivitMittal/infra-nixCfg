@@ -708,6 +708,7 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--tailscale", type=Path, help="JSON of Shellscaled client preferences")
     parser.add_argument("--tailscale-only", action="store_true", help="reconcile only Shellscaled and its preferences")
+    parser.add_argument("--warp-only", action="store_true", help="reconcile only the M1 WARP pilot module")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
@@ -718,12 +719,18 @@ def main():
     parser.add_argument("--uninstall", type=Path, help="JSON list of preinstalled user apps to pm uninstall")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
+    if args.warp_only and args.tailscale_only:
+        parser.error("choose only one module filter")
     declared = read_manifest(args.manifest)
     tailscale = read_tailscale(args.tailscale) if args.tailscale else None
     if args.tailscale_only:
         declared = [entry for entry in declared if entry[0] == "shellscaled"]
         if len(declared) != 1 or tailscale is None:
             parser.error("--tailscale-only needs the Shellscaled module and its preferences")
+    if args.warp_only:
+        declared = [entry for entry in declared if entry[0] == "m1_warp"]
+        if len(declared) != 1:
+            parser.error("--warp-only needs the M1 WARP pilot module")
     manage_tailscale = tailscale is not None and any(entry[0] == "shellscaled" and entry[3] for entry in declared)
     device = deploy.AdbDevice(args.serial)
     device.adb_path = args.adb
@@ -741,7 +748,7 @@ def main():
     status = reconcile(device, declared, args.command == "apply")
     if manage_tailscale:
         status = max(status, reconcile_tailscale(device, tailscale, args.command == "apply"))
-    if args.tailscale_only:
+    if args.tailscale_only or args.warp_only:
         return status
     status = max(status, check_omk(device))
     if args.root is not None:

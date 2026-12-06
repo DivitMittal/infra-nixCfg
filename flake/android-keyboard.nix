@@ -9,16 +9,22 @@
     # Every module is fetched into the store by hash; `enable` defaults to true.
     # `absent = true` stages an uninstall instead of fetching an archive.
     ksuManifest = pkgs.writeText "m1-ksu-modules.json" (builtins.toJSON (lib.mapAttrs (id: m:
-      if m.absent or false
-      then {absent = true;}
-      else {
-        enable = m.enable or true;
-        order = m.order or 100;
-        archive = pkgs.fetchurl {
-          inherit (m) url sha256;
-          name = "${id}.zip";
+        if m.absent or false
+        then {absent = true;}
+        else {
+          enable = m.enable or true;
+          order = m.order or 100;
+          archive = pkgs.fetchurl {
+            inherit (m) url sha256;
+            name = "${id}.zip";
+          };
+        }) (import ../hosts/android/M1/kernelsu/modules.nix)
+      // {
+        m1_warp = {
+          enable = true;
+          archive = import ../hosts/android/M1/kernelsu/warp {inherit pkgs;};
         };
-      }) (import ../hosts/android/M1/kernelsu/modules.nix)));
+      }));
     ksuRoot = pkgs.writeText "m1-ksu-root.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/root.nix));
     ksuTailscale = pkgs.writeText "m1-tailscale.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/tailscale.nix));
     ksuDetach = pkgs.writeText "m1-zygisk-detach.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/zygisk-detach.nix));
@@ -29,6 +35,14 @@
     ksuUninstall = pkgs.writeText "m1-uninstall.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/uninstall.nix));
     ksuHiding = pkgs.writeText "m1-ksu-hiding.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hiding.nix));
   in {
+    packages.m1-warp-provision = pkgs.writeShellApplication {
+      name = "m1-warp-provision";
+      runtimeInputs = [pkgs.android-tools pkgs.python3];
+      text = ''
+        exec python3 -B ${../hosts/android/M1/kernelsu/warp/provision.py} --port ${toString (import ../hosts/android/M1/kernelsu/warp/pilot.nix).port} "$@"
+      '';
+    };
+
     packages.m1-aera-plugins = pkgs.linkFarm "m1-aera-plugins" (lib.mapAttrsToList
       (_: plugin: let
         name = builtins.baseNameOf plugin.url;
@@ -92,6 +106,7 @@
         python3 -B -m unittest discover -s ${keyboard} -p test_deploy.py
         python3 -B -m unittest discover -s ${../hosts/android/M1/keyboard} -p test_keyboard.py
         python3 -B -m unittest discover -s ${../hosts/android/M1/kernelsu} -p test_ksu.py
+        python3 -B -m unittest discover -s ${../hosts/android/M1/kernelsu/warp} -p test_provision.py
         touch "$out"
       '';
 

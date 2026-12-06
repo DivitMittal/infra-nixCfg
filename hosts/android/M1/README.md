@@ -118,6 +118,29 @@ bypass the split resolver. To roll back, set `shellscaled.enable = false` in the
 module declaration, apply and reboot, and reconnect the official app. Disabling
 the module, unlike uninstalling it, preserves its node state.
 
+### WARP pilot (Titanium Browser)
+
+`kernelsu/warp/pilot.nix` pins the Android ARM64 sing-box core and scopes the
+mountless module to Titanium (`io.github.jqssun.helium`, user 0). The stock Box
+for Root ZIP was not used: its installer defaults to downloading unpinned code
+and its allowlist includes system UIDs. No Android VPN slot or Termux root grant
+is needed. The pilot redirects public TCP, rejects targeted UDP/443 to make the
+browser fall back from QUIC, and leaves Android DNS, other UDP, LAN and standard
+Tailscale addresses alone. It is not a leak-proof VPN or a Tor setup.
+
+1. Generate a WARP WireGuard profile with `wgcf register` and `wgcf generate`
+   in a private directory (`umask 077`), after reviewing the WARP terms.
+2. `nix run .#m1-warp-provision -- --serial SERIAL /private/wgcf-profile.conf`
+   streams it into root-only device storage. Never add it to Git or Nix.
+3. `nix run .#m1-ksu -- --serial SERIAL --warp-only apply`, then reboot if staged.
+   Check `https://www.cloudflare.com/cdn-cgi/trace` in Titanium for `warp=on`
+   and in another browser for `warp=off`. Verify tailnet IPs and MagicDNS still work.
+
+To pause immediately and persist the pause across reboot, run `adb -s SERIAL
+shell "su -c '/system/bin/sh /data/adb/modules/m1_warp/service.sh stop'"`.
+Remove `/data/adb/m1-warp/stop` as root and reboot to resume. The root-only
+profile is outside the module and is preserved across upgrades.
+
 ### OhMyKeymint health
 
 `m1-ksu plan` and `apply` check that `/data/misc/keystore/omk/config.toml` has the

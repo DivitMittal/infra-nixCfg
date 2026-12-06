@@ -85,7 +85,18 @@ Reboot after `m1-ksu apply` to activate a staged `zygisksu` replacement. If
 NeoZygisk must be rolled back, restore the previous Zygisk Next URL and hash
 from git, apply it with the same module ID, and reboot again.
 
-### Root grants
+### OhMyKeymint health
+
+`m1-ksu plan` and `apply` check that `/data/misc/keystore/omk/config.toml` has the
+four `[crypto]` seeds as 32-byte hex strings and that the `keymint` daemon is running.
+They exit 3 if a check fails. The fix is manual because new seeds make the existing
+`data/keymaster.db` unreadable. Generate new seeds with `openssl rand -hex 32`. Move
+`data/keymaster.db`, `data/keymint.dat` and `data/timestamp` aside. The module's
+daemon loop then restarts by itself. Leave `vb_hash` out instead of setting it to `""`.
+On 2026-12-06 a config migration had left all four seeds blank. The old files are in
+`/data/adb/omk-backup/` on the phone.
+
+### Root grants (KernelSU manager)
 
 [kernelsu/root.nix](kernelsu/root.nix) lists the only apps allowed root in the KernelSU-Next
 manager. `m1-ksu plan` shows grant/revoke drift and `m1-ksu apply` writes App

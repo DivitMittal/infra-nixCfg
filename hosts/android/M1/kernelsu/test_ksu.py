@@ -190,6 +190,18 @@ class KsuTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ksu.read_detach(path)
 
+    def test_omk_health(self):
+        good = "\n".join(f'{s} = "{"ab" * 32}"' for s in ksu.OMK_SEEDS)
+        with patch("ksu.deploy.root_shell", return_value=f"{good}\n@@\nrunning\n@@\n"), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.check_omk(None), 0)
+        output = io.StringIO()
+        with patch("ksu.deploy.root_shell", return_value='root_kek_seed = ""\n@@\nstopped\n@@\nfatal startup error: x'), redirect_stdout(output):
+            self.assertEqual(ksu.check_omk(None), 3)
+        self.assertIn("root_kek_seed is not 32-byte hex", output.getvalue())
+        self.assertIn("not running", output.getvalue())
+        with patch("ksu.deploy.root_shell", return_value="absent"), redirect_stdout(io.StringIO()):
+            self.assertEqual(ksu.check_omk(None), 0)
+
     def test_hiding_drift_and_validation(self):
         device = FakeDevice([])
         hiding = {"features": {"kernel_umount": 1}, "susfs": {"spoof_uname": "1"}, "absentPaths": ["/data/adb/modules/disable"]}

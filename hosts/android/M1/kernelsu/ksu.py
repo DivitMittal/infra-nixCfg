@@ -318,6 +318,56 @@ def reconcile_json(device, label, path, declared, apply, exact_maps=(), restart=
     return 0
 
 
+VECTOR_CLI = "/data/adb/lspd/cli"
+
+
+def vector(device, *args):
+    out = deploy.root_shell(device, VECTOR_CLI, "--json", *args)
+    data = json.loads(out[out.index("{"):])
+    if not data.get("success"):
+        raise RuntimeError(f"vector-cli {' '.join(args)}: {data}")
+    return data.get("data")
+
+
+def reconcile_vector(device, scopes, apply):
+    installed = {m["PACKAGE"]: m["STATUS"] == "enabled" for m in vector(device, "modules", "ls")}
+    pending = False
+    for module in sorted(set(installed) | set(scopes)):
+        if module not in installed:
+            print(f"vector {module}: not installed (install the APK first)")
+            pending = True
+            continue
+        want = {f"{p}/0" for p in scopes.get(module, [])}
+        have = {f"{s['APP_PACKAGE']}/{s['USER_ID']}" for s in vector(device, "scope", "ls", module)}
+        enable = bool(want)
+        if module in scopes and have != want:
+            pending = True
+            print(f"vector {module}: scope {sorted(have)} -> {sorted(want)}")
+            if apply:
+                if want:
+                    vector(device, "scope", "set", module, *sorted(want))
+                else:
+                    vector(device, "scope", "rm", module, *sorted(have))
+        if installed[module] != enable:
+            pending = True
+            print(f"vector {module}: {'enable' if enable else 'disable'}")
+            if apply:
+                vector(device, "modules", "enable" if enable else "disable", module)
+    if not pending:
+        print("vector: match")
+    elif apply:
+        print("vector: applied, force-stop or reboot the scoped apps to load changes")
+    return 3 if pending and not apply else 0
+
+
+def read_vector(path):
+    scopes = json.loads(path.read_text(encoding="utf-8"))
+    bad = [m for m, targets in scopes.items() if not PACKAGE.fullmatch(m) or not all(PACKAGE.fullmatch(t) for t in targets)]
+    if bad:
+        raise ValueError(f"Invalid Vector declaration: {sorted(bad)}")
+    return scopes
+
+
 NUKER_DIR = "/data/adb/system_app_nuker"
 NUKER_LIST = f"{NUKER_DIR}/nuke_list.txt"
 NUKER_SCRIPT = "/data/adb/modules/system_app_nuker/nuke.sh"
@@ -547,6 +597,7 @@ def main():
     parser.add_argument("--duck", type=Path, help="JSON of DuckUSB config keys and targets")
     parser.add_argument("--hma", type=Path, help="JSON of HMA-OSS config keys and per-app scope")
     parser.add_argument("--nuke", type=Path, help="JSON list of system packages System App Nuker removes")
+    parser.add_argument("--vector", type=Path, help="JSON of Vector module -> app scope list")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -576,6 +627,8 @@ def main():
         status = max(status, reconcile_hma(device, read_hma(args.hma), args.command == "apply"))
     if args.nuke is not None:
         status = max(status, reconcile_nuke(device, read_nuke(args.nuke), args.command == "apply"))
+    if args.vector is not None:
+        status = max(status, reconcile_vector(device, read_vector(args.vector), args.command == "apply"))
     return status
 
 

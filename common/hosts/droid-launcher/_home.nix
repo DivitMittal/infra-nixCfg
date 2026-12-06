@@ -32,7 +32,7 @@ toolkits: {
   # xterm is deliberately absent: it dies on setuid() under Android.
   guiPackages = with pkgs; [
     xkeyboard-config # the X server exits on startup without it
-    openbox # started with the display automatically; title bars + move/resize
+    openbox # started with the display automatically; maximizes drawer apps
     dejavu_fonts # boxes instead of text otherwise
     xfce4-terminal
     mousepad
@@ -54,6 +54,10 @@ in {
     ++ lib.optionals toolkits.go goPackages
     ++ lib.optionals toolkits.python pythonPackages
     ++ lib.optionals toolkits.gui guiPackages;
+
+  home.activation.repairLauncherX11 = lib.mkIf toolkits.gui (lib.hm.dag.entryAfter ["writeBoundary"] ''
+    $DRY_RUN_CMD ${pkgs.bash}/bin/bash ${./repair-x11.sh} "''${HOME%/*}/usr"
+  '');
 
   programs.fish = lib.mkIf toolkits.shell {
     enable = true;

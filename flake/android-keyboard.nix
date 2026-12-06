@@ -69,6 +69,11 @@
         touch "$out"
       '';
 
+    checks.m1-termux-x11-repair = pkgs.runCommand "m1-termux-x11-repair" {} ''
+      bash ${../tests/shell/termux-x11-repair.sh} ${../common/hosts/droid-launcher/repair-x11.sh}
+      touch "$out"
+    '';
+
     packages.m1-keyboard = pkgs.writeShellApplication {
       name = "m1-keyboard";
       runtimeInputs = [pkgs.android-tools pkgs.python3];

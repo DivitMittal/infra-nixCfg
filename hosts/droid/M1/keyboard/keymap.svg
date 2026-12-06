@@ -353,6 +353,7 @@ path.combo { stroke: #7f7f7f; }
 <rect rx="6" ry="6" x="-37" y="-26" width="74" height="53" class="key"/>
 <text x="0" y="0" class="key tap">⏎</text>
 <text x="0" y="-24" class="key shifted">voice</text>
+<text x="35" y="-24" class="key tr">Display</text>
 </g>
 </g>
 </g>

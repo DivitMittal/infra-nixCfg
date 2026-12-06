@@ -35,5 +35,10 @@
   # Re-Malwack's post-fs-data.sh recreates it every boot (it touches
   # /data/adb/modules/$id/disable for an id it reads as empty). It is not a module,
   # and apps cannot read /data/adb, so it is harmless.
-  absentPaths = [];
+  absentPaths = [
+    # NoMount's bootloop guard. It trips on any boot that doesn't reach boot-completed
+    # (first setup, a forced restart) and then stays off, which silently stops every module
+    # mount, App Nuker's whiteouts included. A real bootloop re-trips it on the next boot.
+    "/data/adb/nomount/disable"
+  ];
 }

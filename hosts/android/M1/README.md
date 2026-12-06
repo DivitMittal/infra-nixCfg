@@ -7,6 +7,7 @@ Android/adb-level state for M1. The Termux/nix-on-droid side lives in
 M1/
 ├── device.nix              # nix-android: apps, default-app roles
 ├── apps.lock.json          # APK lock (url, sha256, signer) for device.nix
+├── koreader/               # m1-koreader: reading workflows and FastReader RSVP
 ├── kernelsu/               # m1-ksu: modules, root grants, zygisk-detach list
 │   ├── modules.nix
 │   ├── root.nix
@@ -33,6 +34,10 @@ tool must also uninstall them) so they can be restored by uncommenting.
 [device.nix](device.nix) declares installed apps and `android.defaultApps`
 (browser, home, dialer, sms). Apply with
 `nix run .#android-rebuild -- switch --flake .#M1 --serial SERIAL`.
+
+KOReader's plugins and shared-storage settings are installed separately. See
+[M1 KOReader](koreader/README.md) for FastReader (RSVP), KOAssistant, and the
+review, deploy, and verify steps.
 
 ## Release source updates
 

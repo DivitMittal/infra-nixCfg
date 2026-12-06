@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from deploy import MANAGED, Reader
+from deploy import MANAGED, M1_MANAGED, Reader
 
 
 class FakeReader(Reader):
-    def __init__(self, running=False, official=True, fail=None):
-        super().__init__("reader-test", "/sdcard/koreader")
+    def __init__(self, running=False, official=True, fail=None, host="B1"):
+        super().__init__("reader-test", "/sdcard/koreader", host=host)
         self.commands = []
         self.running = running
         self.official = official
@@ -89,6 +89,19 @@ class DeployTests(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             reader.deploy(Path("/bundle"))
         self.assertFalse(any(command[0] in ("mv", "rm") for command in reader.commands))
+
+    def test_m1_stages_its_own_bundle_and_backs_up_rsvp_preferences(self):
+        reader = FakeReader(host="M1")
+        reader.deploy(Path("/bundle"))
+        _, _, stage, backup = reader.commands[0]
+        self.assertIn("/.m1-stage-", stage)
+        self.assertIn("/.m1-backups/", backup)
+        self.assertIn(("cp", "-p", reader.root + "/settings/fastreader.lua", backup + "/settings/fastreader.lua"), reader.commands)
+        pushes = [command[2] for command in reader.commands if command[0] == "push"]
+        self.assertEqual(pushes, [stage + "/" + path for path in M1_MANAGED])
+        self.assertIn(stage + "/plugins/fastreader.koplugin", pushes)
+        self.assertFalse(any("zenos" in path for path in pushes))
+        self.assertTrue(any(command[0] == "sh" and command[-1] == ".m1-manifest.sha256" for command in reader.commands))
 
     def test_windows_bundle_keeps_android_directory_paths_posix(self):
         reader = FakeReader()

@@ -222,7 +222,20 @@ in {
           {
             name = "android-rebuild";
             help = "Runs the pinned nix-android CLI (plan/switch/status/... --flake .#M1 --serial SERIAL)";
-            command = "nix run .#android-rebuild -- \"$@\"";
+            # nix-android's lock script calls bare curl (60 req/h unauthenticated). When `gh` is
+            # logged in, hand curl a throwaway netrc scoped to api.github.com so the PAT is sent
+            # there only (never to APK download hosts) and never written into the repo.
+            command = ''
+              tmp=$(mktemp -d)
+              trap 'rm -rf "$tmp"' EXIT
+              if token=$(gh auth token 2>/dev/null) && [ -n "$token" ]; then
+                umask 077
+                printf 'machine api.github.com login x-access-token password %s\n' "$token" > "$tmp/netrc"
+                printf 'netrc-optional\nnetrc-file = "%s"\n' "$tmp/netrc" > "$tmp/.curlrc"
+                export CURL_HOME="$tmp"
+              fi
+              nix run .#android-rebuild -- "$@"
+            '';
             category = "hosts";
           }
         ]

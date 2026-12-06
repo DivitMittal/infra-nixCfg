@@ -135,6 +135,21 @@ class KsuTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ksu.read_hma(path)
 
+    def test_nuke_list_drift_and_validation(self):
+        device = FakeDevice([])
+        listed = "com.a.b /product/app/B/B.apk B\n"
+        output = io.StringIO()
+        with patch("ksu.deploy.root_shell", return_value=listed), redirect_stdout(output):
+            self.assertEqual(ksu.reconcile_nuke(device, {"com.a.b"}, False), 0)
+            self.assertEqual(ksu.reconcile_nuke(device, {"com.c.d"}, False), 3)
+        self.assertIn("app nuker: remove com.c.d", output.getvalue())
+        self.assertIn("app nuker: restore com.a.b", output.getvalue())
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nuke.json"
+            path.write_text('["com.android.shell"]')
+            with self.assertRaises(ValueError):
+                ksu.read_nuke(path)
+
     def test_detach_list_drift_and_validation(self):
         device = FakeDevice([])
         with patch("ksu.deploy.root_shell", return_value="drift"), redirect_stdout(io.StringIO()):

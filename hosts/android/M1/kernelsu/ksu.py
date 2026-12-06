@@ -318,6 +318,52 @@ def reconcile_json(device, label, path, declared, apply, exact_maps=(), restart=
     return 0
 
 
+NUKER_DIR = "/data/adb/system_app_nuker"
+NUKER_LIST = f"{NUKER_DIR}/nuke_list.txt"
+NUKER_SCRIPT = "/data/adb/modules/system_app_nuker/nuke.sh"
+
+
+def reconcile_nuke(device, packages, apply):
+    # nuke_list.txt lines are "<pkg> <apk path> <label>"; only the package column is declared,
+    # nuke.sh fills in paths itself (it can't see already-nuked apps through pm).
+    raw = deploy.root_shell(device, "sh", "-c", f"cat {NUKER_LIST} 2>/dev/null || true")
+    current = {line.split()[0] for line in raw.splitlines() if line.strip() and not line.startswith("#")}
+    if current == packages:
+        print("app nuker list: match")
+        return 0
+    for package in sorted(packages - current):
+        print(f"app nuker: remove {package}")
+    for package in sorted(current - packages):
+        print(f"app nuker: restore {package}")
+    if not apply:
+        return 3
+    # Keep saved paths for packages already listed; nuke.sh needs them once the app is hidden.
+    keep = [line for line in raw.splitlines() if line.strip() and line.split()[0] in packages]
+    lines = keep + [f"{p}  {p}" for p in sorted(packages - current)]
+    text = "".join(f"{line}\n" for line in lines)
+    remote = "/data/local/tmp/m1-nuke_list.txt"
+    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+        local = Path(directory) / "nuke_list.txt"
+        local.write_text(text, encoding="utf-8")
+        device.adb("push", str(local), remote)
+    # Same handoff as the WebUI: back up the old list, write the new one, run nuke.sh.
+    deploy.root_shell(device, "sh", "-c", (
+        f"set -e; cp -f {NUKER_LIST} {NUKER_LIST}.old 2>/dev/null || true; "
+        f"cp -f {NUKER_DIR}/raw_whiteouts.txt {NUKER_DIR}/raw_whiteouts.txt.old 2>/dev/null || true; "
+        f"cat {remote} > {NUKER_LIST}; rm -f {remote}; sh {NUKER_SCRIPT}"
+    ))
+    print("app nuker: list written, reboot to apply")
+    return 0
+
+
+def read_nuke(path):
+    packages = set(json.loads(path.read_text(encoding="utf-8")))
+    bad = sorted(p for p in packages if not PACKAGE.fullmatch(p) or p in PROTECTED)
+    if bad:
+        raise ValueError(f"Invalid app nuker declaration: {bad}")
+    return packages
+
+
 DUCK_CONFIG = "/data/adb/modules/duckusb_zygisk/config.json"
 
 
@@ -500,6 +546,7 @@ def main():
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
     parser.add_argument("--duck", type=Path, help="JSON of DuckUSB config keys and targets")
     parser.add_argument("--hma", type=Path, help="JSON of HMA-OSS config keys and per-app scope")
+    parser.add_argument("--nuke", type=Path, help="JSON list of system packages System App Nuker removes")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -527,6 +574,8 @@ def main():
         status = max(status, reconcile_duck(device, read_duck(args.duck), args.command == "apply"))
     if args.hma is not None:
         status = max(status, reconcile_hma(device, read_hma(args.hma), args.command == "apply"))
+    if args.nuke is not None:
+        status = max(status, reconcile_nuke(device, read_nuke(args.nuke), args.command == "apply"))
     return status
 
 

@@ -57,6 +57,22 @@
     isLaptop = true;
   };
 
+  # Rex has no Windows build: the server runs in L2W's NixOS-WSL
+  # (hosts/nixos/L2W/rex.nix) and this shim forwards `rex` to it.
+  win.powershell.profile = ''
+    function rex { wsl.exe -d NixOS -u vanee --exec /usr/bin/env REX_RUNTIME_DIR=/run/rex /run/current-system/sw/bin/rex @args }
+  '';
+
+  # WSL stops an idle distro (and with it the Rex server and its sessions)
+  # once no wsl.exe client is attached. Keep it up until Windows shuts down.
+  win.files.".wslconfig".text = ''
+    [general]
+    instanceIdleTimeout=-1
+
+    [wsl2]
+    vmIdleTimeout=-1
+  '';
+
   # Lets `ssh L1` reach L1 (hosts/darwin/L1/services/ssh.nix) as div. Only
   # the alias is declarative — nix-win can't deploy the matching private key
   # without committing it to the store (never do that; see .config/git/ignore

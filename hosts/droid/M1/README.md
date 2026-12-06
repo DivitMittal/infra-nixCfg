@@ -4,6 +4,26 @@
 (`M1.nix` pins it; re-read with `adb shell pm list packages -U | grep launcher.nix`
 after any reinstall). nix-android installs the launcher (`hosts/android/M1/device.nix`).
 
+## Linux apps and launcher settings
+
+`launcher.toolkits.gui` installs the X keyboard data, Openbox, fonts, Mousepad
+and Xfce Terminal into the nix-on-droid profile. In Termux Launcher, enable
+**Settings → Display → Display** and leave **Show Linux apps in drawer** on.
+Tap **Mousepad** or **Xfce Terminal** under **Linux Apps** to start the display
+on demand. M1's declarative TLTR layout also opens Display with an upper-right
+swipe on Enter. Run `termux-reload-settings` after changing that layout.
+
+The APK and built-in keyboard are managed by this repo.
+Display enablement and drawer visibility live in Android app preferences, not
+in `termux.properties`. Leave them in the app UI rather than replacing private
+preferences or importing a full backup over unrelated launcher settings.
+
+On v1.3.0, enabling Display before the first Nix profile exists can leave a
+generated `termux-x11` script pointing at a nonexistent `$PREFIX/bin/bash`.
+GUI activation invalidates that specific cache so the launcher can rebuild it
+with `/system/bin/sh` when it next opens or starts a GUI app. No separate
+Termux:X11 APK, distro, or `pkg` install is needed.
+
 ## Deploy
 
 Building on the phone fails: under proot, coreutils >= 9.11 `cp` cannot copy

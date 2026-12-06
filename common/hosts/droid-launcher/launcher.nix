@@ -1,6 +1,6 @@
 # Shared by every host running Termux Launcher's Nix edition (com.termux.launcher.nix),
 # on top of common/hosts/droid. Pulled in by mkLauncherHost in hosts/droid/enum.nix,
-# so it never reaches stock nix-on-droid hosts like M1.
+# so it never reaches stock nix-on-droid hosts.
 {
   config,
   lib,
@@ -23,8 +23,8 @@ in {
     node = toolkit "nodejs";
     go = toolkit "go";
     python = toolkit "python3 and uv";
-    # xkeyboard-config is what the display server needs to start; openbox gives
-    # windows title bars. Turn the display on in Settings → Display → Linux display.
+    # Enable Display in the Android app. nix-on-droid exposes the GUI packages
+    # to the launcher's drawer through its system profile.
     gui = toolkit "X11 apps for the launcher's built-in Linux display, listed in the drawer under \"Linux apps\"";
   };
 

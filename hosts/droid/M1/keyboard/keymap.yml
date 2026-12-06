@@ -67,7 +67,7 @@ layers:
         br: ⇥,
       }
     - { tap: ⌫, tr: ⌦ }
-    - { tap: ⏎, shifted: voice }
+    - { tap: ⏎, shifted: voice, tr: Display }
 
   TL (Fn):
     - ⎋

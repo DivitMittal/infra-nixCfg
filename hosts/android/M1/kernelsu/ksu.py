@@ -362,7 +362,7 @@ def reconcile_vector(device, scopes, apply):
 
 def read_vector(path):
     scopes = json.loads(path.read_text(encoding="utf-8"))
-    bad = [m for m, targets in scopes.items() if not PACKAGE.fullmatch(m) or not all(PACKAGE.fullmatch(t) for t in targets)]
+    bad = [m for m, targets in scopes.items() if not PACKAGE.fullmatch(m) or not all(t == "android" or PACKAGE.fullmatch(t) for t in targets)]
     if bad:
         raise ValueError(f"Invalid Vector declaration: {sorted(bad)}")
     return scopes

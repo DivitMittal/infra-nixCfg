@@ -119,6 +119,8 @@ in {
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
+  # One-handed edge gestures / cursor; Vector module scoped to the system framework.
+  apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
 
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
   apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk";

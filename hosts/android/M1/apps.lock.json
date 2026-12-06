@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796533521,
+  "lockedAt": 1796534118,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -57,6 +57,16 @@
         "f5c5a2bb5443f9e391315475362ab4b9c8bbb5768bf8630502019b1fbe8f3807"
       ],
       "source": "github:darshanparajuli/LogcatReader"
+    },
+    "com.example.edgegesture": {
+      "versionCode": 18,
+      "versionName": "1.3.3",
+      "url": "https://github.com/Fieldtrans/EdgeGesture/releases/download/v1.3.3/EdgeGesture-v1.3.3.apk",
+      "sha256": "f2be776f3a9b320d57566036500f59027877836d7c7ea8885768e0fa2da8cfd4",
+      "signerSha256": [
+        "696c424fbd0f69cdd6ba718b4327ed9dff34368a2fa732f4667ae7f0fc0648e6"
+      ],
+      "source": "github:Fieldtrans/EdgeGesture"
     },
     "com.github.catfriend1.syncthingfork": {
       "versionCode": 2010701,

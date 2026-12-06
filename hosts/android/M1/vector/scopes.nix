@@ -13,4 +13,6 @@
   # One-handed edge gestures and joystick cursor (Fieldtrans/EdgeGesture). Its own
   # META-INF/xposed/scope.list asks for the system framework only.
   "com.example.edgegesture" = ["android"];
+  # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
+  "io.github.revenge.xposed" = ["com.discord"];
 }

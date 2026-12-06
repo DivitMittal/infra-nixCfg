@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796534118,
+  "lockedAt": 1796534712,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -218,6 +218,16 @@
       ],
       "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
     },
+    "com.onlyoffice.documents": {
+      "versionCode": 778,
+      "versionName": "10.0.0",
+      "url": "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk",
+      "sha256": "bb070db8cfca3718415e1caa02becd409b4347d94c36d55621d417194fee0fa3",
+      "signerSha256": [
+        "e1a8b93da6bde852a2f6f5a5e67c0410c84fe1d2a2f20b42d3bb5c3639df9dc2"
+      ],
+      "source": "url:https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk"
+    },
     "com.reveny.nativecheck": {
       "versionCode": 761,
       "versionName": "7.7.0",
@@ -287,6 +297,16 @@
         "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
       ],
       "source": "url:https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk"
+    },
+    "io.github.revenge.xposed": {
+      "versionCode": 1904,
+      "versionName": "1.9.4",
+      "url": "https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk",
+      "sha256": "017a7bafb8e9437b2d94188a715d33ec7326518fcc8b62f5a0fbb7540e5da4a5",
+      "signerSha256": [
+        "109b8da7ce3d1b15b66745540ff087fa540d46a029689c06a6fc2d6c072a6620"
+      ],
+      "source": "url:https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk"
     },
     "io.github.vvb2060.keyattestation": {
       "versionCode": 198,

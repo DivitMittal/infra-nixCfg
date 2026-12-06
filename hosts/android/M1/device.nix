@@ -121,6 +121,11 @@ in {
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
   # One-handed edge gestures / cursor; Vector module scoped to the system framework.
   apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
+  # Revenge (Discord mod) Vector module. Pinned by URL: the GitHub lane picked app-debug.apk;
+  # bump the numeric tag on updates.
+  apps.release."io.github.revenge.xposed".url = "https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk";
+  # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
+  apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
   apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk";
@@ -133,7 +138,18 @@ in {
   # Play Integrity verdicts (github.com/1nikolas/play-integrity-checker-app, MIT). The repo
   # publishes no APKs and a source build would need its own Google Cloud project for the
   # verdict server, so the Play Store build is the only usable one.
-  apps.play = ["gr.nikolasspyr.integritycheck"];
+  apps.play = [
+    "gr.nikolasspyr.integritycheck"
+    "com.microsoft.skydrive" # OneDrive
+    "com.google.android.apps.messaging" # Google Messages (also the sms role holder)
+    "com.google.android.calculator"
+    # Cloudflare 1.1.1.1 + WARP: no GitHub/F-Droid APK exists, Play is the only source.
+    "com.cloudflare.onedotonedotonedotone"
+    "com.digilocker.android" # DigiLocker
+    "com.wispr.flowapp" # Wispr Flow
+    "com.google.android.apps.maps" # Google Maps (system app, Play-updated)
+    "com.google.android.apps.adm" # Google Find Hub
+  ];
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)

@@ -7,9 +7,8 @@
 {
   "com.wmods.wppenhacer" = ["com.whatsapp"];
   "ps.reso.instaeclipse" = ["com.instagram.android"];
-  # Its Nord target was Cherrygram, which isn't on M1. Add "org.telegram.messenger.web"
-  # to hook the official Telegram build instead.
-  "com.aoya.telegami" = [];
+  # The Nord used Cherrygram. M1 uses Telegram's official direct-download APK.
+  "com.aoya.telegami" = ["org.telegram.messenger.web"];
   # One-handed edge gestures and joystick cursor (Fieldtrans/EdgeGesture). Its own
   # META-INF/xposed/scope.list asks for the system framework only.
   "com.example.edgegesture" = ["android"];

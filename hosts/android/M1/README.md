@@ -160,7 +160,8 @@ support plugin installation by CLI. Select Atkinson in Theme Engine after instal
 [vector/scopes.nix](vector/scopes.nix) declares each module's app scope; `m1-ksu apply`
 enforces it through Vector's own CLI (`/data/adb/lspd/cli`): listed modules get exactly
 that scope and are enabled (an empty list disables), unlisted modules are disabled. The
-historical Android `system` scope is deliberately not restored. Telegami's Nord target was
-Cherrygram, which M1 doesn't have, so it is disabled. Module-private settings are not managed.
+historical Android `system` scope is deliberately not restored. Telegami targets the official
+Telegram direct-download app (`org.telegram.messenger.web`) on M1 instead of Cherrygram.
+Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.

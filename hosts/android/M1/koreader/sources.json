@@ -1,0 +1,13 @@
+{
+  "koreaderVersion": "v2026.07.1",
+  "koassistant": {
+    "version": "v0.24.1",
+    "url": "https://github.com/zeeyado/koassistant.koplugin/releases/download/v0.24.1/koassistant.koplugin.zip",
+    "sha256": "a2630b01c0f4b2642f1a9a7257f20b3ab3150580df6f29a9f115a99b3868d54e"
+  },
+  "fastreader": {
+    "version": "v1.0.3",
+    "url": "https://github.com/karpushchenko/fastreader.koplugin/releases/download/v1.0.3/fastreader.koplugin.zip",
+    "sha256": "b79dd846b1d389f744e031bb66873c580c6f16e395c90e3ac3b23271cfde4da6"
+  }
+}

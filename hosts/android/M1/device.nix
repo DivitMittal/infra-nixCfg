@@ -45,7 +45,7 @@ in {
       screensaver_enabled = 0;
     };
     system = {
-      time_12_24 = "24";
+      time_12_24 = "12";
       screen_brightness_mode = 1; # adaptive brightness
       accelerometer_rotation = 0; # rotation locked
       haptic_feedback_enabled = 1;

@@ -22,6 +22,17 @@ in {
       private_dns_specifier = "one.one.one.one";
       # No background Wi-Fi scans for location while Wi-Fi is off.
       wifi_scan_always_enabled = 0;
+      ble_scan_always_enabled = 0;
+      # Don't keep cellular up while on Wi-Fi.
+      mobile_data_always_on = 0;
+      # Don't auto-enable Wi-Fi near saved networks.
+      wifi_wakeup_enabled = 0;
+      # Network-provided time and zone.
+      auto_time = 1;
+      auto_time_zone = 1;
+      # Deploy tooling (nix-android, m1-ksu) needs USB debugging; DuckUSB/HMA hide it from apps.
+      development_settings_enabled = 1;
+      adb_enabled = 1;
     };
     secure = {
       bluetooth_name = "M1";
@@ -29,6 +40,16 @@ in {
       hide_gesture_bar_enable = 1;
       # Dark theme (UiModeManager: 1 = light, 2 = dark).
       ui_night_mode = 2;
+      # Gesture navigation (0 = 3-button, 2 = gestures).
+      navigation_mode = 2;
+      screensaver_enabled = 0;
+    };
+    system = {
+      time_12_24 = "24";
+      screen_brightness_mode = 1; # adaptive brightness
+      accelerometer_rotation = 0; # rotation locked
+      haptic_feedback_enabled = 1;
+      sound_effects_enabled = 0; # no touch sounds
     };
   };
 

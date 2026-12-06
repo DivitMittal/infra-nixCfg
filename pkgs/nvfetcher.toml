@@ -184,24 +184,21 @@ src.github = "mixelpixx/Konnect"
 src.prefix = "v"
 fetch.url = "https://github.com/mixelpixx/Konnect/releases/download/v$ver/konnect-v$ver-x86_64-unknown-linux-gnu.tar.gz"
 
+# Pinned: upstream moved to cli/vX-build.N tags with npm-style .tgz assets; unpin once the derivation is adapted.
 [uniclipboard-cli-aarch64-darwin]
-src.github = "UniClipboard/UniClipboard"
-src.prefix = "v"
+src.manual = "1.4.0"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-aarch64-apple-darwin.tar.gz"
 
 [uniclipboard-cli-x86_64-darwin]
-src.github = "UniClipboard/UniClipboard"
-src.prefix = "v"
+src.manual = "1.4.0"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-apple-darwin.tar.gz"
 
 [uniclipboard-cli-aarch64-linux]
-src.github = "UniClipboard/UniClipboard"
-src.prefix = "v"
+src.manual = "1.4.0"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-aarch64-unknown-linux-musl.tar.gz"
 
 [uniclipboard-cli-x86_64-linux]
-src.github = "UniClipboard/UniClipboard"
-src.prefix = "v"
+src.manual = "1.4.0"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-unknown-linux-musl.tar.gz"
 
 # Shipped to L2's Windows boot through nix-win (hosts/win/L2/lan-mouse.nix).
@@ -212,8 +209,7 @@ fetch.url = "https://github.com/feschber/lan-mouse/releases/download/v$ver/lan-m
 
 # Shipped to L2's Windows boot through nix-win (hosts/win/L2/uniclipboard.nix).
 [uniclipboard-cli-x86_64-windows]
-src.github = "UniClipboard/UniClipboard"
-src.prefix = "v"
+src.manual = "1.4.0"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-pc-windows-msvc.zip"
 
 [zerobrew-zb-aarch64]

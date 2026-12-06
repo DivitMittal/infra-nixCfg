@@ -72,9 +72,9 @@ Run from the `feat/boox-c69` worktree root:
 ```sh
 nix build .#b1-koreader --no-link --print-out-paths
 nix build .#checks.x86_64-darwin.b1-koreader --no-link
-python3 hosts/android/B1/koreader/deploy.py --serial SERIAL
+python3 modules/android/koreader/deploy.py --serial SERIAL
 # After reviewing the reader, data path and managed files:
-python3 hosts/android/B1/koreader/deploy.py --serial SERIAL --apply
+python3 modules/android/koreader/deploy.py --serial SERIAL --apply
 ```
 
 Use your controller's system in the check attribute if it differs from L1's
@@ -84,9 +84,9 @@ Use your controller's system in the check attribute if it differs from L1's
 To check the installed files without closing KOReader or writing to the reader:
 
 ```sh
-python3 hosts/android/B1/koreader/deploy.py --serial SERIAL --verify
+python3 modules/android/koreader/deploy.py --serial SERIAL --verify
 # WSL with USB ADB running on Windows:
-python3 hosts/android/B1/koreader/deploy.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL --verify
+python3 modules/android/koreader/deploy.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL --verify
 ```
 
 Verification compares the device's manifest to the built bundle, then checks

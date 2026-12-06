@@ -9,7 +9,8 @@ in {
   # OnePlus 15R (CPH2767, Snapdragon 8 Gen 5), replacing the Nord 2 (DN2103)
   # in 2026-12. Read from the phone (CPH2767IN / OP612DL1, Android 16,
   # CPH2767_16.0.1.302(EX01), kernel 6.12 GKI) on 2026-12-05; updated to Android 17
-  # (SDK 37) by 2026-12-06.
+  # (SDK 37) on ColorOS 17 (CPH2767_17.0.1.200(EX01), oplusrom V17.0.0) by 2026-12-06.
+  # Settings keys below are ColorOS ones; recheck them after major ROM updates.
   device.abi = "arm64-v8a";
 
   # Raw `settings put` values. device_name/bluetooth_name: shown in About, to BT peers, on the network.
@@ -22,7 +23,7 @@ in {
     };
     secure = {
       bluetooth_name = "M1";
-      # OxygenOS: hide the gesture navigation pill (replaces HideNavBar, which can't install on 14+).
+      # ColorOS/OxygenOS: hide the gesture navigation pill (replaces HideNavBar, which can't install on 14+).
       hide_gesture_bar_enable = 1;
     };
   };

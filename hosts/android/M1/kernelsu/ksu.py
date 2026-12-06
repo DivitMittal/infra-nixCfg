@@ -1,6 +1,7 @@
 """Plan or apply M1's pinned KernelSU/ReSukiSU modules."""
 
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -82,6 +83,65 @@ def flag(value, default=False):
     if isinstance(value, str):
         return value.lower() == "true"
     return default if value is None else bool(value)
+
+
+SHELLSCALED = "/data/adb/modules/shellscaled"
+TAILSCALE = f"{SHELLSCALED}/bin/tailscale"
+MAGIC_DNS_PREF = "/data/adb/shellscaled/magicdns-enabled"
+
+
+def read_tailscale(path):
+    config = json.loads(path.read_text())
+    if (not isinstance(config, dict) or config.keys() != {"hostname", "magicDNS", "acceptRoutes"}
+            or not isinstance(config["hostname"], str)
+            or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", config["hostname"])
+            or any(type(config[key]) is not bool for key in ("magicDNS", "acceptRoutes"))):
+        raise ValueError("Invalid Shellscaled declaration")
+    return config
+
+
+def shellscaled_prefs(device):
+    prefs = json.loads(deploy.root_shell(device, TAILSCALE, "debug", "prefs"))
+    dns = deploy.root_shell(device, "sh", "-c", f"if [ -f {MAGIC_DNS_PREF} ]; then cat {MAGIC_DNS_PREF}; else echo absent; fi")
+    # Upstream treats a legacy non-JSON marker as enabled, even if the file is empty.
+    enabled = json.loads(dns)["enabled"] if dns.startswith("{") else dns != "absent"
+    return {"hostname": prefs["Hostname"], "acceptRoutes": prefs["RouteAll"],
+            "acceptDNS": prefs["CorpDNS"], "magicDNS": enabled}
+
+
+def reconcile_tailscale(device, config, apply):
+    module = modules(device).get("shellscaled", {})
+    if (not module or flag(module.get("update")) or flag(module.get("remove"))
+            or not flag(module.get("enabled"), not flag(module.get("disable")))):
+        print("shellscaled preferences: waiting for enabled module (reboot if staged)")
+        return 0 if apply else 3
+    ready = deploy.root_shell(device, "sh", "-c",
+                              f"if [ -x {TAILSCALE} ] && [ -S /data/adb/shellscaled/run/tailscaled.sock ]; then echo ready; fi")
+    if ready != "ready":
+        print("shellscaled preferences: daemon not ready; retry after activation or reboot")
+        return 0 if apply else 3
+    desired = {**config, "acceptDNS": False}
+    current = shellscaled_prefs(device)
+    if current == desired:
+        print("shellscaled preferences: match")
+        return 0
+    print("shellscaled preferences: reconcile " + ", ".join(key for key in desired if current[key] != desired[key]))
+    if not apply:
+        return 3
+    options = {"hostname": "hostname", "acceptRoutes": "accept-routes", "acceptDNS": "accept-dns"}
+    args = [f"--{opt}={str(desired[key]).lower()}" for key, opt in options.items() if current[key] != desired[key]]
+    if args:
+        deploy.root_shell(device, TAILSCALE, "set", *args)
+    if current["magicDNS"] != desired["magicDNS"]:
+        request = {"action": "magicdns", "magicDNSEnabled": desired["magicDNS"]}
+        payload = base64.b64encode(json.dumps(request).encode()).decode()
+        result = json.loads(deploy.root_shell(device, f"{SHELLSCALED}/bin/shellscaled-web", "rpc", payload))
+        if not result.get("ok"):
+            raise RuntimeError("Shellscaled could not apply the MagicDNS preference")
+    if shellscaled_prefs(device) != desired:
+        raise RuntimeError("Shellscaled preferences did not match after apply")
+    print("shellscaled preferences: verified")
+    return 0
 
 
 def needs_reflash(module):
@@ -646,6 +706,8 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--adb", default="adb")
+    parser.add_argument("--tailscale", type=Path, help="JSON of Shellscaled client preferences")
+    parser.add_argument("--tailscale-only", action="store_true", help="reconcile only Shellscaled and its preferences")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
@@ -657,6 +719,12 @@ def main():
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
+    tailscale = read_tailscale(args.tailscale) if args.tailscale else None
+    if args.tailscale_only:
+        declared = [entry for entry in declared if entry[0] == "shellscaled"]
+        if len(declared) != 1 or tailscale is None:
+            parser.error("--tailscale-only needs the Shellscaled module and its preferences")
+    manage_tailscale = tailscale is not None and any(entry[0] == "shellscaled" and entry[3] for entry in declared)
     device = deploy.AdbDevice(args.serial)
     device.adb_path = args.adb
     if device.adb("get-state") != "device":
@@ -671,6 +739,10 @@ def main():
     except subprocess.CalledProcessError as error:
         raise RuntimeError("KernelSU/ReSukiSU ksud is not available to this rooted shell") from error
     status = reconcile(device, declared, args.command == "apply")
+    if manage_tailscale:
+        status = max(status, reconcile_tailscale(device, tailscale, args.command == "apply"))
+    if args.tailscale_only:
+        return status
     status = max(status, check_omk(device))
     if args.root is not None:
         status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))

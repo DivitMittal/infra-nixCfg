@@ -20,6 +20,8 @@ in {
       # Private DNS (DNS-over-TLS) via Cloudflare.
       private_dns_mode = "hostname";
       private_dns_specifier = "one.one.one.one";
+      # No background Wi-Fi scans for location while Wi-Fi is off.
+      wifi_scan_always_enabled = 0;
     };
     secure = {
       bluetooth_name = "M1";

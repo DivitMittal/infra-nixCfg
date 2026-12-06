@@ -59,7 +59,7 @@ in {
   android.defaultApps = {
     # Titanium (open-source Chromium, apps.release below) replaced Quetta (closed source).
     browser = "io.github.jqssun.helium";
-    home = "com.android.launcher";
+    home = "com.termux.launcher.nix";
     dialer = "com.android.contacts";
     sms = "com.google.android.apps.messaging";
   };

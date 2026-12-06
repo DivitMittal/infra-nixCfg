@@ -127,6 +127,9 @@ and its allowlist includes system UIDs. No Android VPN slot or Termux root grant
 is needed. The pilot redirects public TCP, rejects targeted UDP/443 to make the
 browser fall back from QUIC, and leaves Android DNS, other UDP, LAN and standard
 Tailscale addresses alone. It is not a leak-proof VPN or a Tor setup.
+The service tests WARP egress through a root-only loopback listener before
+redirecting app traffic. Re-run provisioning once when upgrading from the
+original pilot to add that listener.
 
 1. Generate a WARP WireGuard profile with `wgcf register` and `wgcf generate`
    in a private directory (`umask 077`), after reviewing the WARP terms.

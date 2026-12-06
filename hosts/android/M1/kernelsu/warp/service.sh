@@ -4,6 +4,7 @@ STATE=/data/adb/m1-warp
 CHAIN=M1_WARP
 PACKAGE=@package@
 PORT=@port@
+HEALTH_PORT=$((PORT + 1))
 umask 077
 
 rules_off() {
@@ -16,6 +17,7 @@ rules_off() {
     "$ipt" -w -X "$CHAIN" 2>/dev/null || :
     "$ipt" -w -D INPUT ! -i lo -p tcp --dport "$PORT" -j REJECT 2>/dev/null || :
   done
+  iptables -w -D OUTPUT -d 127.0.0.1 -p tcp --dport "$HEALTH_PORT" -m owner ! --uid-owner 0 -j REJECT 2>/dev/null || :
 }
 
 app_uid() {
@@ -57,24 +59,32 @@ app_uid || {
   echo "m1-warp: application UID unavailable or shared"
   exit 1
 }
-ss -ltn | grep -Eq ":${PORT}[[:space:]]" && exit 1
+ss -ltn | grep -Eq ":(${PORT}|${HEALTH_PORT})[[:space:]]" && exit 1
 iptables -w -I INPUT ! -i lo -p tcp --dport "$PORT" -j REJECT || exit 1
 ip6tables -w -I INPUT ! -i lo -p tcp --dport "$PORT" -j REJECT || {
   rules_off
   exit 1
 }
 trap rules_off EXIT
+iptables -w -I OUTPUT -d 127.0.0.1 -p tcp --dport "$HEALTH_PORT" -m owner ! --uid-owner 0 -j REJECT || exit 1
 "$MODDIR/sing-box" check -c "$STATE/config.json" || exit 1
 "$MODDIR/sing-box" run -c "$STATE/config.json" >"$STATE/sing-box.log" 2>&1 &
 pid=$!
 trap 'rules_off; kill "$pid" 2>/dev/null || :; wait "$pid" 2>/dev/null || :' EXIT
 trap 'exit 0' INT TERM HUP
 attempt=0
-while ! ss -ltn | grep -Eq ":${PORT}[[:space:]]"; do
+while ! ss -ltn | grep -Eq ":${HEALTH_PORT}[[:space:]]"; do
   kill -0 "$pid" 2>/dev/null && [ "$attempt" -lt 20 ] || exit 1
   attempt=$((attempt + 1))
   sleep 1
 done
+# Probe the same WireGuard outbound before enabling any app redirects.
+if ! /system/bin/curl -fsS --max-time 15 --socks5 "127.0.0.1:$HEALTH_PORT" \
+  https://www.cloudflare.com/cdn-cgi/trace |
+  grep -Eq '^warp=(on|plus)$'; then
+  echo "m1-warp: WARP egress probe failed; leaving Android routing untouched"
+  exit 1
+fi
 rules_on iptables 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 || exit 1
 rules_on ip6tables ::/128 ::1/128 fc00::/7 fe80::/10 ff00::/8 || exit 1
 while kill -0 "$pid" 2>/dev/null && [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] && [ ! -e "$STATE/stop" ]; do

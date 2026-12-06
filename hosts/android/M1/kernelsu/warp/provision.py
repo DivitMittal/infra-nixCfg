@@ -25,7 +25,7 @@ def configuration(profile, port):
         "inbounds": [
             {"type": "redirect", "tag": tag, "listen": addr, "listen_port": port}
             for tag, addr in (("v4", "127.0.0.1"), ("v6", "::1"))
-        ],
+        ] + [{"type": "socks", "tag": "health", "listen": "127.0.0.1", "listen_port": port + 1}],
         "endpoints": [{
             "type": "wireguard", "tag": "warp", "system": False, "mtu": 1280,
             "address": addresses, "private_key": private_key,

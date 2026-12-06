@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796534712,
+  "lockedAt": 1796535278,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -36,6 +36,24 @@
         "https://ftp.agdsn.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
         "https://ftp.fau.de/fdroid/repo/juloo.keyboard2_58_0fd96da.apk",
         "https://ftp.gwdg.de/pub/android/fdroid/repo/juloo.keyboard2_58_0fd96da.apk"
+      ]
+    },
+    "me.timschneeberger.rootlessjamesdsp": {
+      "versionCode": 51,
+      "versionName": "1.6.14",
+      "url": "https://f-droid.org/repo/me.timschneeberger.rootlessjamesdsp_51.apk",
+      "sha256": "4cdd6cbc57abb00b1ce28668dc29c021640bae8c4521ec592efc58c4239d83a1",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "950bc20f057acbb2c4cad75f08c725c972dbb673b7b0785d9fda88c2f51df373"
+      ],
+      "preferredSigner": "950bc20f057acbb2c4cad75f08c725c972dbb673b7b0785d9fda88c2f51df373",
+      "size": 38647450,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/me.timschneeberger.rootlessjamesdsp_51.apk",
+        "https://ftp.agdsn.de/fdroid/repo/me.timschneeberger.rootlessjamesdsp_51.apk",
+        "https://ftp.fau.de/fdroid/repo/me.timschneeberger.rootlessjamesdsp_51.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/me.timschneeberger.rootlessjamesdsp_51.apk"
       ]
     },
     "chat.simplex.app": {
@@ -197,6 +215,16 @@
         "a3f19b26da3fe12b0285685f6ecc41515e6a9adcc5530b47c95d847cdae4a7e8"
       ],
       "source": "github:mastodon/mastodon-android"
+    },
+    "xyz.blueskyweb.app": {
+      "versionCode": 1740,
+      "versionName": "1.139.0",
+      "url": "https://github.com/bluesky-social/social-app/releases/download/1.139.0/Bluesky-1.139.0.apk",
+      "sha256": "a612c7367764ff3b689aba5c3c6e7ca08a343d0ed828991e81f2c8750101bc13",
+      "signerSha256": [
+        "40058ec68a355521d08df24998cf99a71491335c65d75885039e80c025aaddff"
+      ],
+      "source": "github:bluesky-social/social-app"
     },
     "com.aoya.telegami": {
       "versionCode": 30304,

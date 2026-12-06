@@ -455,6 +455,39 @@ def read_duck(path):
     return config
 
 
+OMK_DIR = "/data/misc/keystore/omk"
+OMK_SEEDS = ("kak_seed", "root_kek_seed", "shared_secret_nonce", "shared_secret_seed")
+HEX32 = re.compile(r"[0-9a-fA-F]{64}")
+
+
+def check_omk(device):
+    """Report OhMyKeymint health. Read-only: reseeding orphans data/keymaster.db, so it stays manual."""
+    script = (
+        f"[ -d /data/adb/modules/oh_my_keymint ] || {{ echo absent; exit 0; }}; "
+        f"cat {OMK_DIR}/config.toml 2>/dev/null; echo @@; "
+        "pidof keymint >/dev/null && echo running || echo stopped; echo @@; "
+        f"grep -F 'fatal startup error' {OMK_DIR}/logs/keymint.log 2>/dev/null | tail -1"
+    )
+    output = deploy.root_shell(device, "sh", "-c", script)
+    if output.strip() == "absent":
+        return 0
+    config, state, fatal = (output.split("@@") + ["", ""])[:3]
+    problems = []
+    for seed in OMK_SEEDS:
+        match = re.search(rf'^{seed}\s*=\s*"([^"]*)"', config, re.M)
+        if not match or not HEX32.fullmatch(match.group(1)):
+            problems.append(f"{seed} is not 32-byte hex")
+    if state.strip() != "running":
+        problems.append("keymint daemon not running" + (f" ({fatal.strip()[:160]})" if fatal.strip() else ""))
+    for problem in problems:
+        print(f"oh_my_keymint: {problem}")
+    if problems:
+        print(f"oh_my_keymint: fix {OMK_DIR}/config.toml by hand (see hosts/android/M1/README.md)")
+        return 3
+    print("oh_my_keymint: healthy")
+    return 0
+
+
 def reconcile_hma(device, config, apply):
     found = deploy.root_shell(device, "sh", "-c", "ls -d /data/misc/hide_my_applist_*/config.json 2>/dev/null || true").split()
     if len(found) != 1:
@@ -638,6 +671,7 @@ def main():
     except subprocess.CalledProcessError as error:
         raise RuntimeError("KernelSU/ReSukiSU ksud is not available to this rooted shell") from error
     status = reconcile(device, declared, args.command == "apply")
+    status = max(status, check_omk(device))
     if args.root is not None:
         status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))
     if args.detach is not None:

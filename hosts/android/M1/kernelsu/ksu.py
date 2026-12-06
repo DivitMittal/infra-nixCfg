@@ -259,6 +259,101 @@ def read_detach(path):
     return packages
 
 
+def same(have, want):
+    # Declared lists are sets on the device (order is not meaningful).
+    if isinstance(want, list) and isinstance(have, list):
+        return sorted(map(json.dumps, have)) == sorted(map(json.dumps, want))
+    return have == want
+
+
+def merge_config(current, declared, exact_maps=()):
+    """Overlay declared keys on current; maps in exact_maps keep only declared entries,
+    each merged onto its on-device entry so unset fields keep their values."""
+    merged = dict(current)
+    drift = []
+    for key, want in declared.items():
+        have = current.get(key)
+        if key in exact_maps:
+            have = have or {}
+            entries = {}
+            for name in sorted(set(have) | set(want)):
+                if name not in want:
+                    drift.append(f"{key}.{name}: remove")
+                    continue
+                old = have.get(name) or {}
+                entries[name] = dict(old, **want[name])
+                changed = [f for f, v in want[name].items() if not same(old.get(f), v)]
+                if name not in have:
+                    drift.append(f"{key}.{name}: add")
+                elif changed:
+                    drift.append(f"{key}.{name}: {', '.join(changed)}")
+            merged[key] = entries
+        elif not same(have, want):
+            drift.append(f"{key}: {json.dumps(have)} -> {json.dumps(want)}")
+            merged[key] = want
+    return merged, drift
+
+
+def reconcile_json(device, label, path, declared, apply, exact_maps=(), restart=()):
+    raw = deploy.root_shell(device, "sh", "-c", f"cat {path} 2>/dev/null || true")
+    current = json.loads(raw) if raw.strip() else {}
+    merged, drift = merge_config(current, declared, exact_maps)
+    if not drift:
+        print(f"{label}: match")
+        return 0
+    for line in drift:
+        print(f"{label}: {line}")
+    if not apply:
+        return 3
+    remote = f"/data/local/tmp/m1-{label}.json"
+    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+        local = Path(directory) / "config.json"
+        local.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+        device.adb("push", str(local), remote)
+    # Write in place so owner/SELinux label stay; the close also wakes file watchers.
+    deploy.root_shell(device, "sh", "-c", f"cat {remote} > {path} && rm -f {remote}")
+    for package in sorted(restart):
+        device.shell("am", "force-stop", package)
+    print(f"{label}: written")
+    return 0
+
+
+DUCK_CONFIG = "/data/adb/modules/duckusb_zygisk/config.json"
+
+
+def reconcile_duck(device, config, apply):
+    if deploy.root_shell(device, "sh", "-c", f"[ -f {DUCK_CONFIG} ] && echo yes || echo no") != "yes":
+        print("duckusb: module config missing (install duckusb_zygisk first)")
+        return 3
+    return reconcile_json(device, "duckusb", DUCK_CONFIG, config, apply, restart=config.get("targets", []))
+
+
+def read_duck(path):
+    config = json.loads(path.read_text(encoding="utf-8"))
+    bad = [k for k, v in config.items() if k != "targets" and not isinstance(v, bool)]
+    bad += [p for p in config.get("targets", []) if not PACKAGE.fullmatch(p)]
+    if bad:
+        raise ValueError(f"Invalid DuckUSB declaration: {sorted(bad)}")
+    return config
+
+
+def reconcile_hma(device, config, apply):
+    found = deploy.root_shell(device, "sh", "-c", "ls -d /data/misc/hide_my_applist_*/config.json 2>/dev/null || true").split()
+    if len(found) != 1:
+        print(f"hma-oss: expected one config.json, found {len(found) or 'none'} (open HMA-OSS once after install)")
+        return 3
+    return reconcile_json(device, "hma-oss", found[0], config, apply, exact_maps=("scope",), restart=config.get("scope", {}))
+
+
+def read_hma(path):
+    config = json.loads(path.read_text(encoding="utf-8"))
+    bad = [k for k in config if not re.fullmatch(r"[A-Za-z]+", k) or k == "configVersion"]
+    bad += [p for p in config.get("scope", {}) if not PACKAGE.fullmatch(p)]
+    if bad:
+        raise ValueError(f"Invalid HMA-OSS declaration: {sorted(bad)}")
+    return config
+
+
 SUSFS_CONFIG = "/data/adb/susfs4ksu/config.sh"
 FEATURE = re.compile(r"[a-z_]+")
 SUSFS_KEY = re.compile(r"[a-z_]+")
@@ -403,6 +498,8 @@ def main():
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
+    parser.add_argument("--duck", type=Path, help="JSON of DuckUSB config keys and targets")
+    parser.add_argument("--hma", type=Path, help="JSON of HMA-OSS config keys and per-app scope")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
     declared = read_manifest(args.manifest)
@@ -426,6 +523,10 @@ def main():
         status = max(status, reconcile_detach(device, read_detach(args.detach), args.command == "apply"))
     if args.hiding is not None:
         status = max(status, reconcile_hiding(device, read_hiding(args.hiding), args.command == "apply"))
+    if args.duck is not None:
+        status = max(status, reconcile_duck(device, read_duck(args.duck), args.command == "apply"))
+    if args.hma is not None:
+        status = max(status, reconcile_hma(device, read_hma(args.hma), args.command == "apply"))
     return status
 
 

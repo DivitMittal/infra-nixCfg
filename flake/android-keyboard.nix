@@ -23,6 +23,7 @@
     ksuDetach = pkgs.writeText "m1-zygisk-detach.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/zygisk-detach.nix));
     ksuDuck = pkgs.writeText "m1-duckusb.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/duckusb.nix));
     ksuHma = pkgs.writeText "m1-hma-oss.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hma.nix));
+    ksuNuke = pkgs.writeText "m1-app-nuker.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/nuke.nix));
     ksuHiding = pkgs.writeText "m1-ksu-hiding.json" (builtins.toJSON (import ../hosts/android/M1/kernelsu/hiding.nix));
   in {
     packages.m1-vector-scopes = let
@@ -120,7 +121,7 @@
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
         export PYTHONPATH=${keyboard}
-        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} "$@"
+        exec python3 -B ${../hosts/android/M1/kernelsu}/ksu.py --manifest ${ksuManifest} --root ${ksuRoot} --detach ${ksuDetach} --hiding ${ksuHiding} --duck ${ksuDuck} --hma ${ksuHma} --nuke ${ksuNuke} "$@"
       '';
     };
   };

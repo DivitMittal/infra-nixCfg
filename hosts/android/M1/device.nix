@@ -57,7 +57,8 @@ in {
   # apply` makes Unexpected Keyboard the system IME.
   # Change a value to switch the default; null leaves that role unmanaged.
   android.defaultApps = {
-    browser = "net.quetta.browser";
+    # Titanium (open-source Chromium, apps.release below) replaced Quetta (closed source).
+    browser = "io.github.jqssun.helium";
     home = "com.android.launcher";
     dialer = "com.android.contacts";
     sms = "com.google.android.apps.messaging";
@@ -85,13 +86,39 @@ in {
   # HMA's shizuku_dhizuku preset hides it from the scoped apps.
   apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";
 
+  # Migrated from the Nord's Obtainium list (GitHub releases preferred over F-Droid).
+  # Network and sync.
+  apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
+  apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
+  apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
+  apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
+  # Files, media and tools.
+  # Pinned by URL: the GitHub lane picked the 32-bit "arm" asset, which M1 (arm64-only) rejects.
+  apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
+  apps.release."org.fossify.filemanager".github = "FossifyOrg/File-Manager";
+  apps.release."org.fossify.gallery".github = "FossifyOrg/Gallery";
+  apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
+  apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
+  apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
+  # Messaging and social. Telegram's direct APK (not the Play build).
+  apps.release."org.telegram.messenger.web".url = "https://telegram.org/dl/android/apk";
+  apps.release."chat.simplex.app".github = "simplex-chat/simplex-chat";
+  apps.release."com.jerboa".github = "LemmyNet/jerboa";
+  apps.release."org.joinmastodon.android".github = "mastodon/mastodon-android";
+  # Termux Launcher (Nix edition) plugins, signed to match com.termux.launcher.nix. Pinned by URL
+  # because each repo's "latest" release is the plain com.termux flavour; bump the nix-v tags.
+  apps.release."com.termux.launcher.nix.api".url = "https://github.com/PickleHik3/termux-api/releases/download/nix-v0.53.2/termux-api-nix-app_nix-v0.53.2+github.release.apk";
+  apps.release."com.termux.launcher.nix.styling".url = "https://github.com/PickleHik3/termux-styling/releases/download/nix-v0.32.3/termux-styling-app_nix-v0.32.3+github.release_com.termux.launcher.nix.apk";
+  apps.release."com.termux.launcher.nix.boot".url = "https://github.com/PickleHik3/termux-boot/releases/download/nix-v0.8.2/termux-boot-nix-app_nix-v0.8.2+github.release.apk";
+
+  # Titanium: open-source Chromium build, the default browser (android.defaultApps above).
+  apps.release."io.github.jqssun.helium".github = "jqssun/android-titanium-browser";
+
   # Vector modules are Android APKs, not KernelSU ZIPs.
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
-
-  # Companion UI for the zygisk-detach KernelSU module.
-  apps.release."com.jhc.detach".url = "https://github.com/j-hc/zygisk-detach-app/releases/download/v1.4/app-release.apk";
 
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
   apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk";

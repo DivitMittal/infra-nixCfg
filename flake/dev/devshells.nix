@@ -272,11 +272,12 @@ in {
               if ! grep -qs '^machine github.com' "$HOME/.netrc"; then
                 echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (infra-nixCfg-secrets)"
               fi
-              nix run nixpkgs#nvfetcher -- build \
+              # Use the devshell's nvfetcher (flake-pinned nixpkgs) rather than
+              # `nix run nixpkgs#nvfetcher`: registry nixpkgs-unstable has dropped x86_64-darwin.
+              nvfetcher build \
                 -c "$REPO_ROOT/pkgs/nvfetcher.toml" \
                 -o "$REPO_ROOT/pkgs/_sources" \
                 "$@"
-              fi
             '';
             category = "packages";
           }

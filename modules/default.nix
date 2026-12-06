@@ -4,12 +4,12 @@
   ...
 }: {
   flake.androidModules = {
-    all = {imports = [./android/extensions.nix ./android/keyboard.nix ./android/koreader.nix ./android/thunderbird.nix];};
+    all = {imports = [./hosts/android/extensions.nix ./hosts/android/keyboard.nix ./hosts/android/koreader.nix ./hosts/android/thunderbird.nix];};
     default = self.outputs.androidModules.all;
-    extensions = import ./android/extensions.nix;
-    keyboard = import ./android/keyboard.nix;
-    koreader = import ./android/koreader.nix;
-    thunderbird = import ./android/thunderbird.nix;
+    extensions = import ./hosts/android/extensions.nix;
+    keyboard = import ./hosts/android/keyboard.nix;
+    koreader = import ./hosts/android/koreader.nix;
+    thunderbird = import ./hosts/android/thunderbird.nix;
   };
 
   flake.homeManagerModules = {

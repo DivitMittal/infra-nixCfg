@@ -1,5 +1,5 @@
 # B1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from modules/android plus the Boox controller, Magisk media and TWRP image.
+# from modules/hosts/android plus the Boox controller, Magisk media and TWRP image.
 {
   config,
   pkgs,

@@ -4373,11 +4373,11 @@
         "wezterm": "wezterm"
       },
       "locked": {
-        "lastModified": 1796571628,
-        "narHash": "sha256-WcGVBXG3JGBYx15ohuIYveSApo31300D3tT4FB4tf0g=",
+        "lastModified": 1796573898,
+        "narHash": "sha256-Gkon02oValiC5+Ly163qr60OLycLE9jENo4V3HCtYNc=",
         "owner": "DivitMittal",
         "repo": "term-nixCfg",
-        "rev": "04a13c3393d92f79e4a43359c507bcb5d6eebf5c",
+        "rev": "856f0bf5e352d9cdd61ae590a833ffce33793a73",
         "type": "github"
       },
       "original": {

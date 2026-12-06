@@ -1,0 +1,6 @@
+id=m1_warp
+name=M1 WARP pilot
+version=1
+versionCode=1
+author=infra-nixCfg
+description=UID-scoped WARP TCP routing for one Android app

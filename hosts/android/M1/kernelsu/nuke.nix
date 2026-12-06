@@ -13,4 +13,6 @@
   "com.oneplus.calculator"
   "net.oneplus.weather"
   "com.coloros.compass2"
+  # Gmail.
+  "com.google.android.gm"
 ]

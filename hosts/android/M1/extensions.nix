@@ -61,12 +61,13 @@ in {
         source = playingGod;
         name = "Playing God";
       };
-      # The opening nylon-guitar lick.
+      # A lone mid-song hit at 2:28: sharp attack, decays within ~0.4s.
       notification = {
         source = playingGod;
-        name = "Playing God (lick)";
-        start = 0.0;
-        duration = 2.5;
+        name = "Playing God (hit)";
+        start = 147.85;
+        duration = 0.9;
+        fadeOut = 0.35;
       };
       # ColorOS reads its own keys too; leave the oplus SMS sound alone.
       ringtoneKeys = ["ringtone" "ringtone_sim2" "oplus_customize_default_ringtone" "oplus_customize_default_ringtone_sim2"];

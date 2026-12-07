@@ -218,6 +218,17 @@ class KsuTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ksu.read_detach(path)
 
+    def test_aurora_blacklist_roundtrip(self):
+        xml = '<?xml version=\'1.0\' encoding=\'utf-8\' standalone=\'yes\' ?>\n<map>\n    <boolean name="X" value="true" />\n</map>\n'
+        self.assertEqual(ksu.aurora_blacklist(xml), set())
+        added = ksu.set_aurora_blacklist(xml, {"b.c", "a.b"})
+        self.assertEqual(ksu.aurora_blacklist(added), {"a.b", "b.c"})
+        self.assertIn('<boolean name="X"', added)
+        replaced = ksu.set_aurora_blacklist(added, {"c.d"})
+        self.assertEqual(ksu.aurora_blacklist(replaced), {"c.d"})
+        self.assertEqual(replaced.count("PREFERENCE_BLACKLIST"), 1)
+        self.assertEqual(ksu.aurora_blacklist(ksu.set_aurora_blacklist(replaced, set())), set())
+
     def test_omk_health(self):
         good = "\n".join(f'{s} = "{"ab" * 32}"' for s in ksu.OMK_SEEDS)
         with patch("ksu.deploy.root_shell", return_value=f"{good}\n@@\nrunning\n@@\n"), redirect_stdout(io.StringIO()):

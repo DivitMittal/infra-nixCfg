@@ -3,12 +3,14 @@
 import argparse
 import base64
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+from xml.sax.saxutils import escape
 from zipfile import BadZipFile, ZipFile
 
 import deploy
@@ -308,6 +310,55 @@ def reconcile_detach(device, packages, apply):
     # The hook reads the list when Play Store starts.
     device.shell("am", "force-stop", "com.android.vending")
     print("zygisk-detach list: written, Play Store restarted")
+    return 0
+
+
+AURORA = "com.aurora.store"
+AURORA_PREFS = f"/data/data/{AURORA}/shared_prefs/{AURORA}_preferences.xml"
+AURORA_BLACKLIST = re.compile(r'\s*<string name="PREFERENCE_BLACKLIST">(.*?)</string>|\s*<string name="PREFERENCE_BLACKLIST" */>', re.S)
+
+
+def aurora_blacklist(xml):
+    match = AURORA_BLACKLIST.search(xml)
+    if not match or not match.group(1):
+        return set()
+    return set(json.loads(html.unescape(match.group(1))))
+
+
+def set_aurora_blacklist(xml, packages):
+    value = escape(json.dumps(sorted(packages), indent=4), {'"': "&quot;", "\n": "&#10;"})
+    entry = f'\n    <string name="PREFERENCE_BLACKLIST">{value}</string>'
+    if AURORA_BLACKLIST.search(xml):
+        return AURORA_BLACKLIST.sub(lambda _: entry, xml, count=1)
+    return xml.replace("\n</map>", f"{entry}\n</map>", 1)
+
+
+def reconcile_aurora(device, packages, apply):
+    # Aurora's update blacklist mirrors zygisk-detach: the same patched apps must not update from either store.
+    if not device.shell("pm", "path", AURORA).strip():
+        print("aurora blacklist: Aurora Store not installed, skipped")
+        return 0
+    xml = deploy.root_shell(device, "sh", "-c", f"cat {AURORA_PREFS} 2>/dev/null || true")
+    if not xml.strip():
+        print("aurora blacklist: no preferences yet (open Aurora once), skipped")
+        return 0
+    current = aurora_blacklist(xml)
+    if current == packages:
+        print("aurora blacklist: match")
+        return 0
+    print(f"aurora blacklist: set to {sorted(packages) or 'nothing'} (was {sorted(current) or 'nothing'})")
+    if not apply:
+        return 3
+    # Stop first: a running Aurora rewrites its prefs from memory on exit.
+    device.shell("am", "force-stop", AURORA)
+    remote = "/data/local/tmp/m1-aurora-prefs.xml"
+    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+        local = Path(directory) / "prefs.xml"
+        local.write_text(set_aurora_blacklist(xml, packages), encoding="utf-8")
+        device.adb("push", str(local), remote)
+    # In-place write keeps the app's owner and SELinux label.
+    deploy.root_shell(device, "sh", "-c", f"cat {remote} > {AURORA_PREFS} && rm -f {remote}")
+    print("aurora blacklist: written")
     return 0
 
 
@@ -710,7 +761,7 @@ def main():
     parser.add_argument("--tailscale-only", action="store_true", help="reconcile only Shellscaled and its preferences")
     parser.add_argument("--warp-only", action="store_true", help="reconcile only the M1 WARP pilot module")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
-    parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store")
+    parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store (also Aurora's blacklist)")
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
     parser.add_argument("--duck", type=Path, help="JSON of DuckUSB config keys and targets")
     parser.add_argument("--hma", type=Path, help="JSON of HMA-OSS config keys and per-app scope")
@@ -754,7 +805,9 @@ def main():
     if args.root is not None:
         status = max(status, reconcile_root(device, read_root(args.root), args.command == "apply"))
     if args.detach is not None:
-        status = max(status, reconcile_detach(device, read_detach(args.detach), args.command == "apply"))
+        detach = read_detach(args.detach)
+        status = max(status, reconcile_detach(device, detach, args.command == "apply"))
+        status = max(status, reconcile_aurora(device, detach, args.command == "apply"))
     if args.hiding is not None:
         status = max(status, reconcile_hiding(device, read_hiding(args.hiding), args.command == "apply"))
     if args.duck is not None:

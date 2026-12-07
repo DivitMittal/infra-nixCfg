@@ -79,9 +79,15 @@ nix run .#m1-rexpocket -- --serial SERIAL plan
 nix run .#m1-rexpocket -- --serial SERIAL apply
 ```
 
-The declared list replaces the app's hosts. SSH hosts are not supported because
-their credentials are sealed by the phone's keystore. T3's listener and
-firewall: [docs/rex.md](../../../docs/rex.md).
+Declared hosts replace entries with the same ID. Hosts added by hand in the
+app are kept. Besides T3's LAN listener, `T3 (SSH)` (tailnet fallback), T2 and
+VPS0-2 are SSH hosts as `div`, which runs Rex. Nothing secret is declared: enter
+the password or private key on the phone and confirm the host-key fingerprint
+on first connect. Both are sealed/stored on the device and kept across
+`apply` as long as the host's ID, address, port and user stay the same.
+Changing any of those clears them. Last probe from M1: T3 tailnet and VPS2
+answered SSH; T2 (LAN), VPS0 and VPS1 did not. T3's listener and firewall:
+[docs/rex.md](../../../docs/rex.md).
 
 ### Syncthing-Fork
 

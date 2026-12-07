@@ -3,9 +3,11 @@
 # ./lib/rexpocket.py. nix-android only owns the APK; this owns the
 # `rexpocket` prefs file, so hosts never have to be typed in on the phone.
 #
-# Only plaintext/TLS Rex listeners are supported. SSH hosts need a password or
-# private key sealed with a key from the phone's Android keystore, which cannot
-# be produced off the device.
+# SSH hosts (`sshUser` set) declare only the account and endpoint. Their
+# password/private key is sealed by the phone's Android keystore and the host key
+# fingerprint is confirmed in the app, so the reconciler carries those fields
+# over from the existing entry with the same ID, host, port and user, and never
+# writes them itself. Hosts added by hand in the app (other IDs) are kept.
 {
   config,
   lib,
@@ -37,9 +39,14 @@
         description = "Address or MagicDNS name of the Rex server.";
       };
       port = mkOption {
-        type = types.port;
-        default = 7297;
-        description = "Rex listener port.";
+        type = types.nullOr types.port;
+        default = null;
+        description = "Rex listener port, or the SSH port for SSH hosts. Default 7297, or 22 with `sshUser`.";
+      };
+      sshUser = mkOption {
+        type = types.str;
+        default = "";
+        description = "SSH account; non-empty reaches Rex through an SSH tunnel instead of a listener.";
       };
       plaintext = mkOption {
         type = types.bool;
@@ -58,8 +65,13 @@
     hosts =
       lib.mapAttrsToList (name: h: {
         id = uuid name;
-        inherit (h) label host port plaintext viaTailscale;
-        sshUser = "";
+        inherit (h) label host plaintext viaTailscale sshUser;
+        port =
+          if h.port != null
+          then h.port
+          else if h.sshUser != ""
+          then 22
+          else 7297;
         sshPassword = "";
         sshPrivateKey = "";
         sshPassphrase = "";
@@ -79,7 +91,7 @@ in {
     hosts = mkOption {
       type = types.attrsOf hostType;
       default = {};
-      description = "Rex servers. The app's host list is replaced by exactly these.";
+      description = "Rex servers. Declared IDs are replaced; hosts added in the app are kept.";
     };
     settings = mkOption {
       type = types.attrsOf (types.oneOf [types.bool types.str types.float types.int]);

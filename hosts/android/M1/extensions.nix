@@ -89,7 +89,23 @@ in {
     rexpocket = {
       enable = true;
       inherit identity;
-      hosts.T3.host = "192.168.2.8";
+      hosts = let
+        # Rex runs as `div`'s user service (docs/rex.md). Keys/passwords and the
+        # host-key fingerprint are entered/confirmed once in the app.
+        ssh = host: port: {
+          inherit host port;
+          sshUser = "div";
+        };
+      in {
+        T3.host = "192.168.2.8"; # LAN listener
+        # Endpoints probed from M1 on 2026-12-08: T3 tailnet and VPS2 answered
+        # SSH. T2 LAN, VPS0 timed out and VPS1 refused, so recheck those.
+        "T3-ssh" = ssh "100.91.1.103" 22 // {label = "T3 (SSH)";};
+        T2 = ssh "192.168.2.171" 22;
+        VPS0 = ssh "80.225.249.202" 22;
+        VPS1 = ssh "148.113.8.216" 20041;
+        VPS2 = ssh "2a0e:97c0:3e3:34d::1" 22;
+      };
       settings = {
         design_mode = "Dark";
         background_alerts = true;

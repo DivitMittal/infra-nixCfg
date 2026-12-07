@@ -2,7 +2,9 @@
 
 RexPocket keeps everything in one SharedPreferences file (`rexpocket.xml`).
 The host list is a JSON string under `hosts`; only SSH credentials are sealed
-with an on-device keystore key, and declared hosts never carry any.
+with an on-device keystore key. Declared hosts never carry credentials: the
+sealed fields and the confirmed host key are copied from the existing entry
+with the same ID and SSH endpoint, and hosts added by hand are kept.
 """
 
 import argparse
@@ -18,6 +20,8 @@ from prefs import element, same
 HOSTS_KEY = "hosts"
 HOST_FIELDS = {"id", "label", "host", "port", "plaintext", "viaTailscale",
                "sshUser", "sshPassword", "sshPrivateKey", "sshPassphrase", "sshHostKey"}
+DEVICE_FIELDS = ("sshPassword", "sshPrivateKey", "sshPassphrase", "sshHostKey")
+ENDPOINT_FIELDS = ("host", "port", "sshUser")
 
 
 def prefs_path(package):
@@ -34,8 +38,8 @@ def check_manifest(manifest):
             raise ValueError(f"host fields differ from RexPocket's: {sorted(set(host) ^ HOST_FIELDS)}")
         if not host["host"] or host["id"] in ids:
             raise ValueError(f"empty or duplicate host: {host['label']!r}")
-        if any(host[k] for k in ("sshUser", "sshPassword", "sshPrivateKey", "sshPassphrase")):
-            raise ValueError("SSH hosts cannot be declared: their credentials are sealed by the phone's keystore")
+        if any(host[k] for k in DEVICE_FIELDS):
+            raise ValueError("SSH credentials and host keys come from the phone's keystore/app, not the manifest")
         ids.add(host["id"])
     if HOSTS_KEY in manifest["settings"]:
         raise ValueError("declare hosts under `hosts`, not `settings`")
@@ -53,12 +57,28 @@ def current_hosts(root):
         return None
 
 
+def merge_hosts(current, declared):
+    """Declared hosts in order (keeping device-only fields on an unchanged endpoint), then manual hosts."""
+    existing = {h.get("id"): h for h in current if isinstance(h, dict)}
+    ids = {h["id"] for h in declared}
+    merged = []
+    for host in declared:
+        old = existing.get(host["id"])
+        host = dict(host)
+        if old and host["sshUser"] and all(old.get(k) == host[k] for k in ENDPOINT_FIELDS):
+            host.update({k: old.get(k, "") for k in DEVICE_FIELDS})
+        merged.append(host)
+    return merged + [h for h in current if not (isinstance(h, dict) and h.get("id") in ids)]
+
+
 def desired(root, manifest):
-    """Return (changes, new root). Hosts are replaced wholesale; settings are merged."""
+    """Return (changes, new root). Declared hosts are replaced by ID; settings are merged."""
     changes = []
-    hosts = manifest["hosts"]
-    if current_hosts(root) != hosts:
-        changes.append("hosts: " + ", ".join(h["label"] for h in hosts) if hosts else "hosts: clear")
+    current = current_hosts(root)
+    hosts = merge_hosts(current or [], manifest["hosts"])
+    if current != hosts:
+        labels = ", ".join(h["label"] for h in manifest["hosts"]) or "none declared"
+        changes.append(f"hosts: {labels}")
     wanted = {HOSTS_KEY: element(HOSTS_KEY, json.dumps(hosts, separators=(",", ":")))}
     wanted.update({key: element(key, value) for key, value in manifest["settings"].items()})
     for key, node in wanted.items():

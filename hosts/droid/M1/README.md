@@ -6,10 +6,10 @@ after any reinstall). nix-android installs the launcher (`hosts/android/M1/devic
 
 ## Linux apps and launcher settings
 
-`launcher.toolkits.gui` installs the X keyboard data, Openbox, fonts, Mousepad
-and Xfce Terminal into the nix-on-droid profile. In Termux Launcher, enable
+`launcher.toolkits.gui` installs the X keyboard data, Openbox, fonts and imv
+into the nix-on-droid profile. In Termux Launcher, enable
 **Settings → Display → Display** and leave **Show Linux apps in drawer** on.
-Tap **Mousepad** or **Xfce Terminal** under **Linux Apps** to start the display
+Tap **imv** under **Linux Apps**, or run `imv FILE`, to start the display
 on demand. M1's declarative TLTR layout also opens Display with an upper-right
 swipe on Enter. Run `termux-reload-settings` after changing that layout.
 

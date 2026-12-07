@@ -45,8 +45,33 @@
     "ro.product.model" = "CPH2767";
     "ro.product.device" = "OP612DL1";
   };
+  # Polyphia - Playing God. Not redistributable, so pinned by hash only:
+  # `nix-store --add-fixed sha256 playing-god.flac` once per controller.
+  playingGod = pkgs.requireFile {
+    name = "playing-god.flac";
+    hash = "sha256-rlUV4kma0kmyBu5YFVCGOBrphVv5INJpJezxjhlf2QE=";
+    message = "Add Polyphia - Playing God (FLAC) with: nix-store --add-fixed sha256 playing-god.flac";
+  };
 in {
   extensions = {
+    # `nix run .#m1-sounds -- --serial SERIAL plan|apply`
+    sounds = {
+      enable = true;
+      ringtone = {
+        source = playingGod;
+        name = "Playing God";
+      };
+      # The opening nylon-guitar lick.
+      notification = {
+        source = playingGod;
+        name = "Playing God (lick)";
+        start = 0.0;
+        duration = 2.5;
+      };
+      # ColorOS reads its own keys too; leave the oplus SMS sound alone.
+      ringtoneKeys = ["ringtone" "ringtone_sim2" "oplus_customize_default_ringtone" "oplus_customize_default_ringtone_sim2"];
+    };
+
     keyboard = {
       enable = true;
       driver = ./keyboard;

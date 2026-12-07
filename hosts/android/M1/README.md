@@ -41,8 +41,18 @@ review, deploy, and verify steps.
 
 ### RikkaHub (CLIProxyAPI client)
 
-`me.rerere.rikkahub` installs from its GitHub release APK. After the first
-install, add a provider in RikkaHub (Settings > Providers > add, type OpenAI):
+`me.rerere.rikkahub` installs from its GitHub release APK. After the app has
+initialized its settings, `m1-rikkahub` configures the `CLIProxyAPI (T3)` OpenAI
+provider at `http://100.91.1.103:8317/v1` and seeds two chat models if empty.
+It preserves other providers, does not change the default chat model, and
+backs up the private settings file before writing. It only supports 3.3.4.
+
+```sh
+nix run .#m1-rikkahub -- --serial SERIAL plan < /path/to/private-api-key
+nix run .#m1-rikkahub -- --serial SERIAL apply < /path/to/private-api-key
+```
+
+For troubleshooting or a manually configured OpenAI provider:
 
 - Base URL on the T3 LAN: `http://192.168.2.8:8317/v1`. M1 must be on that
   LAN or a network with a working route to it.

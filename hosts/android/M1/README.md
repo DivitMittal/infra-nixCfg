@@ -93,8 +93,22 @@ nix run .#m1-managed-config -- --serial SERIAL plan
 nix run .#m1-managed-config -- --serial SERIAL apply
 ```
 
-Reopen Titanium and check `chrome://policy`. Any policy Android Chromium does
-not support shows there as an error and is ignored.
+Reopen Titanium and check `chrome://policy`. Unsupported policies may be
+ignored or reported as errors. Extension installation and extension APIs must
+be verified on Titanium itself, not inferred from desktop Chromium support.
+
+The forcelist takes active L1 Firefox extensions as inspiration: Consent-O-Matic,
+SponsorBlock, Enhancer for YouTube, TWP, Bitwarden, Violentmonkey, Refined GitHub,
+Material Icons for GitHub, RSSHub Radar, Ruffle, Tab Session Manager and Auto Tab
+Discard, alongside uBlock Origin Lite. Store names and CRX update availability
+were checked on December 7, 2026. This is not a runtime compatibility check or
+an import of Firefox extension settings, scripts, credentials or sessions.
+
+Firefox-specific tools (such as Tridactyl, Sidebery and WebHID for Firefox),
+unverified/unavailable counterparts (including Web Search Navigator and Imagus),
+and disabled Firefox add-ons are intentionally omitted. Aria2 Integration is
+also omitted because M1 has no configured aria2 RPC endpoint. No unrelated
+similarly named replacement is installed.
 
 ## Release source updates
 

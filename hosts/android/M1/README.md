@@ -93,9 +93,12 @@ nix run .#m1-managed-config -- --serial SERIAL plan
 nix run .#m1-managed-config -- --serial SERIAL apply
 ```
 
-Reopen Titanium and check `chrome://policy`. Unsupported policies may be
-ignored or reported as errors. Extension installation and extension APIs must
-be verified on Titanium itself, not inferred from desktop Chromium support.
+Runtime check on M1 (December 7, 2026): `chrome://policy` reports **No policies
+set**, despite successful restriction-file readback. The declared policies,
+including the extension forcelist, are therefore **not verified as effective**.
+The profile contains uBlock Origin Lite and Titanium's helper extension, but
+none of the additional declared extensions. Do not treat reconciler success as
+browser policy acceptance. A working policy delivery path still needs investigation.
 
 The forcelist takes active L1 Firefox extensions as inspiration: Consent-O-Matic,
 SponsorBlock, Enhancer for YouTube, TWP, Bitwarden, Violentmonkey, Refined GitHub,

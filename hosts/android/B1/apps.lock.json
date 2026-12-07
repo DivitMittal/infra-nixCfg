@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1795547310,
+  "lockedAt": 1796650760,
   "packages": {
     "info.plateaukao.einkbro": {
       "versionCode": 160701,
@@ -56,6 +56,16 @@
         "https://ftp.gwdg.de/pub/android/fdroid/repo/juloo.keyboard2_58_0fd96da.apk"
       ]
     },
+    "com.github.catfriend1.syncthingfork": {
+      "versionCode": 2010701,
+      "versionName": "2.1.7.1",
+      "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.1.7.1/com.github.catfriend1.syncthingfork_release_v2.1.7.1.apk",
+      "sha256": "20fb0c3b81d0c583b97023289a104326504f969caab3ab4308cbe7590d052b3e",
+      "signerSha256": [
+        "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa"
+      ],
+      "source": "github:researchxxl/syncthing-android"
+    },
     "app.inkos": {
       "versionCode": 101013,
       "versionName": "0.6",
@@ -98,6 +108,6 @@
     }
   },
   "repoTimestamps": {
-    "https://f-droid.org/repo": 1795453653400
+    "https://f-droid.org/repo": 1796416622837
   }
 }

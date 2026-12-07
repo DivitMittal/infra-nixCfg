@@ -85,7 +85,9 @@ in {
     };
 
     # Rex hosts for RexPocket (`nix run .#m1-rexpocket -- --serial SERIAL apply`).
-    # T3's LAN listener is home/tty/_rex-lan.nix, firewalled to M1's lease.
+    # T3's listeners are home/tty/_rex-lan.nix: LAN and tailnet, plaintext, firewalled
+    # to M1 when the firewall is on. The SSH entries reach the same Rex user service
+    # over SSH for hosts with no listener.
     rexpocket = {
       enable = true;
       inherit identity;
@@ -98,8 +100,11 @@ in {
         };
       in {
         T3.host = "192.168.2.8"; # LAN listener
-        # Endpoints probed from M1 on 2026-12-08: T3 tailnet and VPS2 answered
-        # SSH. T2 LAN, VPS0 timed out and VPS1 refused, so recheck those.
+        "T3-tailnet" = {
+          host = "100.91.1.103";
+          label = "T3 (tailnet)";
+          viaTailscale = true;
+        };
         "T3-ssh" = ssh "100.91.1.103" 22 // {label = "T3 (SSH)";};
         T2 = ssh "192.168.2.171" 22;
         VPS0 = ssh "80.225.249.202" 22;

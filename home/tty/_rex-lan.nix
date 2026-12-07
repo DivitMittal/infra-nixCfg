@@ -1,10 +1,10 @@
-# T3 only: an extra plaintext Rex listener on the LAN for RexPocket on M1
-# (hosts/android/M1/extensions.nix). Rex cannot identify callers on a TCP port,
-# so it needs allowAnonymous. hosts/nixos/T3/rex-lan.nix limits the port to
-# M1's fixed DHCP address; nothing else on the LAN can reach it.
+# T3: extra plaintext Rex listeners for RexPocket on M1 (hosts/android/M1/extensions.nix):
+# the LAN address and T3's tailnet address. Rex cannot identify callers on a TCP port,
+# so it needs allowAnonymous. hosts/nixos/T3/rex-lan.nix limits both ports to M1 if the
+# firewall is on (it is off by default).
 _: {
   services.rex = {
-    extraListen = ["192.168.2.8:7297"];
+    extraListen = ["192.168.2.8:7297" "100.91.1.103:7297"];
     allowAnonymous = true;
   };
 }

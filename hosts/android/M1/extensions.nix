@@ -94,44 +94,23 @@ in {
       };
     };
 
-    # Titanium (Chromium) reads Android managed configuration as enterprise
-    # policy (`nix run .#m1-managed-config -- --serial SERIAL apply`, then
-    # check chrome://policy). Keys are Chromium policy names.
-    managedConfig = {
+    # Android 17 does not read the legacy restrictions file on M1.
+    # Use Titanium's external loader for Chrome Web Store extensions instead.
+    titanium = {
       inherit identity;
-      apps."io.github.jqssun.helium" = {
-        MetricsReportingEnabled = false;
-        BrowserSignin = 0; # no Google account sign-in
-        SyncDisabled = true;
-        PasswordManagerEnabled = false;
-        AutofillCreditCardEnabled = false;
-        SearchSuggestEnabled = false;
-        TranslateEnabled = false;
-        PrivacySandboxPromptEnabled = false;
-        PrivacySandboxAdTopicsEnabled = false;
-        PrivacySandboxSiteEnabledAdsEnabled = false;
-        PrivacySandboxAdMeasurementEnabled = false;
-        BlockThirdPartyCookies = true;
-        HttpsOnlyMode = "force_enabled";
-        DnsOverHttpsMode = "off"; # Android Private DNS (one.one.one.one) already covers DNS
-        DefaultBrowserSettingEnabled = false; # android.defaultApps owns the role
-        # Chromium counterparts of active extensions in L1's Firefox profile.
-        # IDs checked against the Web Store and its CRX update service.
-        # Availability does not guarantee Titanium supports their APIs or policy.
-        ExtensionInstallForcelist = [
-          "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx" # uBlock Origin Lite (uBO counterpart)
-          "mdjildafknihdffpkfmmpnpoiajfjnjd;https://clients2.google.com/service/update2/crx" # Consent-O-Matic
-          "mnjggcdmjocbbbhaepdhchncahnbgone;https://clients2.google.com/service/update2/crx" # SponsorBlock
-          "ponfpcnoihfmfllpaingbgckeeldkhle;https://clients2.google.com/service/update2/crx" # Enhancer for YouTube
-          "gkkkcomfmldkigajkmljnbpiajbpbgdg;https://clients2.google.com/service/update2/crx" # TWP - Translate Web Pages
-          "nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx" # Bitwarden
-          "jinjaccalgkegednnccohejagnlnfdag;https://clients2.google.com/service/update2/crx" # Violentmonkey
-          "hlepfoohegkhhmjieoechaddaejaokhf;https://clients2.google.com/service/update2/crx" # Refined GitHub
-          "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc;https://clients2.google.com/service/update2/crx" # Material Icons for GitHub
-          "iaiomicjabeggjcfkbimgmglanimpnae;https://clients2.google.com/service/update2/crx" # Tab Session Manager
-          "jhnleheckmknfcgijgkadoemagpecfol;https://clients2.google.com/service/update2/crx" # Auto Tab Discard
-        ];
-      };
+      extensions = [
+        "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite
+        "mdjildafknihdffpkfmmpnpoiajfjnjd" # Consent-O-Matic
+        "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
+        "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
+        "gkkkcomfmldkigajkmljnbpiajbpbgdg" # TWP - Translate Web Pages
+        "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
+        "jinjaccalgkegednnccohejagnlnfdag" # Violentmonkey
+        "hlepfoohegkhhmjieoechaddaejaokhf" # Refined GitHub
+        "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc" # Material Icons for GitHub
+        "iaiomicjabeggjcfkbimgmglanimpnae" # Tab Session Manager
+        "jhnleheckmknfcgijgkadoemagpecfol" # Auto Tab Discard
+      ];
     };
 
     thunderbird = {

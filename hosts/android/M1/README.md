@@ -83,24 +83,27 @@ and the `default` (Sync) folder, sets run conditions and restarts the service.
 `--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
 its local REST API and drops a stale `M1` entry (the old Nord's ID).
 
-### Titanium policies
+### Titanium extensions and policies
 
-Titanium is Chromium, which reads Android managed configuration as enterprise
-policy. `extensions.managedConfig` writes `/data/system/users/0/res_io.github.jqssun.helium.xml`:
+`extensions.titanium` writes one Web Store update declaration per extension to
+Titanium's external extension loader directory. It refuses to overwrite a
+different existing declaration, leaves unlisted files alone, and does not edit
+browser preferences. Apply stops Titanium if it changes declarations. Reopen
+Titanium and allow it time to fetch the extensions before running `verify`.
 
 ```sh
-nix run .#m1-managed-config -- --serial SERIAL plan
-nix run .#m1-managed-config -- --serial SERIAL apply
+nix run .#m1-titanium -- --serial SERIAL plan
+nix run .#m1-titanium -- --serial SERIAL apply
+nix run .#m1-titanium -- --serial SERIAL verify
 ```
 
-Runtime check on M1 (December 7, 2026): `chrome://policy` reports **No policies
-set**, despite successful restriction-file readback. The declared policies,
-including the extension forcelist, are therefore **not verified as effective**.
-The profile contains uBlock Origin Lite and Titanium's helper extension, but
-none of the additional declared extensions. Do not treat reconciler success as
-browser policy acceptance. A working policy delivery path still needs investigation.
+Android 17 on M1 enables app restrictions coexistence. The restrictions API
+returned an empty bundle even after Android's legacy setter wrote a test
+policy. M1 therefore does not deploy the old XML policy bundle (`b0ed9246`),
+including its privacy settings. The extension loader is not enterprise policy,
+does not lock extensions on, and cannot enforce those privacy settings.
 
-The forcelist takes active L1 Firefox extensions as inspiration: Consent-O-Matic,
+The extension list takes active L1 Firefox extensions as inspiration: Consent-O-Matic,
 SponsorBlock, Enhancer for YouTube, TWP, Bitwarden, Violentmonkey, Refined GitHub,
 Material Icons for GitHub, Tab Session Manager and Auto Tab
 Discard, alongside uBlock Origin Lite. Store names and CRX update availability

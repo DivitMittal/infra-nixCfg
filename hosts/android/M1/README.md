@@ -99,7 +99,7 @@ be verified on Titanium itself, not inferred from desktop Chromium support.
 
 The forcelist takes active L1 Firefox extensions as inspiration: Consent-O-Matic,
 SponsorBlock, Enhancer for YouTube, TWP, Bitwarden, Violentmonkey, Refined GitHub,
-Material Icons for GitHub, Ruffle, Tab Session Manager and Auto Tab
+Material Icons for GitHub, Tab Session Manager and Auto Tab
 Discard, alongside uBlock Origin Lite. Store names and CRX update availability
 were checked on December 7, 2026. This is not a runtime compatibility check or
 an import of Firefox extension settings, scripts, credentials or sessions.

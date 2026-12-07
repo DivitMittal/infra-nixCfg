@@ -128,7 +128,6 @@ in {
           "jinjaccalgkegednnccohejagnlnfdag;https://clients2.google.com/service/update2/crx" # Violentmonkey
           "hlepfoohegkhhmjieoechaddaejaokhf;https://clients2.google.com/service/update2/crx" # Refined GitHub
           "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc;https://clients2.google.com/service/update2/crx" # Material Icons for GitHub
-          "donbcfbmhbcapadipfkeojnmajbakjdc;https://clients2.google.com/service/update2/crx" # Ruffle
           "iaiomicjabeggjcfkbimgmglanimpnae;https://clients2.google.com/service/update2/crx" # Tab Session Manager
           "jhnleheckmknfcgijgkadoemagpecfol;https://clients2.google.com/service/update2/crx" # Auto Tab Discard
         ];

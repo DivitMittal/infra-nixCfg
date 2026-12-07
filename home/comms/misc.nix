@@ -18,10 +18,8 @@
     }
     // {
       telegram-tui = inputs.tgt.packages.${hostPlatform.system}.default;
-      inherit
-        (pkgs)
-        gomuks # Matrix client TUI
-        ;
+      # gomuks (Matrix TUI) was removed from nixpkgs; its successors are
+      # gomuks-web/desktop, not terminal clients, so it is dropped.
     }
   );
 

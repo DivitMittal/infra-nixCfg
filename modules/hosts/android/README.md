@@ -1,9 +1,9 @@
 # nix-android extension modules
 
-Exported as `androidModules.{default,all,extensions,keyboard,koreader,thunderbird}`,
+Exported as `androidModules.{default,all,extensions,keyboard,koreader,rexpocket,thunderbird}`,
 following the repository's `homeManagerModules` and `darwinModules` conventions.
 These are ordinary Nix modules imported into `nix-android.lib.mkDevice`, not
-flake-parts modules. `default` imports all four. Selective imports must also
+flake-parts modules. `default` imports all five. Selective imports must also
 include `androidModules.extensions`.
 
 ## Layout
@@ -34,6 +34,8 @@ nix run .#m1-koreader-deploy -- --serial SERIAL         # review only
 nix run .#m1-koreader-deploy -- --serial SERIAL --apply # back up and deploy
 nix run .#m1-keyboard -- --serial SERIAL plan
 nix run .#m1-keyboard -- --serial SERIAL apply
+nix run .#m1-rexpocket -- --serial SERIAL plan       # Rex hosts + prefs
+nix run .#m1-rexpocket -- --serial SERIAL apply
 nix run .#m1-thunderbird -- SERIAL                     # interactive import
 ```
 

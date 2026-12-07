@@ -52,6 +52,21 @@ install, add a provider in RikkaHub (Settings > Providers > add, type OpenAI):
 T3 opens port 8317 on both its LAN interface and `tailscale0`, so `hts` on T3
 must be applied once before the Tailscale URL works.
 
+### RexPocket (Rex hosts)
+
+Hosts and preferences are declared in `extensions.nix` (`extensions.rexpocket`)
+and written into the app's SharedPreferences over root, so nothing is typed on
+the phone. After the APK is installed:
+
+```sh
+nix run .#m1-rexpocket -- --serial SERIAL plan
+nix run .#m1-rexpocket -- --serial SERIAL apply
+```
+
+The declared list replaces the app's hosts. SSH hosts are not supported because
+their credentials are sealed by the phone's keystore. T3's listener and
+firewall: [docs/rex.md](../../../docs/rex.md).
+
 ## Release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under

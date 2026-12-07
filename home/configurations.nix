@@ -24,7 +24,7 @@ in {
 
   # Home-lab agent boxes. Both get ai-nixCfg's agent CLIs through tty.
   T2 = mkHome "T2" "x86_64-linux" (profiles.full ++ [rexModule]);
-  T3 = mkHome "T3" "x86_64-linux" (profiles.ttyDev ++ [rexModule]);
+  T3 = mkHome "T3" "x86_64-linux" (profiles.ttyDev ++ [rexModule ./tty/_rex-lan.nix]);
 
   # Headless servers
   MON1 = mkHome "MON1" "x86_64-linux" profiles.headless;

@@ -54,6 +54,23 @@ in {
       plugins = ["koassistant" "fastreader"];
     };
 
+    # Rex hosts for RexPocket (`nix run .#m1-rexpocket -- --serial SERIAL apply`).
+    # T3's LAN listener is home/tty/_rex-lan.nix, firewalled to M1's lease.
+    rexpocket = {
+      enable = true;
+      identity = {
+        "ro.product.model" = "CPH2767";
+        "ro.product.device" = "OP612DL1";
+      };
+      hosts.T3.host = "192.168.2.8";
+      settings = {
+        design_mode = "Dark";
+        background_alerts = true;
+        # The phone's Shellscaled daemon already owns tailnet access.
+        tailscale_mode = "External";
+      };
+    };
+
     thunderbird = {
       enable = true;
       accounts = flake.self.homeConfigurations.L1.config.accounts.email.accounts;

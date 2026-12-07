@@ -120,7 +120,23 @@ in {
       package = "net.thunderbird.android.beta";
     };
 
+    checks.m1-rikkahub = pkgs.runCommand "m1-rikkahub-tests" {nativeBuildInputs = [pkgs.python3];} ''
+      export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
+      python3 -B -m unittest discover -s ${../../../modules/hosts/android/lib} -p test_rikkahub.py
+      touch "$out"
+    '';
+
     packages = {
+      m1-rikkahub = pkgs.writeShellApplication {
+        name = "m1-rikkahub";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
+          exec python3 -B ${../../../modules/hosts/android/lib}/rikkahub.py \
+            --base-url http://100.91.1.103:8317/v1 \
+            --model gpt-5.4-nano --model claude-sonnet-4-6 "$@"
+        '';
+      };
       m1-ksu = pkgs.writeShellApplication {
         name = "m1-ksu";
         runtimeInputs = [pkgs.android-tools pkgs.python3];

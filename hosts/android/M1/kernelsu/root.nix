@@ -7,4 +7,8 @@
   "com.strawing.duckusb.zygisk"
   # Shizuku: starts its server as root on boot, no adb pairing needed.
   "moe.shizuku.privileged.api"
+  # Fossify File Manager: root browsing of system/data paths.
+  "org.fossify.filemanager"
+  # LogcatReader: reads all apps' logs via su instead of READ_LOGS grant.
+  "com.dp.logcatapp"
 ]

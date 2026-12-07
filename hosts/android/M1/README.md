@@ -44,13 +44,19 @@ review, deploy, and verify steps.
 `me.rerere.rikkahub` installs from its GitHub release APK. After the first
 install, add a provider in RikkaHub (Settings > Providers > add, type OpenAI):
 
-- Base URL: `http://t3:8317/v1` (Tailscale MagicDNS, works anywhere) or
-  `http://192.168.2.8:8317/v1` (LAN only).
+- Base URL on the T3 LAN: `http://192.168.2.8:8317/v1`. M1 must be on that
+  LAN or a network with a working route to it.
+- Base URL over Tailscale: `http://<T3-tailnet-IP>:8317/v1`. Use the IP first
+  to separate reachability from DNS. Use T3's full MagicDNS name only after
+  verifying that M1 resolves it. Do not assume the short name `t3` resolves.
 - API key: the `access.api-keys` entry in `hosts/nixos/T3/cliproxyapi.nix`.
 - Fetch models from the provider page, then pick defaults.
 
-T3 opens port 8317 on both its LAN interface and `tailscale0`, so `hts` on T3
-must be applied once before the Tailscale URL works.
+For tailnet access, T3 must be logged into the same tailnet as M1 and its
+updated firewall configuration must be applied (`hts` on T3). An active
+`tailscaled` service alone does not imply enrollment. On M1, verify that
+`/v1/models` returns HTTP 401 without a key and HTTP 200 with the key before
+troubleshooting RikkaHub's provider settings.
 
 ### RexPocket (Rex hosts)
 

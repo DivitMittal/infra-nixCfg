@@ -21,6 +21,9 @@ in {
 
   apps.release."app.inkos".url = "https://github.com/gezimos/inkOS/releases/download/v0.6/app.inkos_v0.6-Signed.apk";
 
+  # Syncthing-Fork, configured without its wizard by `b1-syncthing` (extensions.nix).
+  apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
+
   # Aurora delivers Play apps through its on-device installer.
   apps.attended = ["com.openai.chatgpt"];
 

@@ -42,6 +42,31 @@ in {
       plugins = ["koassistant" "zenos"];
     };
 
+    # Syncthing-Fork without the onboarding wizard, mirroring M1
+    # (`nix run .#b1-syncthing -- --serial SERIAL apply --pair-local L1`).
+    # Same "default" folder ID as L1's ~/Sync, so books dropped there reach B1.
+    syncthing = {
+      enable = true;
+      identity = {
+        "ro.product.model" = "C69_M_STAR";
+        "ro.product.device" = "C69_M_STAR";
+      };
+      devices.L1.id = "PR66FUD-TEJB5XS-D7VZRPU-U6FVSZP-6NMHTSC-HZGA7E6-DQRD7LY-7SKJPQ4";
+      folders.default = {
+        label = "Sync";
+        path = "/storage/emulated/0/Sync";
+        devices = ["L1"];
+      };
+      settings = {
+        always_run_in_background = true;
+        broadcast_service_control = true;
+        run_on_wifi = true;
+        run_on_metered_wifi = false;
+        run_on_mobile_data = false;
+        respect_battery_saving = true;
+      };
+    };
+
     packages = {
       b1-device = pkgs.writeShellApplication {
         name = "b1-device";

@@ -34,8 +34,8 @@ toolkits: {
     xkeyboard-config # the X server exits on startup without it
     openbox # started with the display automatically; maximizes drawer apps
     dejavu_fonts # boxes instead of text otherwise
-    xfce4-terminal
-    mousepad
+    # Upstream's own example of a display app; the only one installed for now.
+    firefox
   ];
 
   # `setup-nvim`: AstroNvim/NvChad/LazyVim/kickstart chooser with OSC 52 clipboard,

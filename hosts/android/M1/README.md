@@ -39,6 +39,19 @@ KOReader's plugins and shared-storage settings are installed separately. See
 [M1 KOReader](koreader/README.md) for FastReader (RSVP), KOAssistant, and the
 review, deploy, and verify steps.
 
+### RikkaHub (CLIProxyAPI client)
+
+`me.rerere.rikkahub` installs from its GitHub release APK. After the first
+install, add a provider in RikkaHub (Settings > Providers > add, type OpenAI):
+
+- Base URL: `http://t3:8317/v1` (Tailscale MagicDNS, works anywhere) or
+  `http://192.168.2.8:8317/v1` (LAN only).
+- API key: the `access.api-keys` entry in `hosts/nixos/T3/cliproxyapi.nix`.
+- Fetch models from the provider page, then pick defaults.
+
+T3 opens port 8317 on both its LAN interface and `tailscale0`, so `hts` on T3
+must be applied once before the Tailscale URL works.
+
 ## Release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under

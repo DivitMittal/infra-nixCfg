@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796535278,
+  "lockedAt": 1796630173,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -167,14 +167,24 @@
       "source": "github:jqssun/android-titanium-browser"
     },
     "me.leaver.rexpocket": {
-      "versionCode": 42,
-      "versionName": "0.2.1",
-      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.2.1/RexPocket-0.2.1.apk",
-      "sha256": "22eb55695f699f962d5d5754a44f457fc77d74cf6a2cbc0abcd80762e477e30a",
+      "versionCode": 43,
+      "versionName": "0.2.2",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.2.2/RexPocket-0.2.2.apk",
+      "sha256": "a991038ef6f13da4404d2907beac7e0e369dc328193ab626bddb4f2cb826169a",
       "signerSha256": [
         "0d8899d99afeb198229bf5a71c3747116b60853c69c5d4fb9936a0a9acf4002c"
       ],
       "source": "github:leizhiyuan/rexpocket"
+    },
+    "me.rerere.rikkahub": {
+      "versionCode": 201,
+      "versionName": "3.3.4",
+      "url": "https://github.com/rikkahub/rikkahub/releases/download/3.3.4/rikkahub-3.3.4-arm64-v8a.apk",
+      "sha256": "8063d7a0f481d45e0431b532ba3d60485827aa02bccbd46f3474020d9163221b",
+      "signerSha256": [
+        "2ab3ecd515c24a19eb6c317dd99c0b94ac15f5822228ab9cf520a8ab444ea3f1"
+      ],
+      "source": "github:rikkahub/rikkahub"
     },
     "moe.shizuku.privileged.api": {
       "versionCode": 1086,

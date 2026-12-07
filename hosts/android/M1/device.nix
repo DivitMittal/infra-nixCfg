@@ -86,6 +86,11 @@ in {
   # Android client for the Rex terminal multiplexer (GitHub release APK).
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
 
+  # RikkaHub: LLM chat client. Talks to T3's CLIProxyAPI (OpenAI-compatible provider,
+  # base URL http://t3:8317/v1 over Tailscale or http://192.168.2.8:8317/v1 on the LAN,
+  # API key from hosts/nixos/T3/cliproxyapi.nix). Setup notes in README.md.
+  apps.release."me.rerere.rikkahub".github = "rikkahub/rikkahub";
+
   # Shizuku: privileged API for other apps, started with root (granted in kernelsu/root.nix).
   # HMA's shizuku_dhizuku preset hides it from the scoped apps.
   apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";

@@ -10,6 +10,14 @@
   profile = pkgs.writeText "b1-device-profile.json" (builtins.toJSON (identity
     // {
       inherit (config.android) settings;
+      # Default-app roles, like M1's android.defaultApps. Android 11 lacks
+      # `cmd role get-role-holders`, so b1-device reads `dumpsys role` and sets
+      # them after the nix-android switch. The Onyx launcher stays enabled for
+      # its sleep-screen dependencies; inkOS only takes the Home role.
+      roles = {
+        "android.app.role.HOME" = "app.inkos";
+        "android.app.role.BROWSER" = "info.plateaukao.einkbro";
+      };
     }));
   media =
     pkgs.runCommand "b1-media" {

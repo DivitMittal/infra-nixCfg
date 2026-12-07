@@ -294,9 +294,14 @@ their upstream releases and EinkBro and Feeder from F-Droid.
 | --------------------------------- | -------- | --------------------------------------------------------------------- |
 | EPUBs                             | KOReader | Local books; OPDS for a hosted library later                          |
 | Research papers                   | KOReader | PDF margin crop, zoom or reflow; retain the original PDF              |
-| AI conversations and web articles | EinkBro  | Bookmark the preferred hosted AI service; test login and rendering    |
-| Android home screen               | inkOS    | Choose inkOS as the default Home app on B1 if desired                 |
+| AI conversations and web articles | EinkBro  | Default browser (set by `b1-device apply`); bookmark the AI service   |
+| Android home screen               | inkOS    | Default Home app (set by `b1-device apply`)                           |
 | RSS                               | Feeder   | Offline articles and OPML subscriptions; independent local feed state |
+
+Default-app roles live in `extensions.nix` (`roles`), the B1 equivalent of
+M1's `android.defaultApps`. Android 11 has no `cmd role get-role-holders`, which
+nix-android needs, so `b1-device` reads `dumpsys role`, reports drift in `plan`
+and runs `cmd role add-role-holder` in `apply`. The Onyx launcher stays enabled.
 
 ChatGPT is an attended package. On a fresh B1, verify the device with
 `b1-device inspect` and review the plan before installing the pinned APKs.

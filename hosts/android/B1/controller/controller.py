@@ -93,6 +93,34 @@ class Controller:
             json.dump({"serial": self.serial, "identity": identity, "settings": values}, output, indent=2)
         return path
 
+    def role_holders(self):
+        # Android 11 has no `cmd role get-role-holders`; parse dumpsys instead.
+        holders, role = {}, None
+        for line in self.shell("dumpsys", "role").splitlines():
+            line = line.strip()
+            if line.startswith("name="):
+                role = line[len("name="):]
+                holders[role] = []
+            elif line.startswith("holders=") and role:
+                holders[role] = [h.strip() for h in line[len("holders="):].split(",") if h.strip()]
+        return holders
+
+    def pending_roles(self):
+        wanted = self.profile.get("roles", {})
+        if not wanted:
+            return {}
+        current = self.role_holders()
+        return {role: package for role, package in wanted.items()
+                if current.get(role) != [package]}
+
+    def apply_roles(self):
+        for role, package in self.pending_roles().items():
+            self.shell("cmd", "role", "add-role-holder", "--user", "0", role, package)
+            print(f"role {role}: {package}", flush=True)
+        remaining = self.pending_roles()
+        if remaining:
+            raise RuntimeError(f"Roles not held after apply: {remaining}")
+
     def converge(self, command, flake):
         identity = self.verify()
         if command == "inspect":
@@ -108,7 +136,14 @@ class Controller:
             "nix", "run", flake + "#android-rebuild", "--", operation,
             "--flake", flake + "#B1", "--serial", self.serial,
         ])
+        if command == "plan":
+            pending = self.pending_roles()
+            for role, package in pending.items():
+                print(f"role {role}: set {package}")
+            if pending and result.returncode == 0:
+                return 3
         if result.returncode == 0 and command == "apply":
+            self.apply_roles()
             response = self.shell("am", "broadcast", "-a", "onyx.action.refresh_keymapping")
             if "Broadcast completed" not in response:
                 raise RuntimeError("Settings applied, but Onyx did not confirm key-map reload; inspect before retrying.")

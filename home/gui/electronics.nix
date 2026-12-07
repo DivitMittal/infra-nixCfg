@@ -27,10 +27,7 @@
             runHook postInstall
           '';
         })
-      else
-        # The overlay's `pkgs.stable` (nixpkgs-2605) shadows kicad's `stable`
-        # bool argument through callPackage auto-wiring; pin it back.
-        pkgs.kicad.override {stable = true;};
+      else pkgs.kicad;
 
     ## Code-defined circuits (`ato`). nixpkgs atopile depends on kicad-base,
     ## which is meta.broken on darwin; PyPI ships cp314 macOS wheels instead

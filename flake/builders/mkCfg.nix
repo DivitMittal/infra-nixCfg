@@ -33,6 +33,11 @@
             {
               master = inputs.nixpkgs-master.legacyPackages.${hostPlatform.system};
               stable = inputs."nixpkgs-2605".legacyPackages.${hostPlatform.system};
+              # `stable` above shadows the `stable ? true` bool argument of
+              # kicad's callPackage, which breaks kicad and everything that
+              # depends on it (e.g. atopile via kicadcliwrapper). Pin it back.
+              kicad = super.kicad.override {stable = true;};
+              kicad-small = super.kicad-small.override {stable = true;};
             }
             # (optionalAttrs hostPlatform.isDarwin {
             #   darwinStable = inputs.nixpkgs-darwin.legacyPackages.${hostPlatform.system};

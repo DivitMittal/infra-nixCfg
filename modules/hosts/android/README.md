@@ -1,10 +1,13 @@
 # nix-android extension modules
 
-Exported as `androidModules.{default,all,extensions,keyboard,koreader,rexpocket,thunderbird}`,
+Exported as `androidModules.{default,all,extensions,keyboard,koreader,managed-config,rexpocket,syncthing,thunderbird}`,
 following the repository's `homeManagerModules` and `darwinModules` conventions.
 These are ordinary Nix modules imported into `nix-android.lib.mkDevice`, not
-flake-parts modules. `default` imports all five. Selective imports must also
+flake-parts modules. `default` imports all of them. Selective imports must also
 include `androidModules.extensions`.
+
+Python reconcilers live in `lib/` (`prefs.py` holds the shared
+SharedPreferences/root push helpers; tests are `test_*.py`).
 
 ## Layout
 
@@ -36,6 +39,9 @@ nix run .#m1-keyboard -- --serial SERIAL plan
 nix run .#m1-keyboard -- --serial SERIAL apply
 nix run .#m1-rexpocket -- --serial SERIAL plan       # Rex hosts + prefs
 nix run .#m1-rexpocket -- --serial SERIAL apply
+nix run .#m1-syncthing -- --serial SERIAL plan        # keys, peers, folders, prefs
+nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1
+nix run .#m1-managed-config -- --serial SERIAL apply  # Titanium policies
 nix run .#m1-thunderbird -- SERIAL                     # interactive import
 ```
 

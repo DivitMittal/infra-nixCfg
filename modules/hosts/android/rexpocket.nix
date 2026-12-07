@@ -1,6 +1,6 @@
 # RexPocket (Rex terminal multiplexer client) hosts and preferences, written
 # straight into the app's SharedPreferences over adb + root by
-# ./rexpocket/rexpocket.py. nix-android only owns the APK; this owns the
+# ./lib/rexpocket.py. nix-android only owns the APK; this owns the
 # `rexpocket` prefs file, so hosts never have to be typed in on the phone.
 #
 # Only plaintext/TLS Rex listeners are supported. SSH hosts need a password or
@@ -15,7 +15,7 @@
   inherit (lib) mkEnableOption mkIf mkOption types;
   cfg = config.extensions.rexpocket;
   inherit (config.extensions) prefix;
-  shared = ./rexpocket;
+  shared = ./lib;
   keyboardShared = ./keyboard; # AdbDevice/root_shell helpers
 
   # Stable UUID per host name so re-applying keeps per-host app state
@@ -120,6 +120,7 @@ in {
       } ''
         export PYTHONPATH=${keyboardShared}:${shared}
         python3 -B -m unittest discover -s ${shared} -p test_rexpocket.py
+        python3 -B -m unittest discover -s ${shared} -p test_prefs.py
         python3 -B ${shared}/rexpocket.py --manifest ${manifest} --check-manifest
         touch "$out"
       '';

@@ -41,6 +41,10 @@
   };
   aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
   keyboardShared = ../../../modules/hosts/android/keyboard;
+  identity = {
+    "ro.product.model" = "CPH2767";
+    "ro.product.device" = "OP612DL1";
+  };
 in {
   extensions = {
     keyboard = {
@@ -58,16 +62,63 @@ in {
     # T3's LAN listener is home/tty/_rex-lan.nix, firewalled to M1's lease.
     rexpocket = {
       enable = true;
-      identity = {
-        "ro.product.model" = "CPH2767";
-        "ro.product.device" = "OP612DL1";
-      };
+      inherit identity;
       hosts.T3.host = "192.168.2.8";
       settings = {
         design_mode = "Dark";
         background_alerts = true;
         # The phone's Shellscaled daemon already owns tailnet access.
         tailscale_mode = "External";
+      };
+    };
+
+    # Syncthing-Fork without the onboarding wizard
+    # (`nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1`).
+    # Folder IDs must match the peers'. L1's "default" folder is ~/Sync.
+    syncthing = {
+      enable = true;
+      inherit identity;
+      devices.L1.id = "PR66FUD-TEJB5XS-D7VZRPU-U6FVSZP-6NMHTSC-HZGA7E6-DQRD7LY-7SKJPQ4";
+      folders.default = {
+        label = "Sync";
+        path = "/storage/emulated/0/Sync";
+        devices = ["L1"];
+      };
+      settings = {
+        always_run_in_background = true; # start on boot, no app launch needed
+        broadcast_service_control = true; # lets the reconciler kick the service
+        run_on_wifi = true;
+        run_on_metered_wifi = true;
+        run_on_mobile_data = false;
+        respect_battery_saving = true;
+      };
+    };
+
+    # Titanium (Chromium) reads Android managed configuration as enterprise
+    # policy (`nix run .#m1-managed-config -- --serial SERIAL apply`, then
+    # check chrome://policy). Keys are Chromium policy names.
+    managedConfig = {
+      inherit identity;
+      apps."io.github.jqssun.helium" = {
+        MetricsReportingEnabled = false;
+        BrowserSignin = 0; # no Google account sign-in
+        SyncDisabled = true;
+        PasswordManagerEnabled = false;
+        AutofillCreditCardEnabled = false;
+        SearchSuggestEnabled = false;
+        TranslateEnabled = false;
+        PrivacySandboxPromptEnabled = false;
+        PrivacySandboxAdTopicsEnabled = false;
+        PrivacySandboxSiteEnabledAdsEnabled = false;
+        PrivacySandboxAdMeasurementEnabled = false;
+        BlockThirdPartyCookies = true;
+        HttpsOnlyMode = "force_enabled";
+        DnsOverHttpsMode = "off"; # Android Private DNS (one.one.one.one) already covers DNS
+        DefaultBrowserSettingEnabled = false; # android.defaultApps owns the role
+        # Same extensions as desktop Chromium (home/web/chromium.nix).
+        ExtensionInstallForcelist = [
+          "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx" # uBlock Origin Lite
+        ];
       };
     };
 

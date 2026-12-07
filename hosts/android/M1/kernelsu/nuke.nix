@@ -13,6 +13,8 @@
   "com.oneplus.calculator"
   "net.oneplus.weather"
   "com.coloros.compass2"
+  # OnePlus/HeyTap video player.
+  "com.coloros.video"
   # Gmail.
   "com.google.android.gm"
 ]

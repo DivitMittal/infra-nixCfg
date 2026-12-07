@@ -133,6 +133,16 @@ class ControllerTests(unittest.TestCase):
             reader.shell("settings", "get", "global", "KEYCODE_BACK")
         adb.assert_called_once_with("shell", "settings get global KEYCODE_BACK")
 
+    def test_roles_parsed_from_dumpsys_and_set_when_different(self):
+        dump = ("roles=[\n  {\n    name=android.app.role.HOME\n    holders=com.onyx\n  }\n"
+                "  {\n    name=android.app.role.BROWSER\n    holders=info.plateaukao.einkbro\n  }\n]")
+        reader = Controller("B1-test", {"roles": {
+            "android.app.role.HOME": "app.inkos",
+            "android.app.role.BROWSER": "info.plateaukao.einkbro",
+        }})
+        with patch.object(reader, "shell", return_value=dump):
+            self.assertEqual(reader.pending_roles(), {"android.app.role.HOME": "app.inkos"})
+
 
 if __name__ == "__main__":
     unittest.main()

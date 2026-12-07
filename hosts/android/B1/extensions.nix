@@ -26,7 +26,7 @@
     } ''
       python3 ${./magisk/media/build.py} "$out" "$dejavu/share/fonts/truetype/DejaVuSans.ttf"
     '';
-  magiskManifest = pkgs.writeText "b1-magisk-manifest.json" (builtins.toJSON (import ./magisk/magisk.nix {inherit media;}));
+  magiskManifest = pkgs.writeText "b1-magisk-manifest.json" (builtins.toJSON (import ./magisk/magisk.nix {inherit media pkgs;}));
 in {
   extensions = {
     keyboard = {

@@ -152,6 +152,19 @@ Before any recovery write, verify the serial, read
 Use the explicit recovery partition for the selected slot. Restore that
 slot's original recovery image to undo the change.
 
+### Slot B fallback and OTA
+
+B1 runs rooted from slot `_a`. Slot `_b` keeps stock boot and stock recovery
+as an untouched fallback; `fastboot set_active b` boots unrooted firmware.
+Stock images of both slots are in `~/Downloads/B1-backups/stock-partitions/`
+(with `SHA256SUMS`), alongside `B1-stock-boot-a.img` and the Magisk-patched
+image, which were moved off `/sdcard/Download` after hash verification.
+
+Before accepting a Boox OTA: the OTA writes the inactive slot `_b` and switches
+to it, which drops root and TWRP. Afterwards, patch the new slot's boot image
+with Magisk again, flash it to that slot, and rerun `b1-magisk apply`. The OTA
+service stays enabled (it is in `debloat/catalog.nix`'s protected list).
+
 ### Magisk modules
 
 Declare module IDs, pinned archives, and the desired enabled state in

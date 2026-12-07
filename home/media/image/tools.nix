@@ -11,6 +11,10 @@
         imagemagick
         exif # metadata
         ;
+      # kitty graphics protocol image viewer (works in kitty, ghostty, wezterm, rex)
+      icat = pkgs.writeShellScriptBin "icat" ''
+        exec ${pkgs.kitty}/bin/kitten icat "$@"
+      '';
       bgrm = pkgs.writeShellScriptBin "bgrm" ''
         UV_NO_BUILD=1 exec ${pkgs.uv}/bin/uv tool run --python 3.11 --with "numpy<2" backgroundremover "$@"
       '';

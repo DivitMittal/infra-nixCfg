@@ -2,7 +2,8 @@
 # `m1-ksu apply` grants these and revokes root from every other installed app.
 # com.android.shell (adb) is always left alone so the deploy tooling keeps working.
 [
-  "com.aurora.store"
+  # Termux (also covers Termux:Boot/API, same shared UID): on-device su and root boot scripts.
+  "com.termux.launcher.nix"
   # DuckUSB (Zygisk) manager: edits /data/adb/modules/duckusb_zygisk/config.json.
   "com.strawing.duckusb.zygisk"
   # Shizuku: starts its server as root on boot, no adb pairing needed.

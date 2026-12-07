@@ -115,9 +115,23 @@ in {
         HttpsOnlyMode = "force_enabled";
         DnsOverHttpsMode = "off"; # Android Private DNS (one.one.one.one) already covers DNS
         DefaultBrowserSettingEnabled = false; # android.defaultApps owns the role
-        # Same extensions as desktop Chromium (home/web/chromium.nix).
+        # Chromium counterparts of active extensions in L1's Firefox profile.
+        # IDs checked against the Web Store and its CRX update service.
+        # Availability does not guarantee Titanium supports their APIs or policy.
         ExtensionInstallForcelist = [
-          "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx" # uBlock Origin Lite
+          "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx" # uBlock Origin Lite (uBO counterpart)
+          "mdjildafknihdffpkfmmpnpoiajfjnjd;https://clients2.google.com/service/update2/crx" # Consent-O-Matic
+          "mnjggcdmjocbbbhaepdhchncahnbgone;https://clients2.google.com/service/update2/crx" # SponsorBlock
+          "ponfpcnoihfmfllpaingbgckeeldkhle;https://clients2.google.com/service/update2/crx" # Enhancer for YouTube
+          "gkkkcomfmldkigajkmljnbpiajbpbgdg;https://clients2.google.com/service/update2/crx" # TWP - Translate Web Pages
+          "nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx" # Bitwarden
+          "jinjaccalgkegednnccohejagnlnfdag;https://clients2.google.com/service/update2/crx" # Violentmonkey
+          "hlepfoohegkhhmjieoechaddaejaokhf;https://clients2.google.com/service/update2/crx" # Refined GitHub
+          "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc;https://clients2.google.com/service/update2/crx" # Material Icons for GitHub
+          "kefjpfngnndepjbopdmoebkipbgkggaa;https://clients2.google.com/service/update2/crx" # RSSHub Radar
+          "donbcfbmhbcapadipfkeojnmajbakjdc;https://clients2.google.com/service/update2/crx" # Ruffle
+          "iaiomicjabeggjcfkbimgmglanimpnae;https://clients2.google.com/service/update2/crx" # Tab Session Manager
+          "jhnleheckmknfcgijgkadoemagpecfol;https://clients2.google.com/service/update2/crx" # Auto Tab Discard
         ];
       };
     };

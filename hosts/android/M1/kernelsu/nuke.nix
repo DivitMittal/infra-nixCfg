@@ -15,6 +15,8 @@
   "com.coloros.compass2"
   # OnePlus/HeyTap video player.
   "com.coloros.video"
+  # Google TV (formerly Play Movies & TV).
+  "com.google.android.videos"
   # Gmail.
   "com.google.android.gm"
 ]

@@ -67,6 +67,35 @@ The declared list replaces the app's hosts. SSH hosts are not supported because
 their credentials are sealed by the phone's keystore. T3's listener and
 firewall: [docs/rex.md](../../../docs/rex.md).
 
+### Syncthing-Fork
+
+`extensions.syncthing` replaces the onboarding wizard: `android-rebuild switch`
+grants its permissions (all-files access, notifications, local network,
+battery), then
+
+```sh
+nix run .#m1-syncthing -- --serial SERIAL plan
+nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1
+```
+
+generates keys with the app's own binary if needed, names the device, adds L1
+and the `default` (Sync) folder, sets run conditions and restarts the service.
+`--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
+its local REST API and drops a stale `M1` entry (the old Nord's ID).
+
+### Titanium policies
+
+Titanium is Chromium, which reads Android managed configuration as enterprise
+policy. `extensions.managedConfig` writes `/data/system/users/0/res_io.github.jqssun.helium.xml`:
+
+```sh
+nix run .#m1-managed-config -- --serial SERIAL plan
+nix run .#m1-managed-config -- --serial SERIAL apply
+```
+
+Reopen Titanium and check `chrome://policy`. Any policy Android Chromium does
+not support shows there as an error and is ignored.
+
 ## Release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under

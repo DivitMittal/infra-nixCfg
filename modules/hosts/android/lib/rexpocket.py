@@ -9,10 +9,11 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import tempfile
 import xml.etree.ElementTree as ET
 
-import deploy  # modules/hosts/android/keyboard/deploy.py: AdbDevice, root_shell, require_root
+import deploy  # ../keyboard/deploy.py
+import prefs
+from prefs import element, same
 
 HOSTS_KEY = "hosts"
 HOST_FIELDS = {"id", "label", "host", "port", "plaintext", "viaTailscale",
@@ -40,30 +41,6 @@ def check_manifest(manifest):
         raise ValueError("declare hosts under `hosts`, not `settings`")
     for key, value in manifest["settings"].items():
         element(key, value)  # raises on unsupported types
-
-
-def element(key, value):
-    if isinstance(value, bool):
-        return ET.Element("boolean", {"name": key, "value": str(value).lower()})
-    if isinstance(value, int):
-        return ET.Element("int", {"name": key, "value": str(value)})
-    if isinstance(value, float):
-        return ET.Element("float", {"name": key, "value": repr(value)})
-    if isinstance(value, str):
-        node = ET.Element("string", {"name": key})
-        node.text = value
-        return node
-    raise ValueError(f"unsupported preference type for {key}: {type(value).__name__}")
-
-
-def same(node, wanted):
-    if node is None or node.tag != wanted.tag:
-        return False
-    if wanted.tag == "string":
-        return (node.text or "") == (wanted.text or "")
-    if wanted.tag == "float":
-        return float(node.get("value")) == float(wanted.get("value"))
-    return node.get("value") == wanted.get("value")
 
 
 def current_hosts(root):
@@ -95,52 +72,10 @@ def desired(root, manifest):
     return changes, result
 
 
-def read(device, path):
-    exists = deploy.root_shell(device, "sh", "-c", f'if [ -f "{path}" ]; then echo yes; fi') == "yes"
-    return ET.fromstring(deploy.root_shell(device, "cat", path)) if exists else ET.Element("map")
-
-
-def write(device, path, root, uid):
-    with tempfile.NamedTemporaryFile("wb", suffix=".xml", delete=False) as local:
-        local.write(b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n")
-        ET.ElementTree(root).write(local, encoding="utf-8")
-        staged = Path(local.name)
-    directory = None
-    try:
-        directory = device.shell("mktemp", "-d", "/data/local/tmp/rexpocket.XXXXXXXX")
-        device.adb("push", str(staged), directory + "/prefs.xml")
-        parent = str(Path(path).parent)
-        deploy.root_shell(device, "mkdir", "-p", parent)
-        deploy.root_shell(device, "chown", f"{uid}:{uid}", parent)
-        deploy.root_shell(device, "chmod", "771", parent)
-        deploy.root_shell(device, "cp", directory + "/prefs.xml", path)
-        deploy.root_shell(device, "chown", f"{uid}:{uid}", path)
-        deploy.root_shell(device, "chmod", "660", path)
-        deploy.root_shell(device, "restorecon", "-R", parent)
-    finally:
-        staged.unlink()
-        if directory is not None:
-            device.shell("rm", "-rf", directory)
-
-
-def verify_identity(device, identity):
-    if device.adb("get-state") != "device":
-        raise RuntimeError("Unlock the phone and authorize this computer for USB debugging")
-    for key, expected in identity.items():
-        actual = device.shell("getprop", key)
-        if actual != expected:
-            raise RuntimeError(f"identity mismatch for {key}: expected {expected!r}, got {actual!r}")
-
-
 def reconcile(device, package, manifest, apply):
-    try:
-        installed = device.shell("pm", "path", package).startswith("package:")
-    except Exception:  # noqa: BLE001 - pm exits non-zero when absent
-        installed = False
-    if not installed:
-        raise RuntimeError(f"{package} is not installed; run android-rebuild switch first")
+    prefs.require_package(device, package)
     path = prefs_path(package)
-    changes, root = desired(read(device, path), manifest)
+    changes, root = desired(prefs.read(device, path), manifest)
     for change in changes:
         print(f"rexpocket: {change}")
     if not changes:
@@ -150,9 +85,8 @@ def reconcile(device, package, manifest, apply):
         return 3
     # The app caches prefs in memory and rewrites the file on its next commit.
     device.shell("am", "force-stop", package)
-    uid = deploy.root_shell(device, "stat", "-c", "%u", f"/data/data/{package}")
-    write(device, path, root, uid)
-    remaining, _ = desired(read(device, path), manifest)
+    prefs.push(device, path, prefs.serialize(root), prefs.app_uid(device, package))
+    remaining, _ = desired(prefs.read(device, path), manifest)
     if remaining:
         raise RuntimeError("RexPocket preferences did not match after writing: " + "; ".join(remaining))
     print("rexpocket: verified")
@@ -175,7 +109,7 @@ def main():
     if not args.serial:
         parser.error("--serial is required")
     device = deploy.AdbDevice(args.serial)
-    verify_identity(device, dict(item.split("=", 1) for item in args.identity))
+    prefs.verify_identity(device, dict(item.split("=", 1) for item in args.identity))
     deploy.require_root(device)
     return reconcile(device, args.package, manifest, args.command == "apply")
 

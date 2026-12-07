@@ -4,13 +4,14 @@
   ...
 }: {
   flake.androidModules = {
-    all = {imports = [./hosts/android/extensions.nix ./hosts/android/keyboard.nix ./hosts/android/koreader.nix ./hosts/android/managed-config.nix ./hosts/android/rexpocket.nix ./hosts/android/syncthing.nix ./hosts/android/thunderbird.nix];};
+    all = {imports = [./hosts/android/extensions.nix ./hosts/android/keyboard.nix ./hosts/android/koreader.nix ./hosts/android/managed-config.nix ./hosts/android/rexpocket.nix ./hosts/android/syncthing.nix ./hosts/android/thunderbird.nix ./hosts/android/titanium.nix];};
     default = self.outputs.androidModules.all;
     extensions = import ./hosts/android/extensions.nix;
     keyboard = import ./hosts/android/keyboard.nix;
     koreader = import ./hosts/android/koreader.nix;
     managed-config = import ./hosts/android/managed-config.nix;
     rexpocket = import ./hosts/android/rexpocket.nix;
+    titanium = import ./hosts/android/titanium.nix;
     syncthing = import ./hosts/android/syncthing.nix;
     thunderbird = import ./hosts/android/thunderbird.nix;
   };

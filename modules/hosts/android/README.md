@@ -41,7 +41,8 @@ nix run .#m1-rexpocket -- --serial SERIAL plan       # Rex hosts + prefs
 nix run .#m1-rexpocket -- --serial SERIAL apply
 nix run .#m1-syncthing -- --serial SERIAL plan        # keys, peers, folders, prefs
 nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1
-nix run .#m1-managed-config -- --serial SERIAL apply  # Titanium policies
+nix run .#m1-titanium -- --serial SERIAL apply        # Titanium extension declarations
+nix run .#m1-titanium -- --serial SERIAL verify       # check installed state after launching
 nix run .#m1-thunderbird -- SERIAL                     # interactive import
 ```
 

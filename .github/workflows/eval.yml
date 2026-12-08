@@ -111,7 +111,7 @@ jobs:
         # fallback: build locally when attic serves 500s or truncated
         # NARs instead of failing on a sick optional cache.
         nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
-        attic push homelab:infra "$out" \
+        attic push -j 2 homelab:infra "$out" \
           || echo "::warning::attic push failed; build succeeded but was not cached"
     strategy:
       fail-fast: false

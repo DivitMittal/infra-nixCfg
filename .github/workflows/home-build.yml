@@ -55,8 +55,12 @@ jobs:
       if: steps.tailnet.outcome == 'success'
       name: Use the attic cache on T3
       run: |-
+        # MagicDNS on the runner breaks public lookups (macOS sandboxed
+        # fetchers lost github.com mid-build), so keep the runner's resolver.
         if [ "$RUNNER_OS" = Linux ]; then
           sudo tailscale set --accept-routes=true --accept-dns=false
+        else
+          sudo tailscale set --accept-dns=false
         fi
         # An offline optional home cache must not hold up unrelated CI.
         curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
@@ -88,7 +92,7 @@ jobs:
         echo "LOCAL_OVERRIDES=$overrides" >> "$GITHUB_ENV"
         echo "overrides: $overrides"
     - name: Builds a home-manager configuration
-      run: nix build --accept-flake-config .#homeConfigurations.L1.activationPackage
+      run: nix build --accept-flake-config --option fallback true .#homeConfigurations.L1.activationPackage
         --show-trace $LOCAL_OVERRIDES
     - continue-on-error: true
       id: attic_push

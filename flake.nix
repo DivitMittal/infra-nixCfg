@@ -246,7 +246,9 @@
 
     ## Quant / algo trading
     quant-nixCfg = {
-      url = "github:DivitMittal/quant-nixCfg";
+      # Private repo: github: tarballs 404 anonymously, so fetch over SSH
+      # (CI's ssh-agent carries a key with access).
+      url = "git+ssh://git@github.com/DivitMittal/quant-nixCfg.git?ref=main";
       #url = "git+file:///Users/div/Projects/Cfgs/quant-nixCfg";
       inputs = {
         nixpkgs.follows = "nixpkgs";

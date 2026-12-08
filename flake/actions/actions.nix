@@ -110,8 +110,12 @@
         env.ATTIC_TOKEN = "\${{ secrets.ATTIC_TOKEN }}";
         # nixpkgs-2605: nixpkgs-unstable no longer evaluates on x86_64-darwin runners
         run = ''
+          # MagicDNS on the runner breaks public lookups (macOS sandboxed
+          # fetchers lost github.com mid-build), so keep the runner's resolver.
           if [ "$RUNNER_OS" = Linux ]; then
             sudo tailscale set --accept-routes=true --accept-dns=false
+          else
+            sudo tailscale set --accept-dns=false
           fi
           # An offline optional home cache must not hold up unrelated CI.
           curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \

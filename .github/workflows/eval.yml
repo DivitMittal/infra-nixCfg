@@ -59,8 +59,12 @@ jobs:
       if: steps.tailnet.outcome == 'success'
       name: Use the attic cache on T3
       run: |-
+        # MagicDNS on the runner breaks public lookups (macOS sandboxed
+        # fetchers lost github.com mid-build), so keep the runner's resolver.
         if [ "$RUNNER_OS" = Linux ]; then
           sudo tailscale set --accept-routes=true --accept-dns=false
+        else
+          sudo tailscale set --accept-dns=false
         fi
         # An offline optional home cache must not hold up unrelated CI.
         curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
@@ -108,8 +112,11 @@ jobs:
         if [ "$RUNNER_OS" = Linux ]; then
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
         fi
-        nix build --accept-flake-config --no-link ".#.$ATTR" $LOCAL_OVERRIDES
-        attic push homelab:infra "$out"
+        # fallback: build locally when attic serves 500s or truncated
+        # NARs instead of failing on a sick optional cache.
+        nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
+        attic push -j 2 homelab:infra "$out" \
+          || echo "::warning::attic push failed; build succeeded but was not cached"
     strategy:
       fail-fast: false
       matrix:
@@ -168,8 +175,12 @@ jobs:
       if: steps.tailnet.outcome == 'success'
       name: Use the attic cache on T3
       run: |-
+        # MagicDNS on the runner breaks public lookups (macOS sandboxed
+        # fetchers lost github.com mid-build), so keep the runner's resolver.
         if [ "$RUNNER_OS" = Linux ]; then
           sudo tailscale set --accept-routes=true --accept-dns=false
+        else
+          sudo tailscale set --accept-dns=false
         fi
         # An offline optional home cache must not hold up unrelated CI.
         curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \

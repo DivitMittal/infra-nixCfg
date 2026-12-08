@@ -43,7 +43,7 @@ review, deploy, and verify steps.
 
 `me.rerere.rikkahub` installs from its GitHub release APK. After the app has
 initialized its settings, `m1-rikkahub` configures the `CLIProxyAPI (T3)` OpenAI
-provider at `http://100.91.1.103:8317/v1` and seeds two chat models if empty.
+provider at `http://192.168.2.8:8317/v1` and seeds two chat models if empty.
 It preserves other providers, does not change the default chat model, and
 backs up the private settings file before writing. It only supports 3.3.4.
 
@@ -54,11 +54,9 @@ nix run .#m1-rikkahub -- --serial SERIAL apply < /path/to/private-api-key
 
 For troubleshooting or a manually configured OpenAI provider:
 
-- Base URL on the T3 LAN: `http://192.168.2.8:8317/v1`. M1 must be on that
-  LAN or a network with a working route to it.
-- Base URL over Tailscale: `http://<T3-tailnet-IP>:8317/v1`. Use the IP first
-  to separate reachability from DNS. Use T3's full MagicDNS name only after
-  verifying that M1 resolves it. Do not assume the short name `t3` resolves.
+- Base URL: `http://192.168.2.8:8317/v1`, on the LAN or anywhere over the
+  tailnet (T3 is not a tailnet node; M1 accepts T1's `192.168.2.0/24` subnet
+  route). `http://T3.lan:8317/v1` also works once `.lan` split DNS resolves.
 - API key: the `access.api-keys` entry in `hosts/nixos/T3/cliproxyapi.nix`.
 - Fetch models from the provider page, then pick defaults.
 
@@ -201,7 +199,7 @@ Keep the official Android app installed for rollback, but disconnect its VPN
 before enrolling the daemon. For one-time enrollment, run:
 
 ```sh
-adb -s SERIAL shell "su -c '/data/adb/modules/shellscaled/bin/tailscale login --hostname=m1 --accept-routes=false --accept-dns=false'"
+adb -s SERIAL shell "su -c '/data/adb/modules/shellscaled/bin/tailscale login --hostname=M1 --accept-routes=true --accept-dns=false'"
 ```
 
 Open the URL it prints to authorize the new node, or supply a one-time auth key

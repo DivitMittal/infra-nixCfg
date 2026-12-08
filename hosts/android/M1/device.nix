@@ -87,7 +87,7 @@ in {
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
 
   # RikkaHub: LLM chat client. Talks to T3's CLIProxyAPI (OpenAI-compatible provider,
-  # base URL http://t3:8317/v1 over Tailscale or http://192.168.2.8:8317/v1 on the LAN,
+  # base URL http://192.168.2.8:8317/v1 (LAN, or via T1's tailnet subnet route away from home),
   # API key from hosts/nixos/T3/cliproxyapi.nix). Setup notes in README.md.
   apps.release."me.rerere.rikkahub".github = "rikkahub/rikkahub";
 

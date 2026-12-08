@@ -99,13 +99,9 @@ in {
           sshUser = "div";
         };
       in {
-        T3.host = "192.168.2.8"; # LAN listener
-        "T3-tailnet" = {
-          host = "100.91.1.103";
-          label = "T3 (tailnet)";
-          viaTailscale = true;
-        };
-        "T3-ssh" = ssh "100.91.1.103" 22 // {label = "T3 (SSH)";};
+        # LAN address; away from home it routes through T1's tailnet subnet route.
+        T3.host = "192.168.2.8";
+        "T3-ssh" = ssh "192.168.2.8" 22 // {label = "T3 (SSH)";};
         T2 = ssh "192.168.2.171" 22;
         VPS0 = ssh "80.225.249.202" 22;
         VPS1 = ssh "148.113.8.216" 20041;
@@ -180,7 +176,7 @@ in {
         text = ''
           export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
           exec python3 -B ${../../../modules/hosts/android/lib}/rikkahub.py \
-            --base-url http://100.91.1.103:8317/v1 \
+            --base-url http://192.168.2.8:8317/v1 \
             --model gpt-5.4-nano --model claude-sonnet-4-6 "$@"
         '';
       };

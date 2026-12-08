@@ -53,24 +53,24 @@
 
         set_root_password() {
           local identity password
-          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          identity="''${HOME}/.ssh/agenix/id_mlkem"
           [ -f "$identity" ] || {
             echo "missing agenix identity at $identity" >&2
             exit 1
           }
-          password="$(${pkgs.rage}/bin/rage --decrypt -i "$identity" ${r1Secret})"
+          password="$(${pkgs.age}/bin/age --decrypt -i "$identity" ${r1Secret})"
           printf '%s\n%s\n' "$password" "$password" \
             | "$ssh" "''${ssh_opts[@]}" "$target" passwd root
         }
 
         set_wifi_psk() {
           local identity psk
-          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          identity="''${HOME}/.ssh/agenix/id_mlkem"
           [ -f "$identity" ] || {
             echo "missing agenix identity at $identity" >&2
             exit 1
           }
-          psk="$(${pkgs.rage}/bin/rage --decrypt -i "$identity" ${r1WifiPskSecret})"
+          psk="$(${pkgs.age}/bin/age --decrypt -i "$identity" ${r1WifiPskSecret})"
           printf '%s' "$psk" \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wifi-psk'
         }

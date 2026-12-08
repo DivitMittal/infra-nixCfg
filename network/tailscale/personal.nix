@@ -133,6 +133,13 @@ _: {
       domain = "lan";
       nameservers = ["192.168.2.1"];
     };
+    # Private homelab names (hosts/openwrt/T1-T640/modules/network.nix),
+    # never in the public qezta.com zone.
+    tailscale_dns_split_nameservers.lab = {
+      count = "\${var.enable_lan_dns ? 1 : 0}";
+      domain = "lab.qezta.com";
+      nameservers = ["192.168.2.1"];
+    };
   };
   output = {
     ci_client_id = {

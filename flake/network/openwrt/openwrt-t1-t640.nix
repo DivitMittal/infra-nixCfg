@@ -80,38 +80,38 @@
 
         set_root_password() {
           local identity password
-          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          identity="''${HOME}/.ssh/agenix/id_mlkem"
           [ -f "$identity" ] || {
             echo "missing agenix identity at $identity" >&2
             exit 1
           }
-          password="$(${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Secret})"
+          password="$(${pkgs.age}/bin/age --decrypt -i "$identity" ${t1T640Secret})"
           printf '%s\n%s\n' "$password" "$password" \
             | "$ssh" "''${ssh_opts[@]}" "$target" passwd root
         }
 
         set_wan_credentials() {
           local identity
-          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          identity="''${HOME}/.ssh/agenix/id_mlkem"
           [ -f "$identity" ] || {
             echo "missing agenix identity at $identity" >&2
             exit 1
           }
-          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Wan1Secret} \
+          ${pkgs.age}/bin/age --decrypt -i "$identity" ${t1T640Wan1Secret} \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan1-credentials'
-          ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640Wan2Secret} \
+          ${pkgs.age}/bin/age --decrypt -i "$identity" ${t1T640Wan2Secret} \
             | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/wan2-credentials'
         }
 
         set_warp_profile() {
           local identity
-          identity="''${HOME}/.ssh/agenix/id_ed25519"
+          identity="''${HOME}/.ssh/agenix/id_mlkem"
           [ -f "$identity" ] || {
             echo "missing agenix identity at $identity (WARP profile deploy skipped)" >&2
             return 0
           }
           if [ -f "${t1T640WarpProfileSecret}" ]; then
-            ${pkgs.rage}/bin/rage --decrypt -i "$identity" ${t1T640WarpProfileSecret} \
+            ${pkgs.age}/bin/age --decrypt -i "$identity" ${t1T640WarpProfileSecret} \
               | "$ssh" "''${ssh_opts[@]}" "$target" 'umask 077 && cat > /etc/nuci/warp-profile.conf'
           else
             echo "WARP profile secret not found at ${t1T640WarpProfileSecret}; deploy without it. Run wgcf register && wgcf generate, then ragenix -e secrets/network/T1-T640-warp-profile.age" >&2

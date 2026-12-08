@@ -255,82 +255,104 @@ in {
           );
 
         # Static leases carried over from R1, below the stock .100+ dynamic pool.
-        dhcp = {
-          # Declare the serving interface as well as its reservations: a
-          # running dnsmasq without this section only answers DNS queries.
-          lan = {
-            _type = "dhcp";
-            interface = "lan";
-            start = "100";
-            limit = "100";
-            leasetime = "12h";
-            ignore = "0";
-            dhcpv4 = "server";
-            dhcpv6 = "disabled";
-            ra = "disabled";
+        dhcp =
+          {
+            # Declare the serving interface as well as its reservations: a
+            # running dnsmasq without this section only answers DNS queries.
+            lan = {
+              _type = "dhcp";
+              interface = "lan";
+              start = "100";
+              limit = "100";
+              leasetime = "12h";
+              ignore = "0";
+              dhcpv4 = "server";
+              dhcpv6 = "disabled";
+              ra = "disabled";
+            };
+            wan = {
+              _type = "dhcp";
+              interface = "wan";
+              ignore = "1";
+            };
+            # eth2 shares the LAN wire, so without this our own dnsmasq would
+            # answer its DHCP requests and race the phone.
+            phone_eth_nic = {
+              _type = "host";
+              name = "phone-eth-wan";
+              mac = phoneEthMac;
+              ip = "ignore";
+            };
+            S1 = {
+              _type = "host";
+              name = "S1";
+              mac = homelab.macs.S1;
+              ip = "192.168.2.2";
+            };
+            usb_eth = {
+              _type = "host";
+              name = "usb-eth";
+              mac = homelab.macs.usb-eth;
+              ip = "192.168.2.4";
+            };
+            # Fixed so the monitoring node's address doesn't move with each
+            # lease; MON1's dashboards are bookmarked by IP.
+            MON1 = {
+              _type = "host";
+              name = "MON1";
+              mac = homelab.macs.MON1;
+              ip = "192.168.2.5";
+            };
+            # Wired workstations on S2, fixed so SSH aliases stay valid.
+            L2 = {
+              _type = "host";
+              name = "L2";
+              mac = homelab.macs.L2-eth;
+              ip = "192.168.2.6";
+            };
+            M1 = {
+              _type = "host";
+              name = "M1";
+              mac = homelab.macs.M1-eth;
+              ip = "192.168.2.7";
+            };
+            # Fixed because CI and the home-lab hosts reach its attic cache by
+            # address (hosts/nixos/T3/attic.nix); everything else uses T3.lan.
+            T3 = {
+              _type = "host";
+              name = "T3";
+              mac = homelab.macs.T3-eth;
+              ip = "192.168.2.8";
+            };
+            # Preserve the compute worker's current address across renewals.
+            T2 = {
+              _type = "host";
+              name = "T2";
+              mac = homelab.macs.T2;
+              ip = "192.168.2.171";
+            };
+          }
+          # lab.qezta.com: private homelab names, answered only by this dnsmasq
+          # (LAN clients directly, tailnet clients via split DNS in
+          # network/tailscale/personal.nix). Never published in the public
+          # qezta.com zone, so the Qezta repos stay homelab-free. Roaming
+          # tailnet nodes get their 100.x address; the rest their LAN lease.
+          // lib.mapAttrs' (host: ip:
+            lib.nameValuePair "lab_${host}" {
+              _type = "domain";
+              name = "${lib.toLower host}.lab.qezta.com";
+              inherit ip;
+            }) {
+            S1 = "192.168.2.2";
+            T1 = "192.168.2.3";
+            MON1 = "192.168.2.5";
+            L2 = "192.168.2.6";
+            T3 = "192.168.2.8";
+            T2 = "192.168.2.171";
+            router = lanAddress;
+            L1 = "100.91.158.24";
+            M1 = "100.112.187.10";
           };
-          wan = {
-            _type = "dhcp";
-            interface = "wan";
-            ignore = "1";
-          };
-          # eth2 shares the LAN wire, so without this our own dnsmasq would
-          # answer its DHCP requests and race the phone.
-          phone_eth_nic = {
-            _type = "host";
-            name = "phone-eth-wan";
-            mac = phoneEthMac;
-            ip = "ignore";
-          };
-          S1 = {
-            _type = "host";
-            name = "S1";
-            mac = homelab.macs.S1;
-            ip = "192.168.2.2";
-          };
-          usb_eth = {
-            _type = "host";
-            name = "usb-eth";
-            mac = homelab.macs.usb-eth;
-            ip = "192.168.2.4";
-          };
-          # Fixed so the monitoring node's address doesn't move with each
-          # lease; MON1's dashboards are bookmarked by IP.
-          MON1 = {
-            _type = "host";
-            name = "MON1";
-            mac = homelab.macs.MON1;
-            ip = "192.168.2.5";
-          };
-          # Wired workstations on S2, fixed so SSH aliases stay valid.
-          L2 = {
-            _type = "host";
-            name = "L2";
-            mac = homelab.macs.L2-eth;
-            ip = "192.168.2.6";
-          };
-          M1 = {
-            _type = "host";
-            name = "M1";
-            mac = homelab.macs.M1-eth;
-            ip = "192.168.2.7";
-          };
-          # Fixed because CI and the home-lab hosts reach its attic cache by
-          # address (hosts/nixos/T3/attic.nix); everything else uses T3.lan.
-          T3 = {
-            _type = "host";
-            name = "T3";
-            mac = homelab.macs.T3-eth;
-            ip = "192.168.2.8";
-          };
-          # Preserve the compute worker's current address across renewals.
-          T2 = {
-            _type = "host";
-            name = "T2";
-            mac = homelab.macs.T2;
-            ip = "192.168.2.171";
-          };
-        };
       }
       // {
         # Every uplink that is up shares the load (balanced), so a plugged-in

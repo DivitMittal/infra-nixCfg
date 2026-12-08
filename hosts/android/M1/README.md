@@ -199,7 +199,7 @@ Keep the official Android app installed for rollback, but disconnect its VPN
 before enrolling the daemon. For one-time enrollment, run:
 
 ```sh
-adb -s SERIAL shell "su -c '/data/adb/modules/shellscaled/bin/tailscale login --hostname=M1 --accept-routes=true --accept-dns=false'"
+adb -s SERIAL shell "su -c '/data/adb/modules/shellscaled/bin/tailscale login --hostname=m1 --accept-routes=true --accept-dns=false'"
 ```
 
 Open the URL it prints to authorize the new node, or supply a one-time auth key

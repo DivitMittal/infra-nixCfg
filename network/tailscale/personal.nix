@@ -47,8 +47,9 @@ _: {
     };
     enable_lan_dns = {
       type = "bool";
-      default = false;
-      description = "Opt in to .lan split DNS after checking existing resolver ownership.";
+      default = true;
+      # Enabled 2026-12-08: no prior .lan resolver existed, so nothing to import.
+      description = ".lan split DNS to the router via T1's subnet route (T2/T3 are LAN-only).";
     };
   };
 
@@ -111,7 +112,7 @@ _: {
       scopes = ["all"];
       depends_on = ["tailscale_acl.personal"];
     };
-    # Hosts opt in with --accept-dns (L1, T1, T3); keep the tailnet switch
+    # Hosts opt in with --accept-dns (L1, T1, M1); keep the tailnet switch
     # declarative so it can't be silently turned off in the console.
     tailscale_dns_preferences.personal = {
       magic_dns = true;

@@ -5,7 +5,6 @@
 # provider keys (secrets/<provider-name>-api-key) stay in
 # /var/lib/cliproxyapi/secrets. Neither belongs in git.
 {
-  config,
   inputs,
   pkgs,
   ...
@@ -382,8 +381,7 @@ in {
   };
 
   networking.firewall.interfaces.enp2s0f0.allowedTCPPorts = [port];
-  # Tailnet clients (M1's RikkaHub) when away from the LAN.
-  networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [port];
+  # Tailnet clients (M1's RikkaHub) arrive on enp2s0f0 via T1's subnet route.
 
   topology.self.services.cliproxyapi = {
     name = "CLIProxyAPI";

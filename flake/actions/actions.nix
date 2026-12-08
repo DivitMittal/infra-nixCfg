@@ -53,7 +53,9 @@
     common-post-actions = [
       {
         name = "Install Nix";
-        uses = "nixbuild/nix-quick-install-action@master";
+        # v36 defaults to 2.36.0, which has no Intel macOS archive.
+        uses = "nixbuild/nix-quick-install-action@v36";
+        "with".nix_version = "2.35.6";
       }
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";

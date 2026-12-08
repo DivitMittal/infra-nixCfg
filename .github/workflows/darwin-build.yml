@@ -18,7 +18,9 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     - name: Install Nix
-      uses: nixbuild/nix-quick-install-action@master
+      uses: nixbuild/nix-quick-install-action@v36
+      with:
+        nix_version: 2.35.6
     - name: Magic Nix Cache(Use Github Actions Cache)
       uses: DeterminateSystems/magic-nix-cache-action@main
     - continue-on-error: true

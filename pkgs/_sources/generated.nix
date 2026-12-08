@@ -217,6 +217,14 @@
       sha256 = "sha256-+U9Om8bmTF+X9JfmSR889HjIDysqPhPYjqGM6lgcBqA=";
     };
   };
+  lan-mouse-x86_64-linux = {
+    pname = "lan-mouse-x86_64-linux";
+    version = "v0.11.0";
+    src = fetchurl {
+      url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-linux-x86_64";
+      sha256 = "sha256-xD0hHsGvPq6gzVhaxcQVd2AANVw/y5dC+iUT8y2rVbo=";
+    };
+  };
   launchdeck-aarch64 = {
     pname = "launchdeck-aarch64";
     version = "0.1.4";

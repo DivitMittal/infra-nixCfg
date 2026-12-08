@@ -14,20 +14,32 @@
   # Use the same upstream release as L2 Windows. A newer source build can
   # still report 0.11.0 but send protocol events that L2 cannot decode.
   upstreamApp =
-    pkgs.runCommand "lan-mouse-0.11.0" {
-      nativeBuildInputs = [pkgs.unzip];
-      src = pkgs.fetchurl {
-        url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-macos-intel.zip";
-        hash = "sha256-0kw4zPUAYatxCCYAPBnRDhJDQV/6GPQh1EmLK4WMi2Q=";
-      };
-      meta.mainProgram = "lan-mouse";
-    } ''
-      mkdir -p "$out/Applications" "$out/bin"
-      unzip -q "$src" 'Lan Mouse.app/*' -d "$out/Applications"
-      ln -s "$out/Applications/Lan Mouse.app/Contents/MacOS/lan-mouse" "$out/bin/lan-mouse"
-    '';
-  package =
     if hostPlatform.system == "x86_64-darwin"
+    then
+      pkgs.runCommand "lan-mouse-0.11.0" {
+        nativeBuildInputs = [pkgs.unzip];
+        src = pkgs.fetchurl {
+          url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-macos-intel.zip";
+          hash = "sha256-0kw4zPUAYatxCCYAPBnRDhJDQV/6GPQh1EmLK4WMi2Q=";
+        };
+        meta.mainProgram = "lan-mouse";
+      } ''
+        mkdir -p "$out/Applications" "$out/bin"
+        unzip -q "$src" 'Lan Mouse.app/*' -d "$out/Applications"
+        ln -s "$out/Applications/Lan Mouse.app/Contents/MacOS/lan-mouse" "$out/bin/lan-mouse"
+      ''
+    else
+      # The upstream flake's cargo build panics (exit 101) on current
+      # nixpkgs, so use the release binary instead (same version as L2
+      # Windows). Only x86_64-linux is tracked; aarch64 still builds.
+      pkgs.runCommand "lan-mouse-0.11.0" {
+        src = (pkgs.callPackage ../../../pkgs/_sources/generated.nix {}).lan-mouse-x86_64-linux.src;
+        meta.mainProgram = "lan-mouse";
+      } ''
+        install -Dm555 "$src" "$out/bin/lan-mouse"
+      '';
+  package =
+    if builtins.elem hostPlatform.system ["x86_64-darwin" "x86_64-linux"]
     then upstreamApp
     else
       inputs.lan-mouse.packages.${hostPlatform.system}.default.overrideAttrs (_: {

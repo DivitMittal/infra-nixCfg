@@ -341,3 +341,8 @@ fetch.url = "https://github.com/matthart1983/diskwatch/releases/download/v$ver/d
 src.github = "matthart1983/diskwatch"
 src.prefix = "v"
 fetch.url = "https://github.com/matthart1983/diskwatch/releases/download/v$ver/diskwatch-linux-x86_64-static.tar.gz"
+
+[lan-mouse-x86_64-linux]
+src.github = "feschber/lan-mouse"
+src.exclude_regex = "-rc|beta|alpha"
+fetch.url = "https://github.com/feschber/lan-mouse/releases/download/$ver/lan-mouse-linux-x86_64"

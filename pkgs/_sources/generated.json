@@ -395,6 +395,21 @@
     },
     "version": "0.11.0"
   },
+  "lan-mouse-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "lan-mouse-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-xD0hHsGvPq6gzVhaxcQVd2AANVw/y5dC+iUT8y2rVbo=",
+      "type": "url",
+      "url": "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-linux-x86_64"
+    },
+    "version": "v0.11.0"
+  },
   "launchdeck-aarch64": {
     "cargoLock": null,
     "date": null,

@@ -266,13 +266,6 @@
       inputs.nixpkgs.follows = "nixpkgs-2605";
       inputs.systems.follows = "systems";
     };
-    spotatui = {
-      url = "github:LargeModGames/spotatui";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-      };
-    };
 
     ## TidalCycles
     tidalcycles-nix = {

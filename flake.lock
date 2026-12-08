@@ -210,11 +210,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796708489,
-        "narHash": "sha256-4oMXsa1dI9KVmeoviV4uB0qugalaHHtc8LElZqSMZ5k=",
+        "lastModified": 1796708655,
+        "narHash": "sha256-aUwczgdTXPqN3XJB1Aq039PkjTa/XMQ1VDMzKICReYI=",
         "owner": "DivitMittal",
         "repo": "ai-nixCfg",
-        "rev": "ca28f084d08bccbc2e2e9603b01bc5644bf01332",
+        "rev": "7f9efb0fedeac6608a56de04bbb99871257c26ea",
         "type": "github"
       },
       "original": {

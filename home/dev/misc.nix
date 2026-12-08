@@ -2,10 +2,10 @@
   pkgs,
   lib,
   hostPlatform,
-  ai-nixCfg,
+  inputs,
   ...
 }: let
-  customPkgs = ai-nixCfg.packages.${hostPlatform.system};
+  customPkgs = inputs.ai-nixCfg.packages.${hostPlatform.system};
 in {
   home.packages =
     lib.attrsets.attrValues {
@@ -25,7 +25,7 @@ in {
     # 26.05 nixpkgs Intel Macs are pinned to) and its cargo build needs
     # oniguruma against current nixpkgs. The release binary, published for
     # x86_64-linux only, is packaged in ai-nixCfg as leetui.
-    ++ lib.optional (customPkgs ? leetui) customPkgs.leetui
+    ++ lib.optional (hostPlatform.system == "x86_64-linux") customPkgs.leetui
     ++ lib.optionals hostPlatform.isDarwin [
       pkgs.xcodes
       (lib.custom.mkZbxBin "unxip")

@@ -22,7 +22,9 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     - name: Install Nix
-      uses: nixbuild/nix-quick-install-action@master
+      uses: nixbuild/nix-quick-install-action@v36
+      with:
+        nix_version: 2.35.6
     - continue-on-error: true
       name: Configure to use personal binary cache @ Cachix
       uses: cachix/cachix-action@master

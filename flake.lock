@@ -210,11 +210,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796708917,
-        "narHash": "sha256-XH39zyP+TFWxJZ1SVJVcsgygpaXhbq6asQf5/buAJE8=",
+        "lastModified": 1796713660,
+        "narHash": "sha256-cqjVL62V4bacohW4JUtQUc2eNSc7xVQ6hJ9u1VlEquE=",
         "owner": "DivitMittal",
         "repo": "ai-nixCfg",
-        "rev": "23fc7885e81df7c918640eb8d75a6f31fbb4ae32",
+        "rev": "bbdfdc49ec00a9e0bee14363d3dbc58ed8899bea",
         "type": "github"
       },
       "original": {
@@ -3951,7 +3951,6 @@
         "rex": "rex",
         "rust-overlay": "rust-overlay_4",
         "spicetify-nix": "spicetify-nix",
-        "spotatui": "spotatui",
         "stylix": "stylix",
         "systems": "systems_4",
         "term-nixCfg": "term-nixCfg",
@@ -4180,29 +4179,6 @@
       "original": {
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
-        "type": "github"
-      }
-    },
-    "spotatui": {
-      "inputs": {
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795873771,
-        "narHash": "sha256-raLkHCwS+PzgvTHuPkymVOiegiHocEhpMyvvoM14AKA=",
-        "owner": "LargeModGames",
-        "repo": "spotatui",
-        "rev": "a938749ab52f6fc58144c86363195a21edabfe63",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LargeModGames",
-        "repo": "spotatui",
         "type": "github"
       }
     },

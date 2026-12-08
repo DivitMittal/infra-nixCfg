@@ -53,7 +53,6 @@
       else xdg "discordo/config.toml";
     glow = xdg "glow/glow.yaml";
     ov = xdg "ov/config.yaml";
-    spotatui = xdg "spotatui/config.yml";
     spotifyd = xdg "spotifyd/spotifyd.toml";
     warpd = xdg "warpd/config";
   };

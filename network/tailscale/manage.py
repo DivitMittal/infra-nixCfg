@@ -58,7 +58,7 @@ def snapshot(directory, tailnet):
     print(f"Saved existing policy to {target}. Review before planning.")
 
 
-def export_secrets(directory, router_only=False):
+def export_secrets(directory, router_only=False, operator=False):
     recipient = os.environ.get("TAILSCALE_AGE_RECIPIENT", "")
     destination = os.environ.get("TAILSCALE_SECRETS_DIR", "")
     if not recipient or not destination:
@@ -67,7 +67,12 @@ def export_secrets(directory, router_only=False):
     if result.returncode:
         raise RuntimeError("Cannot read encrypted state outputs; command output withheld")
     outputs = json.loads(result.stdout)
-    if router_only:
+    if operator:
+        files = {
+            "operator_client_id": "network/tailscale/operator-client-id.age",
+            "operator_client_secret": "network/tailscale/operator-client-secret.age",
+        }
+    elif router_only:
         files = {"t1_auth_key": Path("homelab") / "T1-tailscale.age"}
     else:
         files = {
@@ -83,8 +88,9 @@ def export_secrets(directory, router_only=False):
     for name, relative in files.items():
         target = Path(destination) / relative
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # age, not rage: the repo recipient is a post-quantum age1pq1 key.
         encrypted = subprocess.run(
-            ["rage", "--encrypt", "--recipient", recipient],
+            ["age", "--encrypt", "--recipient", recipient],
             input=outputs[name]["value"].encode(), capture_output=True, check=False,
         )
         if encrypted.returncode:
@@ -98,9 +104,9 @@ def export_secrets(directory, router_only=False):
 def main():
     os.umask(0o077)
     mode = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    allowed = {"snapshot", "init", "validate", "plan", "rotate-t1", "import-lan-dns", "apply", "show", "export-secrets", "export-t1"}
+    allowed = {"snapshot", "init", "validate", "plan", "rotate-t1", "import-lan-dns", "apply", "show", "export-secrets", "export-t1", "export-operator"}
     if mode not in allowed or len(sys.argv) > 2:
-        raise RuntimeError("Usage: tailscale-personal [snapshot|init|validate|plan|rotate-t1|import-lan-dns|apply|show|export-secrets|export-t1]")
+        raise RuntimeError("Usage: tailscale-personal [snapshot|init|validate|plan|rotate-t1|import-lan-dns|apply|show|export-secrets|export-t1|export-operator]")
     tailnet = os.environ.get("TAILSCALE_TAILNET", "").strip()
     if not tailnet:
         raise RuntimeError("Set TAILSCALE_TAILNET explicitly to the personal tailnet ID")
@@ -126,8 +132,8 @@ def main():
     if not baseline.is_file():
         raise RuntimeError("Run snapshot, then review policy-baseline.json before planning")
     os.environ["TF_VAR_base_policy"] = baseline.read_text()
-    if mode in {"export-secrets", "export-t1"}:
-        export_secrets(directory, router_only=mode == "export-t1")
+    if mode in {"export-secrets", "export-t1", "export-operator"}:
+        export_secrets(directory, router_only=mode == "export-t1", operator=mode == "export-operator")
         return
     if mode == "import-lan-dns":
         if os.environ.get("TF_VAR_enable_lan_dns") != "true":

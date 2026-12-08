@@ -103,6 +103,19 @@ _: {
       tags = ["tag:ci"];
       depends_on = ["tailscale_acl.personal"];
     };
+    # Operator credential for this stack and device housekeeping. OAuth
+    # clients never expire, unlike API keys (90-day max), so the stack no
+    # longer locks itself out. Exported via `export-operator`.
+    tailscale_oauth_client.operator = {
+      description = "infra nixCfg operator";
+      scopes = ["all"];
+      depends_on = ["tailscale_acl.personal"];
+    };
+    # Hosts opt in with --accept-dns (L1, T1, T3); keep the tailnet switch
+    # declarative so it can't be silently turned off in the console.
+    tailscale_dns_preferences.personal = {
+      magic_dns = true;
+    };
     tailscale_tailnet_key.t1 = {
       count = "\${var.enable_t1_enrollment ? 1 : 0}";
       description = "T1 subnet router";
@@ -127,6 +140,14 @@ _: {
     };
     ci_client_secret = {
       value = "\${tailscale_oauth_client.ci.key}";
+      sensitive = true;
+    };
+    operator_client_id = {
+      value = "\${tailscale_oauth_client.operator.id}";
+      sensitive = true;
+    };
+    operator_client_secret = {
+      value = "\${tailscale_oauth_client.operator.key}";
       sensitive = true;
     };
     t1_auth_key = {

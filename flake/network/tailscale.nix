@@ -1,16 +1,14 @@
 {inputs, ...}: {
-  perSystem = {
-    pkgs,
-    system,
-    ...
-  }: let
+  perSystem = {pkgs, ...}: let
     configuration = inputs.terranix.lib.terranixConfiguration {
-      inherit system;
+      # Pass pkgs (26.05-darwin on L1) rather than system: terranix's own
+      # nixpkgs follows unstable, which no longer evaluates on x86_64-darwin.
+      inherit pkgs;
       modules = [../../network/tailscale/personal.nix];
     };
     command = pkgs.writeShellApplication {
       name = "tailscale-personal";
-      runtimeInputs = [pkgs.opentofu pkgs.python3 pkgs.rage];
+      runtimeInputs = [pkgs.opentofu pkgs.python3 pkgs.age];
       text = ''
         export TAILSCALE_TF_CONFIG=${configuration}
         export TAILSCALE_TF_LOCK=${../../network/tailscale/.terraform.lock.hcl}

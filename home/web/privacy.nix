@@ -4,20 +4,26 @@
   hostPlatform,
   ...
 }: let
-  # brew-api's cask snapshot lags Homebrew and still points at 16.0.3, whose
-  # DMG Mullvad's CDN no longer serves. Use Homebrew's current release.
-  mullvadBrowserDarwin = pkgs.brewCasks.mullvad-browser.overrideAttrs (_: rec {
-    version = "16.0.4";
-    src = pkgs.fetchurl {
-      url = "https://cdn.mullvad.net/browser/${version}/mullvad-browser-macos-${version}.dmg";
-      sha256 = "1134f4f0ee5054a92355414014d07f662d45cca9c3e676a9219ea219dd038a08";
-    };
-  });
+  # brew-api's cask snapshot lags Homebrew, and both browsers' CDNs drop old
+  # DMGs as soon as a new release lands. Track Homebrew's current release.
+  pinCask = cask: version: url: sha256:
+    cask.overrideAttrs (_: {
+      inherit version;
+      src = pkgs.fetchurl {inherit url sha256;};
+    });
+  mullvadBrowser =
+    pinCask pkgs.brewCasks.mullvad-browser "16.0.4"
+    "https://cdn.mullvad.net/browser/16.0.4/mullvad-browser-macos-16.0.4.dmg"
+    "1134f4f0ee5054a92355414014d07f662d45cca9c3e676a9219ea219dd038a08";
+  torBrowser =
+    pinCask pkgs.brewCasks.tor-browser "16.0.4"
+    "https://www.torproject.org/dist/torbrowser/16.0.4/tor-browser-macos-16.0.4.dmg"
+    "9c545d60f154ee33f84d293edb026af053a1ed4ef74a5d6a3d5f0b7e479c7ca1";
 in {
   home.packages =
     lib.optionals hostPlatform.isDarwin [
-      mullvadBrowserDarwin
-      pkgs.brewCasks.tor-browser
+      mullvadBrowser
+      torBrowser
     ]
     ++ lib.optionals (hostPlatform.system == "x86_64-linux") [
       pkgs.mullvad-browser

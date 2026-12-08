@@ -2557,16 +2557,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1791986845,
-        "narHash": "sha256-lSHaHoKKeY0Y25NmL4IIu1U7hhU00pvqO1on1LTlNO4=",
+        "lastModified": 1780348406,
+        "narHash": "sha256-EXORcqrMFwdqgL92tCKvyj1M97OPSgw/a7ktN2mVgAk=",
         "owner": "jacobbrugh",
         "repo": "nix-win",
-        "rev": "8cf47ae0a86ceb7ee19f3ae598c247a68d9a01c7",
+        "rev": "2507b659e15e84f5ac3b48396042e46a766b6634",
         "type": "github"
       },
       "original": {
         "owner": "jacobbrugh",
         "repo": "nix-win",
+        "rev": "2507b659e15e84f5ac3b48396042e46a766b6634",
         "type": "github"
       }
     },

@@ -411,7 +411,8 @@
     ## Replaces DivitMittal/playbooks-4-windows (Ansible), which is being
     ## decommissioned. Hosts are reached over OpenSSH with the home-lab key.
     nix-win = {
-      url = "github:jacobbrugh/nix-win";
+      # Both host configs and firefox-nixCfg use the win.* module API.
+      url = "github:jacobbrugh/nix-win/2507b659e15e84f5ac3b48396042e46a766b6634";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

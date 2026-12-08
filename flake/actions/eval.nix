@@ -153,8 +153,11 @@ in {
                 if [ "$RUNNER_OS" = Linux ]; then
                   sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
                 fi
-                nix build --accept-flake-config --no-link ".#.$ATTR" $LOCAL_OVERRIDES
-                attic push ${attic.remote}:${attic.cache} "$out"
+                # fallback: build locally when attic serves 500s or truncated
+                # NARs instead of failing on a sick optional cache.
+                nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
+                attic push ${attic.remote}:${attic.cache} "$out" \
+                  || echo "::warning::attic push failed; build succeeded but was not cached"
               '';
             }
           ];

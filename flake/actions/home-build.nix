@@ -19,7 +19,7 @@
         ++ [
           {
             name = "Builds a home-manager configuration";
-            run = "nix build --accept-flake-config .#homeConfigurations.L1.activationPackage --show-trace $LOCAL_OVERRIDES";
+            run = "nix build --accept-flake-config --option fallback true .#homeConfigurations.L1.activationPackage --show-trace $LOCAL_OVERRIDES";
           }
           attic-push
           {

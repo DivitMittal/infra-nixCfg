@@ -34,14 +34,15 @@ in {
       then config.age.secrets."homelab/T1-tailscale".path
       else null;
     # `tailscale set` runs whether or not the key exists, so the route is
-    # advertised either way. DNS stays on the router (192.168.2.1): MagicDNS
-    # would rewrite T1's resolv.conf under networkd.
+    # advertised either way. MagicDNS is accepted: with systemd-resolved,
+    # tailscaled only configures the tailscale0 link (no global override,
+    # since the tailnet sets no global nameservers), so LAN DNS is untouched.
     #
     # Exit node deliberately off. To offer one later, add
     # "--advertise-exit-node" here and approve it in the admin console.
     extraSetFlags = [
       "--advertise-routes=${lanSubnet}"
-      "--accept-dns=false"
+      "--accept-dns=true"
     ];
   };
 

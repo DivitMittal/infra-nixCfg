@@ -26,6 +26,7 @@
     glow = import ./home/glow.nix;
     ov = import ./home/ov.nix;
     soloist = import ./home/soloist.nix;
+    spotatui = import ./home/spotatui.nix;
     spotifyd = import ./home/spotifyd.nix;
     warpd = import ./home/warpd.nix;
     wiki-tui = import ./home/wiki-tui.nix;

@@ -92,6 +92,11 @@ _: {
       to = "tailscale_acl.personal";
       id = "acl";
     }
+    # Singleton; adopt the live settings so only declared fields change.
+    {
+      to = "tailscale_tailnet_settings.personal";
+      id = "tailnet_settings";
+    }
   ];
   resource = {
     tailscale_acl.personal = {
@@ -116,6 +121,11 @@ _: {
     # declarative so it can't be silently turned off in the console.
     tailscale_dns_preferences.personal = {
       magic_dns = true;
+    };
+    # HTTPS certs (Let's Encrypt via *.ts.net) are required by `tailscale
+    # serve` style listeners, e.g. `rex server tailscale on` for Rexpocket.
+    tailscale_tailnet_settings.personal = {
+      https_enabled = true;
     };
     tailscale_tailnet_key.t1 = {
       count = "\${var.enable_t1_enrollment ? 1 : 0}";

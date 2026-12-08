@@ -7,10 +7,12 @@
   programs.spotify-player = {
     enable = true;
     # librespot streaming is refused by Spotify (audio key error 0 1), so on
-    # darwin the official app is the playback device. Launch it hidden first,
-    # otherwise there is no device and playback fails with a 404.
+    # darwin another client is the playback device:
+    #   - aarch64-darwin: Spotify Soloist launchd agent (./soloist.nix)
+    #   - x86_64-darwin: no Soloist build, so launch Spotify.app hidden first,
+    #     otherwise there is no device and playback fails with a 404.
     package =
-      if hostPlatform.isDarwin
+      if hostPlatform.isDarwin && hostPlatform.isx86_64
       then
         pkgs.symlinkJoin {
           name = "spotify-player-wrapped";
@@ -23,6 +25,8 @@
           '';
           inherit (pkgs.custom.spotify-player) meta;
         }
+      else if hostPlatform.isDarwin
+      then pkgs.custom.spotify-player
       else pkgs.spotify-player;
 
     settings =

@@ -6,9 +6,23 @@
 }: {
   programs.spotify-player = {
     enable = true;
+    # librespot streaming is refused by Spotify (audio key error 0 1), so on
+    # darwin the official app is the playback device. Launch it hidden first,
+    # otherwise there is no device and playback fails with a 404.
     package =
       if hostPlatform.isDarwin
-      then pkgs.custom.spotify-player
+      then
+        pkgs.symlinkJoin {
+          name = "spotify-player-wrapped";
+          paths = [pkgs.custom.spotify-player];
+          nativeBuildInputs = [pkgs.makeWrapper];
+          postBuild = ''
+            rm $out/bin/spotify_player
+            makeWrapper ${lib.getExe pkgs.custom.spotify-player} $out/bin/spotify_player \
+              --run 'pgrep -xq Spotify || { /usr/bin/open -gj -a Spotify; sleep 4; }'
+          '';
+          inherit (pkgs.custom.spotify-player) meta;
+        }
       else pkgs.spotify-player;
 
     settings =

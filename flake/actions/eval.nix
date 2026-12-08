@@ -156,7 +156,7 @@ in {
                 # fallback: build locally when attic serves 500s or truncated
                 # NARs instead of failing on a sick optional cache.
                 nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
-                attic push ${attic.remote}:${attic.cache} "$out" \
+                attic push -j 2 ${attic.remote}:${attic.cache} "$out" \
                   || echo "::warning::attic push failed; build succeeded but was not cached"
               '';
             }

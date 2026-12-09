@@ -103,6 +103,23 @@ and the `default` (Sync) folder, sets run conditions and restarts the service.
 `--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
 its local REST API and drops a stale `M1` entry (the old Nord's ID).
 
+### EnforceDoze
+
+`extensions.enforcedoze` sets the app's switches and adds packages to Android's
+Doze allowlist (what the in-app whitelist screen edits). `android-rebuild switch`
+grants `DUMP`, `WRITE_SECURE_SETTINGS` and `READ_LOGS`, and exempts the app from
+battery optimization. Root stays in [kernelsu/root.nix](kernelsu/root.nix).
+
+```sh
+nix run .#m1-enforcedoze -- --serial SERIAL plan
+nix run .#m1-enforcedoze -- --serial SERIAL apply
+```
+
+The allowlist is additive, so removing a package here does not take it off the
+phone. Radios, sensors, biometrics and battery saver are left alone: ColorOS
+already dozes, and cutting Wi-Fi or data would drop the apps the allowlist keeps
+awake. Stats and logcat collection are off.
+
 ### Titanium extensions and policies
 
 `extensions.titanium` writes one Web Store update declaration per extension to

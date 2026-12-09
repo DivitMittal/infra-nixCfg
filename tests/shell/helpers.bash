@@ -9,14 +9,15 @@ UTILS="$(cd "$BATS_TEST_DIRNAME/../../utils" && pwd)"
 export UTILS
 
 # Real tools the scripts (and stubs) are allowed to use.
-REAL_TOOLS=(bash cat chmod date dirname env git grep head id install mkdir mktemp readlink rm sed touch tr wc)
+REAL_TOOLS=(bash cat chmod date dirname env git grep head id install mkdir mktemp mv readlink rm sed touch tr wc)
 
 setup_sandbox() {
   STUB_BIN="$BATS_TEST_TMPDIR/bin"
   STUB_LOG="$BATS_TEST_TMPDIR/stub.log"
   REPO="$BATS_TEST_TMPDIR/repo"
   export STUB_BIN STUB_LOG REPO
-  mkdir -p "$STUB_BIN" "$REPO"
+  export HOME="$BATS_TEST_TMPDIR/home"
+  mkdir -p "$HOME" "$STUB_BIN" "$REPO"
   : >"$STUB_LOG"
 
   local tool real

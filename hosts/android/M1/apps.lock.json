@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1796794826,
+  "lockedAt": 1796797774,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -373,6 +373,16 @@
         "1f650ec4103e3ccaadf8cae20a81693b9177eea4a8f35ea0e0ae14ebfa72c4f9"
       ],
       "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
+    },
+    "net.dinglisch.android.taskerm": {
+      "versionCode": 5455,
+      "versionName": "6.7.9",
+      "url": "https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk",
+      "sha256": "4b8122b77b2ab5ce2476764f28b5778fd452ddd28a4331ce646e7649ce35aa06",
+      "signerSha256": [
+        "973fe25b9be28fb7436d49582b04277767c852539be31783d134a55621b6636d"
+      ],
+      "source": "url:https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk"
     },
     "org.koreader.launcher": {
       "versionCode": 119462,

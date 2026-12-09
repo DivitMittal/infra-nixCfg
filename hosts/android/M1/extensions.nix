@@ -141,6 +141,45 @@ in {
       };
     };
 
+    # EnforceDoze (`nix run .#m1-enforcedoze -- --serial SERIAL plan|apply`).
+    # `allow` is added to Android's Doze allowlist and is not removed if dropped
+    # here. Settings stay off the radios: ColorOS already dozes, and killing
+    # Wi-Fi or data would drop Tailscale and messengers the allowlist is meant to keep.
+    enforcedoze = {
+      enable = true;
+      inherit identity;
+      allow = [
+        "com.akylas.enforcedoze" # the service whitelists itself; declared so plan can see drift
+        "com.tailscale.ipn"
+        "com.termux.launcher.nix"
+        "org.telegram.messenger.web"
+        "chat.simplex.app"
+        "com.google.android.apps.messaging"
+        "com.github.catfriend1.syncthingfork"
+      ];
+      settings = {
+        executionMode = "root";
+        disableWhenCharging = true;
+        showPersistentNotif = false;
+        showDisabledNotification = false;
+        ignoreLockscreenTimeout = true;
+        waitForUnlock = false;
+        dozeEnterDelay = 0;
+        turnOffWiFiInDoze = false;
+        turnOffDataInDoze = false;
+        turnOnAirplaneInDoze = false;
+        turnOffBluetoothInDoze = false;
+        turnOffGPSInDoze = false;
+        ignoreIfHotspot = true;
+        disableMotionSensors = false; # ColorOS uses the sensors for raise-to-wake and rotation
+        turnOffAllSensorsInDoze = false;
+        turnOffBiometricsInDoze = false;
+        turnOnBatterySaverInDoze = false;
+        disableStats = true;
+        disableLogcat = true;
+      };
+    };
+
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.
     titanium = {

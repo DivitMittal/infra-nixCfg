@@ -78,15 +78,9 @@ in {
     # Sync/Bak/JamesDSP, restore from the app's Settings > Backup.
     "me.timschneeberger.rootlessjamesdsp"
     # EnforceDoze: belt-and-braces deep Doze on screen-off. ColorOS already dozes after
-    # ~1 min, so this is insurance; whitelist Tailscale/Termux/messengers in-app.
+    # ~1 min, so this is insurance. Allowlist and switches: extensions.enforcedoze.
     # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).
     "com.akylas.enforcedoze"
-  ];
-  # EnforceDoze needs these to force Doze and read its state (normally granted by hand over adb).
-  android.permissions."com.akylas.enforcedoze".grant = [
-    "android.permission.DUMP"
-    "android.permission.WRITE_SECURE_SETTINGS"
-    "android.permission.READ_LOGS"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`

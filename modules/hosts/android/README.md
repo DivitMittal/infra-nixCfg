@@ -1,6 +1,6 @@
 # nix-android extension modules
 
-Exported as `androidModules.{default,all,extensions,keyboard,koreader,managed-config,rexpocket,syncthing,thunderbird}`,
+Exported as `androidModules.{default,all,enforcedoze,extensions,keyboard,koreader,managed-config,rexpocket,syncthing,thunderbird}`,
 following the repository's `homeManagerModules` and `darwinModules` conventions.
 These are ordinary Nix modules imported into `nix-android.lib.mkDevice`, not
 flake-parts modules. `default` imports all of them. Selective imports must also

@@ -79,6 +79,7 @@ in {
     "me.timschneeberger.rootlessjamesdsp"
     # EnforceDoze: belt-and-braces deep Doze on screen-off. ColorOS already dozes after
     # ~1 min, so this is insurance; whitelist Tailscale/Termux/messengers in-app.
+    # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).
     "com.akylas.enforcedoze"
   ];
   # EnforceDoze needs these to force Doze and read its state (normally granted by hand over adb).

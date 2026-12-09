@@ -1,0 +1,35 @@
+--- a/Crisp/Views/ArrangementView.swift	2026-12-09 11:32:45.182451721 +0530
++++ b/Crisp/Views/ArrangementView.swift	2026-12-09 11:33:03.392297199 +0530
+@@ -438,10 +438,12 @@
+         }), let url = NSWorkspace.shared.desktopImageURL(for: screen) else {
+             return nil
+         }
+-        let image = await Task.detached(priority: .userInitiated) {
++        let cg = await Task.detached(priority: .userInitiated) {
+             downsample(url: url, maxPixel: maxPixel)
+         }.value
+-        if let image { cache[displayID] = image }
++        guard let cg else { return nil }
++        let image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
++        cache[displayID] = image
+         return image
+     }
+
+@@ -448,4 +450,4 @@
+-    nonisolated private static func downsample(url: URL, maxPixel: Int) -> NSImage? {
++    nonisolated private static func downsample(url: URL, maxPixel: Int) -> CGImage? {
+         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+         let options: [CFString: Any] = [
+             kCGImageSourceCreateThumbnailFromImageAlways: true,
+@@ -452,10 +454,7 @@
+             kCGImageSourceCreateThumbnailWithTransform: true,
+             kCGImageSourceThumbnailMaxPixelSize: maxPixel
+         ]
+-        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+-            return nil
+-        }
+-        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
++        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+     }
+ }
+

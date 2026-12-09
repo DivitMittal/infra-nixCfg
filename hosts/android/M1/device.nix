@@ -17,6 +17,9 @@ in {
   android.settings = {
     global = {
       device_name = "M1";
+      # ColorOS keeps its own copy of the user-set name (Settings > About > Device name)
+      # and restores device_name from it; without this, device_name reverts to "OnePlus 15R".
+      revise_device_name = "M1";
       # Private DNS (DNS-over-TLS) via Cloudflare.
       private_dns_mode = "hostname";
       private_dns_specifier = "one.one.one.one";

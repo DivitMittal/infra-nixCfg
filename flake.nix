@@ -141,12 +141,9 @@
     ## Secrets
     agenix = {
       url = "github:ryantm/agenix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-        darwin.follows = "nix-darwin";
-        systems.follows = "systems";
-      };
+      # Upstream only declares nixpkgs now; the old home-manager/darwin/systems
+      # follows warn on every eval.
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     ragenix = {
       url = "github:yaxitech/ragenix";
@@ -190,10 +187,8 @@
     };
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        systems.follows = "systems";
-      };
+      # No systems input anymore; following it only produces an eval warning.
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     ## Terminal Emulator
@@ -501,10 +496,8 @@
     kanata-tray = {
       url = "github:rszyma/kanata-tray";
       #url = "github:DivitMittal/kanata-tray/fix/nix-hostplatform-system";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-      };
+      # No flake-utils input anymore.
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     TLTR = {
       url = "github:DivitMittal/TLTR";

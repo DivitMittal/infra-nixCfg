@@ -120,6 +120,30 @@ phone. Radios, sensors, biometrics and battery saver are left alone: ColorOS
 already dozes, and cutting Wi-Fi or data would drop the apps the allowlist keeps
 awake. Stats and logcat collection are off.
 
+### Vector module settings
+
+`extensions.vector` sets switches inside WaEnhancer and InstaEclipse. Scopes stay
+in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`. The keys
+come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2). Only declared
+keys are written, so removing one leaves the phone as it is.
+
+```sh
+nix run .#m1-vector -- --serial SERIAL plan
+nix run .#m1-vector -- --serial SERIAL apply
+```
+
+WaEnhancer's live Ghost Mode, Freeze Last Seen and Do Not Disturb toggles are
+kept in WhatsApp, not in the module's own prefs, so they are not set here. The
+declared WaEnhancer keys hide read receipts, played receipts, status views and
+typing. InstaEclipse gets the same kind of hiding (seen, typing, screenshots,
+stories, view-once, vanishing and unsent messages) plus ad and analytics
+blocking. It does not get location, device or profile spoofing, and it does not
+hide parts of the app.
+
+Apply restarts each module app. WaEnhancer is opened afterwards because WhatsApp
+only sees settings after WaEnhancer's own process mirrors them. Restart WhatsApp
+and Instagram for a change to reach a running app.
+
 ### Titanium extensions and policies
 
 `extensions.titanium` writes one Web Store update declaration per extension to

@@ -3,7 +3,8 @@
 # scope; an empty list disables it. Installed modules not listed here are disabled.
 # Only application scopes from the Nord export; the one system-framework hook ("android")
 # is EdgeGesture's, which needs it to draw its overlay and inject taps.
-# Module-private settings (inside each module's app) are not covered.
+# Switches inside WaEnhancer and InstaEclipse are extensions.vector, applied by
+# `m1-vector`. The other modules' own settings are not managed.
 {
   "com.wmods.wppenhacer" = ["com.whatsapp"];
   "ps.reso.instaeclipse" = ["com.instagram.android"];

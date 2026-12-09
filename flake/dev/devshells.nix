@@ -202,6 +202,12 @@ in {
             category = "hosts";
           }
           {
+            name = "deploy-host";
+            help = "Switch T2 or T3 with deploy-rs and publish its host card on L1";
+            command = "bash ${self}/utils/deploy_host.sh \"$@\"";
+            category = "hosts";
+          }
+          {
             name = "deploy-home";
             help = "Deploy a remote standalone Home Manager profile: deploy-home VPS1 [deploy-rs flags]";
             command = ''

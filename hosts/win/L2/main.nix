@@ -14,8 +14,11 @@
   # toolchains that were also installed here (node, bun, uv, rust,
   # ripgrep, lazygit, yazi, croc, ouch, ffmpeg, claude-code, codex) are
   # declared in WSL instead: hosts/nixos/L2W. Not declared, and left as is:
-  # apm and warp (purpose unclear), openssh (held), firefox and
-  # epic-games-launcher (their scoop installs had failed).
+  # apm and warp (purpose unclear; scoop `warp` is dgiagio's single-binary
+  # packer, not Cloudflare WARP), openssh (held), firefox and
+  # epic-games-launcher (their scoop installs had failed). Cloudflare WARP
+  # is the wireguard-np package below + a wgcf profile
+  # (utils/provision_l2_warp.sh), no WARP app.
   win.scoop.buckets = {
     nonportable = "https://github.com/ScoopInstaller/Nonportable";
     games = "https://github.com/ScoopInstaller/Games";
@@ -47,6 +50,9 @@
     # Networking and sync
     tailscale.bucket = "extras";
     syncthing.bucket = "main";
+    # Cloudflare WARP without the WARP app: official WireGuard client running
+    # a wgcf free-account profile as the `warp` tunnel service.
+    wireguard-np.bucket = "nonportable";
   };
 
   windot = {

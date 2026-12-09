@@ -77,6 +77,9 @@ in {
     # ship no APKs, so F-Droid is the open-source source. Settings: Nord backup in
     # Sync/Bak/JamesDSP, restore from the app's Settings > Backup.
     "me.timschneeberger.rootlessjamesdsp"
+    # EnforceDoze: belt-and-braces deep Doze on screen-off. ColorOS already dozes after
+    # ~1 min, so this is insurance; whitelist Tailscale/Termux/messengers in-app.
+    "com.akylas.enforcedoze"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`

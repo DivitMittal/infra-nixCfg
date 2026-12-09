@@ -26,6 +26,12 @@
       package = "ps.reso.instaeclipse";
       file = "instaeclipse_prefs.xml";
     };
+    # Not a SharedPreferences file. XposedInit reads getRemotePreferences("features"),
+    # which Vector keeps as Java-serialized rows in modules_config.db.
+    telgami = {
+      package = "com.aoya.telegami";
+      file = "vector:features";
+    };
   };
   manifestFor = name: declared:
     pkgs.writeText "${prefix}-vector-${name}.json" (builtins.toJSON {

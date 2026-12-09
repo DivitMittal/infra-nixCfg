@@ -47,6 +47,16 @@ class ManifestTests(unittest.TestCase):
             "/data/data/ps.reso.instaeclipse/shared_prefs/instaeclipse_prefs.xml",
         )
 
+    def test_telgami_uses_the_remote_store(self):
+        item = manifest("telgami")
+        vectorprefs.check_manifest(item)
+        self.assertEqual(vectorprefs.vector_group(item), "features")
+
+    def test_boolean_round_trip(self):
+        self.assertTrue(vectorprefs.read_boolean(vectorprefs.java_boolean(True)))
+        self.assertFalse(vectorprefs.read_boolean(vectorprefs.java_boolean(False)))
+        self.assertIsNone(vectorprefs.read_boolean(b"not java"))
+
 
 if __name__ == "__main__":
     unittest.main()

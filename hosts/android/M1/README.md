@@ -122,10 +122,11 @@ awake. Stats and logcat collection are off.
 
 ### Vector module settings
 
-`extensions.vector` sets switches inside WaEnhancer and InstaEclipse. Scopes stay
-in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`. The keys
-come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2). Only declared
-keys are written, so removing one leaves the phone as it is.
+`extensions.vector` sets switches inside WaEnhancer, InstaEclipse and Telgami.
+Scopes stay in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`.
+The keys come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2,
+Telgami 3.3.4). Only declared keys are written, so removing one leaves the phone
+as it is.
 
 ```sh
 nix run .#m1-vector -- --serial SERIAL plan
@@ -139,6 +140,12 @@ typing. InstaEclipse gets the same kind of hiding (seen, typing, screenshots,
 stories, view-once, vanishing and unsent messages) plus ad and analytics
 blocking. It does not get location, device or profile spoofing, and it does not
 hide parts of the app.
+
+Telgami's switches are not a file inside the app. They live in Vector's module
+database, which is what Telegram reads. The declared ones hide online status,
+typing, story views and seen status, keep disappearing media, and block ads.
+Nothing that marks messages, fakes Premium or unlocks channel features is set.
+Apply stops Telegram, because a running copy keeps the values it read at start.
 
 Apply restarts each module app. WaEnhancer is opened afterwards because WhatsApp
 only sees settings after WaEnhancer's own process mirrors them. Restart WhatsApp

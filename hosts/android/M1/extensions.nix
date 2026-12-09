@@ -216,6 +216,15 @@ in {
         isAnalyticsBlocked = true;
         disableTrackingLinks = true;
       };
+      modules.telgami.settings = {
+        HideOnlineStatus = true;
+        HideTyping = true;
+        HideStoryViewStatus = true;
+        HideSeenPrivateChat = true;
+        HideSeenChannel = true;
+        PreventSecretMediaDeletion = true;
+        DisableAds = true;
+      };
     };
 
     # Android 17 does not read the legacy restrictions file on M1.

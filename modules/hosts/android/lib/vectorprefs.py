@@ -1,16 +1,18 @@
-"""Merge declared settings into a Vector module's SharedPreferences over adb + root.
+"""Merge declared settings into a Vector module's preferences over adb + root.
 
-WaEnhancer and InstaEclipse both keep their switches in one SharedPreferences
-file. The hooks read that file (WaEnhancer mirrors it into LibXposed,
-InstaEclipse loads it into FeatureFlags), so writing the file is the setting.
-Declared keys are merged. Keys the app wrote and this manifest does not mention
+WaEnhancer and InstaEclipse keep their switches in one SharedPreferences file.
+Telgami does not: its hooks read a LibXposed remote store named "features",
+which Vector keeps as Java-serialized rows in its module database. Either way
+declared keys are merged. Keys the app wrote and this manifest does not mention
 are kept, and dropping a key here does not turn it off on the phone.
 """
 
 import argparse
 import json
 from pathlib import Path
+import sqlite3
 import sys
+import tempfile
 
 import deploy
 import prefs
@@ -122,6 +124,29 @@ STORES = {
             "backLeavesHome": False,
         },
     },
+    "telgami": {
+        "package": "com.aoya.telegami",
+        "file": "vector:features",
+        # Booleans written by FeaturesFragment.SettingsPreferenceDataStore at the
+        # pinned 3.3.4 build. The UI key is camelCase; the stored key is the
+        # PascalCase toPascalCase() returns, which is what Config.isFeatureEnabled
+        # reads inside Telegram. Ints (ShowDeletedIn, BoostDownload, the clear
+        # counters) are not managed.
+        "settings": {
+            "HideOnlineStatus": False,
+            "HideTyping": False,
+            "HideStoryViewStatus": False,
+            "HideSeenPrivateChat": False,
+            "HideSeenChannel": False,
+            "MarkMessagesDeleted": False,
+            "MarkMessagesEdited": False,
+            "PreventSecretMediaDeletion": False,
+            "AllowSaveVideos": False,
+            "UnlockChannelFeatures": False,
+            "FakePremium": False,
+            "DisableAds": False,
+        },
+    },
 }
 
 
@@ -146,7 +171,120 @@ def prefs_path(manifest):
     return f"/data/data/{manifest['package']}/shared_prefs/{manifest['file']}"
 
 
+# Java ObjectOutputStream of a Boolean, produced by a JDK and checked against
+# java.io.ObjectStreamConstants. The value byte is the last one.
+_JAVA_BOOLEAN = bytes.fromhex(
+    "aced0005737200116a6176612e6c616e672e426f6f6c65616e"
+    "cd207280d59cfaee0200015a000576616c75657870"
+)
+VECTOR_DB = "/data/adb/lspd/config/modules_config.db"
+
+
+def java_boolean(value):
+    return _JAVA_BOOLEAN + bytes([1 if value else 0])
+
+
+def read_boolean(blob):
+    if blob is None or not blob.startswith(_JAVA_BOOLEAN) or len(blob) != len(_JAVA_BOOLEAN) + 1:
+        return None
+    return bool(blob[-1])
+
+
+def vector_group(manifest):
+    marker, _, group = manifest["file"].partition(":")
+    if marker != "vector":
+        return None
+    if not group.isidentifier():
+        raise ValueError(f"bad remote prefs group {group!r}")
+    return group
+
+
+def pull_database(device):
+    if not prefs.exists(device, VECTOR_DB):
+        raise RuntimeError(f"{VECTOR_DB} is missing; Vector is not set up on this phone")
+    # Copied aside first: the daemon holds the live file open, and adb pull of a
+    # root-only path fails outright.
+    copy = "/data/local/tmp/vector-modules_config.db"
+    deploy.root_shell(device, "cp", VECTOR_DB, copy)
+    deploy.root_shell(device, "chmod", "644", copy)
+    local = Path(tempfile.mkdtemp()) / "modules_config.db"
+    device.adb("pull", copy, str(local))
+    device.shell("rm", "-f", copy)
+    return local
+
+
+def vector_read(db_path, package, group):
+    with sqlite3.connect(db_path) as db:
+        rows = db.execute(
+            'SELECT "key", data FROM configs WHERE module_pkg_name = ? AND user_id = ? AND "group" = ?',
+            (package, "0", group),
+        ).fetchall()
+    return {key: read_boolean(blob) for key, blob in rows}
+
+
+def vector_write(device, package, group, values):
+    """Update only the declared rows, on the phone, so a pull-and-replace cannot
+    overwrite a change the daemon made after the copy was taken."""
+    statements = [
+        "PRAGMA foreign_keys = ON;",
+        "INSERT OR IGNORE INTO modules (module_pkg_name, apk_path, enabled) "
+        f"VALUES ('{package}', '', 1);",
+    ]
+    for key, value in values.items():
+        blob = "X'" + java_boolean(value).hex() + "'"
+        statements.append(
+            'INSERT INTO configs (module_pkg_name, user_id, "group", "key", data) '
+            f"VALUES ('{package}', 0, '{group}', '{key}', {blob}) "
+            'ON CONFLICT (module_pkg_name, user_id, "group", "key") DO UPDATE SET data = excluded.data;'
+        )
+    script = "BEGIN;\n" + "\n".join(statements) + "\nCOMMIT;"
+    local = Path(tempfile.mkdtemp()) / "configs.sql"
+    local.write_text(script)
+    remote = "/data/local/tmp/vector-configs.sql"
+    try:
+        device.adb("push", str(local), remote)
+        deploy.root_shell(device, "sqlite3", VECTOR_DB, f".read {remote}")
+    finally:
+        local.unlink()
+        local.parent.rmdir()
+        device.shell("rm", "-f", remote)
+
+
+def reconcile_vector(device, manifest, apply):
+    package = manifest["package"]
+    group = vector_group(manifest)
+    local = pull_database(device)
+    try:
+        current = vector_read(local, package, group)
+        changed = [key for key, value in manifest["settings"].items() if current.get(key) is not value]
+        for key in changed:
+            print(f"{package} {group}: {key}")
+        if not changed:
+            print(f"{package}: matches")
+            return 0
+        if not apply:
+            return 3
+        vector_write(device, package, group, manifest["settings"])
+        written = pull_database(device)
+        try:
+            verified = vector_read(written, package, group)
+        finally:
+            written.unlink()
+            written.parent.rmdir()
+        if any(verified.get(key) is not value for key, value in manifest["settings"].items()):
+            raise RuntimeError(f"{package} preferences did not match after writing")
+    finally:
+        local.unlink()
+        local.parent.rmdir()
+    # Telegram read the store when it started. A running copy keeps the old values.
+    device.shell("am", "force-stop", "org.telegram.messenger.web")
+    print(f"{package}: verified")
+    return 0
+
+
 def reconcile(device, manifest, apply):
+    if vector_group(manifest) is not None:
+        return reconcile_vector(device, manifest, apply)
     package = manifest["package"]
     path = prefs_path(manifest)
     changed, merged = prefs.merge(prefs.read(device, path), manifest["settings"])

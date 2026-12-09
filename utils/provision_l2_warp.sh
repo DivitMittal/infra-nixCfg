@@ -2,7 +2,7 @@
 # One-time: installs L2's Cloudflare WARP profile (a wgcf free account,
 # infra-nixCfg-secrets network/L2-warp-profile.age) into WireGuard for
 # Windows on L2's Windows boot slot, as the on-demand tunnel `warp`.
-# WireGuard itself is the scoop `wireguard-np` package in hosts/win/L2/main.nix.
+# WireGuard itself is the winget WireGuard.WireGuard package in hosts/win/L2/main.nix.
 #
 # nix-win can't deploy the private key without committing it to the store,
 # so this runs out of band from a box holding the agenix ML-KEM identity

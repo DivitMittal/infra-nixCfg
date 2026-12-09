@@ -323,7 +323,7 @@
           nodes.D2 = {
             name = "D2";
             deviceType = "device";
-            hardware.info = "Audiocular Aura wired USB-C DAC/amp (TTGK Technology, USB product string Audiocular-Aura; CS43131 + SGM8262, not the CS43198 Aura Pro). Permanently attached to L1, aggregated with the Mackie Onyx as In:Onyx Out:Aura. Onboard PEQ has no scriptable CLI yet, so it stays a menu/WebHID setting.";
+            hardware.info = "Audiocular Aura wired USB-C DAC/amp (TTGK Technology, USB 3302:43c9, product string Audiocular-Aura; CS43131 + SGM8262, WalkPlay scheme 16, not the CS43198 Aura Pro). Permanently attached to L1, aggregated with the Mackie Onyx as In:Onyx Out:Aura. PEQ is applied by dac-peq, not by NixOS.";
             interfaces.usb0 = {
               virtual = true;
               type = "virtual";

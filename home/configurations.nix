@@ -11,7 +11,7 @@
   vpsModules = profiles.headless ++ [rexModule];
 in {
   # Darwin
-  L1 = mkHome "L1" "x86_64-darwin" (profiles.full ++ [./media/music/btr13-profile.nix]);
+  L1 = mkHome "L1" "x86_64-darwin" (profiles.full ++ [./media/music/btr13-profile.nix ./media/music/aura-profile.nix]);
   ASL1 = mkHome "ASL1" "aarch64-darwin" (profiles.full ++ [./media/music/btr13-profile.nix]);
 
   # Linux workstations and guests

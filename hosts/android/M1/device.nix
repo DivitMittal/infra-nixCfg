@@ -53,6 +53,8 @@ in {
       accelerometer_rotation = 0; # rotation locked
       haptic_feedback_enabled = 1;
       sound_effects_enabled = 0; # no touch sounds
+      # Cap at 120 Hz (panel max 165): little visible difference, noticeably less drain.
+      peak_refresh_rate = "120.0";
     };
   };
 

@@ -81,6 +81,12 @@ in {
     # ~1 min, so this is insurance; whitelist Tailscale/Termux/messengers in-app.
     "com.akylas.enforcedoze"
   ];
+  # EnforceDoze needs these to force Doze and read its state (normally granted by hand over adb).
+  android.permissions."com.akylas.enforcedoze".grant = [
+    "android.permission.DUMP"
+    "android.permission.WRITE_SECURE_SETTINGS"
+    "android.permission.READ_LOGS"
+  ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
   # releases), configured by hosts/droid/M1 (#70). Stock com.termux is not used.

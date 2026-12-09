@@ -1,0 +1,36 @@
+<TaskerData sr="" dvi="1" tv="6.3.13">
+  <Profile sr="prof781" ve="2">
+    <flags>8</flags><id>781</id><mid0>782</mid0><nme>M1 Host Tag</nme>
+    <Event sr="con0" ve="2">
+      <code>2076</code><pri>0</pri>
+      <Str sr="arg0" ve="3"/><Str sr="arg1" ve="3"/>
+    </Event>
+  </Profile>
+  <Project sr="proj0" ve="2">
+    <name>M1 Host Cards</name><pids>781</pids><tids>782</tids>
+  </Project>
+  <Task sr="task782" ve="2">
+    <id>782</id><nme>M1 Show Host Card</nme><pri>100</pri>
+    <Action sr="act0" ve="7">
+      <code>129</code>
+      <Str sr="arg0" ve="3"><![CDATA[(function () {
+  // NFC Tag event parameters: UID, then decoded content. Never use the UID as a path.
+  var id = typeof evtprm !== 'undefined' ? evtprm[1] : undefined;
+  if (typeof id !== 'string' || !id.length || id.length > 32 || /[^A-Z0-9_-]/.test(id)) return;
+  function text(path) {
+    try { var data = readFile(path); return typeof data === 'string' ? data : ''; }
+    catch (error) { return ''; }
+  }
+  var ids = text('/storage/emulated/0/Download/M1-NFC/hosts.txt').split(/\r?\n/);
+  if (ids.indexOf(id) === -1) return;
+  var card = text('/storage/emulated/0/Sync/HostCards/' + id + '.txt');
+  var label = id === 'T3' ? 'T3 (alternate: T3-ssh)' : id;
+  var body = card ? card.slice(0, 4096) + (card.length > 4096 ? '\n[truncated]' : '') : 'No synced card available.';
+  if (confirm('RexPocket host: ' + label + '\n\n' + body + '\n\nOpen RexPocket?')) {
+    if (!loadApp('me.leaver.rexpocket', '', false)) flash('Could not open RexPocket.');
+  }
+}());]]></Str>
+      <Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/>
+    </Action>
+  </Task>
+</TaskerData>

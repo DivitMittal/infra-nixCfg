@@ -17,8 +17,8 @@
   # apm and warp (purpose unclear; scoop `warp` is dgiagio's single-binary
   # packer, not Cloudflare WARP), openssh (held), firefox and
   # epic-games-launcher (their scoop installs had failed). Cloudflare WARP
-  # is the WireGuard.WireGuard winget package below + a wgcf profile
-  # (utils/provision_l2_warp.sh), no WARP app.
+  # was the WireGuard.WireGuard winget package + a wgcf profile
+  # (utils/provision_l2_warp.sh), no WARP app; both are commented out below.
   win.scoop.buckets = {
     nonportable = "https://github.com/ScoopInstaller/Nonportable";
     games = "https://github.com/ScoopInstaller/Games";
@@ -48,7 +48,10 @@
     steam.bucket = "games";
 
     # Networking and sync
-    tailscale.bucket = "extras";
+    # Tailscale moved to a headless tailscaled inside L2W
+    # (hosts/nixos/L2W/tailscale.nix), so the Windows GUI app is no longer
+    # installed. Kept here so it can be restored if the WSL daemon is dropped.
+    # tailscale.bucket = "extras";
     syncthing.bucket = "main";
     # Cloudflare WARP without the WARP app: the official WireGuard client
     # (winget WireGuard.WireGuard, below) runs a wgcf free-account profile.
@@ -57,7 +60,10 @@
     # wireguard-np.bucket = "nonportable";
   };
 
-  win.winget.packages."WireGuard.WireGuard" = {};
+  # wgcf/WARP tunnel retired along with the Windows-side networking stack;
+  # the profile and installer remain in utils/provision_l2_warp.sh and
+  # infra-nixCfg-secrets network/L2-warp-profile.age.
+  # win.winget.packages."WireGuard.WireGuard" = {};
 
   windot = {
     gitFullName = inputs.infra-nixCfg-secrets.user.userFullName;

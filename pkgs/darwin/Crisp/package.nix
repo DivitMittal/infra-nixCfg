@@ -45,6 +45,9 @@ in
       mkdir -p vendor/Sparkle
       tar -xJf ${sparkle} -C vendor/Sparkle ./Sparkle.framework
 
+      # Swift 6.2 rejects returning a non-Sendable NSImage from Task.detached.
+      patch -p1 < ${./swift6-sendable.patch}
+
       # Flags mirror upstream scripts/release.sh (minus the Xcode-only
       # Shortcuts/AppIntents metadata), built for the host arch only.
       find Crisp -name '*.swift' | sort > sources.txt

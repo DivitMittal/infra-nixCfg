@@ -180,6 +180,44 @@ in {
       };
     };
 
+    # WaEnhancer and InstaEclipse switches (`nix run .#m1-vector`). Only the
+    # hiding switches are set. Dropping one here leaves whatever is on the phone.
+    # WaEnhancer's live Ghost Mode toggle lives in WhatsApp, not in these prefs.
+    vector = {
+      enable = true;
+      inherit identity;
+      modules.waenhancer.settings = {
+        hideread = true;
+        hideaudioseen = true;
+        hideonceseen = true;
+        hideread_group = true;
+        hidestatusview = true;
+        hidereceipt = true;
+        ghostmode_t = true;
+        ghostmode_r = true;
+        viewonce = true;
+      };
+      modules.instaeclipse.settings = {
+        isGhostSeen = true;
+        isGhostTyping = true;
+        isGhostScreenshot = true;
+        isGhostViewOnce = true;
+        isGhostStory = true;
+        isGhostLive = true;
+        allowScreenshots = true;
+        keepEphemeralMessages = true;
+        permanentViewMode = true;
+        keepUnsentMessages = true;
+        keepUnsentInChat = true;
+        keepEditHistory = true;
+        disableStoryFlipping = true;
+        disableSearchHistory = true;
+        isAdBlockEnabled = true;
+        isAnalyticsBlocked = true;
+        disableTrackingLinks = true;
+      };
+    };
+
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.
     titanium = {

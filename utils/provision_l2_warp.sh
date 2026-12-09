@@ -29,6 +29,10 @@ secrets="$(nix eval --raw --impure --expr '(builtins.getFlake (toString ./.)).in
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 age -d -i "$age_identity" -o "$tmp/warp.conf" "$secrets/secrets/network/L2-warp-profile.age"
+# WireGuard for Windows turns on its kill switch for exactly 0.0.0.0/0 or ::/0,
+# which also blocks the LAN (and with it SSH from L1). The same coverage as
+# split halves skips the kill switch, like T1-T640's 0.0.0.0/1 + 128.0.0.0/1.
+sed -i.bak 's|^AllowedIPs = .*|AllowedIPs = 0.0.0.0/1, 128.0.0.0/1, ::/1, 8000::/1|' "$tmp/warp.conf"
 
 # Remote default shell is cmd.exe.
 ssh "${ssh_opts[@]}" "$target" 'if not exist .config\wireguard mkdir .config\wireguard'

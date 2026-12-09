@@ -52,10 +52,26 @@ in {
   in
     lib.mkMerge [
       {
-        packages = collect "packages";
+        packages =
+          collect "packages"
+          // {
+            # TWRP settings on E1. Run from T2 while the Show is in recovery.
+            e1-twrp = pkgs.writeShellApplication {
+              name = "e1-twrp";
+              runtimeInputs = [pkgs.android-tools pkgs.python3];
+              text = ''
+                exec python3 -B ${./E1/recovery/twrp.py} \
+                  --manifest ${pkgs.writeText "e1-twrp.json" (builtins.toJSON (import ./E1/recovery/settings.nix))} "$@"
+              '';
+            };
+          };
         checks =
           collect "checks"
           // {
+            e1-twrp = pkgs.runCommand "e1-twrp-tests" {nativeBuildInputs = [pkgs.python3];} ''
+              python3 -B -m unittest discover -s ${./E1/recovery} -p test_twrp.py
+              touch "$out"
+            '';
             # Compatibility with the former combined keyboard/KernelSU check.
             android-keyboard = pkgs.runCommand "android-keyboard-tests" {} ''
               test -e ${(builtins.head devices).checks.m1-keyboard}
@@ -72,7 +88,6 @@ in {
         checks.android-E1-sdk25 = let
           probe = e1 [
             {
-              android.settings.global.stay_on_while_plugged_in = "3";
               android.packages.disabled = ["com.amazon.example.bloat"];
             }
           ];

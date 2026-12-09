@@ -3,9 +3,9 @@
 ## Turning the Private profile off cleared the Windows Security mark by leaving
 ## that profile unprotected. NetworkingDsc can declare rules, not profile state,
 ## so the profiles are turned back on here. Desk daemons and Syncthing stay
-## reachable from the home LAN and the tailnet, and nowhere else. OpenSSH is
-## installed on this boot but not otherwise declared, so its listener is allowed
-## by port rather than by a path that moves with the install.
+## reachable from the home LAN and the tailnet, and nowhere else. OpenSSH
+## (./sshd.nix) listens from a Scoop path that moves on upgrade, so the rule
+## matches TCP 22 instead of that path.
 {
   config,
   lib,

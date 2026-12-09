@@ -14,13 +14,16 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 FILE_VERSION = 0x00010010
 CANDIDATES = (
-    "/sdcard/TWRP/.twrps",
     "/data/media/0/TWRP/.twrps",
+    "/sdcard/TWRP/.twrps",
 )
+# TWRP's adbd ignores stdin for exec-in, so writes are pushed here first.
+UPLOAD = "/tmp/infra-nixcfg-twrps"
 KEY = r"[A-Za-z_][A-Za-z0-9_]{0,62}"
 
 
@@ -132,7 +135,8 @@ p='{path}'
 test -f "$p" && test ! -L "$p"
 tmp="$p.infra-nixcfg"
 trap 'rm -f "$tmp"' EXIT
-cat > "$tmp"
+cat '{UPLOAD}' > "$tmp"
+rm -f '{UPLOAD}'
 current=$(sha256sum "$p")
 test "${{current%% *}}" = '{digest}'
 cat "$tmp" > "$p"
@@ -145,10 +149,15 @@ rm -f "$tmp"
 
 
 def _adb(serial, command, data=None):
-    return subprocess.run(
-        ["adb", "-s", serial, "exec-out" if data is None else "exec-in", command],
-        input=data, stdout=subprocess.PIPE, check=True, timeout=20,
-    ).stdout
+    adb = ["adb", "-s", serial]
+    if data is not None:
+        with tempfile.NamedTemporaryFile() as staged:
+            staged.write(data)
+            staged.flush()
+            subprocess.run(adb + ["push", staged.name, UPLOAD], stdout=subprocess.DEVNULL,
+                           check=True, timeout=20)
+    return subprocess.run(adb + ["exec-out" if data is None else "shell", command],
+                          stdout=subprocess.PIPE, check=True, timeout=20).stdout
 
 
 def main():

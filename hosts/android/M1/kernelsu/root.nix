@@ -12,4 +12,6 @@
   "org.fossify.filemanager"
   # LogcatReader: reads all apps' logs via su instead of READ_LOGS grant.
   "com.dp.logcatapp"
+  # EnforceDoze: forces deep Doze on screen-off. Needs su to write deviceidle state.
+  "com.akylas.enforcedoze"
 ]

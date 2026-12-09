@@ -331,3 +331,8 @@ letters, digits, `_` or `-`, at most 32 characters, and listed in
 ignored. The card `/storage/emulated/0/Sync/HostCards/<ID>.txt` is shown as plain text, capped at 4 KB, in a
 confirm dialog. RexPocket only opens if you tap OK. Nothing on the tag or in the card is ever run as a
 command. Run the tests with `node hosts/android/M1/nfc/test-project.mjs`.
+
+Workflow: `nix run .#m1-nfc -- --serial SERIAL apply` stages the project and host list into
+`Download/M1-NFC/` (it never touches Tasker's live data); import `M1-NFC.prj.xml` once per change. Write
+plain NDEF text `T2`/`T3` onto stickers. Cards are published to `~/Sync/HostCards/` on L1 by
+`deploy-host T2|T3` and by `hts`/`hms` (L1.txt), and reach M1 through Syncthing.

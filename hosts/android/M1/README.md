@@ -321,3 +321,13 @@ Telegram direct-download app (`org.telegram.messenger.web`) on M1 instead of Che
 Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.
+
+### NFC host cards (Tasker)
+
+`nfc/project.prj.xml` is a Tasker project (import it in Tasker via Projects > Import). Its NFC Tag profile
+reads only the tag's text content, which must be a bare host ID such as `T3`. The ID must be uppercase
+letters, digits, `_` or `-`, at most 32 characters, and listed in
+`/storage/emulated/0/Download/M1-NFC/hosts.txt` (one per line, from `nfc/hosts.json`). Otherwise the scan is
+ignored. The card `/storage/emulated/0/Sync/HostCards/<ID>.txt` is shown as plain text, capped at 4 KB, in a
+confirm dialog. RexPocket only opens if you tap OK. Nothing on the tag or in the card is ever run as a
+command. Run the tests with `node hosts/android/M1/nfc/test-project.mjs`.

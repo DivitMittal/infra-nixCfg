@@ -164,7 +164,6 @@ in {
   # publishes no APKs and a source build would need its own Google Cloud project for the
   # verdict server, so the Play Store build is the only usable one.
   apps.play = [
-    "net.dinglisch.android.taskerm" # Licensed Play install; NFC host-card project is staged separately.
     "gr.nikolasspyr.integritycheck"
     "com.microsoft.skydrive" # OneDrive
     "com.google.android.apps.messaging" # Google Messages (also the sms role holder)
@@ -176,6 +175,10 @@ in {
     "com.google.android.apps.maps" # Google Maps (system app, Play-updated)
     "com.google.android.apps.adm" # Google Find Hub
   ];
+
+  # Tasker 7-day trial (official direct download, same package/signer as Play, so a
+  # later Play purchase upgrades in place). NFC host-card project: nfc/ (m1-nfc).
+  apps.release."net.dinglisch.android.taskerm".url = "https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk";
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)

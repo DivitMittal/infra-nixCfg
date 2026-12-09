@@ -65,7 +65,10 @@ if [ -n "$(git -C "$root" status --porcelain)" ]; then
   echo "win-deploy: deploying $rev; uncommitted changes are not included" >&2
 fi
 
-archive=$(nix flake archive --dry-run --json "git+file://$root?rev=$rev")
+# `--dry-run` only computes paths; without it the source and inputs are
+# actually copied into the local store, which the nix-store --export below
+# needs (a fresh rev otherwise fails with "path ... is not valid").
+archive=$(nix flake archive --json "git+file://$root?rev=$rev")
 src=$(jq -r .path <<<"$archive")
 secrets=$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$archive")
 nixwin_rev=$(jq -r '.nodes["nix-win"].locked.rev' "$root/flake.lock")

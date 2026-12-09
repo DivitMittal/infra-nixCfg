@@ -88,9 +88,9 @@
   };
 
   # L2's wired LAN is classed Public, so without a rule each daemon's first
-  # listen raises Windows' "allow on public networks" prompt. Access stays
-  # limited to the local subnet rather than reclassifying the LAN as Private,
-  # whose firewall profile is off on L2.
+  # listen raises Windows' "allow on public networks" prompt. The default is
+  # the local subnet. hosts/win/L2/firewall.nix widens that to the home LAN and
+  # the tailnet, and keeps every firewall profile enabled.
   ruleFor = name: d:
     lib.nameValuePair "nix-win ${name}" {
       DisplayName = "nix-win: ${name}";
@@ -120,34 +120,44 @@ in {
     description = "Desk daemons run at logon, keyed by scheduled task name.";
   };
 
-  config = lib.mkIf (cfg != {}) {
-    # The DSC resources below run through Windows PowerShell 5.1; versions
-    # match the schemas nix-win generated its options from.
-    win.powershell.modules.windowsPowerShell = {
-      ComputerManagementDsc = "10.0.0";
-      NetworkingDsc = "9.0.0";
-    };
-
-    win.dsc.scheduledTasks = lib.mapAttrs taskFor cfg;
-    win.dsc.firewall.rules = lib.mapAttrs' ruleFor cfg;
-    win.dsc.psdsc.script."nix-win desk prompt blocks" = {
-      # Parenthesised: promptBlocks spans lines, and a bare `.Count` on its
-      # own line would parse as a command.
-      GetScript = "@{ Result = [string](${promptBlocks}).Count }";
-      TestScript = "(${promptBlocks}).Count -eq 0";
-      SetScript = "${promptBlocks} | Remove-NetFirewallRule";
-    };
-
-    # Restart so a new binary or config takes over without logging out.
-    # Stopping a task does not always reach the daemon it started.
-    win.activationScripts.serviceReloads.text = lib.mkAfter ''
-      Write-Host "nix-win: restarting desk daemons..." -ForegroundColor Cyan
-      ${lib.concatStrings (lib.mapAttrsToList (name: d: ''
-          Stop-ScheduledTask -TaskName '${name}'
-          Get-Process -Name ${lib.concatStringsSep ", " d.processes} -ErrorAction SilentlyContinue | Stop-Process -Force
-          Start-ScheduledTask -TaskName '${name}'
-        '')
-        cfg)}
-    '';
+  options.desk.firewallRules = mkOption {
+    type = types.attrsOf types.attrs;
+    readOnly = true;
+    description = "Inbound rules for desk.daemons, before a host widens RemoteAddress.";
   };
+
+  config = lib.mkMerge [
+    {
+      desk.firewallRules = lib.mapAttrs' ruleFor cfg;
+    }
+    (lib.mkIf (cfg != {}) {
+      # The DSC resources below run through Windows PowerShell 5.1; versions
+      # match the schemas nix-win generated its options from.
+      win.powershell.modules.windowsPowerShell = {
+        ComputerManagementDsc = "10.0.0";
+        NetworkingDsc = "9.0.0";
+      };
+
+      win.dsc.scheduledTasks = lib.mapAttrs taskFor cfg;
+      win.dsc.psdsc.script."nix-win desk prompt blocks" = {
+        # Parenthesised: promptBlocks spans lines, and a bare `.Count` on its
+        # own line would parse as a command.
+        GetScript = "@{ Result = [string](${promptBlocks}).Count }";
+        TestScript = "(${promptBlocks}).Count -eq 0";
+        SetScript = "${promptBlocks} | Remove-NetFirewallRule";
+      };
+
+      # Restart so a new binary or config takes over without logging out.
+      # Stopping a task does not always reach the daemon it started.
+      win.activationScripts.serviceReloads.text = lib.mkAfter ''
+        Write-Host "nix-win: restarting desk daemons..." -ForegroundColor Cyan
+        ${lib.concatStrings (lib.mapAttrsToList (name: d: ''
+            Stop-ScheduledTask -TaskName '${name}'
+            Get-Process -Name ${lib.concatStringsSep ", " d.processes} -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-ScheduledTask -TaskName '${name}'
+          '')
+          cfg)}
+      '';
+    })
+  ];
 }

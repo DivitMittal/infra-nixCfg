@@ -164,6 +164,7 @@ in {
   # publishes no APKs and a source build would need its own Google Cloud project for the
   # verdict server, so the Play Store build is the only usable one.
   apps.play = [
+    "net.dinglisch.android.taskerm" # Licensed Play install; NFC host-card project is staged separately.
     "gr.nikolasspyr.integritycheck"
     "com.microsoft.skydrive" # OneDrive
     "com.google.android.apps.messaging" # Google Messages (also the sms role holder)

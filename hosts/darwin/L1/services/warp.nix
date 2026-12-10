@@ -32,7 +32,7 @@
 in {
   imports = [inputs.agenix.darwinModules.default];
 
-  config = lib.mkIf (config.hostSpec.hostName == "L1") {
+  config = lib.mkIf (config.hostSpec.hostName == "L1" && config.exitVpn.provider == "warp") {
     # Secrets are PQ (mlkem768x25519) encrypted, which needs age >= 1.3; the
     # module default pkgs.age is 1.3.2 here. Root reads the user's identity
     # (only root and the user can), avoiding a second recipient to rekey.

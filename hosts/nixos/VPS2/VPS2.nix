@@ -73,24 +73,18 @@ in {
   };
   security.sudo.enable = true;
 
-  # --- Mullvad VPN (split tunnel: IPv4 via Mullvad, IPv6 native on eth0) ---
-  # Gives VPS2 IPv4 egress so it can reach github.com (IPv4-only).
-  # Private key from agenix (age.secrets."mullvad" above) — never stored in the
-  # nix store as plaintext or committed to this repo.
-  # Relay: de-fra-wg-001 (Frankfurt). Address 10.64.205.203 derived from account
-  # 0901578829610741 (XOR formula) — verify vs UI.
-  networking.wg-quick.interfaces.mullvad = {
+  # IPv4 egress for github.com. IPv6 stays on eth0 (exitVpn.ipv6 = false).
+  # Relay de-fra-wg-001. The private key is age.secrets."mullvad" above.
+  # To use Proton instead, mint a certificate and replace provider, key, address, and peer.
+  exitVpn = {
+    provider = "mullvad";
+    autostart = true;
     privateKeyFile = config.age.secrets."mullvad".path;
     address = ["10.64.205.203/32"];
     listenPort = 51820;
-    peers = [
-      {
-        publicKey = "HQHCrq4J6bSpdW1fI5hR/bvcrYa6HgGgwaa5ZY749ik=";
-        endpoint = "[2a03:1b20:6:f011::f001]:51820";
-        allowedIPs = ["0.0.0.0/0"];
-        persistentKeepalive = 25;
-      }
-    ];
+    peer = {
+      publicKey = "HQHCrq4J6bSpdW1fI5hR/bvcrYa6HgGgwaa5ZY749ik=";
+      endpoint = "[2a03:1b20:6:f011::f001]:51820";
+    };
   };
-  networking.firewall.allowedUDPPorts = [51820];
 }

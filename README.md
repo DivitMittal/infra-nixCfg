@@ -255,14 +255,16 @@ See [`lib/README.md`](./lib/README.md) for the palette structure and how to retu
 
 ## Home Manager Profile Graph
 
-<details>
-<summary>Dependency graph of the Home-Manager profile configuration</summary>
+This dependency graph visualizes the dependencies of the Home-Manager profile configuration:
 
 ![Home Manager Profile Dependency Graph](./assets/home_graph.png)
 
-</details>
-
 ## Secrets Management
+
+⚠️ **Building this configuration requires access to the private `DivitMittal/infra-nixCfg-secrets` repo and a corresponding [age](https://github.com/FiloSottile/age)-compatible `ssh` private key.**
+
+<details>
+<summary>How secrets are managed</summary>
 
 Secrets (API keys, passwords, sensitive configurations) are managed via [agenix](https://github.com/ryantm/agenix), specifically [ragenix](https://github.com/yaxitech/ragenix).
 
@@ -271,7 +273,7 @@ Secrets (API keys, passwords, sensitive configurations) are managed via [agenix]
 3.  During the Nix build process, `agenix` decrypts these files using the matching private key held by the building maintainer.
 4.  The decrypted files are placed in the Nix store & symlinked to their target locations.
 
-⚠️ **Building this configuration requires access to the private `DivitMittal/infra-nixCfg-secrets` repo and a corresponding [age](https://github.com/FiloSottile/age)-compatible `ssh` private key.**
+</details>
 
 ## Satellite Repositories
 

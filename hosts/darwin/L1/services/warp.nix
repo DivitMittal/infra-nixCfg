@@ -6,7 +6,7 @@
 #   sudo wg-quick down warp   # back to the normal route
 #   curl -s https://www.cloudflare.com/cdn-cgi/trace | grep warp   # warp=on
 #
-# On demand (autostart = false), matching T1-T640's `ifup warp`: no launchd
+# On demand (autostart = false), matching R1's `ifup warp`: no launchd
 # daemon, so a reboot always returns to the plain network. The private key is
 # decrypted by the standalone home-manager agenix agent (home/gui/vpn.nix)
 # into ~/.config/agenix; root's wg-quick reads it from there at `up` time.

@@ -77,21 +77,21 @@
   # Static rather than DHCP so T1 stays reachable while the guest is down.
   lanHostIface = "lan-host";
   lanHostAddress = "192.168.2.3/24";
-  routerLanAddress = "192.168.2.1"; # T1-T640 guest, hosts/openwrt/T1-T640/modules/network.nix
+  routerLanAddress = "192.168.2.1"; # R1 guest, hosts/openwrt/R1/modules/network.nix
 
   # VM defaults to ImmortalWrt (more actively maintained fork). Both
-  # `openwrt-t1-t640-router` and `immortalwrt-t1-t640-router` are always built by
+  # `openwrt-r1-router` and `immortalwrt-r1-router` are always built by
   # flake/network/openwrt/openwrt-images.nix — switching images is this one line.
-  routerImagePackage = self.packages.${pkgs.stdenv.hostPlatform.system}."immortalwrt-t1-t640-router";
+  routerImagePackage = self.packages.${pkgs.stdenv.hostPlatform.system}."immortalwrt-r1-router";
 
   stateDir = "/var/lib/openwrt-router";
   diskImage = "${stateDir}/disk.img";
   # Stamp file records which store path the current disk.img was extracted
   # from, so ExecStartPre only re-extracts when the built image actually
-  # changes (e.g. after switching openwrt-t1-t640-router <-> immortalwrt-t1-t640-router,
+  # changes (e.g. after switching openwrt-r1-router <-> immortalwrt-r1-router,
   # or a rebuild with a different baked-in package set — see
   # flake/network/openwrt/openwrt-images.nix; ongoing UCI config is deployed separately via
-  # `nix run .#t1-t640-router`, not baked into the image).
+  # `nix run .#r1-router`, not baked into the image).
   sourceStamp = "${stateDir}/disk.img.source";
 
   prepareDiskScript = pkgs.writeShellScript "openwrt-router-vm-prepare-disk" ''
@@ -185,7 +185,7 @@ in {
         };
         # passthru, not bridge: a bridge-mode macvtap only accepts frames for
         # its own MAC, so the guest's per-line PPPoE macvlans (distinct MACs,
-        # hosts/openwrt/T1-T640/modules/network.nix) would never see replies.
+        # hosts/openwrt/R1/modules/network.nix) would never see replies.
         # passthru hands the guest the whole NIC; the host has no WAN presence.
         macvtapConfig.Mode = "passthru";
       };
@@ -201,7 +201,7 @@ in {
           Name = phoneMacvtap;
           Kind = "macvtap";
           # Fixed so the guest's dnsmasq can refuse it a LAN lease
-          # (phoneWanMac in hosts/openwrt/T1-T640/modules/network.nix).
+          # (phoneWanMac in hosts/openwrt/R1/modules/network.nix).
           MACAddress = "02:00:00:00:01:01";
         };
         macvtapConfig.Mode = "bridge";

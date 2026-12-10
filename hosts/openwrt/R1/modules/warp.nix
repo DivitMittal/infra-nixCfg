@@ -9,8 +9,8 @@
   # WireGuard to Cloudflare's WARP endpoint, using a free account registered
   # with wgcf (https://github.com/ViRb3/wgcf). No Cloudflare Zero Trust org.
   # The wgcf profile (it holds the private key) is a secret:
-  # secrets/network/T1-T640-warp-profile.age, pushed to
-  # /etc/nuci/warp-profile.conf by flake/network/openwrt/openwrt-t1-t640.nix's
+  # secrets/network/R1-warp-profile.age, pushed to
+  # /etc/nuci/warp-profile.conf by flake/network/openwrt/openwrt-r1.nix's
   # set_warp_profile. The hook below turns it into UCI.
   #
   #   ssh root@192.168.2.1 ifup warp     # all LAN internet traffic via WARP
@@ -27,9 +27,9 @@
   #
   # Regenerating the account (one-time setup was done 2026-11-28):
   #   nix run nixpkgs#wgcf -- register --accept-tos && nix run nixpkgs#wgcf -- generate
-  #   then in infra-nixCfg-secrets: ragenix -e secrets/network/T1-T640-warp-profile.age
+  #   then in infra-nixCfg-secrets: ragenix -e secrets/network/R1-warp-profile.age
   #   (paste wgcf-profile.conf), nix flake update infra-nixCfg-secrets here,
-  #   and redeploy with nix run .#t1-t640-router root@192.168.2.1.
+  #   and redeploy with nix run .#r1-router root@192.168.2.1.
   isDmz = wanMode == "dmz";
 in {
   # Baked into the image too (flake/network/openwrt/openwrt-images.nix). Declared here so the

@@ -111,7 +111,7 @@
 in {
   flake.deploy.nodes = {
     # The phone, on Termux Launcher's Nix edition. Its fixed LAN address is a
-    # router reservation (hosts/openwrt/T1-T640); uid/gid are pinned in
+    # router reservation (hosts/openwrt/R1); uid/gid are pinned in
     # hosts/droid/M1/M1.nix because the build happens off-device.
     M1 = mkDroidNode {
       hostname = "192.168.2.7";

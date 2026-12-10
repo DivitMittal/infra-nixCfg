@@ -23,7 +23,7 @@
   ];
 
   pingTargets = [
-    "192.168.2.1" # T1-T640 router guest
+    "192.168.2.1" # R1 router guest
     "192.168.2.2" # S1 managed switch
     "1.1.1.1" # internet, via whichever PPPoE line mwan3 picks
     "8.8.8.8"

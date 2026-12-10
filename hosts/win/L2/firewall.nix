@@ -11,7 +11,7 @@
   lib,
   ...
 }: let
-  # Home LAN (hosts/openwrt/T1-T640) and Tailscale CGNAT. LocalSubnet is not
+  # Home LAN (hosts/openwrt/R1) and Tailscale CGNAT. LocalSubnet is not
   # enough: a tailnet peer is not on the interface's subnet.
   trusted = ["192.168.2.0/24" "100.64.0.0/10"];
   user = config.win.user.name;

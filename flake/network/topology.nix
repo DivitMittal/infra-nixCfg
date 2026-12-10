@@ -53,23 +53,19 @@
             cidrv4 = "192.168.106.0/24";
           };
 
-          # R1 (Lenovo S100) used to be manually declared here as this
-          # flake's router node. It is no longer a router — T1
-          # (hosts/nixos/T1) has taken over that role entirely, and
-          # registers its own self-topology node under this same "router"
-          # id (see hosts/nixos/T1/topology.nix's `topology.id` override
+          # The router is R1, the ImmortalWrt VM on T1 (hosts/nixos/T1).
+          # T1 registers its self-topology node under the "router" id
+          # (see hosts/nixos/T1/topology.nix's `topology.id` override
           # and the nixosConfigurations pass-through at the bottom of this
-          # file). The S100 itself is now MON1 (hosts/nixos/MON1), the
-          # monitoring node; its old declarative OpenWrt config
-          # (hosts/openwrt/R1) is kept in place as historical/rollback
-          # reference, no longer deployed.
+          # file). The Lenovo S100 that used to run R1 bare-metal is now
+          # MON1 (hosts/nixos/MON1), the monitoring node.
 
           # One box: a GN XPON ONT with a built-in router (fiber in,
           # Ethernet/Wi-Fi out).
           nodes.r0 = {
             name = "R0";
             deviceType = "router";
-            hardware.info = "GN XPON ONT/router (ISP-provided, fiber in) in router mode (192.168.1.1), DMZ-forwarding to the T1-T640 router's static WAN (192.168.1.254). Later option: bridge mode, passing PPPoE through for T1-T640 to dial itself (`nix run .#t1-t640-router-pppoe`) — see hosts/README.md. Also keeps its own Wi-Fi AP, which L1 currently uses (unmanaged by this flake)";
+            hardware.info = "GN XPON ONT/router (ISP-provided, fiber in) in router mode (192.168.1.1), DMZ-forwarding to the R1 router's static WAN (192.168.1.254). Later option: bridge mode, passing PPPoE through for R1 to dial itself (`nix run .#r1-router-pppoe`) — see hosts/README.md. Also keeps its own Wi-Fi AP, which L1 currently uses (unmanaged by this flake)";
             interfaces.wan = {
               network = "internet";
               type = "wan";

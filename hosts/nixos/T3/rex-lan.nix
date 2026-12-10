@@ -1,6 +1,6 @@
 # Pairs with home/tty/_rex-lan.nix: Rex's anonymous listener is reachable
 # only from M1 on the LAN (fixed lease 192.168.2.7 in
-# hosts/openwrt/T1-T640/modules/network.nix). Over the tailnet M1 arrives via
+# hosts/openwrt/R1/modules/network.nix). Over the tailnet M1 arrives via
 # T1's subnet route, which SNATs to T1 (192.168.2.3). The firewall stays off by
 # default (common/hosts/nixos/networking.nix); this only bites if it is on.
 _: let

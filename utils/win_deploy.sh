@@ -33,7 +33,7 @@ mode="${2:-all}"
 ## Per-host settings
 case "$host" in
 L2)
-  target="vanee@192.168.2.6" # T1-T640 router reservation
+  target="vanee@192.168.2.6" # R1 router reservation
   distro="NixOS"
   wsl_user="vanee"
   win_user="vanee"

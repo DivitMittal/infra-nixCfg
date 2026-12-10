@@ -55,13 +55,13 @@ _: {
         type = "wifi";
       };
 
-      # R1's old tailscale0 (hosts/openwrt/R1/modules/tailscale.nix) moves
+      # The bare-metal R1's old tailscale0 moves
       # here rather than to MON1 (the S100's new role): every other
       # Tailscale usage in this repo (home/tty/network/vpn.nix,
       # home/gui/vpn.nix) is a per-user client, but R1's was the one
       # router-level instance — advertising/exit-noding the whole home LAN
       # over Tailscale. That's a function of *being the router*, which
-      # transfers to T1 (and its T1-T640 router VM) wholesale along with
+      # transfers to T1 (and its R1 router VM) wholesale along with
       # wan/lan0/wlan above.
       tailscale0 = {
         network = "tailnet";

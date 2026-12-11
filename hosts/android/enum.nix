@@ -88,6 +88,7 @@ in {
         checks.android-E1-sdk25 = let
           probe = e1 [
             {
+              android.settings.global.stay_on_while_plugged_in = lib.mkDefault "3";
               android.packages.disabled = ["com.amazon.example.bloat"];
             }
           ];

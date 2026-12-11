@@ -30,16 +30,16 @@
 
 <div align='center'>
     <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/flake-check.yml">
-        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/.github/workflows/flake-check.yml/badge.svg" alt="nix-flake-check"/>
+        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/flake-check.yml/badge.svg?branch=master" alt="nix-flake-check"/>
     </a>
-    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/home-build.yml">
-        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/.github/workflows/home-build.yml/badge.svg" alt="home-manager-build"/>
+    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/eval.yml">
+        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/eval.yml/badge.svg?branch=master" alt="eval"/>
     </a>
-    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/darwin-build.yml">
-        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/.github/workflows/darwin-build.yml/badge.svg" alt="nix-darwin-build"/>
+    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/topology-build.yml">
+        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/topology-build.yml/badge.svg?branch=master" alt="topology-build"/>
     </a>
-    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/nixos-build.yml">
-        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/.github/workflows/nixos-build.yml/badge.svg" alt="nixos-build"/>
+    <a href="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/netboot-build.yml">
+        <img src="https://github.com/DivitMittal/infra-nixCfg/actions/workflows/netboot-build.yml/badge.svg?branch=master" alt="netboot-build"/>
     </a>
 </div>
 

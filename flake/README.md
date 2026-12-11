@@ -58,6 +58,8 @@ Everything here is auto-imported via `import-tree ./flake`, so subdirectories ar
 - **network/** - Network infra outputs
   - topology.nix - Infrastructure visualization (nix-topology)
   - tailscale.nix - Personal tailnet control plane (terranix + OpenTofu)
+  - datadog.nix - Datadog synthetics and monitors (terranix + OpenTofu)
+  - sentry.nix - Sentry homelab project (terranix + OpenTofu)
   - switch-s1.nix - S1 TP-Link switch (terranix + Terraform, patched provider)
   - lan-mouse.nix - Lan-mouse desk layout
   - openwrt/ - OpenWrt/ImmortalWrt router images for T1 and T640 (x86_64-linux only, see `hosts/README.md`)

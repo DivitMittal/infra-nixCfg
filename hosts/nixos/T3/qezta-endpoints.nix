@@ -331,8 +331,9 @@ in {
       };
   };
 
-  # T3 has about 3.3 GiB usable. DHT client only: not a public gateway, not
-  # a relay for other people. Attic already owns host port 8080.
+  # DHT client only: not a public gateway, not a relay for other people.
+  # Attic already owns host port 8080. MemoryMax is that client cap; T3 has
+  # 32 GB, so this is not a host-memory limit.
   services.kubo = {
     enable = true;
     enableGC = true;

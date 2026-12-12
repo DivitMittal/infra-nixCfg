@@ -16,6 +16,7 @@
         inherit system;
         modules = [
           inputs.nix-android-extensions.androidModules.default
+          ../../modules/hosts/android/uniclipboard.nix
           (./. + "/${host}/device.nix")
           (./. + "/${host}/extensions.nix")
           {

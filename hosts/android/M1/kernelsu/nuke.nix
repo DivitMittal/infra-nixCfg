@@ -27,4 +27,15 @@
   "com.heytap.accessory"
   # Melody, the OnePlus/OPPO earbuds companion app.
   "com.oplus.melody"
+  # Facebook/Meta preloads: silent app installer, out-of-Play updater, telemetry service.
+  "com.facebook.system"
+  "com.facebook.appmanager"
+  "com.facebook.services"
+  # ColorOS tracing, log collection and DCS usage statistics.
+  "com.oplus.onetrace"
+  "com.oplus.logkit"
+  "com.oplus.statistics.rom"
+  # Kids Space and the built-in user manual.
+  "com.coloros.childrenspace"
+  "com.coloros.operationManual"
 ]

@@ -19,4 +19,7 @@
   "com.google.android.videos"
   # Gmail.
   "com.google.android.gm"
+  # O+ Connect (OPSynergy, PC/tablet cross-device link) and its DeviceHub backend.
+  "com.oplus.linker"
+  "com.oplus.devicehub"
 ]

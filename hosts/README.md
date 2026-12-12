@@ -829,7 +829,9 @@ configurations. Private PEM keys stay on their respective machines.
 
 ### Desk clipboard sharing (UniClipboard)
 
-L1, T2 and L2's Windows boot share one encrypted UniClipboard space.
+L1, T2, L2's Windows boot and M1 share one encrypted UniClipboard space.
+M1 installs the Android app (`app.uniclipboard.android`) through
+`hosts/android/M1/device.nix` and joins from the app.
 `home/tools/hid/uniclipboard.nix` runs `uniclip run` as a LaunchAgent on L1
 and as a user service bound to `sway-session.target` on T2, so T2 only syncs
 while its Sway session runs. On L1 it also retires the LaunchAgent that

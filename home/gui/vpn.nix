@@ -2,8 +2,6 @@
   pkgs,
   hostPlatform,
   lib,
-  config,
-  inputs,
   ...
 }: {
   # The GUI package already supplies mullvad and mullvad-daemon. Selecting it
@@ -24,8 +22,6 @@
   # homebrew.casks = lib.optionals hostPlatform.isDarwin ["cloudflare-warp"];
 
   # Cloudflare WARP on L1 is wgcf + wg-quick (hosts/darwin/L1/services/warp.nix),
-  # not the cloudflare-warp cask. The host's wg-quick reads this decrypted key.
-  age.secrets."warp/L1.wg-private" = lib.mkIf (config.hostSpec.hostName == "L1") {
-    file = inputs.infra-nixCfg-secrets + "/secrets/network/L1-warp.wg-private.age";
-  };
+  # not the cloudflare-warp cask. Its key is a root-owned system agenix secret
+  # there, so same-user processes can't read it.
 }

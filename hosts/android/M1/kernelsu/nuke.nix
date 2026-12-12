@@ -22,4 +22,7 @@
   # O+ Connect (OPSynergy, PC/tablet cross-device link) and its DeviceHub backend.
   "com.oplus.linker"
   "com.oplus.devicehub"
+  # Nearby OPPO/OnePlus device beacon cards and the accessory quick-pair framework.
+  "com.oplus.beaconlink"
+  "com.heytap.accessory"
 ]

@@ -42,8 +42,7 @@
   "com.oplus.gleanerservice"
   "com.oplus.postmanservice"
   "com.oplus.olc"
-  # Omoji avatars (ships from /mnt/opex), OPPO Pay and Payment protection.
-  "com.oplus.omoji"
+  # OPPO Pay and Payment protection. (Omoji lives on /mnt/opex: see disable.nix.)
   "com.oplus.pay"
   "com.oplus.securepay"
 ]

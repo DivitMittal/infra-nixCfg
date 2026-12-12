@@ -272,6 +272,16 @@
       ],
       "source": "github:bluesky-social/social-app"
     },
+    "app.uniclipboard.android": {
+      "versionCode": 244,
+      "versionName": "3.6.0",
+      "url": "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk",
+      "sha256": "b08770ee1c1fc113cb07411a35cc6cd70a0ec53328ef6800cfc6468af2523327",
+      "signerSha256": [
+        "743578a9932abe04e37865a3d5e4c54fb7f7ede27b69c88e7603453993d0dc22"
+      ],
+      "source": "url:https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk"
+    },
     "com.aoya.telegami": {
       "versionCode": 30304,
       "versionName": "3.3.4",

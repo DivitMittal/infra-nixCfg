@@ -115,6 +115,10 @@ in {
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
   apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
+  # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
+  # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
+  # so the GitHub lane can't track it. Bump the android/v* tag on updates.
+  apps.release."app.uniclipboard.android".url = "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk";
   # Files, media and tools.
   # Pinned by URL: the GitHub lane picked the 32-bit "arm" asset, which M1 (arm64-only) rejects.
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";

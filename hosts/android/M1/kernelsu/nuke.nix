@@ -38,4 +38,12 @@
   # Kids Space and the built-in user manual.
   "com.coloros.childrenspace"
   "com.coloros.operationManual"
+  # More telemetry: Gleaner usage collector, Postman log uploader, OLC log collector.
+  "com.oplus.gleanerservice"
+  "com.oplus.postmanservice"
+  "com.oplus.olc"
+  # Omoji avatars (ships from /mnt/opex), OPPO Pay and Payment protection.
+  "com.oplus.omoji"
+  "com.oplus.pay"
+  "com.oplus.securepay"
 ]

@@ -21,15 +21,14 @@ in
     inherit (source) src;
 
     dontFixup = true;
-    sourceRoot = ".";
+    # npm-style tarball: package/bin/{unic,unicd}.
+    sourceRoot = "package";
 
     installPhase = ''
       runHook preInstall
 
-      mkdir -p $out/bin
-      cp uniclip $out/bin/uniclip
-      cp uniclipd $out/bin/uniclipd
-      chmod +x $out/bin/uniclip $out/bin/uniclipd
+      install -Dm755 bin/unic $out/bin/unic
+      install -Dm755 bin/unicd $out/bin/unicd
 
       runHook postInstall
     '';
@@ -41,6 +40,6 @@ in
       maintainers = with lib.maintainers; [DivitMittal];
       platforms = builtins.attrNames sourcesByPlatform;
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-      mainProgram = "uniclip";
+      mainProgram = "unic";
     };
   }

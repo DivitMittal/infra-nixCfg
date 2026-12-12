@@ -445,42 +445,42 @@
   };
   uniclipboard-cli-aarch64-darwin = {
     pname = "uniclipboard-cli-aarch64-darwin";
-    version = "1.4.0";
+    version = "2.5.0-build.8";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-IVyJvZE2wZ4yZcB+PuhkAKN8QjSmozwHSG+nDH30UT4=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.0-build.8/uniclipboard-cli-darwin-arm64-2.5.0-build.8.tgz";
+      sha256 = "sha256-fe3LF5H1O74EFwK+q1XUfDRXMyYbt4J9HTB+kW37stg=";
     };
   };
   uniclipboard-cli-aarch64-linux = {
     pname = "uniclipboard-cli-aarch64-linux";
-    version = "1.4.0";
+    version = "2.5.0-build.8";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-aarch64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-hVT2/e/+LzHt066dY4vXO8uYF3MGt9Y7JOQd0kzUqwE=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.0-build.8/uniclipboard-cli-linux-arm64-2.5.0-build.8.tgz";
+      sha256 = "sha256-XZkSwijNDd+egroyIAZ0Ux0HP03QSFx4Sf8nGYyDSYw=";
     };
   };
   uniclipboard-cli-x86_64-darwin = {
     pname = "uniclipboard-cli-x86_64-darwin";
-    version = "1.4.0";
+    version = "2.5.0-build.8";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-ubb7CETB7ZLYM1A0dy/dcIGxK/9jelDkBCSAsrkZ9XM=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.0-build.8/uniclipboard-cli-darwin-x64-2.5.0-build.8.tgz";
+      sha256 = "sha256-sawmdQEhNqcRQTv8moKzLPNKD633c9Hy4ZHxdn+ASA0=";
     };
   };
   uniclipboard-cli-x86_64-linux = {
     pname = "uniclipboard-cli-x86_64-linux";
-    version = "1.4.0";
+    version = "2.5.0-build.8";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-JV7uj2ROKED3j14MzquVzbiHLinEpsnC+AXaMQ2xjhw=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.0-build.8/uniclipboard-cli-linux-x64-2.5.0-build.8.tgz";
+      sha256 = "sha256-p5lknHT9Gj9iAQjgLbKdTQgPm5O1C3Ra/uiDcuh5Jw4=";
     };
   };
   uniclipboard-cli-x86_64-windows = {
     pname = "uniclipboard-cli-x86_64-windows";
-    version = "1.4.0";
+    version = "2.5.0-build.8";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/v1.4.0/uniclipboard-cli-1.4.0-x86_64-pc-windows-msvc.zip";
-      sha256 = "sha256-siuIzVGlAcschiWyfNIjR0AITmLZeWAcHPwHNscOWL4=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.0-build.8/uniclipboard-cli-win32-x64-2.5.0-build.8.tgz";
+      sha256 = "sha256-Oc65nr7ADcMiT7Wr0/PtkgQlwVv/mDsAwCj3YyCo8Xg=";
     };
   };
   wacli-aarch64-darwin = {

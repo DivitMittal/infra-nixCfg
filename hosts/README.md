@@ -829,28 +829,25 @@ configurations. Private PEM keys stay on their respective machines.
 
 ### Desk clipboard sharing (UniClipboard)
 
-L1, T2, L2's Windows boot and M1 share one encrypted UniClipboard space.
+L1, T2, L2's Windows boot and M1 share one UniClipboard (Unic v2) clipboard.
 M1 installs the Android app (`app.uniclipboard.android`) through
-`hosts/android/M1/device.nix` and joins from the app.
-`home/tools/hid/uniclipboard.nix` runs `uniclip run` as a LaunchAgent on L1
-and as a user service bound to `sway-session.target` on T2, so T2 only syncs
-while its Sway session runs. On L1 it also retires the LaunchAgent that
-`uniclip service start` writes, which pins a single store path.
-`hosts/win/L2/uniclipboard.nix` ships the Windows CLI through nix-win to
+`hosts/android/M1/device.nix`; `extensions.uniclipboard` sets its switches.
+`home/tools/hid/uniclipboard.nix` runs `unicd` as a LaunchAgent on L1 and as
+a user service bound to `sway-session.target` on T2, so T2 only syncs while
+its Sway session runs. Activation turns telemetry off in the profile's
+`config.toml` and, on L1, retires login entries written by `unic service
+enable` (or v1's `uniclip service start`), which pin a single store path.
+`hosts/win/L2/uniclipboard.nix` ships `unic.exe`/`unicd.exe` through nix-win to
 `%LOCALAPPDATA%\uniclipboard\bin` and declares its `desk.daemons` entry, so
 it gets the same task and firewall handling as Lan Mouse. Its log is
 `%LOCALAPPDATA%\uniclipboard\daemon.log`. Keep other `win.files` for L2 off
 the `appdata-local` root (use `home` with an `AppData/Local/...` path):
 nix-win silently drops `win.packages` on a root that `win.files` also uses.
 
-Membership lives in each device's profile, not in Nix. L1 sponsors the space;
-its passphrase is in L1's login Keychain under `uniclipboard-space`. To add a
-device, run `uniclip space invite` on L1, then on the new device:
-
-```sh
-uniclip space join --code <code> --passphrase '<passphrase>' --device-name <name>
-```
-
-Read the passphrase on L1 with `security find-generic-password -s
-uniclipboard-space -w`. Check the result with `uniclip member list` on
-both sides, and a round trip with `uniclip send --text test` and `uniclip get`.
+Pairings live in each device's profile, not in Nix, and v1 (`uniclip`)
+pairings do not carry over. On a new host run `unic init --fresh --name <host>`
+once (or `unic migrate` to import v1 history). To pair, run `unic device add`
+on a paired device (it prints a 6-digit code and QR), then `unic pair <code>`
+on the new one, or "Devices > Pairing code" in the Android app. Compare the
+fingerprint on both sides and approve. Check with `unic device list --refresh`
+and a round trip with `unic send --to <device> test`.

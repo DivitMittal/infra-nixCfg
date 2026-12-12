@@ -3,7 +3,7 @@
 #
 # Settings are merged into shared_prefs/unic.background-sync.xml (keys seen at
 # 3.6.0). Joining the clipboard space is not declarative: it is a key exchange
-# (`uniclip space invite` on the sponsor, then "Pairing code" in the app).
+# (`unic device add` on a desk host, then "Pairing code" in the app).
 {
   config,
   lib,

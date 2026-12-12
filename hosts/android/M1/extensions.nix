@@ -135,6 +135,20 @@ in {
       };
     };
 
+    # UniClipboard (`nix run .#m1-uniclipboard -- --serial SERIAL plan|apply`).
+    # Joins L1's desk space; the join itself is a one-time pairing (hosts/README.md).
+    uniclipboard = {
+      enable = true;
+      inherit identity;
+      settings = {
+        device_name = "M1"; # matches L1/T2/L2 in `uniclip member list`
+        enabled = true;
+        automatic_capture = true; # auto-send copied
+        auto_apply_received = true; # auto-copy received from the desk
+      };
+      telemetry = false;
+    };
+
     # EnforceDoze (`nix run .#m1-enforcedoze -- --serial SERIAL plan|apply`).
     # `allow` is added to Android's Doze allowlist and is not removed if dropped
     # here. Settings stay off the radios: ColorOS already dozes, and killing
@@ -150,6 +164,7 @@ in {
         "com.google.android.apps.messaging"
         "com.github.catfriend1.syncthingfork"
         "io.heckel.ntfy" # instant delivery holds a connection open; Doze would cut it
+        "app.uniclipboard.android"
       ];
       settings = {
         executionMode = "root";

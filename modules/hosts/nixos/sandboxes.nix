@@ -62,7 +62,7 @@
         {
           type = "user";
           id = "vm-${name}";
-          mac = vm.mac;
+          inherit (vm) mac;
         }
       ];
       forwardPorts = [

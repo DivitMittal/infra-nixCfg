@@ -5,7 +5,7 @@ The app keeps its sync switches in SharedPreferences
 `files/unic-v2/mobile-telemetry.json` (a bare JSON boolean). Declared
 settings are merged; keys the app wrote itself are kept. Space membership
 (device key, paired peers) is not touched: pairing stays a one-time
-`uniclip space invite` on L1 plus a join in the app.
+`unic device add` on a desk host plus a join in the app.
 """
 
 import argparse

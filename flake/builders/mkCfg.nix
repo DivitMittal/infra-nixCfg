@@ -97,6 +97,8 @@
         ]
         ++ optionals (class == "nixos") [
           inputs.disko.nixosModules.disko
+          # Opt-in modules learned from nixarchy (boxes.enable / sandboxes.enable).
+          (self + "/modules/hosts/nixos/boxes.nix")
         ]
         ++ optionals (class == "darwin") [self.outputs.darwinModules.default]
         # The bundled uninstaller re-evaluates nix-darwin with its own release

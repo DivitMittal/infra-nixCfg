@@ -25,4 +25,6 @@
   # Nearby OPPO/OnePlus device beacon cards and the accessory quick-pair framework.
   "com.oplus.beaconlink"
   "com.heytap.accessory"
+  # Melody, the OnePlus/OPPO earbuds companion app.
+  "com.oplus.melody"
 ]

@@ -545,9 +545,21 @@
       ## Don't follow nixpkgs - tgt uses apple-sdk_12 which was removed in newer nixpkgs
       url = "github:FedericoBruzzone/tgt";
     };
+    ## Notes tooling (zk, Obsidian) as home-manager modules
     PKMS = {
       url = "github:DivitMittal/PKMS";
-      flake = false;
+      #url = "git+file:///Users/div/Projects/PKMS";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        "nixpkgs-2605".follows = "nixpkgs-2605";
+        flake-parts.follows = "flake-parts";
+        systems.follows = "systems";
+        import-tree.follows = "import-tree";
+        devshell.follows = "devshell";
+        treefmt-nix.follows = "treefmt-nix";
+        git-hooks.follows = "git-hooks";
+        actions-nix.follows = "actions-nix";
+      };
     };
   };
 

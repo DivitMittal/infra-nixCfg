@@ -24,6 +24,15 @@ in {
       defaultText = lib.literalExpression "lib.toLower config.device.name";
       description = "Prefix for this device's flake package and check names.";
     };
+    identity = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      example = {"ro.product.model" = "CPH2767";};
+      description = ''
+        getprop values the connected device must report. The default `identity`
+        of every reconciler that checks the device before changing it.
+      '';
+    };
     packages = mkOption {
       type = types.lazyAttrsOf types.package;
       default = {};

@@ -7,12 +7,33 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from deploy import MANAGED, M1_MANAGED, Reader
+from deploy import Reader
+
+MANAGED = (
+    "patches/2-b1-reading.lua",
+    "settings/b1.lua",
+    "news/feed_config.lua",
+    "plugins/koassistant.koplugin",
+    "plugins/zenos.koplugin",
+    ".b1-manifest.sha256",
+)
+M1_MANAGED = (
+    "patches/2-m1-reading.lua",
+    "settings/m1.lua",
+    "news/feed_config.lua",
+    "plugins/koassistant.koplugin",
+    "plugins/fastreader.koplugin",
+    ".m1-manifest.sha256",
+)
+DEVICES = {
+    "B1": {"prefix": "b1", "managed": MANAGED},
+    "M1": {"prefix": "m1", "managed": M1_MANAGED, "backups": ("settings/fastreader.lua",)},
+}
 
 
 class FakeReader(Reader):
     def __init__(self, running=False, official=True, fail=None, host="B1"):
-        super().__init__("reader-test", "/sdcard/koreader", host=host)
+        super().__init__("reader-test", "/sdcard/koreader", **DEVICES[host])
         self.commands = []
         self.running = running
         self.official = official
@@ -55,7 +76,7 @@ class DeployTests(unittest.TestCase):
                     subprocess.CompletedProcess([], 0, actual + "  .b1-manifest.sha256\n", ""),
                     subprocess.CompletedProcess([], status, "patches/2-b1-reading.lua: OK\nsettings/b1.lua: FAILED\n" if status else "", ""),
                 )) as shell:
-                    reader = Reader("serial", "/sdcard/koreader")
+                    reader = Reader("serial", "/sdcard/koreader", **DEVICES["B1"])
                     if message:
                         with self.assertRaisesRegex(RuntimeError, message):
                             reader.verify_bundle(bundle)
@@ -127,8 +148,12 @@ class DeployTests(unittest.TestCase):
         restored = [command[2] for command in reader.commands if command[0] == "mv" and "/.b1-backups/" in command[1]]
         self.assertEqual(set(restored), {reader.root + "/" + name for name in MANAGED[:2]})
 
+    def test_managed_paths_must_include_the_manifest(self):
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            Reader("serial", "/sdcard/koreader", prefix="b1", managed=MANAGED[:-1])
+
     def test_remote_arguments_are_shell_quoted(self):
-        reader = Reader("serial", "/sdcard/koreader")
+        reader = Reader("serial", "/sdcard/koreader", **DEVICES["B1"])
         with patch.object(reader, "adb") as adb:
             reader.shell("test", "-e", "/sdcard/koreader/a b;echo bad")
         adb.assert_called_once_with("shell", "test -e '/sdcard/koreader/a b;echo bad'", check=True)

@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from modules/hosts/android plus M1-only root tooling (KernelSU, AERA recovery, WARP).
+# from modules/hosts/android (KernelSU included) plus M1-only tools (AERA recovery, WARP, NFC).
 {
   config,
   lib,
@@ -9,37 +9,6 @@
 }: let
   kernelsu = ./kernelsu;
   json = name: value: pkgs.writeText name (builtins.toJSON value);
-  # Every module is fetched into the store by hash; `enable` defaults to true.
-  # `absent = true` stages an uninstall instead of fetching an archive.
-  ksuManifest = json "m1-ksu-modules.json" (lib.mapAttrs (id: m:
-      if m.absent or false
-      then {absent = true;}
-      else {
-        enable = m.enable or true;
-        order = m.order or 100;
-        archive = pkgs.fetchurl {
-          inherit (m) url sha256;
-          name = "${id}.zip";
-        };
-      }) (import (kernelsu + /modules.nix))
-    // {
-      m1_warp = {
-        enable = true;
-        archive = import (kernelsu + /warp) {inherit pkgs;};
-      };
-    });
-  ksuArgs = {
-    manifest = ksuManifest;
-    tailscale = json "m1-tailscale.json" (import (kernelsu + /tailscale.nix));
-    root = json "m1-ksu-root.json" (import (kernelsu + /root.nix));
-    detach = json "m1-zygisk-detach.json" (import (kernelsu + /zygisk-detach.nix));
-    hiding = json "m1-ksu-hiding.json" (import (kernelsu + /hiding.nix));
-    duck = json "m1-duckusb.json" (import (kernelsu + /duckusb.nix));
-    hma = json "m1-hma-oss.json" (import (kernelsu + /hma.nix));
-    nuke = json "m1-app-nuker.json" (import (kernelsu + /nuke.nix));
-    vector = json "m1-vector-scopes.json" (import ./vector/scopes.nix);
-    uninstall = json "m1-uninstall.json" (import (kernelsu + /uninstall.nix));
-  };
   aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
   keyboardShared = ../../../modules/hosts/android/keyboard;
   nfcHosts = builtins.fromJSON (builtins.readFile ./nfc/hosts.json);
@@ -58,6 +27,30 @@
   };
 in {
   extensions = {
+    # Every reconciler that touches the phone checks these first.
+    inherit identity;
+
+    # KernelSU modules and root-side settings (`nix run .#m1-ksu -- --serial SERIAL plan|apply`).
+    kernelsu = {
+      enable = true;
+      # Every module is fetched into the store by hash; `enable` defaults to true.
+      # `absent = true` stages an uninstall instead of fetching an archive.
+      modules =
+        import (kernelsu + /modules.nix)
+        // {
+          m1_warp.archive = import (kernelsu + /warp) {inherit pkgs;};
+        };
+      shellscaled = import (kernelsu + /tailscale.nix);
+      rootGrants = import (kernelsu + /root.nix);
+      detach = import (kernelsu + /zygisk-detach.nix);
+      hiding = import (kernelsu + /hiding.nix);
+      duckusb = import (kernelsu + /duckusb.nix);
+      hma = import (kernelsu + /hma.nix);
+      appNuker = import (kernelsu + /nuke.nix);
+      vectorScopes = import ./vector/scopes.nix;
+      uninstall = import (kernelsu + /uninstall.nix);
+    };
+
     # `nix run .#m1-sounds -- --serial SERIAL plan|apply`
     sounds = {
       enable = true;
@@ -86,6 +79,8 @@ in {
       enable = true;
       source = ./koreader;
       plugins = ["koassistant" "fastreader"];
+      # FastReader rewrites its RSVP preferences at startup.
+      extraBackups = ["settings/fastreader.lua"];
     };
 
     # Rex hosts for RexPocket (`nix run .#m1-rexpocket -- --serial SERIAL apply`).
@@ -94,7 +89,6 @@ in {
     # over SSH for hosts with no listener.
     rexpocket = {
       enable = true;
-      inherit identity;
       hosts = let
         # Rex runs as `div`'s user service (docs/rex.md). Keys/passwords and the
         # host-key fingerprint are entered/confirmed once in the app.
@@ -124,7 +118,6 @@ in {
     # Folder IDs must match the peers'. L1's "default" folder is ~/Sync.
     syncthing = {
       enable = true;
-      inherit identity;
       devices.L1.id = "PR66FUD-TEJB5XS-D7VZRPU-U6FVSZP-6NMHTSC-HZGA7E6-DQRD7LY-7SKJPQ4";
       folders.default = {
         label = "Sync";
@@ -147,7 +140,6 @@ in {
     # Wi-Fi or data would drop Tailscale and messengers the allowlist is meant to keep.
     enforcedoze = {
       enable = true;
-      inherit identity;
       allow = [
         "com.akylas.enforcedoze" # the service whitelists itself; declared so plan can see drift
         "com.tailscale.ipn"
@@ -185,7 +177,6 @@ in {
     # WaEnhancer's live Ghost Mode toggle lives in WhatsApp, not in these prefs.
     vector = {
       enable = true;
-      inherit identity;
       modules.waenhancer.settings = {
         hideread = true;
         hideaudioseen = true;
@@ -230,7 +221,6 @@ in {
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.
     titanium = {
-      inherit identity;
       extensions = [
         "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite
         "mdjildafknihdffpkfmmpnpoiajfjnjd" # Consent-O-Matic
@@ -284,18 +274,10 @@ in {
           export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
           exec python3 -B ${../../../modules/hosts/android/lib}/rikkahub.py \
             --base-url http://192.168.2.8:8317/v1 \
-            --model gpt-5.4-nano --model claude-sonnet-4-6 "$@"
+            --model gpt-5.4-nano --model claude-sonnet-4-6 \
+            ${lib.cli.toGNUCommandLineShell {} {identity = lib.mapAttrsToList (key: value: "${key}=${value}") identity;}} "$@"
         '';
       };
-      m1-ksu = pkgs.writeShellApplication {
-        name = "m1-ksu";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
-        text = ''
-          export PYTHONPATH=${keyboardShared}
-          exec python3 -B ${kernelsu}/ksu.py ${lib.cli.toGNUCommandLineShell {} ksuArgs} "$@"
-        '';
-      };
-
       m1-warp-provision = pkgs.writeShellApplication {
         name = "m1-warp-provision";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
@@ -320,12 +302,10 @@ in {
     };
 
     checks = {
-      m1-ksu =
-        pkgs.runCommand "m1-ksu-tests" {
+      m1-warp =
+        pkgs.runCommand "m1-warp-tests" {
           nativeBuildInputs = [pkgs.python3];
         } ''
-          export PYTHONPATH=${keyboardShared}
-          python3 -B -m unittest discover -s ${kernelsu} -p test_ksu.py
           python3 -B -m unittest discover -s ${kernelsu + /warp} -p test_provision.py
           touch "$out"
         '';

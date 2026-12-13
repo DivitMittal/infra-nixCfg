@@ -1,6 +1,6 @@
 # nix-android extension modules
 
-Exported as `androidModules.{default,all,enforcedoze,extensions,keyboard,koreader,managed-config,rexpocket,syncthing,thunderbird,vector}`,
+Exported as `androidModules.{default,all,enforcedoze,extensions,kernelsu,keyboard,koreader,managed-config,rexpocket,syncthing,thunderbird,vector}`,
 following the repository's `homeManagerModules` and `darwinModules` conventions.
 These are ordinary Nix modules imported into `nix-android.lib.mkDevice`, not
 flake-parts modules. `default` imports all of them. Selective imports must also
@@ -28,6 +28,38 @@ extensions.keyboard = {
   driver = ./keyboard; # identity-aware keyboard.py and tests
 };
 ```
+
+`extensions.identity` holds the `getprop` values every reconciler checks before
+it touches the phone (each module's own `identity` option defaults to it):
+
+```nix
+extensions.identity = {
+  "ro.product.model" = "CPH2767";
+  "ro.product.device" = "OP612DL1";
+};
+```
+
+`extensions.koreader.managed` lists the shared-storage paths the deployer owns
+(default: every payload file, each plugin directory and the manifest), and
+`extraBackups` adds device-specific settings files to back up before deploy.
+
+`extensions.kernelsu` builds `<prefix>-ksu`, the KernelSU reconciler
+(`kernelsu/ksu.py`). The host only sets values; each option left `null` skips
+that reconciler:
+
+```nix
+extensions.kernelsu = {
+  enable = true;
+  modules.zygisk_detach = {url = "..."; sha256 = "..."; order = 50;};
+  modules.my_module.archive = ./my-module.zip; # local build
+  modules.old_module.absent = true;            # uninstall
+  rootGrants = import ./root.nix;
+  detach = import ./zygisk-detach.nix;          # also Aurora's blacklist
+  # shellscaled, hiding, duckusb, hma, appNuker, vectorScopes, uninstall
+};
+```
+
+`<prefix>-ksu --only MODULE_ID apply` reconciles a single declared module.
 
 Packages retain their existing names. New `m1-koreader-deploy` and
 `b1-koreader-deploy` tools supply the pinned bundle automatically:
@@ -57,6 +89,6 @@ shared-storage payloads, not the APK. Thunderbird generates an import file,
 not private app data. Existing device identity and privilege gates remain in
 the deployment scripts. Module placement alone does not grant root access.
 
-The shared deploy scripts still have B1/M1-specific identity/manifest contracts.
-Adding another device requires extending those contracts and tests, not just
-setting an enable option. Those contracts can be generalized before upstreaming.
+The deploy scripts take the device identity, managed paths and KernelSU
+declarations from these options, so another device sets values rather than
+editing the scripts.

@@ -96,7 +96,8 @@ in {
     };
     identity = mkOption {
       type = types.attrsOf types.str;
-      default = {};
+      default = config.extensions.identity;
+      defaultText = lib.literalExpression "config.extensions.identity";
       description = "getprop values the connected device must report.";
     };
   };

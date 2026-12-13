@@ -1,4 +1,4 @@
-"""Device-free checks for M1's KernelSU module planner."""
+"""Device-free checks for the KernelSU module planner."""
 
 import base64
 import hashlib
@@ -278,7 +278,7 @@ class KsuTests(unittest.TestCase):
 
     def test_identity_mismatch_stops_before_root(self):
         device = FakeDevice([])
-        with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "plan"]), \
+        with tempfile.TemporaryDirectory() as directory, patch("sys.argv", ["ksu.py", "--manifest", str(manifest(directory)), "--serial", "M1", "--identity", "ro.product.model=CPH2767", "plan"]), \
              patch("ksu.deploy.AdbDevice", return_value=device), patch("ksu.deploy.require_root") as root:
             device.shell = lambda *args: "wrong" if args[:1] == ("getprop",) else FakeDevice.shell(device, *args)
             with self.assertRaisesRegex(RuntimeError, "identity mismatch"):

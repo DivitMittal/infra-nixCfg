@@ -1,4 +1,4 @@
-"""Plan or apply M1's pinned KernelSU/ReSukiSU modules."""
+"""Plan or apply a device's pinned KernelSU/ReSukiSU modules and root-side settings."""
 
 import argparse
 import base64
@@ -64,7 +64,7 @@ def locate(device, module_id):
 
 
 def install(device, module_id, archive, digest):
-    directory = device.shell("mktemp", "-d", "/data/local/tmp/m1-ksu.XXXXXXXX")
+    directory = device.shell("mktemp", "-d", "/data/local/tmp/ksu-ksu.XXXXXXXX")
     remote = directory + "/module.zip"
     try:
         device.adb("push", str(archive), remote)
@@ -227,7 +227,7 @@ def profiles(device):
 
 def set_profile(device, data):
     remote = f"/data/local/tmp/ksu-profile-{data['key']}.json"
-    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+    with tempfile.TemporaryDirectory(prefix="ksu-") as directory:
         local = Path(directory) / "profile.json"
         local.write_text(json.dumps(data), encoding="utf-8")
         device.adb("push", str(local), remote)
@@ -286,7 +286,7 @@ DETACH_STATE = "/data/adb/zygisk-detach/detach.bin"
 
 def reconcile_detach(device, packages, apply):
     # Serialize with the module's own binary so the format tracks its version.
-    work = "/data/local/tmp/m1-detach"
+    work = "/data/local/tmp/ksu-detach"
     text = "\\n".join(sorted(packages))
     script = (
         f'set -e; rm -rf {work}; mkdir -p {work}; printf "{text}\\n" > {work}/detach.txt; '
@@ -351,8 +351,8 @@ def reconcile_aurora(device, packages, apply):
         return 3
     # Stop first: a running Aurora rewrites its prefs from memory on exit.
     device.shell("am", "force-stop", AURORA)
-    remote = "/data/local/tmp/m1-aurora-prefs.xml"
-    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+    remote = "/data/local/tmp/ksu-aurora-prefs.xml"
+    with tempfile.TemporaryDirectory(prefix="ksu-") as directory:
         local = Path(directory) / "prefs.xml"
         local.write_text(set_aurora_blacklist(xml, packages), encoding="utf-8")
         device.adb("push", str(local), remote)
@@ -416,8 +416,8 @@ def reconcile_json(device, label, path, declared, apply, exact_maps=(), restart=
         print(f"{label}: {line}")
     if not apply:
         return 3
-    remote = f"/data/local/tmp/m1-{label}.json"
-    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+    remote = f"/data/local/tmp/ksu-{label}.json"
+    with tempfile.TemporaryDirectory(prefix="ksu-") as directory:
         local = Path(directory) / "config.json"
         local.write_text(json.dumps(merged, indent=2), encoding="utf-8")
         device.adb("push", str(local), remote)
@@ -524,8 +524,8 @@ def reconcile_nuke(device, packages, apply):
     keep = [line for line in raw.splitlines() if line.strip() and line.split()[0] in packages]
     lines = keep + [f"{p}  {p}" for p in sorted(packages - current)]
     text = "".join(f"{line}\n" for line in lines)
-    remote = "/data/local/tmp/m1-nuke_list.txt"
-    with tempfile.TemporaryDirectory(prefix="m1-ksu-") as directory:
+    remote = "/data/local/tmp/ksu-nuke_list.txt"
+    with tempfile.TemporaryDirectory(prefix="ksu-") as directory:
         local = Path(directory) / "nuke_list.txt"
         local.write_text(text, encoding="utf-8")
         device.adb("push", str(local), remote)
@@ -593,7 +593,7 @@ def check_omk(device):
     for problem in problems:
         print(f"oh_my_keymint: {problem}")
     if problems:
-        print(f"oh_my_keymint: fix {OMK_DIR}/config.toml by hand (see hosts/android/M1/README.md)")
+        print(f"oh_my_keymint: fix {OMK_DIR}/config.toml by hand (seeds must be 32-byte hex)")
         return 3
     print("oh_my_keymint: healthy")
     return 0
@@ -759,7 +759,8 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--tailscale", type=Path, help="JSON of Shellscaled client preferences")
     parser.add_argument("--tailscale-only", action="store_true", help="reconcile only Shellscaled and its preferences")
-    parser.add_argument("--warp-only", action="store_true", help="reconcile only the M1 WARP pilot module")
+    parser.add_argument("--only", metavar="MODULE_ID", help="reconcile only this declared module")
+    parser.add_argument("--identity", action="append", default=[], metavar="PROP=VALUE", help="getprop value the device must report (repeatable, at least one)")
     parser.add_argument("--root", type=Path, help="JSON list of packages allowed root; all others are revoked")
     parser.add_argument("--detach", type=Path, help="JSON list of packages zygisk-detach hides from Play Store (also Aurora's blacklist)")
     parser.add_argument("--hiding", type=Path, help="JSON of ksud features, susfs4ksu config keys and paths that must be absent")
@@ -770,27 +771,30 @@ def main():
     parser.add_argument("--uninstall", type=Path, help="JSON list of preinstalled user apps to pm uninstall")
     parser.add_argument("command", choices=("plan", "apply"), nargs="?", default="plan")
     args = parser.parse_args()
-    if args.warp_only and args.tailscale_only:
+    if args.only and args.tailscale_only:
         parser.error("choose only one module filter")
+    if not args.identity or any("=" not in item for item in args.identity):
+        parser.error("pass the device identity as --identity PROP=VALUE")
+    identity = dict(item.split("=", 1) for item in args.identity)
     declared = read_manifest(args.manifest)
     tailscale = read_tailscale(args.tailscale) if args.tailscale else None
     if args.tailscale_only:
         declared = [entry for entry in declared if entry[0] == "shellscaled"]
         if len(declared) != 1 or tailscale is None:
             parser.error("--tailscale-only needs the Shellscaled module and its preferences")
-    if args.warp_only:
-        declared = [entry for entry in declared if entry[0] == "m1_warp"]
+    if args.only:
+        declared = [entry for entry in declared if entry[0] == args.only]
         if len(declared) != 1:
-            parser.error("--warp-only needs the M1 WARP pilot module")
+            parser.error(f"--only {args.only}: no such declared module")
     manage_tailscale = tailscale is not None and any(entry[0] == "shellscaled" and entry[3] for entry in declared)
     device = deploy.AdbDevice(args.serial)
     device.adb_path = args.adb
     if device.adb("get-state") != "device":
-        raise RuntimeError("Unlock M1 and authorize USB debugging")
-    for key, expected in {"ro.product.model": "CPH2767", "ro.product.device": "OP612DL1"}.items():
+        raise RuntimeError("Unlock the device and authorize USB debugging")
+    for key, expected in identity.items():
         actual = device.shell("getprop", key)
         if actual != expected:
-            raise RuntimeError(f"M1 identity mismatch for {key}: expected {expected!r}, got {actual!r}")
+            raise RuntimeError(f"identity mismatch for {key}: expected {expected!r}, got {actual!r}")
     deploy.require_root(device)
     try:
         ksu(device, "debug", "version")
@@ -799,7 +803,7 @@ def main():
     status = reconcile(device, declared, args.command == "apply")
     if manage_tailscale:
         status = max(status, reconcile_tailscale(device, tailscale, args.command == "apply"))
-    if args.tailscale_only or args.warp_only:
+    if args.tailscale_only or args.only:
         return status
     status = max(status, check_omk(device))
     if args.root is not None:
@@ -827,8 +831,8 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except subprocess.CalledProcessError as error:
-        print(f"M1 KSU: {(error.stderr or '').strip() or error}", file=sys.stderr)
+        print(f"KSU: {(error.stderr or '').strip() or error}", file=sys.stderr)
         sys.exit(1)
     except (BadZipFile, OSError, ValueError, RuntimeError, KeyError, json.JSONDecodeError) as error:
-        print(f"M1 KSU: {error}", file=sys.stderr)
+        print(f"KSU: {error}", file=sys.stderr)
         sys.exit(1)

@@ -61,6 +61,10 @@ jobs:
           sudo tailscale set --accept-routes=true --accept-dns=false
         else
           sudo tailscale set --accept-dns=false
+          # tailscale/github-action v4 also points macOS's system resolver at
+          # 100.100.100.100; hand it back to the runner's own DNS.
+          sudo networksetup -setdnsservers Ethernet Empty
+          sudo networksetup -setsearchdomains Ethernet Empty
         fi
         # An offline optional home cache must not hold up unrelated CI.
         curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \

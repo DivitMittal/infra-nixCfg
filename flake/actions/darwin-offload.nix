@@ -73,6 +73,10 @@ in {
             "if" = "steps.darwin_tailnet.outcome == 'success'";
             env = privateCacheEnv;
             run = ''
+              # tailscale/github-action v4 points macOS's system resolver at
+              # 100.100.100.100 even with --accept-dns=false; restore the runner's DNS.
+              sudo networksetup -setdnsservers Ethernet Empty
+              sudo networksetup -setsearchdomains Ethernet Empty
               rev=$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)
               nix profile install "github:NixOS/nixpkgs/$rev#attic-client"
               python3 flake/actions/darwin-cache.py

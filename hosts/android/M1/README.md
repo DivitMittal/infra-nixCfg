@@ -9,7 +9,7 @@ M1/
 ├── apps.lock.json          # APK lock (url, sha256, signer) for device.nix
 ├── koreader/               # m1-koreader: reading workflows and FastReader RSVP
 ├── kernelsu/               # m1-ksu values: modules, root grants, zygisk-detach list
-│   ├── modules.nix         # (reconciler: modules/hosts/android/kernelsu/ksu.py)
+│   ├── modules.nix         # (reconciler: nix-android-extensions modules/kernelsu/ksu.py)
 │   ├── root.nix
 │   └── zygisk-detach.nix
 ├── keyboard/               # m1-keyboard: Unexpected Keyboard as system IME
@@ -210,7 +210,7 @@ equivalent exposed by the installed ReSukiSU build), while B1 continues to use
 
 `m1-ksu` implements this boundary. Modules are declared in [kernelsu/modules.nix](kernelsu/modules.nix) (URL,
 sha256, optional `enable`/`order`), fetched into the Nix store by hash, and passed to
-[ksu.py](../../../modules/hosts/android/kernelsu/ksu.py) as its manifest through the
+[ksu.py](https://github.com/DivitMittal/nix-android-extensions/blob/main/modules/kernelsu/ksu.py) as its manifest through the
 `extensions.kernelsu` module. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
 Planning exits 3 for a missing module, hash drift, or
 enabled-state drift. Apply uses `ksud module install`, then `enable` or

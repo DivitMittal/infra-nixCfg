@@ -199,7 +199,7 @@ not dependencies of this profile. No external desktop utility is executed.
 
 [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)
 (`juloo.keyboard2`, declared in `apps.nix`) replaces Onyx's bundled keyboards.
-The shared `modules/hosts/android/keyboard/layout.xml` is the
+The shared [`keyboard/layout.xml`](https://github.com/DivitMittal/nix-android-extensions/blob/main/modules/keyboard/layout.xml) in nix-android-extensions is the
 [TLTR](https://github.com/DivitMittal/TLTR) QWERTY layout. Run the CLI with
 B1 switched to its Android owner user (user 0), and grant **Shell** superuser
 access in Magisk.

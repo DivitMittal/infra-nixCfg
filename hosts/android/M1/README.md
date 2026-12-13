@@ -8,12 +8,10 @@ M1/
 ├── device.nix              # nix-android: apps, default-app roles
 ├── apps.lock.json          # APK lock (url, sha256, signer) for device.nix
 ├── koreader/               # m1-koreader: reading workflows and FastReader RSVP
-├── kernelsu/               # m1-ksu: modules, root grants, zygisk-detach list
-│   ├── modules.nix
+├── kernelsu/               # m1-ksu values: modules, root grants, zygisk-detach list
+│   ├── modules.nix         # (reconciler: modules/hosts/android/kernelsu/ksu.py)
 │   ├── root.nix
-│   ├── zygisk-detach.nix
-│   ├── ksu.py
-│   └── test_ksu.py
+│   └── zygisk-detach.nix
 ├── keyboard/               # m1-keyboard: Unexpected Keyboard as system IME
 │   ├── keyboard.py
 │   └── test_keyboard.py
@@ -212,7 +210,8 @@ equivalent exposed by the installed ReSukiSU build), while B1 continues to use
 
 `m1-ksu` implements this boundary. Modules are declared in [kernelsu/modules.nix](kernelsu/modules.nix) (URL,
 sha256, optional `enable`/`order`), fetched into the Nix store by hash, and passed to
-[kernelsu/ksu.py](kernelsu/ksu.py) as its manifest. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
+[ksu.py](../../../modules/hosts/android/kernelsu/ksu.py) as its manifest through the
+`extensions.kernelsu` module. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
 Planning exits 3 for a missing module, hash drift, or
 enabled-state drift. Apply uses `ksud module install`, then `enable` or
 `disable`, and records the ZIP SHA-256 in `/data/adb/infra-nixcfg/<id>.sha256`
@@ -280,7 +279,7 @@ original pilot to add that listener.
    in a private directory (`umask 077`), after reviewing the WARP terms.
 2. `nix run .#m1-warp-provision -- --serial SERIAL /private/wgcf-profile.conf`
    streams it into root-only device storage. Never add it to Git or Nix.
-3. `nix run .#m1-ksu -- --serial SERIAL --warp-only apply`, then reboot if staged.
+3. `nix run .#m1-ksu -- --serial SERIAL --only m1_warp apply`, then reboot if staged.
    Check `https://www.cloudflare.com/cdn-cgi/trace` in Titanium for `warp=on`
    and in another browser for `warp=off`. Verify tailnet IPs and MagicDNS still work.
 

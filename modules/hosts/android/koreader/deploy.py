@@ -11,33 +11,23 @@ import sys
 import uuid
 
 
-MANAGED = (
-    "patches/2-b1-reading.lua",
-    "settings/b1.lua",
-    "news/feed_config.lua",
-    "plugins/koassistant.koplugin",
-    "plugins/zenos.koplugin",
-    ".b1-manifest.sha256",
-)
 PACKAGE = "org.koreader.launcher"
-M1_MANAGED = (
-    "patches/2-m1-reading.lua",
-    "settings/m1.lua",
-    "news/feed_config.lua",
-    "plugins/koassistant.koplugin",
-    "plugins/fastreader.koplugin",
-    ".m1-manifest.sha256",
-)
+# Startup patches mutate these files later; their original state is always backed up.
+BACKUPS = ("settings.reader.lua", "settings/profiles.lua")
 
 
 class Reader:
-    def __init__(self, serial, root, adb_path="adb", host="B1"):
+    def __init__(self, serial, root, adb_path="adb", *, prefix, managed, backups=(), name=None):
         self.serial = serial
         self.root = root
         self.adb_path = adb_path
-        self.host = host
-        self.prefix, self.managed = {"B1": ("b1", MANAGED), "M1": ("m1", M1_MANAGED)}[host]
+        self.prefix = prefix
+        self.name = name or prefix.upper()
+        self.managed = tuple(managed)
+        self.backups = BACKUPS + tuple(backups)
         self.manifest = f".{self.prefix}-manifest.sha256"
+        if self.manifest not in self.managed:
+            raise ValueError(f"managed paths must include the bundle manifest {self.manifest}")
 
     def check_payload(self, root):
         return self.shell("sh", "-c", 'cd "$1" && sha256sum -c "$2"', "sh", root, self.manifest, check=False)
@@ -91,11 +81,7 @@ class Reader:
         stage = self.root + f"/.{self.prefix}-stage-" + stamp
         self.shell("mkdir", "-p", stage, backup)
         print(f"Backup stays on the reader: {backup}", flush=True)
-        # Startup patches mutate these files later; preserve their original state too.
-        settings = ("settings.reader.lua", "settings/profiles.lua")
-        if self.host == "M1":
-            settings += ("settings/fastreader.lua",)
-        for relative in settings:
+        for relative in self.backups:
             original = self.root + "/" + relative
             if self.exists(original):
                 target = backup + "/" + relative
@@ -138,13 +124,16 @@ class Reader:
             raise RuntimeError(f"Deployment failed. Backup: {backup}.{detail}") from error
         self.shell("mkdir", "-p", self.root + "/exports")
         self.shell("rmdir", stage + "/patches", stage + "/settings", stage + "/news", stage + "/plugins", stage)
-        print(f"Installed. Start the official KOReader app; {self.host} defaults apply at startup.")
+        print(f"Installed. Start the official KOReader app; {self.name} defaults apply at startup.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)
-    parser.add_argument("--host", choices=("B1", "M1"), default="B1", help="Select the configuration bundle (default: B1)")
+    parser.add_argument("--prefix", required=True, help="Bundle prefix: the manifest is .PREFIX-manifest.sha256 and the flake package PREFIX-koreader")
+    parser.add_argument("--name", help="Device name shown in messages (default: the prefix in capitals)")
+    parser.add_argument("--managed", action="append", required=True, metavar="PATH", help="Bundle path that replaces the reader's copy (repeatable, in order)")
+    parser.add_argument("--backup", action="append", default=[], metavar="PATH", help="Extra reader file to back up before deploying (repeatable)")
     parser.add_argument("--adb", default="adb", help="ADB executable (Windows adb.exe also works for verification from WSL)")
     parser.add_argument("--data-dir", choices=("/sdcard/koreader", "/storage/emulated/0/koreader"), default="/sdcard/koreader")
     parser.add_argument("--bundle", type=Path, help="Use an already-built bundle instead of invoking Nix")
@@ -152,7 +141,8 @@ def main():
     mode.add_argument("--apply", action="store_true", help="Back up and install; the default only reviews")
     mode.add_argument("--verify", action="store_true", help="Check the installed manifest and payload without writing anything")
     args = parser.parse_args()
-    reader = Reader(args.serial, args.data_dir, args.adb, host=args.host)
+    reader = Reader(args.serial, args.data_dir, args.adb, prefix=args.prefix, managed=args.managed,
+                    backups=args.backup, name=args.name)
     if not args.verify:
         reader.preflight()
     bundle = args.bundle

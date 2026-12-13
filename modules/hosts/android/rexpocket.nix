@@ -109,7 +109,8 @@ in {
     };
     identity = mkOption {
       type = types.attrsOf types.str;
-      default = {};
+      default = config.extensions.identity;
+      defaultText = lib.literalExpression "config.extensions.identity";
       example = {"ro.product.model" = "CPH2767";};
       description = "getprop values the connected device must report before anything is changed.";
     };

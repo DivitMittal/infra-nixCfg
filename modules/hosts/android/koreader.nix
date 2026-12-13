@@ -24,7 +24,7 @@
   deployArgs = lib.cli.toGNUCommandLineShell {} {
     inherit prefix;
     name = config.device.name;
-    managed = cfg.managed;
+    inherit (cfg) managed;
     backup = cfg.extraBackups;
   };
   installPlugin = name: let

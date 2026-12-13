@@ -1,4 +1,7 @@
 {lib, ...}: {
+  # GitHub Actions pinned by SHA, for actions.nix workflow definitions.
+  ghaPins = import ./gha-pins.nix;
+
   # Re-evaluate a flake input's outputs with some of its inputs swapped, e.g.
   # `withFlakeInputs inputs.yazi {nixpkgs = inputs.nixpkgs-2605;}`. Lets Intel
   # Macs (x86_64-darwin, dropped by nixpkgs 26.11) keep using inputs that

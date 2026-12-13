@@ -17,23 +17,23 @@ jobs:
       run: test -n "$ARTIFACT_RECIPIENT" || { echo "Set dev variable CACHE_ARTIFACT_RECIPIENT
         to the importer's public age recipient" >&2; exit 1; }
     - name: Checkout repo
-      uses: actions/checkout@main
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         fetch-depth: 1
         persist-credentials: false
     - name: Install Nix
-      uses: nixbuild/nix-quick-install-action@v36
+      uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9
       with:
         nix_version: 2.35.6
     - continue-on-error: true
       name: Configure to use personal binary cache @ Cachix
-      uses: cachix/cachix-action@master
+      uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
       with:
         authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
         name: divitmittal
         skipPush: true
     - name: SSH-agent with auth for private repos
-      uses: webfactory/ssh-agent@master
+      uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
     - name: Point local-checkout inputs at GitHub
@@ -58,7 +58,7 @@ jobs:
       id: darwin_tailnet
       if: steps.darwin_credentials.outputs.enabled == 'true'
       name: Join the tailnet for the private Darwin cache
-      uses: tailscale/github-action@v3
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
       with:
         args: --accept-routes --accept-dns=false
         oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
@@ -153,7 +153,7 @@ jobs:
       shell: bash
     - if: steps.darwin_push.outcome != 'success'
       name: Upload encrypted closures and provenance
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         compression-level: 0
         if-no-files-found: error

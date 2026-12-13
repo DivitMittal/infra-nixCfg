@@ -10,6 +10,8 @@
     atticCache = "infra";
     atticRemote = "homelab";
   in rec {
+    # Shared action pins (lib/gha-pins.nix); other repos import the same file.
+    ghaPins = import ../../lib/gha-pins.nix;
     attic = {
       remote = atticRemote;
       cache = atticCache;
@@ -54,16 +56,16 @@
       {
         name = "Install Nix";
         # v36 defaults to 2.36.0, which has no Intel macOS archive.
-        uses = "nixbuild/nix-quick-install-action@v36";
+        uses = ghaPins.nixQuickInstall;
         "with".nix_version = "2.35.6";
       }
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";
-        uses = "DeterminateSystems/magic-nix-cache-action@main";
+        uses = ghaPins.magicNixCache;
       }
       {
         name = "Configure to use personal binary cache @ Cachix";
-        uses = "cachix/cachix-action@master";
+        uses = ghaPins.cachix;
         "with" = {
           name = "divitmittal";
           authToken = "\${{ secrets.CACHIX_AUTH_TOKEN }}";
@@ -76,7 +78,7 @@
       }
       {
         name = "SSH-agent with auth for private repos";
-        uses = "webfactory/ssh-agent@master";
+        uses = ghaPins.sshAgent;
         "with" = {
           ssh-private-key = "\${{ secrets.SSH_PRIVATE_KEY }}";
         };
@@ -94,7 +96,7 @@
         id = "tailnet";
         timeout-minutes = 5;
         "if" = "steps.attic.outputs.enabled == 'true'";
-        uses = "tailscale/github-action@v3";
+        uses = ghaPins.tailscale;
         "with" = {
           oauth-client-id = "\${{ secrets.TS_OAUTH_CLIENT_ID }}";
           oauth-secret = "\${{ secrets.TS_OAUTH_SECRET }}";
@@ -168,7 +170,7 @@
       [
         {
           name = "Checkout repo";
-          uses = "actions/checkout@main";
+          uses = ghaPins.checkout;
           "with" = {
             fetch-depth = 1;
             persist-credentials = false;
@@ -180,7 +182,7 @@
       [
         {
           name = "Checkout repo";
-          uses = "actions/checkout@main";
+          uses = ghaPins.checkout;
           "with" = {
             fetch-depth = 1;
             persist-credentials = true;

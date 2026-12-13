@@ -1,5 +1,6 @@
 # Build-only offload to a private signed cache, with encrypted artifact fallback.
 {
+  ghaPins,
   attic,
   common-actions,
   environment,
@@ -57,7 +58,7 @@ in {
             name = "Join the tailnet for the private Darwin cache";
             id = "darwin_tailnet";
             "if" = "steps.darwin_credentials.outputs.enabled == 'true'";
-            uses = "tailscale/github-action@v3";
+            uses = ghaPins.tailscale;
             "with" = {
               oauth-client-id = "\${{ secrets.TS_OAUTH_CLIENT_ID }}";
               oauth-secret = "\${{ secrets.TS_OAUTH_SECRET }}";
@@ -154,7 +155,7 @@ in {
           {
             name = "Upload encrypted closures and provenance";
             "if" = "steps.darwin_push.outcome != 'success'";
-            uses = "actions/upload-artifact@v4";
+            uses = ghaPins.uploadArtifact;
             "with" = {
               name = "darwin-\${{ inputs.target }}-\${{ github.sha }}";
               path = "deployment.nar.zst.age\ndeployment-paths.txt\nsource-revision.txt";

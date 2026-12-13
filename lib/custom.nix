@@ -30,6 +30,52 @@
       exec ${pkgs.uv}/bin/uv tool run ${args} "$@"
     '';
 
+  # APM (microsoft/apm) from PyPI via uv; the same derivation as
+  # `mkUvxBin pkgs "apm" "--from apm-cli apm"`.
+  mkApmBin = pkgs:
+    pkgs.writeShellScriptBin "apm" ''
+      exec ${pkgs.uv}/bin/uv tool run --from apm-cli apm "$@"
+    '';
+
+  # Devshell startup snippet: `startup.apm-init.text = customLib.mkApmInit pkgs apm;`
+  # In a project with an apm.yml it runs `apm install` + `apm compile`, so the
+  # agent context (AGENTS.md, CLAUDE.md, .claude/rules, MCP configs, ...) is in
+  # place as soon as the shell loads. It reruns only when apm.yml, the lockfile,
+  # .apm/ or the apm launcher change, or AGENTS.md/CLAUDE.md go missing, so
+  # re-entry costs a few hashes and no network. Failures warn, never break the
+  # shell. APM_INIT=0 skips it. State lives in .direnv/ (else ~/.cache/apm-init).
+  mkApmInit = pkgs: apm: let
+    sha = "${pkgs.coreutils}/bin/sha256sum";
+  in ''
+    if [ "''${APM_INIT:-1}" != 0 ] && [ -f "''${PRJ_ROOT:-$PWD}/apm.yml" ]; then
+      (
+        cd "''${PRJ_ROOT:-$PWD}" || exit 0
+        if [ -d .direnv ]; then
+          state=.direnv
+        else
+          state="''${XDG_CACHE_HOME:-$HOME/.cache}/apm-init/$(pwd | ${sha} | cut -c1-16)"
+        fi
+        mkdir -p "$state" 2>/dev/null || exit 0
+        stamp() {
+          {
+            echo ${apm}
+            cat apm.yml apm.lock.yaml 2>/dev/null
+            [ -d .apm ] && ${pkgs.findutils}/bin/find .apm -type f -exec ${sha} {} + | LC_ALL=C sort
+            ls -d AGENTS.md CLAUDE.md 2>/dev/null
+          } | ${sha} | cut -d' ' -f1
+        }
+        [ "$(stamp)" = "$(cat "$state/apm-init.stamp" 2>/dev/null)" ] && exit 0
+        echo "apm-init: apm install && apm compile" >&2
+        if ${apm}/bin/apm install >"$state/apm-init.log" 2>&1 &&
+          ${apm}/bin/apm compile >>"$state/apm-init.log" 2>&1; then
+          stamp >"$state/apm-init.stamp"
+        else
+          echo "apm-init: failed, see $state/apm-init.log (APM_INIT=0 skips)" >&2
+        fi
+      )
+    fi
+  '';
+
   # Runs an npm CLI on demand. Keep Node available for executables that use
   # a Node shebang rather than forcing them to run under Bun.
   mkBunxBin = pkgs: name: pkg:

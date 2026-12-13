@@ -80,11 +80,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797122286,
-        "narHash": "sha256-2kcHLbsKJAIxmaZefxbEsxwvNnxlgI2VcYsbvm/J1J8=",
+        "lastModified": 1797123025,
+        "narHash": "sha256-9OfWfAHic4BKn1xEMfDxaJpbC2LBZeZmOn9TzP6G1hE=",
         "owner": "DivitMittal",
         "repo": "PKMS",
-        "rev": "7c06665bdd793337cfc955fcc10b08613250128f",
+        "rev": "5ad2fb5a023254eac0efa1181eee5688f1139c60",
         "type": "github"
       },
       "original": {

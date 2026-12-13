@@ -1,14 +1,13 @@
 # Credential stack, split by purpose (terminal only, no GUI apps):
-#   - Bitwarden:  everyday passwords             -> bitwarden-cli (`bw`), rbw
-#   - Ente Auth:  TOTP/HOTP (replaces bw TOTP + cotp)
-#                 -> `ente` CLI (sync, encrypted export, `ente auth code view`)
-#                 -> `andcli` TUI over the encrypted ente export
-#   - KeePassXC:  recovery codes, archival passwords and keys
-#                 -> `keepassxc-cli` (bin only; GUI not used)
+#   - Bitwarden:   everyday passwords             -> bitwarden-cli (`bw`)
+#   - Ente Auth:   TOTP/HOTP (replaces bw TOTP + cotp)
+#                  -> `ente` CLI (sync, encrypted export, `ente auth code view`)
+#                  -> `andcli` TUI over the encrypted ente export
+#   - Proton Pass: recovery codes, archival passwords and keys
+#                  -> `pass-cli` (proton-pass-cli; GUI not used)
 #   - Infra/machine secrets stay in infra-nixCfg-secrets (ragenix).
 {
   config,
-  hostPlatform,
   lib,
   pkgs,
   ...
@@ -47,11 +46,6 @@
     exec "$ente" auth export "${enteExportDir}"
   '';
 
-  # Only the CLI from keepassxc; skip the Qt GUI app bundle.
-  keepassxcCli = pkgs.runCommandLocal "keepassxc-cli" {} ''
-    mkdir -p $out/bin
-    ln -s ${pkgs.keepassxc}/bin/keepassxc-cli $out/bin/keepassxc-cli
-  '';
 in {
   home.packages = [
     pkgs.bitwarden-cli
@@ -59,21 +53,8 @@ in {
     pkgs.cotp
     pkgs.ente-cli
     pkgs.andcli
-    keepassxcCli
+    pkgs.proton-pass-cli
     otp
     otpSync
   ];
-
-  programs.rbw = {
-    enable = false;
-    package = pkgs.rbw;
-
-    settings = {
-      email = config.hostSpec.email.personal;
-      pinentry =
-        if hostPlatform.isDarwin
-        then pkgs.pinentry_mac
-        else pkgs.pinentry;
-    };
-  };
 }

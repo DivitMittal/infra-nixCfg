@@ -168,6 +168,8 @@ in {
     "com.wispr.flowapp" # Wispr Flow
     "com.google.android.apps.maps" # Google Maps (system app, Play-updated)
     "com.google.android.apps.adm" # Google Find Hub
+    # Aven (aventasks.dev) phone companion: Play is its only official Android source.
+    "fi.zendit.aven"
   ];
 
   # Tasker 7-day trial (official direct download, same package/signer as Play, so a

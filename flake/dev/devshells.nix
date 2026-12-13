@@ -28,6 +28,7 @@ in {
       "TLTR"
       "PKMS"
     ];
+    apm = customLib.mkApmBin pkgs;
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
     # Intel Macs track the 26.05 pin (unstable dropped dix there, and its
     # rustc is too old for nixploit), so pair it with a current stable Rust
@@ -136,6 +137,7 @@ in {
           git-hooks.text = ''
             ${config.pre-commit.installationScript}
           '';
+          apm-init.text = customLib.mkApmInit pkgs apm;
         };
         packages =
           lib.attrsets.attrValues {
@@ -157,7 +159,7 @@ in {
               android-tools
               ;
             ## AI context
-            apm = customLib.mkUvxBin pkgs "apm" "--from apm-cli apm";
+            inherit apm;
           }
           ++ [
             # Intel Macs: deploy-rs's flake follows unstable, which no longer evaluates there

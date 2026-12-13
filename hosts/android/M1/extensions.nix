@@ -148,6 +148,7 @@ in {
         "chat.simplex.app"
         "com.google.android.apps.messaging"
         "com.github.catfriend1.syncthingfork"
+        "io.heckel.ntfy" # instant delivery holds a connection open; Doze would cut it
       ];
       settings = {
         executionMode = "root";

@@ -354,6 +354,16 @@
       ],
       "source": "url:https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk"
     },
+    "io.ente.auth.independent": {
+      "versionCode": 1158,
+      "versionName": "4.4.27",
+      "url": "https://github.com/ente-io/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27.apk",
+      "sha256": "dbb1a3cf5324d62990439b4e0385611a802b6800429c8939daa07dc06b784758",
+      "signerSha256": [
+        "ba8bf03298627005eddff6b1d60b3bfaa14ee8bdc7614ffb3bb11c588d9e3ad7"
+      ],
+      "source": "url:https://github.com/ente-io/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27.apk"
+    },
     "io.github.revenge.xposed": {
       "versionCode": 1904,
       "versionName": "1.9.4",

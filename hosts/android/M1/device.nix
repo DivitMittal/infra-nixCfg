@@ -131,6 +131,12 @@ in {
   apps.release."com.termux.launcher.nix.styling".url = "https://github.com/PickleHik3/termux-styling/releases/download/nix-v0.32.3/termux-styling-app_nix-v0.32.3+github.release_com.termux.launcher.nix.apk";
   apps.release."com.termux.launcher.nix.boot".url = "https://github.com/PickleHik3/termux-boot/releases/download/nix-v0.8.2/termux-boot-nix-app_nix-v0.8.2+github.release.apk";
 
+  # Ente Auth: end-to-end encrypted 2FA codes. Pinned by URL: ente-io/ente is a
+  # monorepo whose "latest" release is usually another app; bump the auth-v tag.
+  # This is Ente's own GitHub build (io.ente.auth.independent), not the Play or
+  # F-Droid one. Its encrypted export is what andcli reads on the computers.
+  apps.release."io.ente.auth.independent".url = "https://github.com/ente-io/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27.apk";
+
   # Titanium: open-source Chromium build, the default browser (android.defaultApps above).
   apps.release."io.github.jqssun.helium".github = "jqssun/android-titanium-browser";
 

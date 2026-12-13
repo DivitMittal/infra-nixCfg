@@ -1,4 +1,5 @@
 {
+  ghaPins,
   common-permissions,
   common-post-actions,
   ...
@@ -19,7 +20,7 @@
         [
           {
             name = "Checkout repo";
-            uses = "actions/checkout@main";
+            uses = ghaPins.checkout;
             "with" = {
               fetch-depth = 1;
               persist-credentials = false;

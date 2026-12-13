@@ -13,25 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repo
-      uses: actions/checkout@main
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         fetch-depth: 1
         persist-credentials: false
     - name: Install Nix
-      uses: nixbuild/nix-quick-install-action@v36
+      uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9
       with:
         nix_version: 2.35.6
     - name: Magic Nix Cache(Use Github Actions Cache)
-      uses: DeterminateSystems/magic-nix-cache-action@main
+      uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7
     - continue-on-error: true
       name: Configure to use personal binary cache @ Cachix
-      uses: cachix/cachix-action@master
+      uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
       with:
         authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
         name: divitmittal
         skipPush: true
     - name: SSH-agent with auth for private repos
-      uses: webfactory/ssh-agent@master
+      uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
     - id: attic
@@ -43,7 +43,7 @@ jobs:
       if: steps.attic.outputs.enabled == 'true'
       name: Join the tailnet to reach attic on T3
       timeout-minutes: 5
-      uses: tailscale/github-action@v3
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
       with:
         oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
         oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -61,6 +61,10 @@ jobs:
           sudo tailscale set --accept-routes=true --accept-dns=false
         else
           sudo tailscale set --accept-dns=false
+          # tailscale/github-action v4 also points macOS's system resolver at
+          # 100.100.100.100; hand it back to the runner's own DNS.
+          sudo networksetup -setdnsservers Ethernet Empty
+          sudo networksetup -setsearchdomains Ethernet Empty
         fi
         # An offline optional home cache must not hold up unrelated CI.
         curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
@@ -98,7 +102,7 @@ jobs:
         cp -rL result t1-netboot-bundle
         ls -lh t1-netboot-bundle
     - name: Upload bundle
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         compression-level: 0
         name: t1-netboot-bundle

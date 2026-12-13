@@ -1,4 +1,5 @@
 {
+  ghaPins,
   common-permissions,
   common-post-actions,
   environment,
@@ -28,7 +29,7 @@
         [
           {
             name = "Checkout repo";
-            uses = "actions/checkout@main";
+            uses = ghaPins.checkout;
             "with" = {
               fetch-depth = 1;
               persist-credentials = false;
@@ -48,7 +49,7 @@
           }
           {
             name = "Upload bundle";
-            uses = "actions/upload-artifact@v4";
+            uses = ghaPins.uploadArtifact;
             "with" = {
               name = "t1-netboot-bundle";
               path = "t1-netboot-bundle";

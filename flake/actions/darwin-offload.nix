@@ -1,5 +1,6 @@
 # Build-only offload to a private signed cache, with encrypted artifact fallback.
 {
+  ghaPins,
   attic,
   common-actions,
   environment,
@@ -57,7 +58,7 @@ in {
             name = "Join the tailnet for the private Darwin cache";
             id = "darwin_tailnet";
             "if" = "steps.darwin_credentials.outputs.enabled == 'true'";
-            uses = "tailscale/github-action@v3";
+            uses = ghaPins.tailscale;
             "with" = {
               oauth-client-id = "\${{ secrets.TS_OAUTH_CLIENT_ID }}";
               oauth-secret = "\${{ secrets.TS_OAUTH_SECRET }}";
@@ -72,6 +73,10 @@ in {
             "if" = "steps.darwin_tailnet.outcome == 'success'";
             env = privateCacheEnv;
             run = ''
+              # tailscale/github-action v4 points macOS's system resolver at
+              # 100.100.100.100 even with --accept-dns=false; restore the runner's DNS.
+              sudo networksetup -setdnsservers Ethernet Empty
+              sudo networksetup -setsearchdomains Ethernet Empty
               rev=$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)
               nix profile install "github:NixOS/nixpkgs/$rev#attic-client"
               python3 flake/actions/darwin-cache.py
@@ -154,7 +159,7 @@ in {
           {
             name = "Upload encrypted closures and provenance";
             "if" = "steps.darwin_push.outcome != 'success'";
-            uses = "actions/upload-artifact@v4";
+            uses = ghaPins.uploadArtifact;
             "with" = {
               name = "darwin-\${{ inputs.target }}-\${{ github.sha }}";
               path = "deployment.nar.zst.age\ndeployment-paths.txt\nsource-revision.txt";

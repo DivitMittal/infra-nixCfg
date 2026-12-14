@@ -62,6 +62,8 @@
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";
         uses = ghaPins.magicNixCache;
+        # Cache through the GitHub Actions cache only; FlakeHub is not used.
+        "with".use-flakehub = false;
       }
       {
         name = "Configure to use personal binary cache @ Cachix";

@@ -11,7 +11,11 @@
     };
     jobs.build-home-manager-and-graph = {
       runs-on = "macos-15-intel";
-      timeout-minutes = 150;
+      # L1 (x86_64-darwin) starts cold every run: ~2k derivations from source
+      # and ~6.5 GiB of downloads. Tag runs can't read each other's Actions
+      # cache, Cachix is pull-only and Darwin closures don't go to attic, so
+      # nothing carries over. 360 is the GitHub-hosted maximum.
+      timeout-minutes = 360;
       permissions = common-permissions;
       inherit environment;
       steps =
@@ -19,7 +23,9 @@
         ++ [
           {
             name = "Builds a home-manager configuration";
-            run = "nix build --accept-flake-config --option fallback true .#homeConfigurations.L1.activationPackage --show-trace $LOCAL_OVERRIDES";
+            # --keep-going: a dead cask URL fails the run either way, but the
+            # rest still builds and every broken cask shows up in one run.
+            run = "nix build --accept-flake-config --option fallback true --keep-going .#homeConfigurations.L1.activationPackage --show-trace $LOCAL_OVERRIDES";
           }
           attic-push
           {

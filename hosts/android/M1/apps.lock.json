@@ -362,6 +362,16 @@
       ],
       "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
     },
+    "com.golda.patchertiktok": {
+      "versionCode": 54,
+      "versionName": "4.5.0",
+      "url": "https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk",
+      "sha256": "b61961594f6dcf5c1da4bf4447092a2164a77ee295c8c62d7ced8e0971245cd4",
+      "signerSha256": [
+        "bf933da80d96407b0124db31fbb5a14534f23836c6c8da715a9fe14d8a4b2f9f"
+      ],
+      "source": "url:https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk"
+    },
     "com.mi.onextbox": {
       "sha256": "939fc591f3ae0cc10dccdb05c8ff2eb64d2be1ac5f15235283eddf96c36ea1fc",
       "signerSha256": [

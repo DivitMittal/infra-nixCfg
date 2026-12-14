@@ -40,6 +40,14 @@
       sha256 = "sha256-aHEAr6qRcqRy80NQmoTKb/utkvUUxNp1p/mgc5x6cpA=";
     };
   };
+  shizukuplus-dropin = {
+    pname = "shizukuplus-dropin";
+    version = "13.7.0.r3511";
+    src = fetchurl {
+      url = "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3511/Shizuku+-Drop-In-13.7.0.r3511.apk";
+      sha256 = "sha256-1t2BIbDEacaF+/ZmBlKi7n2JPu6GJ12VyAUnLV2dV6k=";
+    };
+  };
   system_app_nuker = {
     pname = "system_app_nuker";
     version = "v2.2.6";

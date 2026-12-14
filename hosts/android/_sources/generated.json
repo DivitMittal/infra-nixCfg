@@ -74,6 +74,21 @@
     },
     "version": "v8.2"
   },
+  "shizukuplus-dropin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "shizukuplus-dropin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-1t2BIbDEacaF+/ZmBlKi7n2JPu6GJ12VyAUnLV2dV6k=",
+      "type": "url",
+      "url": "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3511/Shizuku+-Drop-In-13.7.0.r3511.apk"
+    },
+    "version": "13.7.0.r3511"
+  },
   "system_app_nuker": {
     "cargoLock": null,
     "date": null,

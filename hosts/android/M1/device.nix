@@ -81,6 +81,10 @@ in {
     # ~1 min, so this is insurance. Allowlist and switches: extensions.enforcedoze.
     # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).
     "com.akylas.enforcedoze"
+    # ntfy: push notifications from `ntfy publish` on the other hosts. The F-Droid
+    # build has no Firebase, so it keeps its own connection open (instant delivery);
+    # Doze allowlisted in extensions.enforcedoze. Topics and any token are added in the app.
+    "io.heckel.ntfy"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`

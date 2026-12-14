@@ -146,6 +146,8 @@ in {
   apps.release."io.github.jqssun.helium".github = "jqssun/android-titanium-browser";
 
   # Vector modules are Android APKs, not KernelSU ZIPs.
+  # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
+  apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";

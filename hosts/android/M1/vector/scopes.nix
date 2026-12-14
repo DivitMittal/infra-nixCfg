@@ -12,6 +12,7 @@
   # One-handed edge gestures and joystick cursor (Fieldtrans/EdgeGesture). Its own
   # META-INF/xposed/scope.list asks for the system framework only.
   "com.example.edgegesture" = ["android"];
+  "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   # InxLocker intercepts installer dispatch. Choose InstallerX Revived in its UI.
   "io.github.chimio.inxlocker" = ["android"];
   "eu.hxreborn.cleanshare" = ["android" "com.android.intentresolver" "com.google.android.as"];

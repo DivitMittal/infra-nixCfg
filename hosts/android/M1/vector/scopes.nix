@@ -1,8 +1,7 @@
 # Vector (LSPosed) modules and their app scopes, enforced by `m1-ksu apply` through
 # Vector's own CLI (/data/adb/lspd/cli). Each listed module is enabled with exactly this
 # scope; an empty list disables it. Installed modules not listed here are disabled.
-# Only application scopes from the Nord export; the one system-framework hook ("android")
-# is EdgeGesture's, which needs it to draw its overlay and inject taps.
+# Vector calls the system framework "android" (libxposed scope.list: "system").
 # Switches inside WaEnhancer, InstaEclipse and Telgami are extensions.vector,
 # applied by `m1-vector`. The other modules' own settings are not managed.
 {
@@ -13,6 +12,68 @@
   # One-handed edge gestures and joystick cursor (Fieldtrans/EdgeGesture). Its own
   # META-INF/xposed/scope.list asks for the system framework only.
   "com.example.edgegesture" = ["android"];
+  # InxLocker intercepts installer dispatch. Choose InstallerX Revived in its UI.
+  "io.github.chimio.inxlocker" = ["android"];
+  "eu.hxreborn.cleanshare" = ["android" "com.android.intentresolver" "com.google.android.as"];
+  # ONextBox 17.0.3.196 EX01: META-INF/xposed/scope.list for ColorOS 17.
+  "com.mi.onextbox" = [
+    "android"
+    "com.android.systemui"
+    "com.oplus.screenshot"
+    "com.oplus.screenrecorder"
+    "com.android.settings"
+    "com.oplus.securitypermission"
+    "com.oplus.safecenter"
+    "com.coloros.phonemanager"
+    "com.oplus.phonemanager"
+    "com.coloros.securepay"
+    "com.oplus.securepay"
+    "com.oplus.games"
+    "com.coloros.oshare"
+    "com.oplus.ota"
+    "com.oplus.sau"
+    "com.coloros.colordirectservice"
+    "com.oplus.metis"
+    "com.oplus.mediacontroller"
+    "com.android.permissioncontroller"
+    "com.android.launcher"
+    "com.oplus.notificationmanager"
+    "com.oplus.aod"
+    "com.oplus.athena"
+    "com.oplus.euicc"
+    "com.oplus.wallpapers"
+    "com.heytap.colorfulengine"
+    "com.heytap.themestore"
+    "com.oplus.themestore"
+    "com.coloros.gallery3d"
+    "com.oplus.multiapp"
+    "com.android.phone"
+    "com.google.android.googlequicksearchbox"
+    "com.google.android.apps.messaging"
+    "com.heytap.market"
+    "com.finshell.wallet"
+    "com.oplus.battery"
+    "com.oplus.trafficmonitor"
+    "com.oplus.keyboard"
+    "com.heytap.pictorial"
+    "com.coloros.filemanager"
+    "com.heytap.mcs"
+    "com.nearme.instant.platform"
+    "com.coloros.assistantscreen"
+    "com.heytap.quicksearchbox"
+    "com.coloros.translate"
+    "com.coloros.smartsidebar"
+    "com.oplus.appdetail"
+    "com.android.packageinstaller"
+    "com.oplus.camera"
+    "com.heytap.browser"
+    "com.coloros.weather2"
+    "net.oneplus.weather"
+    "com.android.photopicker"
+    "com.oplus.engineermode"
+    "com.google.android.euicc"
+    "com.oplus.stdsp"
+  ];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
   # Core Patch N: weakens Android's package-install protections system-wide.

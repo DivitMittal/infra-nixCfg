@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1797235733,
+  "lockedAt": 1797265203,
   "packages": {
     "org.fdroid.fdroid": {
       "versionCode": 2000053,
@@ -152,6 +152,26 @@
       ],
       "source": "github:LemmyNet/jerboa"
     },
+    "com.kitsumed.shizucallrecorder": {
+      "sha256": "b36008af1d0a0328871c5e6d55d635ee3cc9ca3fed7e7ea4920f32439777f2e5",
+      "signerSha256": [
+        "9d3565f7c56e00ad830be8572684bb95b2f2a555e1c3ca403f948819125877ea"
+      ],
+      "source": "github:kitsumed/ShizuCallRecorder",
+      "url": "https://github.com/kitsumed/ShizuCallRecorder/releases/download/v2.0.0/ShizuCallRecorder-2.0.0.apk",
+      "versionCode": 20,
+      "versionName": "2.0.0"
+    },
+    "com.rosan.installer.x.revived": {
+      "sha256": "fe7ac4737885a0426042222e27ed0a637e481e72c742ebe09142fd51448ae85b",
+      "signerSha256": [
+        "48260df784f9b4901a17a8a74aa676dcde3ba7a26bbb59f9832420cc8a6b3e8e"
+      ],
+      "source": "github:wxxsfxyzm/InstallerX-Revived",
+      "url": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/download/26.09/InstallerX-Revived-online-26.09.apk",
+      "versionCode": 1553,
+      "versionName": "26.09"
+    },
     "com.tailscale.ipn": {
       "versionCode": 299393140,
       "versionName": "1.106.4-t88274021a-g4c5748e93",
@@ -192,6 +212,16 @@
       ],
       "source": "github:ImranR98/Obtainium"
     },
+    "io.github.chimio.inxlocker": {
+      "sha256": "7fe76dfd1dfaab05a5eaf59f52848b744c46d8e6c1f06cbb1e08219e51ac84d8",
+      "signerSha256": [
+        "d9806e80c00e9aefb7b24e666b98bae44e9ba445893863999feee025ac61cbf1"
+      ],
+      "source": "github:Chimioo/InxLocker",
+      "url": "https://github.com/Chimioo/InxLocker/releases/download/75-1.6/InxLocker_1.6.75.apk",
+      "versionCode": 75,
+      "versionName": "1.6"
+    },
     "io.github.jqssun.helium": {
       "versionCode": 815405874,
       "versionName": "159.0.8154.58",
@@ -201,6 +231,16 @@
         "095540494d53f48ca051bc86c392c46edb29725da5592bd8af3c3d027b3166bb"
       ],
       "source": "github:jqssun/android-titanium-browser"
+    },
+    "io.github.mangi.eta": {
+      "sha256": "eda041a2a41e4061d9d57bddb7474c56ebe8ba78f0ea0d53d8432ee33e0f5b77",
+      "signerSha256": [
+        "5a781524e6a87d7c8929846052f2933c2378e238c5408f7527f67525bdcd1a87"
+      ],
+      "source": "github:Mangi-11/Eta",
+      "url": "https://github.com/Mangi-11/Eta/releases/download/v4.0.1/Eta-v4.0.1.apk",
+      "versionCode": 2026121301,
+      "versionName": "4.0.1"
     },
     "me.leaver.rexpocket": {
       "versionCode": 48,
@@ -302,6 +342,16 @@
       ],
       "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
     },
+    "com.mi.onextbox": {
+      "sha256": "939fc591f3ae0cc10dccdb05c8ff2eb64d2be1ac5f15235283eddf96c36ea1fc",
+      "signerSha256": [
+        "915fafdd9687716039b930de6f857d887eef5d8a2f0db8dce9f8f3141f6cd645"
+      ],
+      "source": "url:https://github.com/MiToverG422/ONextBox/releases/download/V17.0.3.196/onextbox-17.0.3.196-EX01-release.apk",
+      "url": "https://github.com/MiToverG422/ONextBox/releases/download/V17.0.3.196/onextbox-17.0.3.196-EX01-release.apk",
+      "versionCode": 10196,
+      "versionName": "17.0.3.196"
+    },
     "com.onlyoffice.documents": {
       "versionCode": 778,
       "versionName": "10.0.0",
@@ -381,6 +431,16 @@
         "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
       ],
       "source": "url:https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk"
+    },
+    "eu.hxreborn.cleanshare": {
+      "sha256": "bccc3a765c64cda04ea83a44f0c26e22f832a9a54f93aa88cd0227a0de44e68b",
+      "signerSha256": [
+        "32b98dc709a7ee15fae073493a1aeca5d428316cc0d8b8f878eed64ba37f3297"
+      ],
+      "source": "url:https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk",
+      "url": "https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk",
+      "versionCode": 340,
+      "versionName": "3.4.0"
     },
     "io.github.revenge.xposed": {
       "versionCode": 1904,

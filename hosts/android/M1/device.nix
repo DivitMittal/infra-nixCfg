@@ -147,6 +147,7 @@ in {
   apps.release."org.matrix.chromext".url = "https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk";
 
   # Vector modules are Android APKs, not KernelSU ZIPs.
+  apps.release."com.golda.patchertiktok".url = "https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk";
   # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
   apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";

@@ -14,6 +14,7 @@
   "com.example.edgegesture" = ["android"];
   "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
+  "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];
   # InxLocker intercepts installer dispatch. Choose InstallerX Revived in its UI.
   "io.github.chimio.inxlocker" = ["android"];
   "eu.hxreborn.cleanshare" = ["android" "com.android.intentresolver" "com.google.android.as"];

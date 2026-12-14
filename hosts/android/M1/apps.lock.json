@@ -532,6 +532,16 @@
       ],
       "source": "url:https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk"
     },
+    "org.matrix.chromext": {
+      "versionCode": 18,
+      "versionName": "3.9.1",
+      "url": "https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk",
+      "sha256": "81838fe385cca6337d0bfaa9669c3755ccacdd0449ac17fe59b2f8c7026c87ca",
+      "signerSha256": [
+        "b10b03393e1f7df49a6dcd97cdb6478fb19cb5efd2024841be1129fd807697ed"
+      ],
+      "source": "url:https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk"
+    },
     "org.telegram.messenger.web": {
       "versionCode": 74219,
       "versionName": "13.4.6",

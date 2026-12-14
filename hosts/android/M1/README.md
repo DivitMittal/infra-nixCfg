@@ -365,6 +365,10 @@ enforces it through Vector's own CLI (`/data/adb/lspd/cli`): listed modules get 
 that scope and are enabled (an empty list disables), unlisted modules are disabled. The
 historical Android `system` scope is deliberately not restored. Telegami targets the official
 Telegram direct-download app (`org.telegram.messenger.web`) on M1 instead of Cherrygram.
+InxLocker, CleanShare and ONextBox use the framework scope. ONextBox also hooks
+system apps on ColorOS 17 EX01. Review its scopes before changing ROMs.
+After applying and rebooting, select InstallerX Revived in InxLocker. Eta and
+ShizuCallRecorder are installed without enabling hooks or granting permissions.
 Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.

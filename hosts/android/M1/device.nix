@@ -146,6 +146,15 @@ in {
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
+  # InstallerX Revived and its default-installer locker (configure in InxLocker).
+  apps.release."com.rosan.installer.x.revived".github = "wxxsfxyzm/InstallerX-Revived";
+  apps.release."io.github.chimio.inxlocker".github = "Chimioo/InxLocker";
+  # Install only. Leave recording, assistant roles and permissions to the user.
+  apps.release."com.kitsumed.shizucallrecorder".github = "kitsumed/ShizuCallRecorder";
+  apps.release."io.github.mangi.eta".github = "Mangi-11/Eta";
+  # Version-specific Vector modules for M1's ColorOS 17 EX01 build.
+  apps.release."eu.hxreborn.cleanshare".url = "https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk";
+  apps.release."com.mi.onextbox".url = "https://github.com/MiToverG422/ONextBox/releases/download/V17.0.3.196/onextbox-17.0.3.196-EX01-release.apk";
   # One-handed edge gestures / cursor; Vector module scoped to the system framework.
   apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
   # Revenge (Discord mod) Vector module. Pinned by URL: the GitHub lane picked app-debug.apk;

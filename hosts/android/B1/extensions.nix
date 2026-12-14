@@ -1,5 +1,6 @@
 # B1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from nix-android-extensions plus the Boox controller, Magisk media and TWRP image.
+# from nix-android-extensions (Magisk included) plus the Boox controller, boot
+# media and TWRP image.
 {
   config,
   pkgs,
@@ -26,7 +27,6 @@
     } ''
       python3 ${./magisk/media/build.py} "$out" "$dejavu/share/fonts/truetype/DejaVuSans.ttf"
     '';
-  magiskManifest = pkgs.writeText "b1-magisk-manifest.json" (builtins.toJSON (import ./magisk/magisk.nix {inherit media pkgs;}));
 in {
   extensions = {
     keyboard = {
@@ -34,6 +34,14 @@ in {
       driver = "${source}/keyboard";
       pythonPath = ["${source}/controller"];
       args = ["--profile" "${profile}"];
+    };
+
+    # Magisk modules (`nix run .#b1-magisk -- --serial SERIAL plan|apply`).
+    # Checks identity.json's expected getprops before reading anything as root.
+    magisk = {
+      enable = true;
+      identity = identity.expectedProperties;
+      modules = import ./magisk/magisk.nix {inherit media pkgs;};
     };
 
     koreader = {
@@ -77,15 +85,6 @@ in {
       };
 
       b1-media = media;
-
-      b1-magisk = pkgs.writeShellApplication {
-        name = "b1-magisk";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
-        text = ''
-          export PYTHONPATH=${source}/controller
-          exec python3 -B ${source}/magisk/magisk.py --profile ${profile} --manifest ${magiskManifest} "$@"
-        '';
-      };
 
       # Acquiring an image never boots, flashes or modifies the reader.
       b1-recovery = pkgs.fetchurl {

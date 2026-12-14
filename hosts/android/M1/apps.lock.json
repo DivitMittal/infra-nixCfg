@@ -262,6 +262,16 @@
       ],
       "source": "github:rikkahub/rikkahub"
     },
+    "io.github.a092devs.nexfusion": {
+      "versionCode": 140,
+      "versionName": "5.1.30",
+      "url": "https://github.com/a092devs/NexFusion/releases/download/5.1.30/NexFusion-5.1.30.apk",
+      "sha256": "c5c3f75baa7b9277e5ba82508a4e92a76c1f6f008d1f8b6740b1adcc895f4240",
+      "signerSha256": [
+        "440acf4a66bcf0230717a62fa9782f7eea4c59a99332a1a04ef50989677ee2e3"
+      ],
+      "source": "github:a092devs/NexFusion"
+    },
     "moe.shizuku.privileged.api": {
       "versionCode": 1086,
       "versionName": "13.6.0.r1086.2650830c",

@@ -104,6 +104,9 @@ in {
   # API key from hosts/nixos/T3/cliproxyapi.nix). Setup notes in README.md.
   apps.release."me.rerere.rikkahub".github = "rikkahub/rikkahub";
 
+  # NexFusion manager only. No bundles or target scopes.
+  apps.release."io.github.a092devs.nexfusion".github = "a092devs/NexFusion";
+
   # Shizuku: privileged API for other apps, started with root (granted in kernelsu/root.nix).
   # HMA's shizuku_dhizuku preset hides it from the scoped apps.
   apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";

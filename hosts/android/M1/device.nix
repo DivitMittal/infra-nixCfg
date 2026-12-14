@@ -146,6 +146,7 @@ in {
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
+  apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk";
   # InstallerX Revived and its default-installer locker (configure in InxLocker).
   apps.release."com.rosan.installer.x.revived".github = "wxxsfxyzm/InstallerX-Revived";
   apps.release."io.github.chimio.inxlocker".github = "Chimioo/InxLocker";

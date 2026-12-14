@@ -8,7 +8,6 @@
   magicNixCache = "DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7"; # v15
   updateFlakeLock = "DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3"; # v29
   nixInstaller = "DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa"; # v23
-  flakehubPush = "DeterminateSystems/flakehub-push@e001ee821cdb763ef120c01f1048bfb2f938bb9c"; # v7
   tailscale = "tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c"; # v4.4.0
   createPullRequest = "peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1"; # v8.1.3
   gitAutoCommit = "stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6"; # v7.3.1

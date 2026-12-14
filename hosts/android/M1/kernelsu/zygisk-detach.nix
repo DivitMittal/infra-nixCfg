@@ -10,4 +10,10 @@
   "com.instagram.android"
   "com.reddit.frontpage"
   "com.whatsapp"
+  # Morphe-patched builds mounted by m1-morphe (../morphe.nix).
+  "ai.perplexity.app.android"
+  "com.alibaba.aliexpresshd"
+  "com.duolingo"
+  "com.microsoft.office.outlook"
+  "com.tradingview.tradingviewapp"
 ]

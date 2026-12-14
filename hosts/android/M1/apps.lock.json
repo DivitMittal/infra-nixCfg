@@ -482,6 +482,16 @@
       ],
       "source": "url:https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk"
     },
+    "one.dot.rex": {
+      "versionCode": 2612114,
+      "versionName": "1.9.4.261211",
+      "url": "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk",
+      "sha256": "0c7a69d41e7e362d9997a2a8ef8a6b2fc501b5a92acd3018463cd3ad7cd028a2",
+      "signerSha256": [
+        "0ff9c9d08e92fbaa948643f73ed2b0a422e44f7a7f2c709d2323be57b5be3c09"
+      ],
+      "source": "url:https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk"
+    },
     "org.koreader.launcher": {
       "versionCode": 119462,
       "versionName": "v2026.07.1",

@@ -74,6 +74,8 @@
     "com.google.android.euicc"
     "com.oplus.stdsp"
   ];
+  # Re:X also declares System UI, but M1 only enables hooks inside X.
+  "one.dot.rex" = ["com.twitter.android"];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
   # Core Patch N: weakens Android's package-install protections system-wide.

@@ -27,6 +27,8 @@ jobs:
         nix_version: 2.35.6
     - name: Magic Nix Cache(Use Github Actions Cache)
       uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7
+      with:
+        use-flakehub: false
     - continue-on-error: true
       name: Configure to use personal binary cache @ Cachix
       uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
@@ -159,6 +161,8 @@ jobs:
         nix_version: 2.35.6
     - name: Magic Nix Cache(Use Github Actions Cache)
       uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7
+      with:
+        use-flakehub: false
     - continue-on-error: true
       name: Configure to use personal binary cache @ Cachix
       uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d

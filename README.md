@@ -55,14 +55,14 @@ _From a router and a network switch to Android phones, VPSes, a k3s homelab, and
 
 </div>
 
-| Domain             | What is declared here                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| **Workstations**   | macOS (`nix-darwin`), NixOS, WSL, Windows (`nix-win` + PowerShell DSC v3)                          |
-| **Mobile**         | Android device builds (B1, E1, M1) with recovery tooling, `nix-on-droid`                           |
-| **Network**        | OpenWrt router (R1), managed switch (S1), Tailscale mesh, auto-generated topology                  |
-| **Servers**        | VPS fleet (VPS0-2), T1-T3 homelab with k3s, Attic binary cache, BIOS boot order, Wake-on-LAN       |
-| **Boot & install** | Custom installer ISOs, PXE netboot images                                                          |
-| **CI/CD**          | Per-platform build matrix, darwin build offload, ISO releases, lockfile bumps, FlakeHub publishing |
+| Domain             | What is declared here                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| **Workstations**   | macOS (`nix-darwin`), NixOS, WSL, Windows (`nix-win` + PowerShell DSC v3)                    |
+| **Mobile**         | Android device builds (B1, E1, M1) with recovery tooling, `nix-on-droid`                     |
+| **Network**        | OpenWrt router (R1), managed switch (S1), Tailscale mesh, auto-generated topology            |
+| **Servers**        | VPS fleet (VPS0-2), T1-T3 homelab with k3s, Attic binary cache, BIOS boot order, Wake-on-LAN |
+| **Boot & install** | Custom installer ISOs, PXE netboot images                                                    |
+| **CI/CD**          | Per-platform build matrix, darwin build offload, ISO releases, lockfile bumps                |
 
 ---
 

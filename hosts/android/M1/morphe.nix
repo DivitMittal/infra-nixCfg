@@ -24,6 +24,15 @@ in {
   };
 
   apps = {
+    "com.bereal.ft" = {
+      version = "3.98.0";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.bereal.ft?versionCode=3600852";
+        hash = "sha256-O+wji/O31FHS1p+27c9y272GWViHGWsNSY+YGsaLLaw=";
+      };
+    };
+
     "com.microsoft.office.outlook" = {
       version = "5.2647.1";
       stock.path = apkmirror "outlook-5.2647.1.apkm" "sha256-CgLFk1DoWMtJUOD8CF4j3YSmge0zAsbaw/BiWKNRMq8=" "https://www.apkmirror.com/apk/microsoft-corporation/outlook/microsoft-outlook-5-2647-1-release/";

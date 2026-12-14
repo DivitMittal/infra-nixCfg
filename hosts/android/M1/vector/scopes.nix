@@ -5,7 +5,9 @@
 # Switches inside WaEnhancer, InstaEclipse and Telgami are extensions.vector,
 # applied by `m1-vector`. The other modules' own settings are not managed.
 {
-  "com.wmods.wppenhacer" = ["com.whatsapp"];
+  # The installed consumer build hooks both clients and shares one prefs file.
+  # The separate WaEnhancer-Business APK is not installed.
+  "com.wmods.wppenhacer" = ["com.whatsapp" "com.whatsapp.w4b"];
   "ps.reso.instaeclipse" = ["com.instagram.android"];
   # The Nord used Cherrygram. M1 uses Telegram's official direct-download APK.
   "com.aoya.telegami" = ["org.telegram.messenger.web"];

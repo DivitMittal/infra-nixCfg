@@ -45,4 +45,10 @@
   # OPPO Pay and Payment protection. (Omoji lives on /mnt/opex: see disable.nix.)
   "com.oplus.pay"
   "com.oplus.securepay"
+  # OnePlus Phone/Contacts and Google Contacts. Truecaller is the dialer and sms app
+  # (device.nix defaultApps); com.android.incallui and the contacts provider stay.
+  "com.android.contacts"
+  "com.google.android.contacts"
+  # Google Messages (updated system app: its /data copy is uninstalled first).
+  "com.google.android.apps.messaging"
 ]

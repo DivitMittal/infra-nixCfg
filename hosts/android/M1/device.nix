@@ -65,8 +65,10 @@ in {
     # Titanium (open-source Chromium, apps.release below) replaced Quetta (closed source).
     browser = "io.github.jqssun.helium";
     home = "com.termux.launcher.nix";
-    dialer = "com.android.contacts";
-    sms = "com.google.android.apps.messaging";
+    # Truecaller handles calls (InCallService), texts and contacts; the stock OnePlus
+    # Phone/Contacts, Google Contacts and Google Messages are nuked (kernelsu/nuke.nix).
+    dialer = "com.truecaller";
+    sms = "com.truecaller";
   };
 
   apps.fdroid.packages = [
@@ -109,7 +111,10 @@ in {
 
   # Shizuku: privileged API for other apps, started with root (granted in kernelsu/root.nix).
   # HMA's shizuku_dhizuku preset hides it from the scoped apps.
-  apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";
+  # ShizukuPlus (thejaustin/ShizukuPlus) Drop-In build: keeps the stock package id, so the
+  # root grant, HMA preset and client detection carry over. Different signer than RikkaApps,
+  # so the switch from stock needed a one-time uninstall. Tag pinned via nvfetcher.toml.
+  apps.release."moe.shizuku.privileged.api".url = sources.shizukuplus-dropin.src.url;
 
   # Migrated from the Nord's Obtainium list (GitHub releases preferred over F-Droid).
   # Network and sync.
@@ -190,7 +195,7 @@ in {
   apps.play = [
     "gr.nikolasspyr.integritycheck"
     "com.microsoft.skydrive" # OneDrive
-    "com.google.android.apps.messaging" # Google Messages (also the sms role holder)
+    "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: no GitHub/F-Droid APK exists, Play is the only source.
     "com.cloudflare.onedotonedotonedotone"

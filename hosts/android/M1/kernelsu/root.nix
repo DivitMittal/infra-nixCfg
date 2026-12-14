@@ -16,4 +16,6 @@
   "com.akylas.enforcedoze"
   # ONextBox: ColorOS customization.
   "com.mi.onextbox"
+  # Eta (Mangi-11).
+  "io.github.mangi.eta"
 ]

@@ -15,6 +15,15 @@
   "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
   "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];
+  # MultiRoute 1.16.2 META-INF/xposed/scope.list, needs root too (not granted here).
+  # Trim to the tethering/networkstack packages present on M1 if m1-ksu rejects missing ones.
+  "io.github.linoleic.multiroute" = [
+    "android"
+    "com.android.networkstack.tethering"
+    "com.google.android.networkstack.tethering"
+    "com.android.networkstack"
+    "com.google.android.networkstack"
+  ];
   # InxLocker intercepts installer dispatch. Choose InstallerX Revived in its UI.
   "io.github.chimio.inxlocker" = ["android"];
   "eu.hxreborn.cleanshare" = ["android" "com.android.intentresolver" "com.google.android.as"];

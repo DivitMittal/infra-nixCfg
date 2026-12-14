@@ -31,6 +31,9 @@ in {
     # Every reconciler that touches the phone checks these first.
     inherit identity;
 
+    # Morphe-patched apps mounted over their stock installs (`nix run .#m1-morphe`).
+    morphe = import ./morphe.nix {inherit pkgs;};
+
     # KernelSU modules and root-side settings (`nix run .#m1-ksu -- --serial SERIAL plan|apply`).
     kernelsu = {
       enable = true;

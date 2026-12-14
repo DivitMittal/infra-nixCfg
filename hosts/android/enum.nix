@@ -2,7 +2,8 @@
 # from a controller machine rather than mkCfg's droid class (which builds
 # nix-on-droid's on-device Termux/proot environment instead). mkDevice's
 # shape (system/modules/lockFile, no hostSpec/class layering) doesn't fit
-# mkCfg's configGenerator switch, so it's wired directly here.
+# mkCfg's configGenerator switch, so it's wired directly here. The typed
+# extension modules (extensions.*) come from the nix-android-extensions input.
 {
   inputs,
   self,
@@ -14,7 +15,7 @@
       inputs.nix-android.lib.mkDevice {
         inherit system;
         modules = [
-          self.androidModules.default
+          inputs.nix-android-extensions.androidModules.default
           (./. + "/${host}/device.nix")
           (./. + "/${host}/extensions.nix")
           {

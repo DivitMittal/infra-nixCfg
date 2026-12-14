@@ -80,7 +80,7 @@ nix run .#b1-koreader-deploy -- --serial SERIAL --apply
 Use your controller's system in the check attribute if it differs from L1's
 `x86_64-darwin`. New files must be tracked by Git for Git-backed flake references.
 The wrapper passes the pinned bundle and B1's managed-file list to
-`modules/hosts/android/koreader/deploy.py`.
+[`koreader/deploy.py`](https://github.com/DivitMittal/nix-android-extensions/blob/main/modules/koreader/deploy.py) in nix-android-extensions.
 
 To check the installed files without closing KOReader or writing to the reader:
 

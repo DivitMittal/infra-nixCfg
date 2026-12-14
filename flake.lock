@@ -2001,6 +2001,22 @@
         "type": "github"
       }
     },
+    "infra-nixCfg_4": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797165379,
+        "narHash": "sha256-IR47DPjiu/Di3ngRUviuG22zL+V4f3/EfsWsCTvHsRA=",
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
+        "rev": "cff5a65131f34c26733e74706064c907755cccdd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
+        "type": "github"
+      }
+    },
     "jail-nix": {
       "locked": {
         "lastModified": 1776230864,
@@ -2256,6 +2272,68 @@
           "nixpkgs-2605"
         ]
       },
+      "locked": {
+        "lastModified": 1794436059,
+        "narHash": "sha256-5dB5WvL5mNT/AX3xSb8OHSgX8ZqxxG0vv0n9Gn/fm7E=",
+        "owner": "devindudeman",
+        "repo": "nix-android",
+        "rev": "321707a4cb38496e7d513390ef325b43ff8df741",
+        "type": "github"
+      },
+      "original": {
+        "owner": "devindudeman",
+        "repo": "nix-android",
+        "type": "github"
+      }
+    },
+    "nix-android-extensions": {
+      "inputs": {
+        "actions-nix": [
+          "actions-nix"
+        ],
+        "devshell": [
+          "devshell"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "infra-nixCfg": "infra-nixCfg_4",
+        "nix-android": "nix-android_2",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-2605": [
+          "nixpkgs-2605"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797167944,
+        "narHash": "sha256-WAR4OlXOUB6moD6ntD4mtrTwp8SW9FDHXs/RHa9FixM=",
+        "owner": "DivitMittal",
+        "repo": "nix-android-extensions",
+        "rev": "cfe95e6b511f0a6f8fdb42eb9a67f07eebd54d82",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DivitMittal",
+        "repo": "nix-android-extensions",
+        "type": "github"
+      }
+    },
+    "nix-android_2": {
+      "flake": false,
       "locked": {
         "lastModified": 1794436059,
         "narHash": "sha256-5dB5WvL5mNT/AX3xSb8OHSgX8ZqxxG0vv0n9Gn/fm7E=",
@@ -3972,6 +4050,7 @@
         "leetcode-tui": "leetcode-tui",
         "mac-app-util": "mac-app-util",
         "nix-android": "nix-android",
+        "nix-android-extensions": "nix-android-extensions",
         "nix-darwin": "nix-darwin",
         "nix-doom-emacs-unstraightened": "nix-doom-emacs-unstraightened",
         "nix-homebrew": "nix-homebrew",

@@ -144,6 +144,7 @@ in {
 
   # Titanium: open-source Chromium build, the default browser (android.defaultApps above).
   apps.release."io.github.jqssun.helium".github = "jqssun/android-titanium-browser";
+  apps.release."org.matrix.chromext".url = "https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk";
 
   # Vector modules are Android APKs, not KernelSU ZIPs.
   # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.

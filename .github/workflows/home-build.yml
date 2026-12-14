@@ -108,7 +108,7 @@ jobs:
         echo "LOCAL_OVERRIDES=$overrides" >> "$GITHUB_ENV"
         echo "overrides: $overrides"
     - name: Builds a home-manager configuration
-      run: nix build --accept-flake-config --option fallback true .#homeConfigurations.L1.activationPackage
+      run: nix build --accept-flake-config --option fallback true --keep-going .#homeConfigurations.L1.activationPackage
         --show-trace $LOCAL_OVERRIDES
     - continue-on-error: true
       id: attic_push
@@ -132,7 +132,7 @@ jobs:
         git commit -m "chore: update home-manager dependency graph" || echo "No changes to commit"
         git pull --rebase origin master
         git push origin master
-    timeout-minutes: 150
+    timeout-minutes: 360
 'on':
   push:
     tags:

@@ -2,20 +2,9 @@
 # (`nix run .#m1-morphe -- --serial SERIAL plan|apply`). Patches come from
 # hxreborn/morphe-patches; each app is pinned to a version that bundle supports.
 #
-# APKMirror has no stable download URLs, so its bundles are pinned by hash only.
-# Fetch them once per controller (arm64-v8a bundle variant of each release page
-# below) and run `nix-store --add-fixed sha256 <file>`.
-{pkgs, ...}: let
-  apkmirror = name: hash: release:
-    pkgs.requireFile {
-      inherit name hash;
-      message = ''
-        ${name} is not in the store. Download the arm64-v8a bundle from
-          ${release}
-        save it as ${name}, then run: nix-store --add-fixed sha256 ${name}
-      '';
-    };
-in {
+# Stock bundles are fetched by URL and hash. APKPure's versionCode URLs redirect,
+# but the bytes at each versionCode are stable and pinned below.
+_: {
   enable = true;
 
   bundles.hxreborn = {
@@ -35,34 +24,52 @@ in {
 
     "com.microsoft.office.outlook" = {
       version = "5.2647.1";
-      stock.path = apkmirror "outlook-5.2647.1.apkm" "sha256-CgLFk1DoWMtJUOD8CF4j3YSmge0zAsbaw/BiWKNRMq8=" "https://www.apkmirror.com/apk/microsoft-corporation/outlook/microsoft-outlook-5-2647-1-release/";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.microsoft.office.outlook?versionCode=72647119";
+        hash = "sha256-ncKblGFz6+2OBJz3RT6NwHGfFCKFG4rjMhqPBdLHQsk=";
+      };
       # Google sign-in through GmsCore; the stock signature keeps Play Services working.
       exclude = ["GmsCore support"];
     };
 
     "ai.perplexity.app.android" = {
       version = "2.107.0";
-      stock.path = apkmirror "perplexity-2.107.0.apkm" "sha256-eBDtiPKu/mgGDwwcsgmMgCJGBpaxNU3DFNr0deEDBGk=" "https://www.apkmirror.com/apk/perplexityai/perplexity-ask-anything/perplexity-ask-anything-2-107-0-release/";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/ai.perplexity.app.android?versionCode=260688";
+        hash = "sha256-TKpn4Qhx4beBbRfYppSE+yat1tE0qkAWkn+QxlBlm4s=";
+      };
       exclude = ["GmsCore support"];
     };
 
     "com.alibaba.aliexpresshd" = {
       version = "8.180.6";
-      stock.path = apkmirror "aliexpress-8.180.6.apkm" "sha256-dBFfLjWVwgaHf3Ay3gBHqf6Cq8eLMn55gni7MsokN0o=" "https://www.apkmirror.com/apk/alibaba-mobile/aliexpress-shopping-app/aliexpress-shopping-app-8-180-6-release/";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.alibaba.aliexpresshd?versionCode=80006006";
+        hash = "sha256-fnkph42Xadr5pOocMXJMreVeGrVgepMPAIn/xOh3Bso=";
+      };
       exclude = ["GmsCore support"];
     };
 
     "com.tradingview.tradingviewapp" = {
       version = "1.20.87.2.1002610";
-      # APKMirror blocks TradingView; APKPure's arm64 XAPK of the same build.
       stockFormat = "xapk";
-      stock.path = apkmirror "tradingview-1.20.87.2.1002610.xapk" "sha256-wolefa9WD02wsLAykO4ylafinIWoyR+CyNYMRLZ3IFo=" "https://apkpure.com/tradingview-track-all-markets/com.tradingview.tradingviewapp/download/1.20.87.2.1002610";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.tradingview.tradingviewapp?versionCode=1002610";
+        hash = "sha256-wolefa9WD02wsLAykO4ylafinIWoyR+CyNYMRLZ3IFo=";
+      };
       exclude = ["GmsCore support"];
     };
 
     "com.duolingo" = {
       version = "6.106.7";
-      stock.path = apkmirror "duolingo-6.106.7.apkm" "sha256-k6bELBrcxpfDWcWhEhmKv4zZQsjaD0ERRjOLVNqrORg=" "https://www.apkmirror.com/apk/duolingo/duolingo-duolingo/duolingo-learn-languages-6-106-7-release/";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.duolingo?versionCode=2508";
+        hash = "sha256-Z6H17eRaQTvzpU1wpQOgOMbG6quG9FKX6wPKtO7NNLw=";
+      };
     };
 
     "proton.android.pass.fdroid" = {

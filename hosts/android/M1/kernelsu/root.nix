@@ -14,4 +14,6 @@
   "com.dp.logcatapp"
   # EnforceDoze: forces deep Doze on screen-off. Needs su to write deviceidle state.
   "com.akylas.enforcedoze"
+  # ONextBox: ColorOS customization.
+  "com.mi.onextbox"
 ]

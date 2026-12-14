@@ -160,6 +160,8 @@ in {
   # Revenge (Discord mod) Vector module. Pinned by URL: the GitHub lane picked app-debug.apk;
   # bump the numeric tag on updates.
   apps.release."io.github.revenge.xposed".url = "https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk";
+  # IAmNotADeveloper: install only. Vector disables unlisted modules.
+  apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
   # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 

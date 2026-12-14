@@ -16,12 +16,11 @@
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
   "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];
   # MultiRoute 1.16.2 META-INF/xposed/scope.list, needs root too (not granted here).
-  # Trim to the tethering/networkstack packages present on M1 if m1-ksu rejects missing ones.
+  # Upstream also lists the AOSP com.android.networkstack{,.tethering} names; M1 ships
+  # only the Google mainline modules, and m1-ksu does not filter absent packages.
   "io.github.linoleic.multiroute" = [
     "android"
-    "com.android.networkstack.tethering"
     "com.google.android.networkstack.tethering"
-    "com.android.networkstack"
     "com.google.android.networkstack"
   ];
   # InxLocker intercepts installer dispatch. Choose InstallerX Revived in its UI.

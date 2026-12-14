@@ -18,4 +18,6 @@
   "com.mi.onextbox"
   # Eta (Mangi-11).
   "io.github.mangi.eta"
+  # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control. Needs su for ip rule/route.
+  "io.github.linoleic.multiroute"
 ]

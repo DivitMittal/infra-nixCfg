@@ -123,9 +123,20 @@
             sudo networksetup -setdnsservers Ethernet Empty
             sudo networksetup -setsearchdomains Ethernet Empty
           fi
-          # An offline optional home cache must not hold up unrelated CI.
-          curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
-            ${atticEndpoint}/${atticCache}/nix-cache-info > /dev/null
+          # An offline optional home cache must not hold up unrelated CI. Leave
+          # the tailnet too: staying joined kept macOS runners from resolving
+          # api.github.com and cache.nixos.org for the rest of the job.
+          if ! curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+            ${atticEndpoint}/${atticCache}/nix-cache-info > /dev/null; then
+            echo "::warning::attic on T3 (${atticEndpoint}) is unreachable; continuing without it"
+            sudo tailscale down || true
+            if [ "$RUNNER_OS" != Linux ]; then
+              sudo networksetup -setdnsservers Ethernet Empty || true
+              sudo networksetup -setsearchdomains Ethernet Empty || true
+            fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           nix profile install "github:NixOS/nixpkgs/$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)#attic-client"
           # Keep the JWT out of process arguments and the Nix store.
           install -d -m 700 "$HOME/.config/attic"
@@ -138,6 +149,7 @@
           config.chmod(0o600)
           PYCONFIG
           attic use ${atticRemote}:${atticCache}
+          echo "ready=true" >> "$GITHUB_OUTPUT"
         '';
         continue-on-error = true;
       }
@@ -166,7 +178,7 @@
       id = "attic_push";
       timeout-minutes = 5;
       # infra permits anonymous LAN reads; Darwin closures require privacy review.
-      "if" = "runner.os != 'macOS' && steps.attic_setup.outcome == 'success'";
+      "if" = "runner.os != 'macOS' && steps.attic_setup.outputs.ready == 'true'";
       run = "attic push ${atticRemote}:${atticCache} ./result";
       continue-on-error = true;
     };

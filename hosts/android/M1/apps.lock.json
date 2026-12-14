@@ -302,6 +302,16 @@
       ],
       "source": "github:mastodon/mastodon-android"
     },
+    "top.ltfan.notdeveloper": {
+      "versionCode": 13,
+      "versionName": "1.7.0",
+      "url": "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk",
+      "sha256": "1caa90e85ff57869102cba7e449aefd019a9446009e8b74202d5f0844722b319",
+      "signerSha256": [
+        "2d23b9f7ea06ee62c590a6ad3cae5f3b26a891b0a141744ad6695396f82907eb"
+      ],
+      "source": "url:https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk"
+    },
     "xyz.blueskyweb.app": {
       "versionCode": 1740,
       "versionName": "1.139.0",

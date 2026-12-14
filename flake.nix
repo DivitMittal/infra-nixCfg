@@ -390,6 +390,23 @@
         flake-parts.follows = "flake-parts";
       };
     };
+    ## Typed extension modules and Python reconcilers for nix-android devices
+    ## (KOReader, keyboard, KernelSU, app prefs); hosts/android only sets values.
+    nix-android-extensions = {
+      url = "github:DivitMittal/nix-android-extensions";
+      #url = "path:/Users/div/Projects/Cfgs/nix-android-extensions";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        "nixpkgs-2605".follows = "nixpkgs-2605";
+        flake-parts.follows = "flake-parts";
+        systems.follows = "systems";
+        import-tree.follows = "import-tree";
+        devshell.follows = "devshell";
+        treefmt-nix.follows = "treefmt-nix";
+        git-hooks.follows = "git-hooks";
+        actions-nix.follows = "actions-nix";
+      };
+    };
 
     lan-mouse = {
       url = "github:feschber/lan-mouse";

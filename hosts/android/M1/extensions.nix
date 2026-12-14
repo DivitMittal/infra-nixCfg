@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from modules/hosts/android (KernelSU included) plus M1-only tools (AERA recovery, WARP, NFC).
+# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, WARP, NFC).
 {
   config,
   lib,
@@ -10,7 +10,8 @@
   kernelsu = ./kernelsu;
   json = name: value: pkgs.writeText name (builtins.toJSON value);
   aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
-  keyboardShared = ../../../modules/hosts/android/keyboard;
+  keyboardShared = config.extensions.shared.keyboard;
+  sharedLib = config.extensions.shared.lib;
   nfcHosts = builtins.fromJSON (builtins.readFile ./nfc/hosts.json);
   nfcHostList = assert lib.all (id: builtins.hasAttr id config.extensions.rexpocket.hosts) nfcHosts;
     pkgs.writeText "m1-nfc-hosts.txt" (lib.concatLines nfcHosts);
@@ -244,15 +245,15 @@ in {
     };
 
     checks.m1-rikkahub = pkgs.runCommand "m1-rikkahub-tests" {nativeBuildInputs = [pkgs.python3];} ''
-      export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-      python3 -B -m unittest discover -s ${../../../modules/hosts/android/lib} -p test_rikkahub.py
+      export PYTHONPATH=${keyboardShared}:${sharedLib}
+      python3 -B -m unittest discover -s ${sharedLib} -p test_rikkahub.py
       touch "$out"
     '';
 
     checks.m1-nfc = pkgs.runCommand "m1-nfc-check" {nativeBuildInputs = [pkgs.python3 pkgs.nodejs];} ''
       node ${./nfc/test_project.js} ${./nfc/project.prj.xml}
       (cd ${./nfc} && node test-project.mjs)
-      export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
+      export PYTHONPATH=${keyboardShared}:${sharedLib}
       python3 -B -m unittest discover -s ${./nfc}
       touch "$out"
     '';
@@ -262,7 +263,7 @@ in {
         name = "m1-nfc";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
+          export PYTHONPATH=${keyboardShared}:${sharedLib}
           exec python3 -B ${./nfc/stage.py} --identity ${json "m1-nfc-identity.json" identity} \
             --project ${./nfc/project.prj.xml} --hosts ${nfcHostList} "$@"
         '';
@@ -271,8 +272,8 @@ in {
         name = "m1-rikkahub";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-          exec python3 -B ${../../../modules/hosts/android/lib}/rikkahub.py \
+          export PYTHONPATH=${keyboardShared}:${sharedLib}
+          exec python3 -B ${sharedLib}/rikkahub.py \
             --base-url http://192.168.2.8:8317/v1 \
             --model gpt-5.4-nano --model claude-sonnet-4-6 \
             ${lib.cli.toGNUCommandLineShell {} {identity = lib.mapAttrsToList (key: value: "${key}=${value}") identity;}} "$@"

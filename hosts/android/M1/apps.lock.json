@@ -442,6 +442,16 @@
       ],
       "source": "url:https://github.com/PickleHik3/termux-styling/releases/download/nix-v0.32.3/termux-styling-app_nix-v0.32.3+github.release_com.termux.launcher.nix.apk"
     },
+    "io.github.alienware377.purpletvrevive": {
+      "versionCode": 41,
+      "versionName": "1.8.7-twitch31.7.0",
+      "url": "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk",
+      "sha256": "b4502442af8dc64936dfec52e36c56783abc5861a097856837717bdb1e7b970d",
+      "signerSha256": [
+        "81ed47a64ba527af008d203054e3b5d8f9af7de1cf99537c3cbdf1a01443bd19"
+      ],
+      "source": "url:https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk"
+    },
     "com.wmods.wppenhacer": {
       "versionCode": 169,
       "versionName": "1.6.9 (8FCC9D81)",

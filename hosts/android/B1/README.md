@@ -176,13 +176,17 @@ nix run .#b1-magisk -- --serial SERIAL plan
 nix run .#b1-magisk -- --serial SERIAL apply
 ```
 
-Planning is read-only and returns 3 when actions are pending. Apply stages
-changed archives through Magisk and sets the enabled state. The controller
-records each archive's SHA-256 in the module after a successful install, so
-it can track provenance even when an upstream installer transforms the ZIP
-contents. An existing UI install is adopted by reinstalling it once. Reboot
-explicitly to activate changes. Removing an entry leaves it unmanaged. Set
-`enable = false` and apply to disable it.
+`b1-magisk` is nix-android-extensions' `extensions.magisk` reconciler, set up
+in [extensions.nix](extensions.nix). It checks `identity.json`'s
+`expectedProperties` before reading anything as root. Planning is read-only
+and returns 3 when actions are pending. Apply stages changed archives through
+`magisk --install-module` and sets the enabled state with Magisk's `disable`
+flag. It records each archive's SHA-256 under `/data/adb/infra-nixcfg` after a
+successful install, so it can track provenance even when an upstream installer
+transforms the ZIP contents; receipts the earlier B1 tool left inside a module
+are still read. An existing UI install is adopted by reinstalling it once.
+Reboot explicitly to activate changes. Removing an entry leaves it unmanaged.
+Set `enable = false` and apply to disable it, or `absent = true` to uninstall.
 
 The `b1-media` output builds the first managed module, which supplies
 standby and shutdown art and an uncompressed boot animation. Edit

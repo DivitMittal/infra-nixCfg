@@ -50,6 +50,8 @@ in {
       appNuker = import (kernelsu + /nuke.nix);
       vectorScopes = import ./vector/scopes.nix;
       uninstall = import (kernelsu + /uninstall.nix);
+      disable = import (kernelsu + /disable.nix);
+      appNukerWhiteouts = import (kernelsu + /whiteouts.nix);
     };
 
     # `nix run .#m1-sounds -- --serial SERIAL plan|apply`

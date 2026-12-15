@@ -562,6 +562,26 @@
       ],
       "source": "url:https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk"
     },
+    "tv.danmaku.bili": {
+      "versionCode": 9230300,
+      "versionName": "9.23.0",
+      "url": "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk",
+      "sha256": "cd7e3e863fbe4bf734ee4b5196d92eac82bc3044ddb772d5294097e885cd431e",
+      "signerSha256": [
+        "93ba270f5521139ecafe4bb638ac5b1198bc548f62d9fd8f8580a079faf5910e"
+      ],
+      "source": "url:https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk"
+    },
+    "com.tencent.mm": {
+      "versionCode": 3240,
+      "versionName": "8.0.81",
+      "url": "https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk",
+      "sha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db",
+      "signerSha256": [
+        "0fe4ff85c215918396dadc7cd8ce6963339af33d37751a56e54c7206b63a3c7c"
+      ],
+      "source": "url:https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk"
+    },
     "org.telegram.messenger.web": {
       "versionCode": 74219,
       "versionName": "13.4.6",

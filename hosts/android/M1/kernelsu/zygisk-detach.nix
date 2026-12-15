@@ -17,4 +17,7 @@
   "com.duolingo"
   "com.microsoft.office.outlook"
   "com.tradingview.tradingviewapp"
+  # GitHub-release builds (../device.nix); keep the Play Store from replacing them.
+  "org.joinmastodon.android"
+  "xyz.blueskyweb.app"
 ]

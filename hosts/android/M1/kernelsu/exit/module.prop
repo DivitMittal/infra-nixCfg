@@ -1,0 +1,6 @@
+id=m1_exit
+name=M1 per-app exits
+version=3
+versionCode=3
+author=infra-nixCfg
+description=sing-box per-package TUN to WARP, Proton or Mullvad without an Android VPN slot

@@ -178,7 +178,8 @@ in {
   apps.release."eu.hxreborn.cleanshare".url = "https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk";
   apps.release."com.mi.onextbox".url = "https://github.com/MiToverG422/ONextBox/releases/download/V17.0.3.196/onextbox-17.0.3.196-EX01-release.apk";
   # One-handed edge gestures / cursor; Vector module scoped to the system framework.
-  apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
+  # Disabled: superseded by XGestures.
+  # apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
   # Revenge (Discord mod) Vector module. Pinned by URL: the GitHub lane picked app-debug.apk;
   # bump the numeric tag on updates.
   apps.release."io.github.revenge.xposed".url = "https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk";

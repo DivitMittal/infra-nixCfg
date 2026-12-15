@@ -13,7 +13,8 @@
   "com.aoya.telegami" = ["org.telegram.messenger.web"];
   # One-handed edge gestures and joystick cursor (Fieldtrans/EdgeGesture). Its own
   # META-INF/xposed/scope.list asks for the system framework only.
-  "com.example.edgegesture" = ["android"];
+  # Disabled: superseded by XGestures.
+  # "com.example.edgegesture" = ["android"];
   "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
   "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];

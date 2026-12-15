@@ -582,6 +582,16 @@
       ],
       "source": "url:https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk"
     },
+    "com.Bilibili_Innocent_Lab.xposedmodule": {
+      "versionCode": 26,
+      "versionName": "1.2.5",
+      "url": "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk",
+      "sha256": "2eb28106b271f3698e83a723057bdd11185699d9024fea8973b0310e447eb010",
+      "signerSha256": [
+        "fdf9c245a204881a40034275c8cfa06832aa625b6cbc57832284d558c13ee5b1"
+      ],
+      "source": "url:https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk"
+    },
     "org.telegram.messenger.web": {
       "versionCode": 74219,
       "versionName": "13.4.6",

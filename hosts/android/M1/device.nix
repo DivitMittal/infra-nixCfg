@@ -138,6 +138,8 @@ in {
   # Mainland Bilibili and WeChat: official ARM64 builds from app.bilibili.com and weixin.qq.com.
   apps.release."tv.danmaku.bili".url = "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk";
   apps.release."com.tencent.mm".url = "https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk";
+  # Bilibili Innocent Lab: Vector module for tv.danmaku.bili (scoped in vector/scopes.nix).
+  apps.release."com.Bilibili_Innocent_Lab.xposedmodule".url = "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk";
 
   # Messaging and social. Telegram's direct APK (not the Play build).
   apps.release."org.telegram.messenger.web".url = "https://telegram.org/dl/android/apk";

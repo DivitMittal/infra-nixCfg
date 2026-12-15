@@ -93,6 +93,29 @@
   "one.dot.rex" = ["com.twitter.android"];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
+  # Below: captured from the live device on 2026-12-15.
+  # Vector lists the framework as "system" here, which maps to "android".
+  "app.mauri.cucuto" = ["android"];
+  "com.slideindex.app" = ["android" "com.android.phone" "com.android.providers.telephony"];
+  "ymg.pwcca.facebookgoodies" = ["com.facebook.katana"];
+  # Open in-app browser links externally, scoped to Tasker.
+  "com.fuck.iab" = ["net.dinglisch.android.taskerm"];
+  "eu.hxreborn.amznkiller" = ["in.amazon.mShop.android.shopping"];
+  "eu.hxreborn.phdp" = ["com.android.systemui"];
+  "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];
+  "io.github.tophtab.lspstore" = ["io.github.tophtab.lspstore"];
+  "io.github.mangi.eta" = ["android" "com.android.systemui" "com.google.android.googlequicksearchbox"];
+  # NexFusion: spoofing targets chosen in its UI.
+  "io.github.a092devs.nexfusion" = [
+    "com.android.vending"
+    "com.google.android.apps.maps"
+    "com.google.android.googlequicksearchbox"
+    "com.linkedin.android"
+    "com.truecaller"
+    "in.startv.hotstar"
+    "io.github.a092devs.nexfusion"
+  ];
+  "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
 }

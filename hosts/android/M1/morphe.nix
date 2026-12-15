@@ -63,6 +63,16 @@ _: {
       exclude = ["GmsCore support"];
     };
 
+    # Kick: only the AMOLED theme patch exists (no Xposed module; PurpleTV is Twitch-only).
+    "com.kick.mobile" = {
+      version = "40.35.10";
+      stockFormat = "xapk";
+      stock = {
+        url = "https://d.apkpure.net/b/XAPK/com.kick.mobile?versionCode=60007011";
+        hash = "sha256-refcjUVBLKtA1ct46Vf/yJ1CVGcbJuV4ASpiCw9e0bw=";
+      };
+    };
+
     "com.duolingo" = {
       version = "6.106.7";
       stockFormat = "xapk";

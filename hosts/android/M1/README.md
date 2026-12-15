@@ -262,6 +262,16 @@ bypass the split resolver. To roll back, set `shellscaled.enable = false` in the
 module declaration, apply and reboot, and reconnect the official app. Disabling
 the module, unlike uninstalling it, preserves its node state.
 
+### MultiRoute and its root dependencies
+
+`routing/multiroute.nix` declares the manual Wi-Fi profile for Bilibili,
+Weibo and WeChat. Use `nix run .#m1-multiroute -- --serial SERIAL plan`
+then `apply` or `check`. This checks NeoZygisk, Vector, m1_warp, MultiRoute's
+KernelSU grant and exact user-0 scope against the existing `m1-ksu` config.
+Only MultiRoute needs root for these rules. Do not scope it to the client apps.
+The reconciler refuses to replace unrelated scenario state. It does not
+activate the profile. Confirm the selected interface has internet first.
+
 ### Root split routing (m1_warp)
 
 Assign user-0 package names to `apps.warp`, `apps.proton` or `apps.mullvad`

@@ -135,6 +135,10 @@ in {
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
+  # Mainland Bilibili and WeChat: official ARM64 builds from app.bilibili.com and weixin.qq.com.
+  apps.release."tv.danmaku.bili".url = "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk";
+  apps.release."com.tencent.mm".url = "https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk";
+
   # Messaging and social. Telegram's direct APK (not the Play build).
   apps.release."org.telegram.messenger.web".url = "https://telegram.org/dl/android/apk";
   apps.release."chat.simplex.app".github = "simplex-chat/simplex-chat";
@@ -193,6 +197,8 @@ in {
   # publishes no APKs and a source build would need its own Google Cloud project for the
   # verdict server, so the Play Store build is the only usable one.
   apps.play = [
+    # Weibo: c.weibo.cn issues expiring APK links. Play availability varies by region.
+    "com.sina.weibo"
     "gr.nikolasspyr.integritycheck"
     "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)

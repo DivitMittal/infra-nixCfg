@@ -1,6 +1,6 @@
 # Credential stack, split by purpose (terminal only, no GUI apps):
 #   - Bitwarden:   everyday passwords             -> bitwarden-cli (`bw`)
-#   - Ente Auth:   TOTP/HOTP (replaces bw TOTP + cotp)
+#   - Ente Auth:   TOTP/HOTP
 #                  -> `ente` CLI (sync, encrypted export, `ente auth code view`)
 #                  -> `andcli` TUI over the encrypted ente export
 #   - Proton Pass: recovery codes, archival passwords and keys
@@ -49,8 +49,6 @@
 in {
   home.packages = [
     pkgs.bitwarden-cli
-    # Kept until its codes are imported into Ente (migration not done yet).
-    pkgs.cotp
     pkgs.ente-cli
     pkgs.andcli
     pkgs.proton-pass-cli

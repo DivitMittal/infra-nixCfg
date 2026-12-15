@@ -1,5 +1,9 @@
 {
-  package = "io.github.jqssun.helium";
+  apps = {
+    warp = ["io.github.jqssun.helium"];
+    proton = [];
+    mullvad = [];
+  };
   port = 19879;
   singBox = {
     url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-android-arm64.tar.gz";

@@ -1,9 +1,24 @@
 #!/system/bin/sh
 MODDIR=${0%/*}
-STATE=/data/adb/m1-warp
-CHAIN=M1_WARP
-PACKAGE=@package@
-PORT=@port@
+case ${1:-boot} in
+boot)
+  for provider in warp proton mullvad; do
+    /system/bin/sh "$0" start "$provider" &
+  done
+  wait
+  exit 0
+  ;;
+stop | start | locked) ;;
+*) exit 2 ;;
+esac
+provider=${2:-warp}
+case "$provider" in
+warp) CHAIN=M1_WARP PORT=@port@ PACKAGES='@warp@' ;;
+proton) CHAIN=M1_PROTON PORT=19881 PACKAGES='@proton@' ;;
+mullvad) CHAIN=M1_MULLVAD PORT=19883 PACKAGES='@mullvad@' ;;
+*) exit 2 ;;
+esac
+STATE=/data/adb/m1-$provider
 HEALTH_PORT=$((PORT + 1))
 umask 077
 
@@ -31,6 +46,15 @@ app_uid() {
   [ "$row" = "$PACKAGE" ]
 }
 
+app_uids() {
+  uids=
+  for PACKAGE in $PACKAGES; do
+    app_uid || return 1
+    uids="$uids $uid"
+  done
+  [ -n "$uids" ]
+}
+
 rules_on() {
   family=$1
   shift
@@ -39,9 +63,11 @@ rules_on() {
     "$family" -w -t nat -A "$CHAIN" -d "$network" -j RETURN &&
       "$family" -w -A "$CHAIN" -d "$network" -j RETURN || return 1
   done
-  "$family" -w -t nat -A "$CHAIN" -p tcp -m owner --uid-owner "$uid" -j REDIRECT --to-ports "$PORT" &&
-    "$family" -w -A "$CHAIN" -p udp --dport 443 -m owner --uid-owner "$uid" -j REJECT &&
-    "$family" -w -t nat -A OUTPUT -j "$CHAIN" && "$family" -w -A OUTPUT -j "$CHAIN"
+  for uid in $uids; do
+    "$family" -w -t nat -A "$CHAIN" -p tcp -m owner --uid-owner "$uid" -j REDIRECT --to-ports "$PORT" &&
+      "$family" -w -A "$CHAIN" -p udp --dport 443 -m owner --uid-owner "$uid" -j REJECT || return 1
+  done
+  "$family" -w -t nat -A OUTPUT -j "$CHAIN" && "$family" -w -A OUTPUT -j "$CHAIN"
 }
 
 [ "${1:-}" = stop ] && {
@@ -54,10 +80,10 @@ until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done
 [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || exit 0
 
 # KernelSU BusyBox supports pathname locks and waits for the supervisor to exit.
-[ "${1:-}" = locked ] || exec /data/adb/ksu/bin/busybox flock -n "$STATE/lock" /system/bin/sh "$0" locked
+[ "${1:-}" = locked ] || exec /data/adb/ksu/bin/busybox flock -n "$STATE/lock" /system/bin/sh "$0" locked "$provider"
 rules_off
-app_uid || {
-  echo "m1-warp: application UID unavailable or shared"
+app_uids || {
+  echo "m1-$provider: application UID unavailable or shared"
   exit 1
 }
 ss -ltn | grep -Eq ":(${PORT}|${HEALTH_PORT})[[:space:]]" && exit 1
@@ -80,16 +106,18 @@ while ! ss -ltn | grep -Eq ":${HEALTH_PORT}[[:space:]]"; do
   sleep 1
 done
 # Probe the same WireGuard outbound before enabling any app redirects.
-if ! /system/bin/curl -fsS --max-time 15 --socks5 "127.0.0.1:$HEALTH_PORT" \
+expected='^ip=.'
+[ "$provider" != warp ] || expected='^warp=(on|plus)$'
+if ! /system/bin/curl -4 -fsS --max-time 15 --socks5 "127.0.0.1:$HEALTH_PORT" \
   https://www.cloudflare.com/cdn-cgi/trace |
-  grep -Eq '^warp=(on|plus)$'; then
-  echo "m1-warp: WARP egress probe failed; leaving Android routing untouched"
+  grep -Eq "$expected"; then
+  echo "m1-$provider: tunnel egress probe failed; leaving Android routing untouched"
   exit 1
 fi
 rules_on iptables 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 || exit 1
 rules_on ip6tables ::/128 ::1/128 fc00::/7 fe80::/10 ff00::/8 || exit 1
 while kill -0 "$pid" 2>/dev/null && [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] && [ ! -e "$STATE/stop" ]; do
-  previous=$uid
-  app_uid && [ "$uid" = "$previous" ] || exit 1
+  previous=$uids
+  app_uids && [ "$uids" = "$previous" ] || exit 1
   sleep 5
 done

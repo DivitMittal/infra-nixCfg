@@ -1,11 +1,13 @@
 {pkgs}: let
   pilot = import ./pilot.nix;
   core = pkgs.fetchurl pilot.singBox;
-  service = pkgs.replaceVars ./service.sh {
-    # Token names below are rendered with replaceVars at build time.
-    inherit (pilot) package;
-    port = toString pilot.port;
-  };
+  packages = builtins.concatLists (builtins.attrValues pilot.apps);
+  service = assert builtins.length packages == builtins.length (pkgs.lib.unique packages);
+  assert builtins.all (p: builtins.match "[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+" p != null) packages;
+    pkgs.replaceVars ./service.sh (builtins.mapAttrs (_: builtins.concatStringsSep " ") pilot.apps
+      // {
+        port = toString pilot.port;
+      });
 in
   pkgs.runCommand "m1-warp.zip" {nativeBuildInputs = [pkgs.gnutar pkgs.zip];} ''
     mkdir module

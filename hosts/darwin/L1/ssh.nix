@@ -22,9 +22,11 @@ in {
       KbdInteractiveAuthentication no
       ChallengeResponseAuthentication no
       PermitRootLogin no
-      AuthorizedKeysFile /etc/ssh/authorized_keys.d/%u .ssh/authorized_keys
     '';
   };
 
-  environment.etc."ssh/authorized_keys.d/${user}".text = "${sshPubKey}\n";
+  # nix-darwin serves these from /etc/ssh/nix_authorized_keys.d via
+  # AuthorizedKeysCommand. Writing /etc/ssh/authorized_keys.d directly now
+  # aborts activation (nix-darwin's stale-key security check).
+  users.users.${user}.openssh.authorizedKeys.keys = [sshPubKey];
 }

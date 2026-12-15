@@ -20,4 +20,22 @@
   # GitHub-release builds (../device.nix); keep the Play Store from replacing them.
   "org.joinmastodon.android"
   "xyz.blueskyweb.app"
+  # Morphe-patched Kick (../morphe.nix).
+  "com.kick.mobile"
+  # Play-installed apps hooked by Vector modules (../vector/scopes.nix). System,
+  # ColorOS and Google system packages are left to update normally.
+  "com.whatsapp.w4b"
+  "tv.twitch.android.app"
+  "com.zhiliaoapp.musically"
+  "com.ss.android.ugc.trill"
+  "com.twitter.android"
+  "com.discord"
+  "com.facebook.katana"
+  "in.amazon.mShop.android.shopping"
+  "net.dinglisch.android.taskerm"
+  "com.linkedin.android"
+  "com.truecaller"
+  "in.startv.hotstar"
+  "atws.app"
+  "com.csam.icici.bank.imobile"
 ]

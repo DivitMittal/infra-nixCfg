@@ -1,4 +1,9 @@
-"""Install a Mullvad or Proton WireGuard profile without putting the key in Nix."""
+"""Install a WireGuard profile for one m1_exit provider without putting keys in Nix.
+
+The profile becomes a sing-box `endpoints` fragment at /data/adb/m1-exit/<provider>.json.
+The module merges it with its Nix-generated config at start. Use the WireGuard
+configuration from the provider's dashboard (Proton, Mullvad) or `wgcf generate` (WARP).
+"""
 
 import argparse
 import base64
@@ -9,8 +14,7 @@ from pathlib import Path
 import shlex
 import subprocess
 
-
-PORTS = {"proton": 19881, "mullvad": 19883}
+PROVIDERS = ("warp", "proton", "mullvad")
 
 
 def split_endpoint(value):
@@ -23,7 +27,7 @@ def split_endpoint(value):
     return host, int(port)
 
 
-def configuration(profile, port):
+def fragment(provider, profile):
     parser = configparser.ConfigParser(interpolation=None)
     parser.read_string(profile)
     interface, peer = parser["Interface"], parser["Peer"]
@@ -31,37 +35,37 @@ def configuration(profile, port):
     if any(len(base64.b64decode(key, validate=True)) != 32 for key in (private_key, public_key)):
         raise ValueError("invalid WireGuard key length")
     addresses = [str(ipaddress.ip_interface(addr.strip())) for addr in interface["Address"].split(",")]
-    host, peer_port = split_endpoint(peer["Endpoint"].strip())
-    mtu = int(interface["MTU"]) if "MTU" in interface else 1280
-    # DNS from the profile is ignored. Android and Shellscaled keep their resolvers.
-    return {
-        "log": {"level": "warn"},
-        "inbounds": [
-            {"type": "redirect", "tag": tag, "listen": addr, "listen_port": port}
-            for tag, addr in (("v4", "127.0.0.1"), ("v6", "::1"))
-        ] + [{"type": "socks", "tag": "health", "listen": "127.0.0.1", "listen_port": port + 1}],
-        "endpoints": [{
-            "type": "wireguard", "tag": "exit", "system": False, "mtu": mtu,
-            "address": addresses, "private_key": private_key,
-            "peers": [{
-                "address": host, "port": peer_port, "public_key": public_key,
-                "allowed_ips": ["0.0.0.0/0", "::/0"],
-            }],
+    host, port = split_endpoint(peer["Endpoint"].strip())
+    endpoint = {
+        "type": "wireguard",
+        "tag": provider,
+        "system": False,
+        "mtu": int(interface.get("MTU", 1280)),
+        "address": addresses,
+        "private_key": private_key,
+        "peers": [{
+            "address": host,
+            "port": port,
+            "public_key": public_key,
+            "allowed_ips": ["0.0.0.0/0", "::/0"],
         }],
-        "route": {"final": "exit"},
     }
+    if "PresharedKey" in peer:
+        endpoint["peers"][0]["pre_shared_key"] = peer["PresharedKey"]
+    # Profile DNS is ignored. Android and Shellscaled keep their resolvers.
+    return {"endpoints": [endpoint]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--serial", required=True)
-    parser.add_argument("--provider", choices=PORTS, required=True)
+    parser.add_argument("--provider", choices=PROVIDERS, required=True)
     parser.add_argument("profile", type=Path)
     args = parser.parse_args()
     try:
         if args.profile.stat().st_mode & 0o077:
             raise ValueError("the profile must be private (chmod 600)")
-        body = json.dumps(configuration(args.profile.read_text(), PORTS[args.provider]))
+        body = json.dumps(fragment(args.provider, args.profile.read_text()))
     except (OSError, ValueError, KeyError, configparser.Error):
         parser.error("expected a private (chmod 600) WireGuard profile with one peer")
     script = f"""
@@ -69,18 +73,19 @@ def main():
         [ "$(getprop ro.product.model)" = CPH2767 ]
         [ "$(getprop ro.product.device)" = OP612DL1 ]
         umask 077
-        state=/data/adb/m1-{args.provider}
+        state=/data/adb/m1-exit
         [ ! -L "$state" ]
         mkdir -p "$state"
         chmod 0700 "$state"
-        tmp=$(mktemp "$state/config.XXXXXX")
+        tmp=$(mktemp "$state/.{args.provider}.XXXXXX")
         trap 'rm -f "$tmp"' EXIT
         cat > "$tmp"
-        mv -f "$tmp" "$state/config.json"
+        mv -f "$tmp" "$state/{args.provider}.json"
     """
     subprocess.run(["adb", "-s", args.serial, "shell", "-T", "su -c " + shlex.quote(script)],
                    input=body, text=True, check=True)
-    print("Exit profile installed in root-only device storage. Restart the module or reboot to use it.")
+    print(f"{args.provider} profile installed. Reboot, or run m1_exit's service.sh after removing "
+          "/data/adb/m1-exit/stop, to use it.")
 
 
 if __name__ == "__main__":

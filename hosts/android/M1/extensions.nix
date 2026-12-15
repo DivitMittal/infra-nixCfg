@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, WARP, NFC).
+# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, per-app exits, NFC).
 {
   config,
   lib,
@@ -42,7 +42,9 @@ in {
       modules =
         import (kernelsu + /modules.nix)
         // {
-          m1_warp.archive = import (kernelsu + /warp) {inherit pkgs;};
+          m1_exit.archive = import (kernelsu + /exit) {inherit pkgs;};
+          # Replaced by m1_exit (sing-box TUN instead of hand-written iptables).
+          m1_warp.absent = true;
         };
       shellscaled = import (kernelsu + /tailscale.nix);
       rootGrants = import (kernelsu + /root.nix);
@@ -307,11 +309,12 @@ in {
           exec python3 -B ${./routing}/manage.py --policy ${json "m1-multiroute.json" (import ./routing/multiroute.nix)} "$@"
         '';
       };
-      m1-warp-provision = pkgs.writeShellApplication {
-        name = "m1-warp-provision";
+      # `nix run .#m1-exit-provision -- --serial SERIAL --provider warp|proton|mullvad ./wg.conf`
+      m1-exit-provision = pkgs.writeShellApplication {
+        name = "m1-exit-provision";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          exec python3 -B ${kernelsu + /warp/provision.py} --port ${toString (import (kernelsu + /warp/pilot.nix)).port} "$@"
+          exec python3 -B ${kernelsu + /exit/provision.py} "$@"
         '';
       };
 
@@ -331,11 +334,11 @@ in {
     };
 
     checks = {
-      m1-warp =
-        pkgs.runCommand "m1-warp-tests" {
+      m1-exit =
+        pkgs.runCommand "m1-exit-tests" {
           nativeBuildInputs = [pkgs.python3];
         } ''
-          python3 -B -m unittest discover -s ${kernelsu + /warp} -p test_provision.py
+          python3 -B -m unittest discover -s ${kernelsu + /exit} -p test_provision.py
           touch "$out"
         '';
 

@@ -17,6 +17,8 @@
   "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
   "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];
+  # Bilibili Innocent Lab 1.2.5 supports official Bilibili 8.84.0 to 9.23.0.
+  "com.Bilibili_Innocent_Lab.xposedmodule" = ["tv.danmaku.bili"];
   # MultiRoute 1.16.2 META-INF/xposed/scope.list, needs root too (not granted here).
   # Upstream also lists the AOSP com.android.networkstack{,.tethering} names; M1 ships
   # only the Google mainline modules, and m1-ksu does not filter absent packages.

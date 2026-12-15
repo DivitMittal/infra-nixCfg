@@ -13,8 +13,6 @@
   keyboardShared = config.extensions.shared.keyboard;
   sharedLib = config.extensions.shared.lib;
   nfcHosts = builtins.fromJSON (builtins.readFile ./nfc/hosts.json);
-  nfcHostList = assert lib.all (id: builtins.hasAttr id config.extensions.rexpocket.hosts) nfcHosts;
-    pkgs.writeText "m1-nfc-hosts.txt" (lib.concatLines nfcHosts);
   identity = {
     "ro.product.model" = "CPH2767";
     "ro.product.device" = "OP612DL1";
@@ -273,24 +271,14 @@ in {
       touch "$out"
     '';
 
-    checks.m1-nfc = pkgs.runCommand "m1-nfc-check" {nativeBuildInputs = [pkgs.python3 pkgs.nodejs];} ''
-      node ${./nfc/test_project.js} ${./nfc/project.prj.xml}
-      (cd ${./nfc} && node test-project.mjs)
-      export PYTHONPATH=${keyboardShared}:${sharedLib}
-      python3 -B -m unittest discover -s ${./nfc}
-      touch "$out"
-    '';
+    # The script itself runs in M1's nix-on-droid (hosts/droid/M1/nfc.nix).
+    checks.m1-nfc = assert lib.all (id: builtins.hasAttr id config.extensions.rexpocket.hosts) nfcHosts;
+      pkgs.runCommand "m1-nfc-check" {} ''
+        ${pkgs.bash}/bin/bash ${./nfc/test.sh} ${./nfc/m1-nfc.sh}
+        touch "$out"
+      '';
 
     packages = {
-      m1-nfc = pkgs.writeShellApplication {
-        name = "m1-nfc";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
-        text = ''
-          export PYTHONPATH=${keyboardShared}:${sharedLib}
-          exec python3 -B ${./nfc/stage.py} --identity ${json "m1-nfc-identity.json" identity} \
-            --project ${./nfc/project.prj.xml} --hosts ${nfcHostList} "$@"
-        '';
-      };
       m1-rikkahub = pkgs.writeShellApplication {
         name = "m1-rikkahub";
         runtimeInputs = [pkgs.android-tools pkgs.python3];

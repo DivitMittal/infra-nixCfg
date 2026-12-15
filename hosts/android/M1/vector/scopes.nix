@@ -99,8 +99,8 @@
   "app.mauri.cucuto" = ["android"];
   "com.slideindex.app" = ["android" "com.android.phone" "com.android.providers.telephony"];
   "ymg.pwcca.facebookgoodies" = ["com.facebook.katana"];
-  # Open in-app browser links externally, scoped to Tasker.
-  "com.fuck.iab" = ["net.dinglisch.android.taskerm"];
+  # Open in-app browser links externally, scoped to MacroDroid (was Tasker).
+  "com.fuck.iab" = ["com.arlosoft.macrodroid"];
   "eu.hxreborn.amznkiller" = ["in.amazon.mShop.android.shopping"];
   "eu.hxreborn.phdp" = ["com.android.systemui"];
   "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];

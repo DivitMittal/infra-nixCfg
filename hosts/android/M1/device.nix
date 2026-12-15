@@ -215,6 +215,8 @@ in {
     # Weibo: c.weibo.cn issues expiring APK links. Play availability varies by region.
     "com.sina.weibo"
     "gr.nikolasspyr.integritycheck"
+    # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
+    "com.arlosoft.macrodroid"
     "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
@@ -227,10 +229,6 @@ in {
     # Aven (aventasks.dev) phone companion: Play is its only official Android source.
     "fi.zendit.aven"
   ];
-
-  # Tasker 7-day trial (official direct download, same package/signer as Play, so a
-  # later Play purchase upgrades in place). NFC host-card project: nfc/ (m1-nfc).
-  apps.release."net.dinglisch.android.taskerm".url = "https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk";
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)

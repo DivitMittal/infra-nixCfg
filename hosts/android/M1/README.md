@@ -262,7 +262,23 @@ bypass the split resolver. To roll back, set `shellscaled.enable = false` in the
 module declaration, apply and reboot, and reconnect the official app. Disabling
 the module, unlike uninstalling it, preserves its node state.
 
-### WARP pilot (Titanium Browser)
+### Root split routing (m1_warp)
+
+Assign user-0 package names to `apps.warp`, `apps.proton` or `apps.mullvad`
+in `kernelsu/warp/pilot.nix`. Lists must be disjoint. Unlisted apps stay on
+Android/MultiRoute policy. Avoid overlapping MultiRoute assignments: the
+root proxy opens its own connection and does not inherit app network binding.
+A missing or shared UID disables that provider. This is fail-open, not a kill switch.
+
+For Proton or Mullvad, export a private WireGuard profile (chmod 600) and run
+`python3 hosts/android/M1/kernelsu/exit/provision.py --serial SERIAL --provider proton /private/peer.conf`
+from the repo root (or substitute `mullvad`). Apply the module as in step 3
+below after editing lists. Stop individual providers with `service.sh stop proton`
+or `service.sh stop mullvad`. Remove `/data/adb/m1-PROVIDER/stop` and reboot
+to resume. The startup check tests IPv4 HTTPS over the tunnel, not provider
+identity for non-WARP peers.
+
+#### WARP (Titanium Browser default)
 
 `kernelsu/warp/pilot.nix` pins the Android ARM64 sing-box core and scopes the
 mountless module to Titanium (`io.github.jqssun.helium`, user 0). The stock Box

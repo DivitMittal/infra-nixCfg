@@ -300,6 +300,13 @@ in {
             ${lib.cli.toGNUCommandLineShell {} {identity = lib.mapAttrsToList (key: value: "${key}=${value}") identity;}} "$@"
         '';
       };
+      m1-multiroute = pkgs.writeShellApplication {
+        name = "m1-multiroute";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          exec python3 -B ${./routing}/manage.py --policy ${json "m1-multiroute.json" (import ./routing/multiroute.nix)} "$@"
+        '';
+      };
       m1-warp-provision = pkgs.writeShellApplication {
         name = "m1-warp-provision";
         runtimeInputs = [pkgs.android-tools pkgs.python3];

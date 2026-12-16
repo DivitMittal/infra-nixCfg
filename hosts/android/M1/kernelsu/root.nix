@@ -6,6 +6,8 @@
   "com.termux.launcher.nix"
   # DuckUSB (Zygisk) manager: edits /data/adb/modules/duckusb_zygisk/config.json.
   "com.strawing.duckusb.zygisk"
+  # Blackout (Vector module, vector/scopes.nix).
+  "com.umutk.blackout"
   # Shizuku: starts its server as root on boot, no adb pairing needed.
   "moe.shizuku.privileged.api"
   # Fossify File Manager: root browsing of system/data paths.

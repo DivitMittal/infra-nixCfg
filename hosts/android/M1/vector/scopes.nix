@@ -120,4 +120,6 @@
   "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
+  # Blackout 0.38 (sideloaded, no public release to pin). Scope as found on the device.
+  "com.umutk.blackout" = ["com.moonshot.kimichat" "com.umutk.blackout"];
 }

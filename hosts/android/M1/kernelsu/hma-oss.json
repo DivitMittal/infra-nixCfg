@@ -3563,6 +3563,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "com.umutk.blackout": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "com.uob.mightymy": {
       "applyPresets": [
         "custom_rom",

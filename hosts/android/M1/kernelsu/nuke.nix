@@ -63,4 +63,7 @@
   "com.microsoft.appmanager"
   "com.microsoft.deviceintegrationservice"
   "com.microsoftsdk.crossdeviceservicebroker"
+  # ColorOS Global Search (/product/priv-app/GlobalSearch, ad-backed search panel).
+  # Only the stock OplusLauncher search bar uses it; home is Termux Launcher.
+  "com.oppo.quicksearchbox"
 ]

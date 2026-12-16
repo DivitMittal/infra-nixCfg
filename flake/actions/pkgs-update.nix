@@ -20,7 +20,14 @@
         ++ [
           {
             name = "Update generated package sources";
-            run = "nix develop --command pkgs-update";
+            # nvfetcher's version checks take GitHub credentials from ~/.netrc
+            # or a keyfile, never from GH_TOKEN; without them every GitHub
+            # source counts against the unauthenticated rate limit.
+            run = ''
+              umask 077
+              printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$GH_TOKEN" > "$HOME/.netrc"
+              nix develop --command pkgs-update
+            '';
             env.GH_TOKEN = "\${{ github.token }}";
           }
           {

@@ -17,6 +17,9 @@
   targets = [
     # Took over from IAmNotADeveloper (disabled in vector/scopes.nix).
     "atws.app"
+    # Telecom self-care apps (MyJio, Vi): flag root when USB debugging/dev options are on.
+    "com.jio.myjio"
+    "com.mventus.selfcare.activity"
     "com.anthropic.aibo"
     "com.anthropic.claude"
     "com.csam.icici.bank.imobile"

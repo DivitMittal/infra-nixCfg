@@ -16,4 +16,6 @@
   "com.heytap.market"
   "com.nearme.instant.platform"
   "com.nearme.instant.card"
+  # Theme Store. ColorOS refuses `pm disable-user` from the adb shell for it, root only.
+  "com.oplus.themestore"
 ]

@@ -61,10 +61,9 @@ in {
   # Disabled (reversible) ColorOS bloat:
   # - com.oplus.securitykeyboard: the ColorOS secure keyboard ("Xiaobu"), which pops up on
   #   password fields. Unexpected Keyboard (the system IME) handles those fields instead.
-  # - com.oplus.themestore: Theme Store.
+  # Theme Store is disabled as root by kernelsu/disable.nix (adb shell can't).
   android.packages.disabled = [
     "com.oplus.securitykeyboard"
-    "com.oplus.themestore"
   ];
 
   # Default-app roles (`cmd role`). Default keyboard is not a role: `m1-keyboard

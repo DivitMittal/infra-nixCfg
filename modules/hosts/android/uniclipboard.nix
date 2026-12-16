@@ -14,7 +14,9 @@
   cfg = config.extensions.uniclipboard;
   inherit (config.extensions) prefix;
   shared = ./lib;
-  keyboardShared = ./keyboard;
+  # deploy (keyboard) and prefs (lib) moved to nix-android-extensions with the other modules.
+  keyboardShared = config.extensions.shared.keyboard;
+  sharedLib = config.extensions.shared.lib;
   manifest = pkgs.writeText "${prefix}-uniclipboard.json" (builtins.toJSON {
     inherit (cfg) package settings telemetry;
   });
@@ -59,7 +61,7 @@ in {
       name = "${prefix}-uniclipboard";
       runtimeInputs = [pkgs.android-tools pkgs.python3];
       text = ''
-        export PYTHONPATH=${keyboardShared}:${shared}
+        export PYTHONPATH=${keyboardShared}:${sharedLib}:${shared}
         exec python3 -B ${shared}/uniclipboard.py --manifest ${manifest} \
           ${lib.concatStringsSep " " (lib.mapAttrsToList (k: v: "--identity ${lib.escapeShellArg "${k}=${v}"}") cfg.identity)} "$@"
       '';
@@ -69,7 +71,7 @@ in {
       pkgs.runCommand "${prefix}-uniclipboard-tests" {
         nativeBuildInputs = [pkgs.python3];
       } ''
-        export PYTHONPATH=${keyboardShared}:${shared}
+        export PYTHONPATH=${keyboardShared}:${sharedLib}:${shared}
         python3 -B -m unittest discover -s ${shared} -p test_uniclipboard.py
         python3 -B ${shared}/uniclipboard.py --manifest ${manifest} --check-manifest
         touch "$out"

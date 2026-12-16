@@ -38,7 +38,7 @@ hosts/
 ├── netboot/                    # PXE/TFTP netboot images (RAM-resident, minimal)
 │   ├── enum.nix
 │   └── t1-netboot/              # x86_64-linux — facter report + install source for T1
-├── openwrt/                    # OpenWrt router configurations
+├── openwrt/                    # OpenWrt configurations: R1 (router VM on T1), R0 (LAN-only AP/switch)
 │   ├── enum.nix
 │   └── R1/                     # router: ImmortalWrt VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
 │       ├── default.nix         # primary configuration
@@ -597,6 +597,11 @@ forwards must be opened on the R1 only, since R0's DMZ forwards everything).
 PPPoE mode also needs the two `R1-wan{1,2}.age` credentials above. Deploying
 one mode over the other converts the router declaratively.
 
+R0 is the Excitel ONT on the unlocked vendor firmware (see "R0 (ONT)"
+below). It dials PPPoE itself and also relays PPPoE (`BridgeInterface`), so
+both `dmz` and `pppoe` work against it. Excitel allows one session per
+account, so R1 dialing the same account through the relay kicks R0 off.
+
 #### Cloudflare WARP (ad hoc, off by default)
 
 `hosts/openwrt/R1/modules/warp.nix` declares a WireGuard interface
@@ -609,6 +614,80 @@ configured but left down, so normal routing is unchanged.
 ssh root@192.168.2.1 ifup warp     # all internet traffic via WARP
 ssh root@192.168.2.1 ifdown warp   # back to the normal WAN
 ```
+
+### R0 (ONT)
+
+R0 is an EcoNet T2122A ONT on Excitel EPON. It boots
+the unlocked vendor image from its slave bank; stock Excitel
+`T2122-V1.32EXU` is on main. Settings are declared in `hosts/vendor/R0`:
+
+```sh
+nix run .#r0-vendor              # diff
+nix run .#r0-vendor -- apply     # converge tcapi values, restart the hook
+nix run .#r0-vendor -- hook      # REQUIRED after every R0 reboot
+nix run .#r0-vendor -- hook-status
+```
+
+Excitel only accepts PPPoE from stock's base + 2 MAC (kept in
+`R0-vendor.age`, `_wan`). The
+unlocked build picks another, so without the hook R0 has fiber but no
+internet (`CHAP authentication failed`). Banks, backups, recovery, and the
+full story are in [hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+#### OpenWrt config (future, not deployed)
+
+`hosts/openwrt/R0` was built for the first unit, a GX/Titanium T2122A
+(EcoNet EN7528, 2x GbE, MT7603 + MT7663 Wi-Fi), now retired. It targets the
+OpenWrt port from
+[unlocked-GX-Titatnium-2122A](https://github.com/itsundef/unlocked-GX-Titatnium-2122A/blob/main/docs/OPENWRT-PORT.md)
+on the slave bank, with a vendor image on the main bank as the fallback.
+What is actually flashed, where the pre-change dump is, and the steps from
+the current boot to this config are in
+[hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+GPON/PON on OpenWrt was abandoned (the `econet-xpon` driver never brings the
+fiber up), so `hosts/openwrt/R0` is now a LAN-only dumb AP + switch with no
+WAN. It is kept for future use and is not deployed. OpenWrt is still on the
+Titanium's slave bank; the current R0 has no OpenWrt.
+
+| Port / radio    | Bridge   | Goes to                                |
+| --------------- | -------- | -------------------------------------- |
+| `lan1`          | `br-lan` | cabled to T1; home LAN                 |
+| `lan2`          | `br-lan` | S2, home LAN; management `192.168.2.9` |
+| 2.4 GHz + 5 GHz | `br-lan` | home LAN Wi-Fi, leases from R1         |
+
+R1 is the only router and R0's gateway/DNS (`192.168.2.1`). R0 runs no
+firewall, DHCP, DNS or RA: it is a dumb AP, everything bridges into a single
+`br-lan`. Its radios replace the old ISP Wi-Fi: one SSID, every client on
+`192.168.2.0/24`. T1's RTL8821CU adapter is left for the dedicated IoT/WLED
+AP on 2.4 GHz channel 6; R0 uses channels 1 and 36 to stay clear of it.
+`br-lan` also keeps the kit's `192.168.1.99`, so a laptop with a static
+192.168.1.x on `lan2` can always reach R0.
+
+Secrets, all in `infra-nixCfg-secrets/secrets/network/`, pushed over SSH by
+`nix run .#r0-ont` and applied by hooks on R0. The UCI JSON stays
+secret-free:
+
+- `R0.age`: root password (the kit ships an empty one).
+- `R0-wifi-psk.age`: the Wi-Fi passphrase. Keep the old one so existing
+  clients reconnect by themselves.
+
+(There is no `R0-gpon.age` any more; R0 does no GPON.)
+
+The deploy below is only relevant if the config is ever put on the device.
+The live flash state, and the rule against rewriting the bank the ONT is
+executing, are in
+[hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+Deploy (LAN-only dumb AP, config-only for now):
+
+1. Create the two secrets and run `nix flake update infra-nixCfg-secrets`.
+2. Check the plan with `nix run .#r0-ont root@192.168.1.99 --diff` from a
+   machine on R0's `lan2` with a 192.168.1.x address.
+3. Deploy R0: `nix run .#r0-ont root@192.168.1.99`. Its LAN moves to
+   `192.168.2.9`; `lan1` + `lan2` + both radios bridge into `br-lan`.
+4. Cable `lan1` and `lan2` into the home LAN switches.
+5. Check: `ssh root@192.168.2.9 'brctl show; iw dev'`.
 
 ### T1 Tailscale (subnet router)
 

@@ -1,4 +1,5 @@
 {
+  inputs,
   config,
   lib,
   modulesPath,
@@ -66,6 +67,11 @@ in {
   };
   users.users.root.openssh.authorizedKeys.keys = [sshPubKey];
 
-  # Console access for the PXE-booted report/rescue environment.
-  users.users.root.initialPassword = "nixos";
+  # Console root password: random, kept in infra-nixCfg-secrets
+  # (users/installer-root.age; hash in users/installer-root-hash.nix).
+  users.users.root = {
+    initialPassword = lib.mkForce null;
+    initialHashedPassword = lib.mkForce null;
+    hashedPassword = lib.mkForce (import (inputs.infra-nixCfg-secrets + "/secrets/users/installer-root-hash.nix"));
+  };
 }

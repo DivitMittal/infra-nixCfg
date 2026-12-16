@@ -416,7 +416,7 @@ in {
     };
   };
 
-  # For the day the host firewall is turned back on. WAN :4001 is not
+  # IPFS swarm. WAN :4001 is not
   # forwarded; relay clients cover the NAT.
   networking.firewall.allowedTCPPorts = [4001];
   networking.firewall.allowedUDPPorts = [4001];

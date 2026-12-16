@@ -1,10 +1,12 @@
 # One LAN-wide CLIProxyAPI for every host. L1 keeps credentials and can run
 # the same binary on demand, but it is no longer an always-on service.
 #
-# OAuth state stays in /var/lib/cliproxyapi/auth. The management hash and
-# provider keys (secrets/<provider-name>-api-key) stay in
-# /var/lib/cliproxyapi/secrets. Neither belongs in git.
+# OAuth state stays in /var/lib/cliproxyapi/auth and provider keys
+# (secrets/<provider-name>-api-key) in /var/lib/cliproxyapi/secrets. The LAN
+# client key and the management key come from agenix (infra-nixCfg-secrets
+# homelab/cliproxyapi-*.age). None of them belong in git.
 {
+  config,
   inputs,
   pkgs,
   ...
@@ -15,7 +17,13 @@
   secretDir = "${stateDir}/secrets";
   configFile = "${stateDir}/config.yaml";
   package = inputs.ai-nixCfg.packages.${pkgs.stdenvNoCC.hostPlatform.system}.cliproxyapi-plus;
-  localApiKey = "cliproxyapi-lan";
+  secretFile = name: inputs.infra-nixCfg-secrets + "/secrets/homelab/${name}.age";
+  agenixSecret = name: {
+    file = secretFile name;
+    owner = "div";
+    group = "users";
+    mode = "0400";
+  };
 
   configTemplate = (pkgs.formats.yaml {}).generate "cliproxyapi.yaml" {
     config-version = 8;
@@ -30,7 +38,6 @@
       cooldown.disable-cooling = false;
       retry.request-retry = 0;
     };
-    access.api-keys = [localApiKey];
     management = {
       allow-remote = true;
       disable-control-panel = false;
@@ -304,7 +311,13 @@
     destination.parent.mkdir(parents=True, exist_ok=True)
     merged = merge(read_yaml(destination), read_yaml(pathlib.Path(os.environ["CLIPROXYAPI_TEMPLATE"])))
 
-    management_key = secret(secrets / "management-secret-key")
+    # agenix-managed keys win over anything left in the state directory.
+    client_key = secret(pathlib.Path(os.environ["CLIPROXYAPI_CLIENT_KEY"]))
+    if not client_key:
+        raise SystemExit("CLIProxyAPI client key is missing")
+    merged.setdefault("access", {})["api-keys"] = [client_key]
+
+    management_key = secret(pathlib.Path(os.environ["CLIPROXYAPI_MANAGEMENT_KEY"]))
     if management_key:
         merged.setdefault("management", {})["secret-key"] = management_key
 
@@ -334,6 +347,11 @@
 in {
   environment.systemPackages = [package];
 
+  age.secrets = {
+    cliproxyapi-client = agenixSecret "cliproxyapi-client";
+    cliproxyapi-management = agenixSecret "cliproxyapi-management";
+  };
+
   systemd.tmpfiles.rules = [
     "d ${stateDir} 0700 div users - -"
     "d ${authDir} 0700 div users - -"
@@ -345,6 +363,8 @@ in {
     description = "Merge declarative CLIProxyAPI settings without dropping runtime state";
     wantedBy = ["multi-user.target"];
     before = ["cliproxyapi.service"];
+    # Re-render (and restart the proxy) whenever a rotated key is deployed.
+    restartTriggers = [(secretFile "cliproxyapi-client") (secretFile "cliproxyapi-management")];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -356,12 +376,15 @@ in {
       CLIPROXYAPI_CONFIG = configFile;
       CLIPROXYAPI_TEMPLATE = configTemplate;
       CLIPROXYAPI_SECRETS = secretDir;
+      CLIPROXYAPI_CLIENT_KEY = config.age.secrets.cliproxyapi-client.path;
+      CLIPROXYAPI_MANAGEMENT_KEY = config.age.secrets.cliproxyapi-management.path;
     };
     script = "exec ${mergeConfig}";
   };
 
   systemd.services.cliproxyapi = {
     description = "LAN-wide CLIProxyAPI";
+    restartTriggers = [(secretFile "cliproxyapi-client") (secretFile "cliproxyapi-management")];
     wantedBy = ["multi-user.target"];
     wants = ["network-online.target" "cliproxyapi-config.service"];
     after = ["network-online.target" "cliproxyapi-config.service"];

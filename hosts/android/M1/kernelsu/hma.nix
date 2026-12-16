@@ -124,6 +124,26 @@
   };
 
   apps = lib.importJSON ./hma/apps.json;
+
+  # Our own root/Xposed footprint, always hidden on top of hidden-apps.json, so a new
+  # root grant or Vector module is hidden from banking/UPI apps without touching the list.
+  ownFootprint =
+    import ./root.nix
+    ++ builtins.attrNames (import ../vector/scopes.nix)
+    ++ [
+      # Root, Xposed and hiding managers.
+      "com.rifsxd.ksunext"
+      "me.weishu.kernelsu"
+      "org.lsposed.manager"
+      "org.matrix.vector"
+      "org.frknkrc44.hma_oss"
+      "com.tsng.hidemyapplist"
+      "io.github.a13e300.ksuwebui"
+      "moe.shizuku.privileged.api"
+      "com.termux.launcher.nix.api"
+      "com.termux.launcher.nix.boot"
+      "com.termux.launcher.nix.styling"
+    ];
   scope =
     lib.concatMapAttrs (p: pkgs: lib.genAttrs pkgs (_: profiles.${p})) apps
     // lib.mapAttrs (_: o: profiles.${o.profile} // removeAttrs o ["profile"]) overrides;
@@ -143,7 +163,7 @@ in {
   templates = {
     ${hidden} = {
       isWhitelist = false;
-      appList = lib.importJSON ./hma/hidden-apps.json;
+      appList = lib.unique (lib.importJSON ./hma/hidden-apps.json ++ ownFootprint);
     };
     ${visible} = {
       isWhitelist = true;

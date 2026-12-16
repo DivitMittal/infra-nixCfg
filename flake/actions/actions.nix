@@ -10,6 +10,8 @@
     atticCache = "infra";
     atticRemote = "homelab";
   in rec {
+    # Shared action pins (lib/gha-pins.nix); other repos import the same file.
+    ghaPins = import ../../lib/gha-pins.nix;
     attic = {
       remote = atticRemote;
       cache = atticCache;
@@ -54,16 +56,18 @@
       {
         name = "Install Nix";
         # v36 defaults to 2.36.0, which has no Intel macOS archive.
-        uses = "nixbuild/nix-quick-install-action@v36";
+        uses = ghaPins.nixQuickInstall;
         "with".nix_version = "2.35.6";
       }
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";
-        uses = "DeterminateSystems/magic-nix-cache-action@main";
+        uses = ghaPins.magicNixCache;
+        # Cache through the GitHub Actions cache only; FlakeHub is not used.
+        "with".use-flakehub = false;
       }
       {
         name = "Configure to use personal binary cache @ Cachix";
-        uses = "cachix/cachix-action@master";
+        uses = ghaPins.cachix;
         "with" = {
           name = "divitmittal";
           authToken = "\${{ secrets.CACHIX_AUTH_TOKEN }}";
@@ -76,7 +80,7 @@
       }
       {
         name = "SSH-agent with auth for private repos";
-        uses = "webfactory/ssh-agent@master";
+        uses = ghaPins.sshAgent;
         "with" = {
           ssh-private-key = "\${{ secrets.SSH_PRIVATE_KEY }}";
         };
@@ -94,7 +98,7 @@
         id = "tailnet";
         timeout-minutes = 5;
         "if" = "steps.attic.outputs.enabled == 'true'";
-        uses = "tailscale/github-action@v3";
+        uses = ghaPins.tailscale;
         "with" = {
           oauth-client-id = "\${{ secrets.TS_OAUTH_CLIENT_ID }}";
           oauth-secret = "\${{ secrets.TS_OAUTH_SECRET }}";
@@ -116,10 +120,25 @@
             sudo tailscale set --accept-routes=true --accept-dns=false
           else
             sudo tailscale set --accept-dns=false
+            # tailscale/github-action v4 also points macOS's system resolver at
+            # 100.100.100.100; hand it back to the runner's own DNS.
+            sudo networksetup -setdnsservers Ethernet Empty
+            sudo networksetup -setsearchdomains Ethernet Empty
           fi
-          # An offline optional home cache must not hold up unrelated CI.
-          curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
-            ${atticEndpoint}/${atticCache}/nix-cache-info > /dev/null
+          # An offline optional home cache must not hold up unrelated CI. Leave
+          # the tailnet too: staying joined kept macOS runners from resolving
+          # api.github.com and cache.nixos.org for the rest of the job.
+          if ! curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+            ${atticEndpoint}/${atticCache}/nix-cache-info > /dev/null; then
+            echo "::warning::attic on T3 (${atticEndpoint}) is unreachable; continuing without it"
+            sudo tailscale down || true
+            if [ "$RUNNER_OS" != Linux ]; then
+              sudo networksetup -setdnsservers Ethernet Empty || true
+              sudo networksetup -setsearchdomains Ethernet Empty || true
+            fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           nix profile install "github:NixOS/nixpkgs/$(jq -r '.nodes["nixpkgs-2605"].locked.rev' flake.lock)#attic-client"
           # Keep the JWT out of process arguments and the Nix store.
           install -d -m 700 "$HOME/.config/attic"
@@ -132,6 +151,7 @@
           config.chmod(0o600)
           PYCONFIG
           attic use ${atticRemote}:${atticCache}
+          echo "ready=true" >> "$GITHUB_OUTPUT"
         '';
         continue-on-error = true;
       }
@@ -160,7 +180,7 @@
       id = "attic_push";
       timeout-minutes = 5;
       # infra permits anonymous LAN reads; Darwin closures require privacy review.
-      "if" = "runner.os != 'macOS' && steps.attic_setup.outcome == 'success'";
+      "if" = "runner.os != 'macOS' && steps.attic_setup.outputs.ready == 'true'";
       run = "attic push ${atticRemote}:${atticCache} ./result";
       continue-on-error = true;
     };
@@ -168,7 +188,7 @@
       [
         {
           name = "Checkout repo";
-          uses = "actions/checkout@main";
+          uses = ghaPins.checkout;
           "with" = {
             fetch-depth = 1;
             persist-credentials = false;
@@ -180,7 +200,7 @@
       [
         {
           name = "Checkout repo";
-          uses = "actions/checkout@main";
+          uses = ghaPins.checkout;
           "with" = {
             fetch-depth = 1;
             persist-credentials = true;

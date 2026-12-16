@@ -1,6 +1,7 @@
-## UniClipboard on L2's Windows boot, joining L1 and T2's shared clipboard
-## (home/tools/hid/uniclipboard.nix). `uniclip service` only manages systemd
-## and launchd, so ./desk.nix gives the daemon a login task instead.
+## UniClipboard (Unic v2) on L2's Windows boot, joining the desk's shared
+## clipboard (home/tools/hid/uniclipboard.nix). `unic service` registers a
+## login entry pinned to one install path, so ./desk.nix gives unicd a login
+## task instead.
 {
   self,
   config,
@@ -8,27 +9,21 @@
   ...
 }: let
   source = (pkgs.callPackage (self + "/pkgs/_sources/generated.nix") {}).uniclipboard-cli-x86_64-windows;
-  package = pkgs.runCommand "uniclipboard-cli-windows-${source.version}" {nativeBuildInputs = [pkgs.unzip];} ''
+  # npm-style tarball: package/bin/{unic,unicd}.exe.
+  package = pkgs.runCommand "uniclipboard-cli-windows-${source.version}" {} ''
     mkdir -p $out/bin
-    unzip -q ${source.src} uniclip.exe uniclipd.exe -d $out/bin
+    tar -xzf ${source.src} --strip-components=2 -C $out/bin package/bin/unic.exe package/bin/unicd.exe
   '';
   directory = "C:\\Users\\${config.win.user.name}\\AppData\\Local\\uniclipboard";
 in {
   # Lands in %LOCALAPPDATA%\uniclipboard\bin, which nix-win adds to the user
-  # PATH so `uniclip space join` works from any terminal.
+  # PATH so `unic device add` works from any terminal.
   win.packages.uniclipboard.package = package;
 
   desk.daemons.UniClipboard = {
-    executable = "${directory}\\bin\\uniclip.exe";
-    arguments = "run";
-    # `uniclip run` supervises uniclipd, which holds the network sockets.
-    listener = "${directory}\\bin\\uniclipd.exe";
-    # What `uniclip service start` sets on macOS and Linux.
-    environment = {
-      UNICLIPBOARD_ENV = "production";
-      UC_CONSOLE_LOG = "off";
-    };
+    # unicd runs in the foreground and holds the network sockets itself.
+    executable = "${directory}\\bin\\unicd.exe";
     log = "${directory}\\daemon.log";
-    processes = ["uniclip" "uniclipd"];
+    processes = ["unicd" "uniclip" "uniclipd"];
   };
 }

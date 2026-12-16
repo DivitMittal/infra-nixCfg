@@ -8,12 +8,10 @@ M1/
 ├── device.nix              # nix-android: apps, default-app roles
 ├── apps.lock.json          # APK lock (url, sha256, signer) for device.nix
 ├── koreader/               # m1-koreader: reading workflows and FastReader RSVP
-├── kernelsu/               # m1-ksu: modules, root grants, zygisk-detach list
-│   ├── modules.nix
+├── kernelsu/               # m1-ksu values: modules, root grants, zygisk-detach list
+│   ├── modules.nix         # (reconciler: nix-android-extensions modules/kernelsu/ksu.py)
 │   ├── root.nix
-│   ├── zygisk-detach.nix
-│   ├── ksu.py
-│   └── test_ksu.py
+│   └── zygisk-detach.nix
 ├── keyboard/               # m1-keyboard: Unexpected Keyboard as system IME
 │   ├── keyboard.py
 │   └── test_keyboard.py
@@ -212,7 +210,8 @@ equivalent exposed by the installed ReSukiSU build), while B1 continues to use
 
 `m1-ksu` implements this boundary. Modules are declared in [kernelsu/modules.nix](kernelsu/modules.nix) (URL,
 sha256, optional `enable`/`order`), fetched into the Nix store by hash, and passed to
-[kernelsu/ksu.py](kernelsu/ksu.py) as its manifest. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
+[ksu.py](https://github.com/DivitMittal/nix-android-extensions/blob/main/modules/kernelsu/ksu.py) as its manifest through the
+`extensions.kernelsu` module. Run `nix run .#m1-ksu -- --serial SERIAL plan` (or `apply`).
 Planning exits 3 for a missing module, hash drift, or
 enabled-state drift. Apply uses `ksud module install`, then `enable` or
 `disable`, and records the ZIP SHA-256 in `/data/adb/infra-nixcfg/<id>.sha256`
@@ -263,31 +262,49 @@ bypass the split resolver. To roll back, set `shellscaled.enable = false` in the
 module declaration, apply and reboot, and reconnect the official app. Disabling
 the module, unlike uninstalling it, preserves its node state.
 
-### WARP pilot (Titanium Browser)
+### MultiRoute and its root dependencies
 
-`kernelsu/warp/pilot.nix` pins the Android ARM64 sing-box core and scopes the
-mountless module to Titanium (`io.github.jqssun.helium`, user 0). The stock Box
-for Root ZIP was not used: its installer defaults to downloading unpinned code
-and its allowlist includes system UIDs. No Android VPN slot or Termux root grant
-is needed. The pilot redirects public TCP, rejects targeted UDP/443 to make the
-browser fall back from QUIC, and leaves Android DNS, other UDP, LAN and standard
-Tailscale addresses alone. It is not a leak-proof VPN or a Tor setup.
-The service tests WARP egress through a root-only loopback listener before
-redirecting app traffic. Re-run provisioning once when upgrading from the
-original pilot to add that listener.
+`routing/multiroute.nix` declares the manual Wi-Fi profile for Bilibili,
+Weibo and WeChat. Use `nix run .#m1-multiroute -- --serial SERIAL plan`
+then `apply` or `check`. This checks NeoZygisk, Vector, m1_exit, MultiRoute's
+KernelSU grant and exact user-0 scope against the existing `m1-ksu` config.
+Only MultiRoute needs root for these rules. Do not scope it to the client apps.
+The reconciler refuses to replace unrelated scenario state. It does not
+activate the profile. Confirm the selected interface has internet first.
 
-1. Generate a WARP WireGuard profile with `wgcf register` and `wgcf generate`
-   in a private directory (`umask 077`), after reviewing the WARP terms.
-2. `nix run .#m1-warp-provision -- --serial SERIAL /private/wgcf-profile.conf`
-   streams it into root-only device storage. Never add it to Git or Nix.
-3. `nix run .#m1-ksu -- --serial SERIAL --warp-only apply`, then reboot if staged.
-   Check `https://www.cloudflare.com/cdn-cgi/trace` in Titanium for `warp=on`
-   and in another browser for `warp=off`. Verify tailnet IPs and MagicDNS still work.
+### Per-app exits (m1_exit)
 
-To pause immediately and persist the pause across reboot, run `adb -s SERIAL
-shell "su -c '/system/bin/sh /data/adb/modules/m1_warp/service.sh stop'"`.
-Remove `/data/adb/m1-warp/stop` as root and reboot to resume. The root-only
-profile is outside the module and is preserved across upgrades.
+`kernelsu/exit/apps.nix` lists user-0 packages for `warp`, `proton` and
+`mullvad`. A package may appear in one list only. Only listed packages enter
+sing-box's per-package TUN (`m1exit`), so unlisted apps keep Android,
+MultiRoute and Shellscaled routing unchanged. LAN, tailnet (`100.64.0.0/10`,
+`fd7a:115c:a1e0::/48`) and link-local destinations are excluded from the TUN.
+No Android VPN slot is used. TCP and UDP are both carried.
+
+Nix pins the sing-box core and generates one config per set of providers.
+WireGuard peers are kept out of Nix and Git in root-only
+`/data/adb/m1-exit/<provider>.json` fragments. At boot the module starts only
+providers that have both apps and a fragment, so an unprovisioned provider is
+simply off. If sing-box stops, listed apps fall back to their normal route:
+this is fail-open, not a kill switch. Profile DNS is ignored.
+
+1. Get a WireGuard profile into a private (`chmod 600`) file:
+   Proton: account.protonvpn.com, Downloads, WireGuard configuration.
+   Mullvad: `nix run .#mullvad-wg` or the account page.
+   WARP: `wgcf register` then `wgcf generate`, after reviewing the WARP terms.
+2. `nix run .#m1-exit-provision -- --serial SERIAL --provider proton ./wg.conf`
+   (or `warp`, `mullvad`).
+3. Add packages to `kernelsu/exit/apps.nix`, then
+   `nix run .#m1-ksu -- --serial SERIAL --only m1_exit apply` and reboot if staged.
+4. Check `https://www.cloudflare.com/cdn-cgi/trace` in a listed app (`warp=on`
+   for WARP, or the provider's IP) and in an unlisted one. Verify tailnet IPs and
+   MagicDNS still work.
+
+Avoid assigning the same app in MultiRoute: once in the TUN, its traffic
+leaves through the provider and MultiRoute's interface choice no longer applies.
+To pause and persist across reboot, run `adb -s SERIAL shell "su -c
+'/system/bin/sh /data/adb/modules/m1_exit/service.sh stop'"`. Remove
+`/data/adb/m1-exit/stop` as root and reboot to resume.
 
 ### OhMyKeymint health
 
@@ -366,6 +383,10 @@ enforces it through Vector's own CLI (`/data/adb/lspd/cli`): listed modules get 
 that scope and are enabled (an empty list disables), unlisted modules are disabled. The
 historical Android `system` scope is deliberately not restored. Telegami targets the official
 Telegram direct-download app (`org.telegram.messenger.web`) on M1 instead of Cherrygram.
+InxLocker, CleanShare and ONextBox use the framework scope. ONextBox also hooks
+system apps on ColorOS 17 EX01. Review its scopes before changing ROMs.
+After applying and rebooting, select InstallerX Revived in InxLocker. Eta and
+ShizuCallRecorder are installed without enabling hooks or granting permissions.
 Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.

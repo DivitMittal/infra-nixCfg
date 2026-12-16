@@ -65,8 +65,10 @@ in {
     # Titanium (open-source Chromium, apps.release below) replaced Quetta (closed source).
     browser = "io.github.jqssun.helium";
     home = "com.termux.launcher.nix";
-    dialer = "com.android.contacts";
-    sms = "com.google.android.apps.messaging";
+    # Truecaller handles calls (InCallService), texts and contacts; the stock OnePlus
+    # Phone/Contacts, Google Contacts and Google Messages are nuked (kernelsu/nuke.nix).
+    dialer = "com.truecaller";
+    sms = "com.truecaller";
   };
 
   apps.fdroid.packages = [
@@ -81,6 +83,10 @@ in {
     # ~1 min, so this is insurance. Allowlist and switches: extensions.enforcedoze.
     # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).
     "com.akylas.enforcedoze"
+    # ntfy: push notifications from `ntfy publish` on the other hosts. The F-Droid
+    # build has no Firebase, so it keeps its own connection open (instant delivery);
+    # Doze allowlisted in extensions.enforcedoze. Topics and any token are added in the app.
+    "io.heckel.ntfy"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -100,9 +106,15 @@ in {
   # API key from hosts/nixos/T3/cliproxyapi.nix). Setup notes in README.md.
   apps.release."me.rerere.rikkahub".github = "rikkahub/rikkahub";
 
+  # NexFusion: Vector module, target scopes in vector/scopes.nix.
+  apps.release."io.github.a092devs.nexfusion".github = "a092devs/NexFusion";
+
   # Shizuku: privileged API for other apps, started with root (granted in kernelsu/root.nix).
   # HMA's shizuku_dhizuku preset hides it from the scoped apps.
-  apps.release."moe.shizuku.privileged.api".github = "RikkaApps/Shizuku";
+  # ShizukuPlus (thejaustin/ShizukuPlus) Drop-In build: keeps the stock package id, so the
+  # root grant, HMA preset and client detection carry over. Different signer than RikkaApps,
+  # so the switch from stock needed a one-time uninstall. Tag pinned via nvfetcher.toml.
+  apps.release."moe.shizuku.privileged.api".url = sources.shizukuplus-dropin.src.url;
 
   # Migrated from the Nord's Obtainium list (GitHub releases preferred over F-Droid).
   # Network and sync.
@@ -111,6 +123,10 @@ in {
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
   apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
+  # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
+  # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
+  # so the GitHub lane can't track it. Bump the android/v* tag on updates.
+  apps.release."app.uniclipboard.android".url = "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk";
   # Files, media and tools.
   # Pinned by URL: the GitHub lane picked the 32-bit "arm" asset, which M1 (arm64-only) rejects.
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
@@ -119,6 +135,12 @@ in {
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
+  # Mainland Bilibili and WeChat: official ARM64 builds from app.bilibili.com and weixin.qq.com.
+  apps.release."tv.danmaku.bili".url = "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk";
+  apps.release."com.tencent.mm".url = "https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk";
+  # Bilibili Innocent Lab: Vector module for tv.danmaku.bili (scoped in vector/scopes.nix).
+  apps.release."com.Bilibili_Innocent_Lab.xposedmodule".url = "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk";
+
   # Messaging and social. Telegram's direct APK (not the Play build).
   apps.release."org.telegram.messenger.web".url = "https://telegram.org/dl/android/apk";
   apps.release."chat.simplex.app".github = "simplex-chat/simplex-chat";
@@ -139,16 +161,48 @@ in {
 
   # Titanium: open-source Chromium build, the default browser (android.defaultApps above).
   apps.release."io.github.jqssun.helium".github = "jqssun/android-titanium-browser";
+  apps.release."org.matrix.chromext".url = "https://github.com/Xposed-Modules-Repo/org.matrix.chromext/releases/download/18-3.9.1/ChromeXt-signed.apk";
 
   # Vector modules are Android APKs, not KernelSU ZIPs.
-  apps.release."com.wmods.wppenhacer".url = "https://github.com/Waenhancer-Dev/WaEnhancer/releases/download/1.6.9-8fcc9d81/WaEnhancer-1.6.9.8FCC9D81.apk";
+  apps.release."com.golda.patchertiktok".url = "https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk";
+  # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control (LibXposed API 101+).
+  # Upstream also requires root. It is deliberately not in kernelsu/root.nix; grant it by hand.
+  apps.release."io.github.linoleic.multiroute".url = "https://github.com/Linoleic/MultiRoute/releases/download/10356-1.16.2/MultiRoute-10356-1.16.2.apk";
+  # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
+  apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
+  apps.release."com.wmods.wppenhacer".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
+  apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk";
+  # InstallerX Revived and its default-installer locker (configure in InxLocker).
+  apps.release."com.rosan.installer.x.revived".github = "wxxsfxyzm/InstallerX-Revived";
+  apps.release."io.github.chimio.inxlocker".github = "Chimioo/InxLocker";
+  # Install only. Leave recording, assistant roles and permissions to the user.
+  apps.release."com.kitsumed.shizucallrecorder".github = "kitsumed/ShizuCallRecorder";
+  apps.release."io.github.mangi.eta".github = "Mangi-11/Eta";
+  # Version-specific Vector modules for M1's ColorOS 17 EX01 build.
+  apps.release."eu.hxreborn.cleanshare".url = "https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk";
+  apps.release."com.mi.onextbox".url = "https://github.com/MiToverG422/ONextBox/releases/download/V17.0.3.196/onextbox-17.0.3.196-EX01-release.apk";
   # One-handed edge gestures / cursor; Vector module scoped to the system framework.
-  apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
+  # Disabled: superseded by XGestures.
+  # apps.release."com.example.edgegesture".github = "Fieldtrans/EdgeGesture";
   # Revenge (Discord mod) Vector module. Pinned by URL: the GitHub lane picked app-debug.apk;
   # bump the numeric tag on updates.
   apps.release."io.github.revenge.xposed".url = "https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk";
+  # Vector modules captured from the live device (scopes in vector/scopes.nix).
+  apps.release."app.mauri.cucuto".url = "https://github.com/mauriciabad/cucuto/releases/download/v1.0.1/cucuto-1.0.1.apk";
+  # XGesture (full build, matches the installed APK hash).
+  apps.release."com.slideindex.app".url = "https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk";
+  apps.release."ymg.pwcca.facebookgoodies".url = "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk";
+  apps.release."com.fuck.iab".url = "https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk";
+  apps.release."eu.hxreborn.amznkiller".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.amznkiller/releases/download/260402-2.6.1/amznkiller-v2.6.1-release.apk";
+  # Punch-hole download progress ring around the camera cutout.
+  apps.release."eu.hxreborn.phdp".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk";
+  apps.release."io.github.kvmy666.duostatusbar".url = "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/download/160-2.2.5/DuoStatusBar-2.2.5.apk";
+  # LSP Store: Xposed module repository browser.
+  apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk";
+  # IAmNotADeveloper: hides developer options / USB debugging from the scoped apps.
+  apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
   # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 
@@ -164,9 +218,11 @@ in {
   # publishes no APKs and a source build would need its own Google Cloud project for the
   # verdict server, so the Play Store build is the only usable one.
   apps.play = [
+    # Weibo: c.weibo.cn issues expiring APK links. Play availability varies by region.
+    "com.sina.weibo"
     "gr.nikolasspyr.integritycheck"
     "com.microsoft.skydrive" # OneDrive
-    "com.google.android.apps.messaging" # Google Messages (also the sms role holder)
+    "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: no GitHub/F-Droid APK exists, Play is the only source.
     "com.cloudflare.onedotonedotonedotone"
@@ -174,6 +230,8 @@ in {
     "com.wispr.flowapp" # Wispr Flow
     "com.google.android.apps.maps" # Google Maps (system app, Play-updated)
     "com.google.android.apps.adm" # Google Find Hub
+    # Aven (aventasks.dev) phone companion: Play is its only official Android source.
+    "fi.zendit.aven"
   ];
 
   # Tasker 7-day trial (official direct download, same package/signer as Play, so a

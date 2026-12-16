@@ -14,4 +14,10 @@
   "com.dp.logcatapp"
   # EnforceDoze: forces deep Doze on screen-off. Needs su to write deviceidle state.
   "com.akylas.enforcedoze"
+  # ONextBox: ColorOS customization.
+  "com.mi.onextbox"
+  # Eta (Mangi-11).
+  "io.github.mangi.eta"
+  # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control. Needs su for ip rule/route.
+  "io.github.linoleic.multiroute"
 ]

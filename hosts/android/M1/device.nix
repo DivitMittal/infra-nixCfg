@@ -77,7 +77,7 @@ in {
 
   apps.fdroid.packages = [
     # F-Droid client: removed (kernelsu/uninstall.nix). Apps here still install from the
-    # F-Droid repo by hash; Obtainium/Aurora cover manual installs.
+    # F-Droid repo by hash; Aurora covers manual installs.
     # "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
@@ -98,11 +98,8 @@ in {
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
   # releases), configured by hosts/droid/M1 (#70). Stock com.termux is not used.
 
-  # First Obtainium-tracked app to migrate off Obtainium itself — nix-android's
-  # own bench config uses this exact source as its worked example.
-  # The installed build is the GitHub one (dev.imranr.obtainium), not the
-  # F-Droid flavour.
-  apps.release."dev.imranr.obtainium".github = "ImranR98/Obtainium";
+  # Obtainium: removed (kernelsu/uninstall.nix). nix-android pins every app itself now.
+  # apps.release."dev.imranr.obtainium".github = "ImranR98/Obtainium";
 
   # Android client for the Rex terminal multiplexer (GitHub release APK).
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";

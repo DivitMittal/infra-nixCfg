@@ -57,4 +57,10 @@
   # HeyTap/ColorOS Shelf (swipe-down card panel, /product/app/AssistantScreen; updated
   # system app, its /data copy is uninstalled first).
   "com.coloros.assistantscreen"
+  # Microsoft Link to Windows (/product/priv-app/LinktoWindows; updated system app,
+  # its /data copy is uninstalled first) and its Device Integration Service and
+  # Cross Device Service Broker backends.
+  "com.microsoft.appmanager"
+  "com.microsoft.deviceintegrationservice"
+  "com.microsoftsdk.crossdeviceservicebroker"
 ]

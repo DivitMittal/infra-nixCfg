@@ -228,6 +228,8 @@ in {
     "com.google.android.apps.adm" # Google Find Hub
     # Aven (aventasks.dev) phone companion: Play is its only official Android source.
     "fi.zendit.aven"
+    # LSPosed Start: tile/shortcut that opens the Vector (LSPosed) manager. Root in kernelsu/root.nix.
+    "merbah3266.lsposed.start"
   ];
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.

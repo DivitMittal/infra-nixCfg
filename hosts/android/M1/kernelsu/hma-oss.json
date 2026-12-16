@@ -141,6 +141,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "app.mauri.cucuto": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "app.useflash.teller": {
       "applyPresets": [
         "custom_rom",
@@ -247,6 +274,33 @@
     },
     "co.tide.tideplatform.in": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.Bilibili_Innocent_Lab.xposedmodule": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -456,6 +510,33 @@
     "com.application.zomato": {
       "applyPresets": [
         "accessibility_apps",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.arlosoft.macrodroid": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
         "detector_apps",
         "root_apps",
         "shizuku_dhizuku",
@@ -1001,6 +1082,60 @@
     },
     "com.cloudtradetech.sky": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.coindcx.btc": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.cpplusworld.ezykamp": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -1903,6 +2038,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "com.jio.jiogames": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "com.jio.myjio": {
       "applyPresets": [
         "custom_rom",
@@ -1968,6 +2130,33 @@
       "applySettingTemplates": [],
       "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
       "applyTemplates": [],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.kick.mobile": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
       "excludeSystemApps": true,
       "excludeTargetInstallationSource": false,
       "excludeVoldIsolation": false,
@@ -2309,6 +2498,33 @@
     },
     "com.msf.kbank.mobile": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.mventus.selfcare.activity": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -2980,6 +3196,33 @@
       "restrictedZygotePermissions": [],
       "useWhitelist": false
     },
+    "com.sina.weibo": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "com.snapmint.customerapp": {
       "applyPresets": [
         "accessibility_apps",
@@ -3008,6 +3251,33 @@
     },
     "com.snapwork.hdfc": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.strava": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -3112,6 +3382,33 @@
     },
     "com.telkomsel.telkomselcm": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.tencent.mm": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -3292,8 +3589,62 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "com.urbanclap.urbanclap": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "com.verimi": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "com.vkontakte.android": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -3499,6 +3850,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "com.xiaomi.smarthome": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "com.yellowpepper.pichincha": {
       "applyPresets": [
         "custom_rom",
@@ -3603,6 +3981,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "com.zulipmobile": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "de.schildbach.wallet": {
       "applyPresets": [
         "custom_rom",
@@ -3657,6 +4062,60 @@
     },
     "es.lacaixa.mobile.android.newwapicon": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "eu.hxreborn.amznkiller": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "eu.hxreborn.phdp": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -4100,6 +4559,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "io.github.kvmy666.duostatusbar": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "io.github.rabehx.securify": {
       "applyPresets": [
         "custom_rom",
@@ -4232,6 +4718,33 @@
     },
     "me.lyft.android": {
       "applyPresets": [
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "merbah3266.lsposed.start": {
+      "applyPresets": [
+        "accessibility_apps",
         "custom_rom",
         "detector_apps",
         "root_apps",
@@ -4861,6 +5374,33 @@
       "restrictedZygotePermissions": [1032],
       "useWhitelist": false
     },
+    "tv.danmaku.bili": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
     "tw.nekomimi.nekogram": {
       "applyPresets": [
         "custom_rom",
@@ -4931,42 +5471,103 @@
       "invertActivityLaunchProtection": true,
       "restrictedZygotePermissions": [],
       "useWhitelist": false
+    },
+    "ymg.pwcca.facebookgoodies": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
+    },
+    "zebpay.Application": {
+      "applyPresets": [
+        "accessibility_apps",
+        "custom_rom",
+        "detector_apps",
+        "root_apps",
+        "shizuku_dhizuku",
+        "sus_apps",
+        "xposed"
+      ],
+      "applySettingTemplates": ["Meow Settings v10.1"],
+      "applySettingsPresets": ["accessibility", "dev_options", "input_method"],
+      "applyTemplates": ["Meow Blacklist v10.1"],
+      "excludeSystemApps": true,
+      "excludeTargetInstallationSource": false,
+      "excludeVoldIsolation": false,
+      "extraAppList": [],
+      "extraOppositeAppList": [],
+      "extraSettings": {
+        "settingsList": []
+      },
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "invertActivityLaunchProtection": true,
+      "restrictedZygotePermissions": [1032],
+      "useWhitelist": false
     }
   },
   "settingsTemplates": {
     "Meow Settings v10.1": {
       "settingsList": [
         {
+          "connectToHook": false,
           "database": "global",
           "name": "adb_wifi_enabled",
           "value": "0"
         },
         {
+          "connectToHook": false,
           "database": "secure",
           "name": "development_settings_enabled",
           "value": "0"
         },
         {
+          "connectToHook": false,
           "database": "secure",
           "name": "default_input_method",
           "value": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
         },
         {
+          "connectToHook": false,
           "database": "global",
           "name": "selinux_status",
           "value": "enforcing"
         },
         {
+          "connectToHook": false,
           "database": "secure",
           "name": "adb_enabled",
           "value": "0"
         },
         {
+          "connectToHook": false,
           "database": "global",
           "name": "airplane_mode_on",
           "value": "0"
         },
         {
+          "connectToHook": false,
           "database": "global",
           "name": "assisted_gps_enabled",
           "value": "1"
@@ -4976,6 +5577,7 @@
     "Reset Android ID \n(For debugging purpose, Don't keep this enabled permanently)": {
       "settingsList": [
         {
+          "connectToHook": false,
           "database": "secure",
           "name": "android_id",
           "value": "1cb177b136968322"

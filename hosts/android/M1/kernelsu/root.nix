@@ -23,4 +23,10 @@
   # MacroDroid: the NFC host-card trigger sends RUN_COMMAND to com.termux.launcher.nix with
   # `su -c am startservice`, since it can't hold the launcher's RUN_COMMAND permission (nfc/).
   "com.arlosoft.macrodroid"
+  # InstallerX Revived: installs as root instead of through Shizuku/session prompts.
+  "com.rosan.installer.x.revived"
+  # XGesture: root actions (screen off, force-stop, screenshots) from edge gestures.
+  "com.slideindex.app"
+  # LSPosed Start (Play): quick-settings tile that opens the Vector manager via su.
+  "merbah3266.lsposed.start"
 ]

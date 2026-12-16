@@ -90,8 +90,8 @@
     "com.google.android.euicc"
     "com.oplus.stdsp"
   ];
-  # Re:X also declares System UI, but M1 only enables hooks inside X.
-  "one.dot.rex" = ["com.twitter.android"];
+  # Re:X: hooks inside X plus its System UI half.
+  "one.dot.rex" = ["com.android.systemui" "com.twitter.android"];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
   # Below: captured from the live device on 2026-12-15.
@@ -109,6 +109,7 @@
   # NexFusion: spoofing targets chosen in its UI.
   "io.github.a092devs.nexfusion" = [
     "com.android.vending"
+    "com.arlosoft.macrodroid"
     "com.google.android.apps.maps"
     "com.google.android.googlequicksearchbox"
     "com.linkedin.android"

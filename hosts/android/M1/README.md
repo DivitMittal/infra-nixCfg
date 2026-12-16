@@ -402,17 +402,22 @@ The tag's text must be a bare host ID such as `T3`: uppercase letters, digits, `
 capped at 4 KB) and RexPocket only opens if you answer `y`. Nothing on the tag or in the card is run.
 Tests: `bash hosts/android/M1/nfc/test.sh hosts/android/M1/nfc/m1-nfc.sh` (also `checks.m1-nfc`).
 
-One-time MacroDroid macro (by hand, never changes when hosts do):
+One-time MacroDroid macro (by hand, never changes when hosts do). MacroDroid only declares stock
+Termux's `com.termux.permission.RUN_COMMAND`, so it can't be granted the launcher's; it sends the
+intent through root instead (granted in `kernelsu/root.nix`):
 
 - Trigger: NFC Tag, any tag. Write plain NDEF text `T2`/`T3` onto stickers.
-- Action: Send Intent, target Service, package `com.termux.launcher.nix`, class
-  `com.termux.app.RunCommandService`, action `com.termux.RUN_COMMAND`, extras
-  `com.termux.RUN_COMMAND_PATH` = `/data/data/com.termux.launcher.nix/files/usr/bin/login`,
-  `com.termux.RUN_COMMAND_ARGUMENTS` (String[]) = `m1-nfc,[nfc_tag_text]` (use MacroDroid's
-  magic text for the tag's text), `com.termux.RUN_COMMAND_BACKGROUND` = `false` (opens a session for
-  the prompt).
-- Grant MacroDroid `com.termux.launcher.nix.permission.RUN_COMMAND` once:
-  `adb shell pm grant com.arlosoft.macrodroid com.termux.launcher.nix.permission.RUN_COMMAND`.
+- Action: Shell Script, run as root:
+
+      am startservice --user 0 -n com.termux.launcher.nix/com.termux.app.RunCommandService \
+        -a com.termux.launcher.nix.RUN_COMMAND \
+        --es com.termux.launcher.nix.RUN_COMMAND_PATH /data/data/com.termux.launcher.nix/files/usr/bin/login \
+        --esa com.termux.launcher.nix.RUN_COMMAND_ARGUMENTS m1-nfc,{nfc_tag_text} \
+        --ez com.termux.launcher.nix.RUN_COMMAND_BACKGROUND false
+
+  Replace `{nfc_tag_text}` with MacroDroid's tag-text magic text. Its only effect is to be passed to
+  `m1-nfc` as one argument, which rejects anything but an allowlisted ID. Action and extras use the
+  launcher's package name; the stock `com.termux.RUN_COMMAND` is rejected.
 
 Cards are published to `~/Sync/HostCards/` on L1 by `deploy-host T2|T3` and by `hts`/`hms`
 (L1.txt), and reach M1 through Syncthing. Deploy the script with M1's nix-on-droid switch.

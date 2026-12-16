@@ -10,13 +10,15 @@
     '';
   };
 in {
-  # NFC host cards (hosts/android/M1/nfc). MacroDroid's NFC trigger sends RUN_COMMAND to
-  # com.termux.launcher.nix with path /data/data/com.termux.launcher.nix/files/usr/bin/login
-  # and arguments `m1-nfc <tag text>`: login enters the proot, where m1-nfc is on PATH.
+  # NFC host cards (hosts/android/M1/nfc). MacroDroid's NFC trigger runs, as root,
+  # `am startservice` on com.termux.launcher.nix/com.termux.app.RunCommandService with the
+  # launcher's namespaced action/extras (com.termux.launcher.nix.RUN_COMMAND*): path
+  # /data/data/com.termux.launcher.nix/files/usr/bin/login, arguments `m1-nfc,<tag text>`.
+  # login enters the proot, where m1-nfc is on PATH.
   environment.packages = [m1-nfc];
 
-  # RUN_COMMAND from other apps is refused without this. Only the one key is touched;
-  # the rest of termux.properties stays app-managed.
+  # RUN_COMMAND is refused without this (read from ~/.termux/termux.properties when the
+  # command arrives). Only the one key is touched; the rest stays app-managed.
   home-manager.config = {lib, ...}: {
     home.activation.allowExternalApps = lib.hm.dag.entryAfter ["writeBoundary"] ''
       props="$HOME/.termux/termux.properties"

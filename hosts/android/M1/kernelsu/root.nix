@@ -20,4 +20,7 @@
   "io.github.mangi.eta"
   # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control. Needs su for ip rule/route.
   "io.github.linoleic.multiroute"
+  # MacroDroid: the NFC host-card trigger sends RUN_COMMAND to com.termux.launcher.nix with
+  # `su -c am startservice`, since it can't hold the launcher's RUN_COMMAND permission (nfc/).
+  "com.arlosoft.macrodroid"
 ]

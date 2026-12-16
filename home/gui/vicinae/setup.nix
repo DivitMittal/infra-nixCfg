@@ -145,9 +145,9 @@ in {
             else 13
           );
 
-          # Alt+a (⌥A on macOS): pick the audio output device. Provider id is
+          # Hyper+a (same four modifiers as the toggle in lib/vicinae.nix): pick the audio output device. Provider id is
           # the extension's package.json name (see _extensions.nix).
-          providers.audio-device.entrypoints.set-output-device.shortcut = "alt+a";
+          providers.audio-device.entrypoints.set-output-device.shortcut = "control+super+alt+shift+a";
 
           # Raycast script commands (same `@raycast.*` header format); they use
           # `open`/AppleScript, so macOS only.

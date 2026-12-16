@@ -51,4 +51,10 @@
   "com.google.android.contacts"
   # Google Messages (updated system app: its /data copy is uninstalled first).
   "com.google.android.apps.messaging"
+  # ColorOS secure keyboard (/product/app/OplusSecurityKeyboard), pops up on password
+  # fields. Unexpected Keyboard is the system IME. Not an IME service itself.
+  "com.oplus.securitykeyboard"
+  # HeyTap/ColorOS Shelf (swipe-down card panel, /product/app/AssistantScreen; updated
+  # system app, its /data copy is uninstalled first).
+  "com.coloros.assistantscreen"
 ]

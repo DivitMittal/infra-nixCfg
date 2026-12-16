@@ -8,4 +8,8 @@
   "andes.oplus.documentsreader"
   # HeyTap Lock Screen Magazine (rotating lockscreen wallpapers and stories).
   "com.heytap.pictorial"
+  # F-Droid client (not preinstalled; dropped from device.nix).
+  "org.fdroid.fdroid"
+  # Obtainium (dropped from device.nix; nix-android tracks app updates).
+  "dev.imranr.obtainium"
 ]

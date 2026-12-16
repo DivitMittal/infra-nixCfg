@@ -8,10 +8,10 @@
 {
   BattOpt = {
     pname = "BattOpt";
-    version = "2.0.3";
+    version = "2.0.4";
     src = fetchurl {
-      url = "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.3/BattOpt_v2.0.3.dmg";
-      sha256 = "sha256-D8MY4/+U6GaOIJ/257Bamei4rRsNSIPtg2flM89DsIo=";
+      url = "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.4/BattOpt_v2.0.4.dmg";
+      sha256 = "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=";
     };
   };
   Crisp = {
@@ -71,10 +71,10 @@
   };
   Spaceman = {
     pname = "Spaceman";
-    version = "1.30.3";
+    version = "1.30.4";
     src = fetchurl {
-      url = "https://github.com/ruittenb/Spaceman/releases/download/v1.30.3/Spaceman-1.30.3.dmg";
-      sha256 = "sha256-HK3dtn0HaPbotghrRBVfC/nIV/Ra+HYhn74xgKNsJ3M=";
+      url = "https://github.com/ruittenb/Spaceman/releases/download/v1.30.4/Spaceman-1.30.4.dmg";
+      sha256 = "sha256-A7v2jswErZ/epD1SST5vPnv0WAlk21OURvh1rxUFwAQ=";
     };
   };
   VoltageShift = {
@@ -157,12 +157,12 @@
   };
   get-apple-firmware = {
     pname = "get-apple-firmware";
-    version = "acfe3b44d6108137dfc1d3dba7686bcc3c08a5ed";
+    version = "d4b023f93741d122f997d8f5ff3bb55b49cb6a0c";
     src = fetchurl {
-      url = "https://raw.githubusercontent.com/t2linux/wiki/acfe3b44d6108137dfc1d3dba7686bcc3c08a5ed/docs/tools/firmware.sh";
+      url = "https://raw.githubusercontent.com/t2linux/wiki/d4b023f93741d122f997d8f5ff3bb55b49cb6a0c/docs/tools/firmware.sh";
       sha256 = "sha256-wcHYqiW7XwieRszQ2XOPwTv714T0maqSRGbGkPBZlh4=";
     };
-    date = "2026-12-08";
+    date = "2026-12-15";
   };
   hyperhdr-aarch64 = {
     pname = "hyperhdr-aarch64";

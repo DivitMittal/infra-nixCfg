@@ -60,12 +60,12 @@
           # file). The Lenovo S100 that used to run R1 bare-metal is now
           # MON1 (hosts/nixos/MON1), the monitoring node.
 
-          # One box: a GN XPON ONT with a built-in router (fiber in,
-          # Ethernet/Wi-Fi out).
+          # One box: EcoNet T2122A GPON ONT on Excitel EPON. Slave bank runs
+          # the unlocked vendor firmware (hosts/vendor/R0), stock on main.
           nodes.r0 = {
             name = "R0";
             deviceType = "router";
-            hardware.info = "GN XPON ONT/router (ISP-provided, fiber in) in router mode (192.168.1.1), DMZ-forwarding to the R1 router's static WAN (192.168.1.254). Later option: bridge mode, passing PPPoE through for R1 to dial itself (`nix run .#r1-router-pppoe`) — see hosts/README.md. Also keeps its own Wi-Fi AP, which L1 currently uses (unmanaged by this flake)";
+            hardware.info = "EcoNet T2122A GPON ONT on Excitel EPON. Boots the unlocked vendor firmware from its slave bank (stock T2122-V1.32EXU on main). Routed PPPoE at 192.168.1.1 from the base+2 MAC (pinned by a watchdog hook), DMZ to R1's static WAN (192.168.1.254), PPPoE relay so R1 can dial itself (`nix run .#r1-router-pppoe`), 2.4 GHz Wi-Fi AP that L1 uses. Declared by `nix run .#r0-vendor` (hosts/vendor/R0)";
             interfaces.wan = {
               network = "internet";
               type = "wan";

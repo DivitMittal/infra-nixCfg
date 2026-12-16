@@ -90,8 +90,8 @@
     "com.google.android.euicc"
     "com.oplus.stdsp"
   ];
-  # Re:X also declares System UI, but M1 only enables hooks inside X.
-  "one.dot.rex" = ["com.twitter.android"];
+  # Re:X: hooks inside X plus its System UI half.
+  "one.dot.rex" = ["com.android.systemui" "com.twitter.android"];
   # Revenge: Discord client mod (plugins/themes) loaded through Xposed.
   "io.github.revenge.xposed" = ["com.discord"];
   # Below: captured from the live device on 2026-12-15.
@@ -99,8 +99,8 @@
   "app.mauri.cucuto" = ["android"];
   "com.slideindex.app" = ["android" "com.android.phone" "com.android.providers.telephony"];
   "ymg.pwcca.facebookgoodies" = ["com.facebook.katana"];
-  # Open in-app browser links externally, scoped to Tasker.
-  "com.fuck.iab" = ["net.dinglisch.android.taskerm"];
+  # Open in-app browser links externally, scoped to MacroDroid (was Tasker).
+  "com.fuck.iab" = ["com.arlosoft.macrodroid"];
   "eu.hxreborn.amznkiller" = ["in.amazon.mShop.android.shopping"];
   "eu.hxreborn.phdp" = ["com.android.systemui"];
   "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];
@@ -109,6 +109,7 @@
   # NexFusion: spoofing targets chosen in its UI.
   "io.github.a092devs.nexfusion" = [
     "com.android.vending"
+    "com.arlosoft.macrodroid"
     "com.google.android.apps.maps"
     "com.google.android.googlequicksearchbox"
     "com.linkedin.android"
@@ -116,7 +117,11 @@
     "in.startv.hotstar"
     "io.github.a092devs.nexfusion"
   ];
-  "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
+  # IAmNotADeveloper: disabled, superseded by DuckUSB (kernelsu/duckusb.nix), which covers
+  # both apps without Xposed hooks in them. Unlisted modules are disabled by `m1-ksu apply`.
+  # "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
+  # Blackout 0.38 (sideloaded, no public release to pin). Scope as found on the device.
+  "com.umutk.blackout" = ["com.moonshot.kimichat" "com.umutk.blackout"];
 }

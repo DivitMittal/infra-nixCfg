@@ -6,6 +6,8 @@
   "com.termux.launcher.nix"
   # DuckUSB (Zygisk) manager: edits /data/adb/modules/duckusb_zygisk/config.json.
   "com.strawing.duckusb.zygisk"
+  # Blackout (Vector module, vector/scopes.nix).
+  "com.umutk.blackout"
   # Shizuku: starts its server as root on boot, no adb pairing needed.
   "moe.shizuku.privileged.api"
   # Fossify File Manager: root browsing of system/data paths.
@@ -20,4 +22,13 @@
   "io.github.mangi.eta"
   # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control. Needs su for ip rule/route.
   "io.github.linoleic.multiroute"
+  # MacroDroid: the NFC host-card trigger sends RUN_COMMAND to com.termux.launcher.nix with
+  # `su -c am startservice`, since it can't hold the launcher's RUN_COMMAND permission (nfc/).
+  "com.arlosoft.macrodroid"
+  # InstallerX Revived: installs as root instead of through Shizuku/session prompts.
+  "com.rosan.installer.x.revived"
+  # XGesture: root actions (screen off, force-stop, screenshots) from edge gestures.
+  "com.slideindex.app"
+  # LSPosed Start (Play): quick-settings tile that opens the Vector manager via su.
+  "merbah3266.lsposed.start"
 ]

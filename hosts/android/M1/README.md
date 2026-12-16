@@ -391,17 +391,33 @@ Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.
 
-### NFC host cards (Tasker)
+### NFC host cards (MacroDroid + nix-on-droid)
 
-`nfc/project.prj.xml` is a Tasker project (import it in Tasker via Projects > Import). Its NFC Tag profile
-reads only the tag's text content, which must be a bare host ID such as `T3`. The ID must be uppercase
-letters, digits, `_` or `-`, at most 32 characters, and listed in
-`/storage/emulated/0/Download/M1-NFC/hosts.txt` (one per line, from `nfc/hosts.json`). Otherwise the scan is
-ignored. The card `/storage/emulated/0/Sync/HostCards/<ID>.txt` is shown as plain text, capped at 4 KB, in a
-confirm dialog. RexPocket only opens if you tap OK. Nothing on the tag or in the card is ever run as a
-command. Run the tests with `node hosts/android/M1/nfc/test-project.mjs`.
+MacroDroid only supplies the NFC trigger. The logic is `m1-nfc` (`nfc/m1-nfc.sh`), installed into
+M1's nix-on-droid by `hosts/droid/M1/nfc.nix`, which also sets `allow-external-apps = true`.
+The tag's text must be a bare host ID such as `T3`: uppercase letters, digits, `_` or `-`, at most
+32 characters, and listed in `nfc/hosts.json` (baked into the store, checked against
+`extensions.rexpocket.hosts`). Otherwise the scan is ignored. The card
+`/storage/emulated/0/Sync/HostCards/<ID>.txt` is printed as plain text (control characters stripped,
+capped at 4 KB) and RexPocket only opens if you answer `y`. Nothing on the tag or in the card is run.
+Tests: `bash hosts/android/M1/nfc/test.sh hosts/android/M1/nfc/m1-nfc.sh` (also `checks.m1-nfc`).
 
-Workflow: `nix run .#m1-nfc -- --serial SERIAL apply` stages the project and host list into
-`Download/M1-NFC/` (it never touches Tasker's live data); import `M1-NFC.prj.xml` once per change. Write
-plain NDEF text `T2`/`T3` onto stickers. Cards are published to `~/Sync/HostCards/` on L1 by
-`deploy-host T2|T3` and by `hts`/`hms` (L1.txt), and reach M1 through Syncthing.
+One-time MacroDroid macro (by hand, never changes when hosts do). MacroDroid only declares stock
+Termux's `com.termux.permission.RUN_COMMAND`, so it can't be granted the launcher's; it sends the
+intent through root instead (granted in `kernelsu/root.nix`):
+
+- Trigger: NFC Tag, any tag. Write plain NDEF text `T2`/`T3` onto stickers.
+- Action: Shell Script, run as root:
+
+      am startservice --user 0 -n com.termux.launcher.nix/com.termux.app.RunCommandService \
+        -a com.termux.launcher.nix.RUN_COMMAND \
+        --es com.termux.launcher.nix.RUN_COMMAND_PATH /data/data/com.termux.launcher.nix/files/usr/bin/login \
+        --esa com.termux.launcher.nix.RUN_COMMAND_ARGUMENTS m1-nfc,{nfc_tag_text} \
+        --ez com.termux.launcher.nix.RUN_COMMAND_BACKGROUND false
+
+  Replace `{nfc_tag_text}` with MacroDroid's tag-text magic text. Its only effect is to be passed to
+  `m1-nfc` as one argument, which rejects anything but an allowlisted ID. Action and extras use the
+  launcher's package name; the stock `com.termux.RUN_COMMAND` is rejected.
+
+Cards are published to `~/Sync/HostCards/` on L1 by `deploy-host T2|T3` and by `hts`/`hms`
+(L1.txt), and reach M1 through Syncthing. Deploy the script with M1's nix-on-droid switch.

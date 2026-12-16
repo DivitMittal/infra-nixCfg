@@ -7,6 +7,12 @@
   inherit (lib) mkIf;
   cfg = config.services.kanata-tray;
   karabinerDaemon = "/Library/Application\\ Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon";
+  user = config.system.primaryUser;
+  # sudo runs this store path as root. The environment is baked in so the
+  # sudoers rule needs no SETENV and the caller cannot inject variables.
+  launcher = pkgs.writeShellScript "kanata-tray-root" ''
+    ${lib.concatStrings (lib.mapAttrsToList (n: v: "export ${n}=${lib.escapeShellArg v}\n") cfg.environment)}exec ${cfg.package}/bin/kanata-tray
+  '';
 in {
   options = let
     inherit (lib) mkEnableOption mkPackageOption types mkOption;
@@ -29,8 +35,7 @@ in {
 
   config = mkIf cfg.enable {
     launchd.user.agents.kanata-tray = {
-      inherit (cfg) environment;
-      command = "sudo --preserve-env " + "${cfg.package}/bin/kanata-tray";
+      command = "/usr/bin/sudo -n ${launcher}";
       serviceConfig = {
         RunAtLoad = true;
         KeepAlive = {
@@ -41,8 +46,9 @@ in {
       };
     };
 
-    launchd.user.agents.karabiner-daemon = {
-      command = "sudo " + karabinerDaemon;
+    # Root daemon instead of a user agent plus sudo, so no sudoers rule.
+    launchd.daemons.karabiner-daemon = {
+      command = karabinerDaemon;
       serviceConfig = {
         RunAtLoad = true;
         KeepAlive = {
@@ -55,8 +61,7 @@ in {
 
     environment.etc."sudoers.d/kanata-tray".source = pkgs.runCommand "sudoers-kanata-tray" {} ''
       cat <<EOF >"$out"
-      ALL ALL=(ALL) NOPASSWD:SETENV: ${cfg.package}/bin/kanata-tray
-      ALL ALL=(ALL) NOPASSWD: ${karabinerDaemon}
+      ${user} ALL=(root) NOPASSWD: ${launcher} ""
       EOF
     '';
   };

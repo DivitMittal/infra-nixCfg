@@ -58,6 +58,10 @@ in {
     };
   };
 
+  # ColorOS secure keyboard is removed by kernelsu/nuke.nix. Theme Store is disabled, not
+  # removed, by kernelsu/disable.nix: like KeKeMarket it is a KeKe priv-app, and whiting
+  # those out trips ColorOS 17 boot guards.
+
   # Default-app roles (`cmd role`). Default keyboard is not a role: `m1-keyboard
   # apply` makes Unexpected Keyboard the system IME.
   # Change a value to switch the default; null leaves that role unmanaged.
@@ -72,7 +76,9 @@ in {
   };
 
   apps.fdroid.packages = [
-    "org.fdroid.fdroid"
+    # F-Droid client: removed (kernelsu/uninstall.nix). Apps here still install from the
+    # F-Droid repo by hash; Aurora covers manual installs.
+    # "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
     # RootlessJamesDSP: system-wide audio DSP. Its GitHub releases (timschneeb/RootlessJamesDSP)
@@ -92,11 +98,8 @@ in {
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
   # releases), configured by hosts/droid/M1 (#70). Stock com.termux is not used.
 
-  # First Obtainium-tracked app to migrate off Obtainium itself — nix-android's
-  # own bench config uses this exact source as its worked example.
-  # The installed build is the GitHub one (dev.imranr.obtainium), not the
-  # F-Droid flavour.
-  apps.release."dev.imranr.obtainium".github = "ImranR98/Obtainium";
+  # Obtainium: removed (kernelsu/uninstall.nix). nix-android pins every app itself now.
+  # apps.release."dev.imranr.obtainium".github = "ImranR98/Obtainium";
 
   # Android client for the Rex terminal multiplexer (GitHub release APK).
   apps.release."me.leaver.rexpocket".github = "leizhiyuan/rexpocket";
@@ -202,7 +205,8 @@ in {
   # LSP Store: Xposed module repository browser.
   apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk";
   # IAmNotADeveloper: hides developer options / USB debugging from the scoped apps.
-  apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
+  # Disabled: superseded by DuckUSB. Left installed, its Vector module is off.
+  # apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
   # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 
@@ -221,22 +225,23 @@ in {
     # Weibo: c.weibo.cn issues expiring APK links. Play availability varies by region.
     "com.sina.weibo"
     "gr.nikolasspyr.integritycheck"
+    # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
+    "com.arlosoft.macrodroid"
     "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
-    # Cloudflare 1.1.1.1 + WARP: no GitHub/F-Droid APK exists, Play is the only source.
-    "com.cloudflare.onedotonedotonedotone"
+    # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
+    # (kernelsu/exit, sing-box TUN with per-app exits).
+    # "com.cloudflare.onedotonedotonedotone"
     "com.digilocker.android" # DigiLocker
     "com.wispr.flowapp" # Wispr Flow
     "com.google.android.apps.maps" # Google Maps (system app, Play-updated)
     "com.google.android.apps.adm" # Google Find Hub
     # Aven (aventasks.dev) phone companion: Play is its only official Android source.
     "fi.zendit.aven"
+    # LSPosed Start: tile/shortcut that opens the Vector (LSPosed) manager. Root in kernelsu/root.nix.
+    "merbah3266.lsposed.start"
   ];
-
-  # Tasker 7-day trial (official direct download, same package/signer as Play, so a
-  # later Play purchase upgrades in place). NFC host-card project: nfc/ (m1-nfc).
-  apps.release."net.dinglisch.android.taskerm".url = "https://tasker.joaoapps.com/releases/playstore/Tasker.6.7.9.apk";
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.
   # Not `.github`: the repo's "latest" release is the plain-Termux (com.termux)

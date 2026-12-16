@@ -188,24 +188,28 @@ fetch.url = "https://github.com/mixelpixx/Konnect/releases/download/v$ver/konnec
 [uniclipboard-cli-aarch64-darwin]
 src.github_tag = "UniClipboard/UniClipboard"
 src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-darwin-arm64-$ver.tgz"
 
 [uniclipboard-cli-x86_64-darwin]
 src.github_tag = "UniClipboard/UniClipboard"
 src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-darwin-x64-$ver.tgz"
 
 [uniclipboard-cli-aarch64-linux]
 src.github_tag = "UniClipboard/UniClipboard"
 src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-linux-arm64-$ver.tgz"
 
 [uniclipboard-cli-x86_64-linux]
 src.github_tag = "UniClipboard/UniClipboard"
 src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-linux-x64-$ver.tgz"
 
@@ -219,6 +223,7 @@ fetch.url = "https://github.com/feschber/lan-mouse/releases/download/v$ver/lan-m
 [uniclipboard-cli-x86_64-windows]
 src.github_tag = "UniClipboard/UniClipboard"
 src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
 

@@ -32,7 +32,6 @@
   "com.discord"
   "com.facebook.katana"
   "in.amazon.mShop.android.shopping"
-  "net.dinglisch.android.taskerm"
   "com.linkedin.android"
   "com.truecaller"
   "in.startv.hotstar"

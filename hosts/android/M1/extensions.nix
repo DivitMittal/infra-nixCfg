@@ -49,7 +49,7 @@ in {
       detach = import (kernelsu + /zygisk-detach.nix);
       hiding = import (kernelsu + /hiding.nix);
       duckusb = import (kernelsu + /duckusb.nix);
-      hma = import (kernelsu + /hma.nix);
+      hma = import (kernelsu + /hma.nix) {inherit lib;};
       appNuker = import (kernelsu + /nuke.nix);
       vectorScopes = import ./vector/scopes.nix;
       uninstall = import (kernelsu + /uninstall.nix);

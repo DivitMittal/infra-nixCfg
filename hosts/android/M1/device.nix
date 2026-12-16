@@ -76,7 +76,9 @@ in {
   };
 
   apps.fdroid.packages = [
-    "org.fdroid.fdroid"
+    # F-Droid client: removed (kernelsu/uninstall.nix). Apps here still install from the
+    # F-Droid repo by hash; Obtainium/Aurora cover manual installs.
+    # "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
     # RootlessJamesDSP: system-wide audio DSP. Its GitHub releases (timschneeb/RootlessJamesDSP)

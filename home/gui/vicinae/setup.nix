@@ -139,4 +139,12 @@ in {
     // lib.optionalAttrs hostPlatform.isDarwin {
       launchd.enable = true;
     };
+
+  # Upstream downloads a pinned Node runtime for extensions, but on macOS it
+  # always fetches darwin-arm64 ("we only support apple silicon macs"), so on
+  # Intel (L1) the extension manager dies with "Bad CPU type in executable".
+  # VICINAE_NODE_BIN overrides that download with a native node.
+  launchd.agents.vicinae.config.EnvironmentVariables = lib.mkIf (hostPlatform.isDarwin && hostPlatform.isx86_64) {
+    VICINAE_NODE_BIN = lib.getExe pkgs.nodejs_22;
+  };
 }

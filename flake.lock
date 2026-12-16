@@ -2319,11 +2319,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797266640,
-        "narHash": "sha256-tz8jlAEHCUo7ltE6/dBbyyZO349+GY74QSUGcszZS58=",
+        "lastModified": 1797339329,
+        "narHash": "sha256-jrXb63xXO/acDRI39jttecMo784v4AdXeTIN03uLs44=",
         "owner": "DivitMittal",
         "repo": "nix-android-extensions",
-        "rev": "5aaac00aef9911f8c3564fbdc34c3316d509d638",
+        "rev": "39963d08299afb09e5e33efc6ee51caa5c5f122f",
         "type": "github"
       },
       "original": {

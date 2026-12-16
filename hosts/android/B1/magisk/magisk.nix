@@ -1,4 +1,5 @@
-# B1's Magisk modules, applied by `nix run .#b1-magisk -- --serial SERIAL [plan|apply]`.
+# B1's Magisk modules (extensions.magisk.modules, from nix-android-extensions),
+# applied by `nix run .#b1-magisk -- --serial SERIAL [plan|apply]`.
 # Attribute names equal each zip's module.prop `id=`. Reboot to activate.
 # Considered and left out on a Wi-Fi-only Android 11 reader with no Play
 # Integrity needs: Zygisk stacks (NeoZygisk, Vector, HMA), PlayIntegrityFix,

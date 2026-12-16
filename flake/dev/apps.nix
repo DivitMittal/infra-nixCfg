@@ -88,7 +88,13 @@
       cfg = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = pkgs';
         lib = lib';
-        extraSpecialArgs = {inherit inputs self hostPlatform;};
+        ## Drop private (git+ssh) inputs: common/home/conf.nix registers every
+        ## input in nix.registry, which would force fetching them and break
+        ## `nix run github:...#tty` for anyone without access.
+        extraSpecialArgs = {
+          inputs = builtins.removeAttrs inputs ["infra-nixCfg-secrets" "quant-nixCfg"];
+          inherit self hostPlatform;
+        };
         modules =
           [
             hostSpecStub

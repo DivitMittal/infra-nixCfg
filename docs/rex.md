@@ -27,7 +27,7 @@ both plaintext with `allowAnonymous`, via `home/tty/_rex-lan.nix`.
 node `100.112.187.10`) if the firewall is on; it is off by default.
 RexPocket's host list is written by
 `nix run .#m1-rexpocket -- --serial SERIAL apply` (see
-`modules/hosts/android/rexpocket.nix`). After `hts` + `hms` on T3, run
+`modules/rexpocket.nix` in nix-android-extensions). After `hts` + `hms` on T3, run
 `systemctl --user restart rex` once (ends sessions) to start the listeners.
 The tailnet entry needs M1's own Tailscale (`viaTailscale`, external mode);
 M1's Shellscaled does not accept the subnet route.

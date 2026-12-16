@@ -72,21 +72,22 @@ Run from the `feat/boox-c69` worktree root:
 ```sh
 nix build .#b1-koreader --no-link --print-out-paths
 nix build .#checks.x86_64-darwin.b1-koreader --no-link
-python3 modules/hosts/android/koreader/deploy.py --serial SERIAL
+nix run .#b1-koreader-deploy -- --serial SERIAL
 # After reviewing the reader, data path and managed files:
-python3 modules/hosts/android/koreader/deploy.py --serial SERIAL --apply
+nix run .#b1-koreader-deploy -- --serial SERIAL --apply
 ```
 
 Use your controller's system in the check attribute if it differs from L1's
 `x86_64-darwin`. New files must be tracked by Git for Git-backed flake references.
-`--bundle /nix/store/...-b1-koreader-...` reuses an already-built bundle.
+The wrapper passes the pinned bundle and B1's managed-file list to
+[`koreader/deploy.py`](https://github.com/DivitMittal/nix-android-extensions/blob/main/modules/koreader/deploy.py) in nix-android-extensions.
 
 To check the installed files without closing KOReader or writing to the reader:
 
 ```sh
-python3 modules/hosts/android/koreader/deploy.py --serial SERIAL --verify
+nix run .#b1-koreader-deploy -- --serial SERIAL --verify
 # WSL with USB ADB running on Windows:
-python3 modules/hosts/android/koreader/deploy.py --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL --verify
+nix run .#b1-koreader-deploy -- --adb /mnt/c/path/to/platform-tools/adb.exe --serial SERIAL --verify
 ```
 
 Verification compares the device's manifest to the built bundle, then checks

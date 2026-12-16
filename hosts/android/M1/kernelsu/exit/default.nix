@@ -1,0 +1,80 @@
+{pkgs}: let
+  inherit (pkgs) lib;
+  apps = import ./apps.nix;
+  singBox = pkgs.fetchurl {
+    url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-android-arm64.tar.gz";
+    sha256 = "47d84ce9f844539fba50d7a7c2560dc3dd32b6ef917aff11e03e62a82f31ffeb";
+  };
+  packages = builtins.concatLists (builtins.attrValues apps);
+  # Providers with at least one app, in the order service.sh probes them.
+  providers = builtins.filter (p: apps.${p} != []) (builtins.attrNames apps);
+  subsets = lib.foldr (p: acc: acc ++ map (s: [p] ++ s) acc) [[]] providers;
+  # sing-box owns capture (per-package TUN) and per-app selection. The
+  # private endpoint fragments in /data/adb/m1-exit supply the peers.
+  config = selected:
+    builtins.toJSON {
+      log.level = "warn";
+      inbounds = [
+        {
+          type = "tun";
+          tag = "tun-in";
+          interface_name = "m1exit";
+          address = ["172.19.0.1/30" "fdfe:dcba:9876::1/126"];
+          auto_route = true;
+          strict_route = false;
+          stack = "mixed";
+          include_package = lib.concatMap (p: apps.${p}) selected;
+          # LAN, tailnet and link-local stay on Android and Shellscaled routes.
+          route_exclude_address = [
+            "10.0.0.0/8"
+            "100.64.0.0/10"
+            "172.16.0.0/12"
+            "192.168.0.0/16"
+            "169.254.0.0/16"
+            "fc00::/7"
+            "fe80::/10"
+            "fd7a:115c:a1e0::/48"
+          ];
+        }
+      ];
+      outbounds = [
+        {
+          type = "direct";
+          tag = "direct";
+        }
+      ];
+      route = {
+        auto_detect_interface = true;
+        rules =
+          map (p: {
+            package_name = apps.${p};
+            outbound = p;
+          })
+          selected;
+        # Only listed packages enter the TUN, and each matches a rule above.
+        final = "direct";
+      };
+    };
+  name = selected: lib.concatStringsSep "+" selected;
+  configs = pkgs.linkFarm "m1-exit-configs" (map (s: {
+    name = "${name s}.json";
+    path = pkgs.writeText "m1-exit-${name s}.json" (config s);
+  }) (builtins.filter (s: s != []) subsets));
+  service = pkgs.replaceVars ./service.sh {providers = lib.concatStringsSep " " providers;};
+in
+  assert builtins.length packages == builtins.length (lib.unique packages);
+  assert builtins.all (p: builtins.match "[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+" p != null) packages;
+    pkgs.runCommand "m1-exit.zip" {nativeBuildInputs = [pkgs.gnutar pkgs.zip];} ''
+      mkdir -p module/config
+      tar xzf ${singBox} --strip-components=1 --wildcards -C module '*/sing-box'
+      cp ${service} module/service.sh
+      cp ${./module.prop} module/module.prop
+      cp ${./customize.sh} module/customize.sh
+      cp -L ${configs}/*.json module/config/
+      touch module/skip_mount
+      chmod 0755 module/service.sh module/sing-box
+      cd module
+      find . -exec touch -t 198001010000 {} +
+      zip -X -r "$TMPDIR/module.zip" module.prop customize.sh service.sh sing-box skip_mount config
+      cp "$TMPDIR/module.zip" "$out"
+    ''

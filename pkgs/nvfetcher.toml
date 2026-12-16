@@ -184,22 +184,34 @@ src.github = "mixelpixx/Konnect"
 src.prefix = "v"
 fetch.url = "https://github.com/mixelpixx/Konnect/releases/download/v$ver/konnect-v$ver-x86_64-unknown-linux-gnu.tar.gz"
 
-# Pinned: upstream moved to cli/vX-build.N tags with npm-style .tgz assets; unpin once the derivation is adapted.
+# Tracks upstream's cli/vX.Y.Z-build.N tags (npm-style .tgz assets holding unic/unicd).
 [uniclipboard-cli-aarch64-darwin]
-src.manual = "1.4.0"
-fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-aarch64-apple-darwin.tar.gz"
+src.github_tag = "UniClipboard/UniClipboard"
+src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
+src.prefix = "cli/v"
+fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-darwin-arm64-$ver.tgz"
 
 [uniclipboard-cli-x86_64-darwin]
-src.manual = "1.4.0"
-fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-apple-darwin.tar.gz"
+src.github_tag = "UniClipboard/UniClipboard"
+src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
+src.prefix = "cli/v"
+fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-darwin-x64-$ver.tgz"
 
 [uniclipboard-cli-aarch64-linux]
-src.manual = "1.4.0"
-fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-aarch64-unknown-linux-musl.tar.gz"
+src.github_tag = "UniClipboard/UniClipboard"
+src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
+src.prefix = "cli/v"
+fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-linux-arm64-$ver.tgz"
 
 [uniclipboard-cli-x86_64-linux]
-src.manual = "1.4.0"
-fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-unknown-linux-musl.tar.gz"
+src.github_tag = "UniClipboard/UniClipboard"
+src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
+src.prefix = "cli/v"
+fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-linux-x64-$ver.tgz"
 
 # Shipped to L2's Windows boot through nix-win (hosts/win/L2/lan-mouse.nix).
 [lan-mouse-windows-x86_64]
@@ -209,8 +221,11 @@ fetch.url = "https://github.com/feschber/lan-mouse/releases/download/v$ver/lan-m
 
 # Shipped to L2's Windows boot through nix-win (hosts/win/L2/uniclipboard.nix).
 [uniclipboard-cli-x86_64-windows]
-src.manual = "1.4.0"
-fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/v$ver/uniclipboard-cli-$ver-x86_64-pc-windows-msvc.zip"
+src.github_tag = "UniClipboard/UniClipboard"
+src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
+src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
+src.prefix = "cli/v"
+fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
 
 [zerobrew-zb-aarch64]
 src.github = "lucasgelfond/zerobrew"

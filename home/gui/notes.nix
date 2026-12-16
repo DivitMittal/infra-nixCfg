@@ -1,6 +1,7 @@
 {
   pkgs,
   hostPlatform,
+  inputs,
   lib,
   ...
 }: let
@@ -22,6 +23,9 @@
       '';
   });
 in {
+  # Obsidian comes from the PKMS repo; the package choice stays here.
+  imports = [inputs.PKMS.homeManagerModules.gui];
+
   # Darwin-only; home.packages rejects the null an if/else would leave elsewhere.
   home.packages = lib.attrsets.attrValues (lib.optionalAttrs hostPlatform.isDarwin {
     inherit onenote;
@@ -33,11 +37,8 @@ in {
     excalidraw-cli = lib.custom.mkBunxBin "excalidraw" "@excalidraw/cli@latest";
   });
 
-  programs.obsidian = {
-    enable = true;
-    package =
-      if hostPlatform.isDarwin
-      then pkgs.brewCasks.obsidian
-      else pkgs.obsidian;
-  };
+  programs.obsidian.package =
+    if hostPlatform.isDarwin
+    then pkgs.brewCasks.obsidian
+    else pkgs.obsidian;
 }

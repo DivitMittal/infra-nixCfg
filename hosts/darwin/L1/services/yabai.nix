@@ -72,7 +72,8 @@ in {
     extraConfig = ''
       ## Ignore
       yabai -m rule --add app="^System Settings$"             manage=off
-      yabai -m rule --add app="^Raycast$"                     manage=off
+      # yabai -m rule --add app="^Raycast$"                     manage=off  # Raycast retired for Vicinae
+      yabai -m rule --add app="^Vicinae$"                     manage=off
       yabai -m rule --add app="^JetBrains Toolbox$"           manage=off
       yabai -m rule --add app="^Karabiner-Elements$"          manage=off
       yabai -m rule --add app="^Karabiner-EventViewer$"       manage=off

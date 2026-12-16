@@ -8,8 +8,9 @@
 #
 # On demand (autostart = false), matching R1's `ifup warp`: no launchd
 # daemon, so a reboot always returns to the plain network. The private key is
-# decrypted by the standalone home-manager agenix agent (home/gui/vpn.nix)
-# into ~/.config/agenix; root's wg-quick reads it from there at `up` time.
+# a system-level agenix secret: the activate-agenix launchd daemon (root)
+# decrypts it to /run/agenix/warp-L1.wg-private, root:wheel 0400, so only
+# root's wg-quick can read it, not processes running as the user.
 #
 # Regenerating the account (one-time setup was done 2026-12-09):
 #   nix run nixpkgs-2605#wgcf -- register --accept-tos && ... generate
@@ -23,17 +24,32 @@
 {
   config,
   lib,
+  inputs,
   ...
 }: let
   user = config.hostSpec.username;
-in
-  lib.mkIf (config.hostSpec.hostName == "L1") {
+  agenixDir = "${config.users.users.${user}.home}/.ssh/agenix";
+in {
+  imports = [inputs.agenix.darwinModules.default];
+
+  config = lib.mkIf (config.hostSpec.hostName == "L1" && config.exitVpn.provider == "warp") {
+    # Secrets are PQ (mlkem768x25519) encrypted, which needs age >= 1.3; the
+    # module default pkgs.age is 1.3.2 here. Root reads the user's identity
+    # (only root and the user can), avoiding a second recipient to rekey.
+    age.identityPaths = ["${agenixDir}/id_mlkem" "${agenixDir}/id_ed25519"];
+    age.secrets."warp-L1.wg-private" = {
+      file = inputs.infra-nixCfg-secrets + "/secrets/network/L1-warp.wg-private.age";
+      owner = "root";
+      group = "wheel";
+      mode = "0400";
+    };
+
     networking.wg-quick.interfaces.warp = {
       autostart = false;
       address = ["172.16.0.2/32" "2606:4700:110:8974:bda6:efe9:f8ba:27da/128"];
       dns = ["1.1.1.1" "1.0.0.1" "2606:4700:4700::1111" "2606:4700:4700::1001"];
       mtu = 1280;
-      privateKeyFile = "${config.users.users.${user}.home}/.config/agenix/warp/L1.wg-private";
+      privateKeyFile = config.age.secrets."warp-L1.wg-private".path;
       peers = [
         {
           publicKey = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
@@ -43,4 +59,5 @@ in
         }
       ];
     };
-  }
+  };
+}

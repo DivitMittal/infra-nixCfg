@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from modules/hosts/android plus M1-only root tooling (KernelSU, AERA recovery, WARP).
+# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, per-app exits, NFC).
 {
   config,
   lib,
@@ -9,42 +9,10 @@
 }: let
   kernelsu = ./kernelsu;
   json = name: value: pkgs.writeText name (builtins.toJSON value);
-  # Every module is fetched into the store by hash; `enable` defaults to true.
-  # `absent = true` stages an uninstall instead of fetching an archive.
-  ksuManifest = json "m1-ksu-modules.json" (lib.mapAttrs (id: m:
-      if m.absent or false
-      then {absent = true;}
-      else {
-        enable = m.enable or true;
-        order = m.order or 100;
-        archive = pkgs.fetchurl {
-          inherit (m) url sha256;
-          name = "${id}.zip";
-        };
-      }) (import (kernelsu + /modules.nix))
-    // {
-      m1_warp = {
-        enable = true;
-        archive = import (kernelsu + /warp) {inherit pkgs;};
-      };
-    });
-  ksuArgs = {
-    manifest = ksuManifest;
-    tailscale = json "m1-tailscale.json" (import (kernelsu + /tailscale.nix));
-    root = json "m1-ksu-root.json" (import (kernelsu + /root.nix));
-    detach = json "m1-zygisk-detach.json" (import (kernelsu + /zygisk-detach.nix));
-    hiding = json "m1-ksu-hiding.json" (import (kernelsu + /hiding.nix));
-    duck = json "m1-duckusb.json" (import (kernelsu + /duckusb.nix));
-    hma = json "m1-hma-oss.json" (import (kernelsu + /hma.nix));
-    nuke = json "m1-app-nuker.json" (import (kernelsu + /nuke.nix));
-    vector = json "m1-vector-scopes.json" (import ./vector/scopes.nix);
-    uninstall = json "m1-uninstall.json" (import (kernelsu + /uninstall.nix));
-  };
   aeraTheme = json "m1-aera-theme.json" (import ./recovery/theme.nix);
-  keyboardShared = ../../../modules/hosts/android/keyboard;
+  keyboardShared = config.extensions.shared.keyboard;
+  sharedLib = config.extensions.shared.lib;
   nfcHosts = builtins.fromJSON (builtins.readFile ./nfc/hosts.json);
-  nfcHostList = assert lib.all (id: builtins.hasAttr id config.extensions.rexpocket.hosts) nfcHosts;
-    pkgs.writeText "m1-nfc-hosts.txt" (lib.concatLines nfcHosts);
   identity = {
     "ro.product.model" = "CPH2767";
     "ro.product.device" = "OP612DL1";
@@ -58,6 +26,37 @@
   };
 in {
   extensions = {
+    # Every reconciler that touches the phone checks these first.
+    inherit identity;
+
+    # Morphe-patched apps mounted over their stock installs (`nix run .#m1-morphe`).
+    morphe = import ./morphe.nix {inherit pkgs;};
+
+    # KernelSU modules and root-side settings (`nix run .#m1-ksu -- --serial SERIAL plan|apply`).
+    kernelsu = {
+      enable = true;
+      # Every module is fetched into the store by hash; `enable` defaults to true.
+      # `absent = true` stages an uninstall instead of fetching an archive.
+      modules =
+        import (kernelsu + /modules.nix)
+        // {
+          m1_exit.archive = import (kernelsu + /exit) {inherit pkgs;};
+          # Replaced by m1_exit (sing-box TUN instead of hand-written iptables).
+          m1_warp.absent = true;
+        };
+      shellscaled = import (kernelsu + /tailscale.nix);
+      rootGrants = import (kernelsu + /root.nix);
+      detach = import (kernelsu + /zygisk-detach.nix);
+      hiding = import (kernelsu + /hiding.nix);
+      duckusb = import (kernelsu + /duckusb.nix);
+      hma = import (kernelsu + /hma.nix) {inherit lib;};
+      appNuker = import (kernelsu + /nuke.nix);
+      vectorScopes = import ./vector/scopes.nix;
+      uninstall = import (kernelsu + /uninstall.nix);
+      disable = import (kernelsu + /disable.nix);
+      appNukerWhiteouts = import (kernelsu + /whiteouts.nix);
+    };
+
     # `nix run .#m1-sounds -- --serial SERIAL plan|apply`
     sounds = {
       enable = true;
@@ -86,6 +85,8 @@ in {
       enable = true;
       source = ./koreader;
       plugins = ["koassistant" "fastreader"];
+      # FastReader rewrites its RSVP preferences at startup.
+      extraBackups = ["settings/fastreader.lua"];
     };
 
     # Rex hosts for RexPocket (`nix run .#m1-rexpocket -- --serial SERIAL apply`).
@@ -94,7 +95,6 @@ in {
     # over SSH for hosts with no listener.
     rexpocket = {
       enable = true;
-      inherit identity;
       hosts = let
         # Rex runs as `div`'s user service (docs/rex.md). Keys/passwords and the
         # host-key fingerprint are entered/confirmed once in the app.
@@ -124,7 +124,6 @@ in {
     # Folder IDs must match the peers'. L1's "default" folder is ~/Sync.
     syncthing = {
       enable = true;
-      inherit identity;
       devices.L1.id = "PR66FUD-TEJB5XS-D7VZRPU-U6FVSZP-6NMHTSC-HZGA7E6-DQRD7LY-7SKJPQ4";
       folders.default = {
         label = "Sync";
@@ -141,13 +140,26 @@ in {
       };
     };
 
+    # UniClipboard (`nix run .#m1-uniclipboard -- --serial SERIAL plan|apply`).
+    # Joins L1's desk space; the join itself is a one-time pairing (hosts/README.md).
+    uniclipboard = {
+      enable = true;
+      inherit identity;
+      settings = {
+        device_name = "M1"; # matches L1/T2/L2 in `uniclip member list`
+        enabled = true;
+        automatic_capture = true; # auto-send copied
+        auto_apply_received = true; # auto-copy received from the desk
+      };
+      telemetry = false;
+    };
+
     # EnforceDoze (`nix run .#m1-enforcedoze -- --serial SERIAL plan|apply`).
     # `allow` is added to Android's Doze allowlist and is not removed if dropped
     # here. Settings stay off the radios: ColorOS already dozes, and killing
     # Wi-Fi or data would drop Tailscale and messengers the allowlist is meant to keep.
     enforcedoze = {
       enable = true;
-      inherit identity;
       allow = [
         "com.akylas.enforcedoze" # the service whitelists itself; declared so plan can see drift
         "com.tailscale.ipn"
@@ -156,6 +168,8 @@ in {
         "chat.simplex.app"
         "com.google.android.apps.messaging"
         "com.github.catfriend1.syncthingfork"
+        "io.heckel.ntfy" # instant delivery holds a connection open; Doze would cut it
+        "app.uniclipboard.android"
       ];
       settings = {
         executionMode = "root";
@@ -185,7 +199,6 @@ in {
     # WaEnhancer's live Ghost Mode toggle lives in WhatsApp, not in these prefs.
     vector = {
       enable = true;
-      inherit identity;
       modules.waenhancer.settings = {
         hideread = true;
         hideaudioseen = true;
@@ -230,7 +243,6 @@ in {
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.
     titanium = {
-      inherit identity;
       extensions = [
         "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite
         "mdjildafknihdffpkfmmpnpoiajfjnjd" # Consent-O-Matic
@@ -254,53 +266,43 @@ in {
     };
 
     checks.m1-rikkahub = pkgs.runCommand "m1-rikkahub-tests" {nativeBuildInputs = [pkgs.python3];} ''
-      export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-      python3 -B -m unittest discover -s ${../../../modules/hosts/android/lib} -p test_rikkahub.py
+      export PYTHONPATH=${keyboardShared}:${sharedLib}
+      python3 -B -m unittest discover -s ${sharedLib} -p test_rikkahub.py
       touch "$out"
     '';
 
-    checks.m1-nfc = pkgs.runCommand "m1-nfc-check" {nativeBuildInputs = [pkgs.python3 pkgs.nodejs];} ''
-      node ${./nfc/test_project.js} ${./nfc/project.prj.xml}
-      (cd ${./nfc} && node test-project.mjs)
-      export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-      python3 -B -m unittest discover -s ${./nfc}
-      touch "$out"
-    '';
+    # The script itself runs in M1's nix-on-droid (hosts/droid/M1/nfc.nix).
+    checks.m1-nfc = assert lib.all (id: builtins.hasAttr id config.extensions.rexpocket.hosts) nfcHosts;
+      pkgs.runCommand "m1-nfc-check" {} ''
+        ${pkgs.bash}/bin/bash ${./nfc/test.sh} ${./nfc/m1-nfc.sh}
+        touch "$out"
+      '';
 
     packages = {
-      m1-nfc = pkgs.writeShellApplication {
-        name = "m1-nfc";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
-        text = ''
-          export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-          exec python3 -B ${./nfc/stage.py} --identity ${json "m1-nfc-identity.json" identity} \
-            --project ${./nfc/project.prj.xml} --hosts ${nfcHostList} "$@"
-        '';
-      };
       m1-rikkahub = pkgs.writeShellApplication {
         name = "m1-rikkahub";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          export PYTHONPATH=${keyboardShared}:${../../../modules/hosts/android/lib}
-          exec python3 -B ${../../../modules/hosts/android/lib}/rikkahub.py \
+          export PYTHONPATH=${keyboardShared}:${sharedLib}
+          exec python3 -B ${sharedLib}/rikkahub.py \
             --base-url http://192.168.2.8:8317/v1 \
-            --model gpt-5.4-nano --model claude-sonnet-4-6 "$@"
+            --model gpt-5.4-nano --model claude-sonnet-4-6 \
+            ${lib.cli.toGNUCommandLineShell {} {identity = lib.mapAttrsToList (key: value: "${key}=${value}") identity;}} "$@"
         '';
       };
-      m1-ksu = pkgs.writeShellApplication {
-        name = "m1-ksu";
+      m1-multiroute = pkgs.writeShellApplication {
+        name = "m1-multiroute";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          export PYTHONPATH=${keyboardShared}
-          exec python3 -B ${kernelsu}/ksu.py ${lib.cli.toGNUCommandLineShell {} ksuArgs} "$@"
+          exec python3 -B ${./routing}/manage.py --policy ${json "m1-multiroute.json" (import ./routing/multiroute.nix)} "$@"
         '';
       };
-
-      m1-warp-provision = pkgs.writeShellApplication {
-        name = "m1-warp-provision";
+      # `nix run .#m1-exit-provision -- --serial SERIAL --provider warp|proton|mullvad ./wg.conf`
+      m1-exit-provision = pkgs.writeShellApplication {
+        name = "m1-exit-provision";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
         text = ''
-          exec python3 -B ${kernelsu + /warp/provision.py} --port ${toString (import (kernelsu + /warp/pilot.nix)).port} "$@"
+          exec python3 -B ${kernelsu + /exit/provision.py} "$@"
         '';
       };
 
@@ -320,13 +322,11 @@ in {
     };
 
     checks = {
-      m1-ksu =
-        pkgs.runCommand "m1-ksu-tests" {
+      m1-exit =
+        pkgs.runCommand "m1-exit-tests" {
           nativeBuildInputs = [pkgs.python3];
         } ''
-          export PYTHONPATH=${keyboardShared}
-          python3 -B -m unittest discover -s ${kernelsu} -p test_ksu.py
-          python3 -B -m unittest discover -s ${kernelsu + /warp} -p test_provision.py
+          python3 -B -m unittest discover -s ${kernelsu + /exit} -p test_provision.py
           touch "$out"
         '';
 

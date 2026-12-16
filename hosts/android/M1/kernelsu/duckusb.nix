@@ -15,6 +15,23 @@
   frameworkAllApps = false;
   # Apps that must not see USB/wireless debugging or Developer Options.
   targets = [
+    # Took over from IAmNotADeveloper (disabled in vector/scopes.nix).
+    "atws.app"
+    # Telecom self-care apps (MyJio, Vi): flag root when USB debugging/dev options are on.
+    "com.jio.myjio"
+    "com.mventus.selfcare.activity"
+    # Banking, UPI, brokerage and crypto apps installed on M1.
+    "com.abnamro.nl.mobile.payments"
+    "com.coindcx.btc"
+    "com.kotak.neo"
+    "com.zerodha.kite3"
+    "finance.global.travel.niyo"
+    "in.upstox.app"
+    "zebpay.Application"
+    "com.phonepe.app"
+    "com.google.android.apps.nbu.paisa.user"
+    "net.one97.paytm"
+    "in.org.npci.upiapp"
     "com.anthropic.aibo"
     "com.anthropic.claude"
     "com.csam.icici.bank.imobile"

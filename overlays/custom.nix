@@ -40,18 +40,36 @@
     # both derivations directly against our 26.05-darwin pkgs, with the same
     # numen override vicinae's flake applies.
     # Linux: nixpkgs.
-    vicinae =
-      if super.stdenv.hostPlatform.system == "x86_64-darwin"
-      then let
-        numenSrc = inputs.vicinae.inputs.numen;
-        numen = (self.callPackage "${numenSrc}/nix/package.nix" {src = numenSrc;}).override {withRepl = false;};
-      in
-        self.callPackage "${inputs.vicinae}/nix/vicinae.nix" {
-          inherit numen;
-          inherit (self) gcc15Stdenv;
-        }
-      else if super.stdenv.hostPlatform.isDarwin
-      then inputs.vicinae.packages.${super.stdenv.hostPlatform.system}.default
-      else super.vicinae;
+    #
+    # All platforms: square off the UI. Only the launcher window's outer radius
+    # is configurable (launcher_window.rounding); every inner radius (rows,
+    # inputs, badges, popovers, pills) is a literal in the QML sources, so
+    # zero the numeric and half-height (pill) ones. Spinners/arcs are left
+    # alone since they use radiusX/radiusY.
+    vicinae = let
+      base =
+        if super.stdenv.hostPlatform.system == "x86_64-darwin"
+        then let
+          numenSrc = inputs.vicinae.inputs.numen;
+          numen = (self.callPackage "${numenSrc}/nix/package.nix" {src = numenSrc;}).override {withRepl = false;};
+        in
+          self.callPackage "${inputs.vicinae}/nix/vicinae.nix" {
+            inherit numen;
+            inherit (self) gcc15Stdenv;
+          }
+        else if super.stdenv.hostPlatform.isDarwin
+        then inputs.vicinae.packages.${super.stdenv.hostPlatform.system}.default
+        else super.vicinae;
+    in
+      base.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or []) ++ [self.gnused];
+        postPatch =
+          (old.postPatch or "")
+          + ''
+            find src -name '*.qml' -print0 | xargs -0 sed -i -E \
+              -e 's/\b(radius|[A-Za-z]+Radius)(: *)[0-9.]+ *$/\1\20/' \
+              -e 's/\b(radius|[A-Za-z]+Radius)(: *)([A-Za-z_.]+\.)?(height|width|_controlHeight) *\/ *2 *$/\1\20/'
+          '';
+      });
   };
 }

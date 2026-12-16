@@ -19,4 +19,42 @@
   "com.google.android.videos"
   # Gmail.
   "com.google.android.gm"
+  # O+ Connect (OPSynergy, PC/tablet cross-device link) and its DeviceHub backend.
+  "com.oplus.linker"
+  "com.oplus.devicehub"
+  # Nearby OPPO/OnePlus device beacon cards and the accessory quick-pair framework.
+  "com.oplus.beaconlink"
+  "com.heytap.accessory"
+  # Melody, the OnePlus/OPPO earbuds companion app.
+  "com.oplus.melody"
+  # Facebook/Meta preloads: silent app installer, out-of-Play updater, telemetry service.
+  "com.facebook.system"
+  "com.facebook.appmanager"
+  "com.facebook.services"
+  # ColorOS tracing, log collection and DCS usage statistics.
+  "com.oplus.onetrace"
+  "com.oplus.logkit"
+  "com.oplus.statistics.rom"
+  # Kids Space and the built-in user manual.
+  "com.coloros.childrenspace"
+  "com.coloros.operationManual"
+  # More telemetry: Gleaner usage collector, Postman log uploader, OLC log collector.
+  "com.oplus.gleanerservice"
+  "com.oplus.postmanservice"
+  "com.oplus.olc"
+  # OPPO Pay and Payment protection. (Omoji lives on /mnt/opex: see disable.nix.)
+  "com.oplus.pay"
+  "com.oplus.securepay"
+  # OnePlus Phone/Contacts and Google Contacts. Truecaller is the dialer and sms app
+  # (device.nix defaultApps); com.android.incallui and the contacts provider stay.
+  "com.android.contacts"
+  "com.google.android.contacts"
+  # Google Messages (updated system app: its /data copy is uninstalled first).
+  "com.google.android.apps.messaging"
+  # ColorOS secure keyboard (/product/app/OplusSecurityKeyboard), pops up on password
+  # fields. Unexpected Keyboard is the system IME. Not an IME service itself.
+  "com.oplus.securitykeyboard"
+  # HeyTap/ColorOS Shelf (swipe-down card panel, /product/app/AssistantScreen; updated
+  # system app, its /data copy is uninstalled first).
+  "com.coloros.assistantscreen"
 ]

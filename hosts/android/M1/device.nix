@@ -224,8 +224,9 @@ in {
     "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
-    # Cloudflare 1.1.1.1 + WARP: no GitHub/F-Droid APK exists, Play is the only source.
-    "com.cloudflare.onedotonedotonedotone"
+    # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
+    # (kernelsu/exit, sing-box TUN with per-app exits).
+    # "com.cloudflare.onedotonedotonedotone"
     "com.digilocker.android" # DigiLocker
     "com.wispr.flowapp" # Wispr Flow
     "com.google.android.apps.maps" # Google Maps (system app, Play-updated)

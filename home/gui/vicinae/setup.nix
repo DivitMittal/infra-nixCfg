@@ -135,45 +135,21 @@ in {
       # win over anything changed in the settings window. Still GUI/sqlite-only
       # (no declarative path in vicinae): quicklinks ("Shortcuts"), snippets,
       # and OAuth for the Google Calendar, Notion and Spotify Player extensions.
-      settings = {
-        # Hyper+Space, the key Raycast used (see the skhd notes on L1).
-        # `control` is ⌘ and `super` is ⌃ on macOS, so this is all four
-        # modifiers on both platforms, matching kanata's hyper.
-        global_shortcuts.toggle = "control+super+alt+shift+space";
+      settings = lib.mkMerge [
+        (builtins.removeAttrs (import (inputs.self + "/lib/vicinae.nix") {}) ["font"])
+        {
+          # stylix sets 12 from its popups size; win over it.
+          font.normal.size = lib.mkForce (
+            if hostPlatform.isDarwin
+            then 15
+            else 13
+          );
 
-        # Raycast-like window behaviour: hide when focus leaves, and start
-        # from root search on the next open.
-        close_on_focus_loss = true;
-        pop_to_root_on_close = true;
-        launcher_window = {
-          compact_mode.enabled = true;
-          # Square window; inner radii are zeroed in overlays/custom.nix.
-          rounding = 0;
-          client_side_decorations.rounding = 0;
-        };
-
-        # Default is 13pt on macOS, 10.5pt on Linux; stylix sets 12 from its
-        # popups size. Headings scale from this.
-        font.normal.size = lib.mkForce (
-          if hostPlatform.isDarwin
-          then 15
-          else 13
-        );
-
-        # ctrl+j/k etc. in lists, in line with the rest of the setup.
-        keybinding = "vim";
-
-        # Updates come through the flake lock, not vicinae's own updater.
-        updates.show_notice = false;
-        telemetry.system_info = false;
-
-        favorites = ["clipboard:history"];
-        fallbacks = ["files:search"];
-
-        # Raycast script commands (same `@raycast.*` header format); they use
-        # `open`/AppleScript, so macOS only.
-        providers.scripts.preferences.customDirs = lib.optionals hostPlatform.isDarwin ["${./scripts}"];
-      };
+          # Raycast script commands (same `@raycast.*` header format); they use
+          # `open`/AppleScript, so macOS only.
+          providers.scripts.preferences.customDirs = lib.optionals hostPlatform.isDarwin ["${./scripts}"];
+        }
+      ];
     }
     // lib.optionalAttrs hostPlatform.isLinux {
       systemd.enable = true;

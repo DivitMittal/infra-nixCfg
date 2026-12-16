@@ -15,6 +15,8 @@
   frameworkAllApps = false;
   # Apps that must not see USB/wireless debugging or Developer Options.
   targets = [
+    # Took over from IAmNotADeveloper (disabled in vector/scopes.nix).
+    "atws.app"
     "com.anthropic.aibo"
     "com.anthropic.claude"
     "com.csam.icici.bank.imobile"

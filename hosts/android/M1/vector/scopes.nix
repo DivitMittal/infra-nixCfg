@@ -117,7 +117,9 @@
     "in.startv.hotstar"
     "io.github.a092devs.nexfusion"
   ];
-  "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
+  # IAmNotADeveloper: disabled, superseded by DuckUSB (kernelsu/duckusb.nix), which covers
+  # both apps without Xposed hooks in them. Unlisted modules are disabled by `m1-ksu apply`.
+  # "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
   # Blackout 0.38 (sideloaded, no public release to pin). Scope as found on the device.

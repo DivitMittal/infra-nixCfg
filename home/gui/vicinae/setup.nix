@@ -94,6 +94,33 @@
           test "$(node_modules/.bin/ray version)" = ${lib.escapeShellArg apiVersion}
         '';
       });
+
+  # Prebuilt Raycast store release, for Swift-backed extensions that can't be
+  # built from source in the sandbox (see _extensions.nix). The store API
+  # hands out a short-lived signed URL, so resolve it inside a fixed-output
+  # derivation: the content hash pins the release, network is allowed.
+  mkStoreExtension = {
+    author,
+    name,
+    hash,
+  }:
+    pkgs.stdenvNoCC.mkDerivation {
+      inherit name;
+      nativeBuildInputs = [pkgs.curl pkgs.jq pkgs.unzip pkgs.cacert];
+      outputHashMode = "recursive";
+      outputHashAlgo = "sha256";
+      outputHash = hash;
+      SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+      dontUnpack = true;
+      buildPhase = ''
+        url=$(curl -fsSL https://backend.raycast.com/api/v1/extensions/${author}/${name} | jq -r .download_url)
+        curl -fsSL -o ext.zip "$url"
+        unzip -q ext.zip
+        cp -r ${name} $out
+      '';
+      dontInstall = true;
+      dontFixup = true;
+    };
 in {
   imports = [inputs.vicinae.homeManagerModules.default];
 
@@ -101,7 +128,9 @@ in {
     {
       enable = true;
       package = pkgs.vicinae;
-      extensions = map mkExtension raycastExtensions.extensions;
+      extensions =
+        map mkExtension raycastExtensions.extensions
+        ++ lib.optionals hostPlatform.isDarwin (map mkStoreExtension raycastExtensions.storeExtensions);
       # Written to nix.json and layered over the GUI's settings.json, so these
       # win over anything changed in the settings window. Still GUI/sqlite-only
       # (no declarative path in vicinae): quicklinks ("Shortcuts"), snippets,
@@ -116,7 +145,20 @@ in {
         # from root search on the next open.
         close_on_focus_loss = true;
         pop_to_root_on_close = true;
-        launcher_window.compact_mode.enabled = true;
+        launcher_window = {
+          compact_mode.enabled = true;
+          # Square window; inner radii are zeroed in overlays/custom.nix.
+          rounding = 0;
+          client_side_decorations.rounding = 0;
+        };
+
+        # Default is 13pt on macOS, 10.5pt on Linux; stylix sets 12 from its
+        # popups size. Headings scale from this.
+        font.normal.size = lib.mkForce (
+          if hostPlatform.isDarwin
+          then 15
+          else 13
+        );
 
         # ctrl+j/k etc. in lists, in line with the rest of the setup.
         keybinding = "vim";

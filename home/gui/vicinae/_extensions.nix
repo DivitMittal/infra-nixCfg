@@ -6,14 +6,24 @@
 # under); `folder` is only set when it differs from the raycast/extensions
 # checkout path. All pinned to the same upstream monorepo revision.
 #
-# Excluded: "screenocr" and "clean-keyboard" both compile their own Swift
-# package via `ray build`'s swift-files plugin, which shells out to Swift
-# Package Manager to resolve dependencies over the network — unavailable in
-# Nix's build sandbox, so the build hangs (SPM's own DNS retries) and then
-# fails. Would need SPM dependencies vendored (e.g. swiftpm2nix) to fix;
-# not worth it for two extensions out of this set.
+# "screenocr" and "clean-keyboard" compile their own Swift package via `ray
+# build`'s swift-files plugin, which resolves SPM dependencies over the
+# network and needs Apple's Swift toolchain, so they can't be built from
+# source here. screenocr is instead taken prebuilt (universal binary) from
+# the Raycast store, see `storeExtensions` below and ./setup.nix.
+# clean-keyboard stays excluded.
 {
   rev = "4b4da7b2cdf53e61789fb5f7a3ddd92c68e5f8fa";
+
+  # Prebuilt store releases (macOS only). Bump `hash` when the author
+  # publishes a new version; the fetch fails on a mismatch.
+  storeExtensions = [
+    {
+      author = "huzef44";
+      name = "screenocr";
+      hash = "sha256-aQJf7jTtBwopJQofndnCMMC8J5O84zs41V1prrKIBNU=";
+    }
+  ];
 
   extensions = [
     {

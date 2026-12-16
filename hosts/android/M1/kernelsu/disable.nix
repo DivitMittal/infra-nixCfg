@@ -16,6 +16,7 @@
   "com.heytap.market"
   "com.nearme.instant.platform"
   "com.nearme.instant.card"
-  # Theme Store. ColorOS refuses `pm disable-user` from the adb shell for it, root only.
+  # Theme Store (KeKeThemeSpace). Disabled, not nuked: same KeKe boot-guard risk as the
+  # market above. ColorOS refuses `pm disable-user` from the adb shell, root only.
   "com.oplus.themestore"
 ]

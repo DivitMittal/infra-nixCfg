@@ -14,4 +14,15 @@
   "com.wispr.flowapp/com.wispr.flowapp.service.FlowAccessibilityService"
   # RikkaHub phone-use agent.
   "me.rerere.rikkahub/me.rerere.rikkahub.phoneuse.PhoneUseAccessibilityService"
+  # Bitwarden autofill.
+  "com.x8bit.bitwarden/com.x8bit.bitwarden.Accessibility.AccessibilityService"
+  # XGesture edge gestures.
+  "com.slideindex.app/com.slideindex.app.service.SlideIndexAccessibilityService"
+  # BlackOut app watcher.
+  "com.umutk.blackout/com.umutk.blackout.AppWatch"
+  # Eta Agent.
+  "io.github.mangi.eta/io.github.mangi.eta.agent.accessibility.AgentAccessibilityService"
+  # Shizuku+ Pairing Helper (wireless-debugging pairing). Its "AICore+ Automation Bridge"
+  # (af.shizuku.manager.automation.AICorePlusService) stays off.
+  "moe.shizuku.privileged.api/af.shizuku.manager.adb.AdbPairingAccessibilityService"
 ]

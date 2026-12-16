@@ -145,6 +145,10 @@ in {
             else 13
           );
 
+          # Alt+a (⌥A on macOS): pick the audio output device. Provider id is
+          # the extension's package.json name (see _extensions.nix).
+          providers.audio-device.entrypoints.set-output-device.shortcut = "alt+a";
+
           # Raycast script commands (same `@raycast.*` header format); they use
           # `open`/AppleScript, so macOS only.
           providers.scripts.preferences.customDirs = lib.optionals hostPlatform.isDarwin ["${./scripts}"];

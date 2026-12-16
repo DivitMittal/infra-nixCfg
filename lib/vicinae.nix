@@ -31,4 +31,7 @@
 
   favorites = ["clipboard:history"];
   fallbacks = ["files:search"];
+
+  # Type "ch" in root search to jump to clipboard history.
+  providers.clipboard.entrypoints.history.alias = "ch";
 }

@@ -290,6 +290,14 @@ in {
             ${lib.cli.toGNUCommandLineShell {} {identity = lib.mapAttrsToList (key: value: "${key}=${value}") identity;}} "$@"
         '';
       };
+      # `nix run .#m1-accessibility -- --serial SERIAL plan|apply`, see accessibility/services.nix.
+      m1-accessibility = pkgs.writeShellApplication {
+        name = "m1-accessibility";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          exec python3 -B ${./accessibility}/manage.py --services ${json "m1-accessibility.json" (import ./accessibility/services.nix)} "$@"
+        '';
+      };
       m1-multiroute = pkgs.writeShellApplication {
         name = "m1-multiroute";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
@@ -322,6 +330,11 @@ in {
     };
 
     checks = {
+      m1-accessibility = pkgs.runCommand "m1-accessibility-tests" {nativeBuildInputs = [pkgs.python3];} ''
+        python3 -B -m unittest discover -s ${./accessibility} -p test_manage.py
+        touch "$out"
+      '';
+
       m1-exit =
         pkgs.runCommand "m1-exit-tests" {
           nativeBuildInputs = [pkgs.python3];

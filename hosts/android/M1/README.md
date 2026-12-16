@@ -391,6 +391,20 @@ Module-private settings are not managed.
 The Nord's `Download/Backups` directory contains encrypted WhatsApp stickers
 and payment backgrounds; it is not a second LSPosed scope export.
 
+### Accessibility services
+
+[accessibility/services.nix](accessibility/services.nix) lists the accessibility services
+that stay on. MacroDroid's "keep accessibility services running" puts back its own list
+whenever the setting changes, so a service enabled by hand is off again about a second
+later. `m1-accessibility` writes the declared list, briefly revokes MacroDroid's
+`WRITE_SECURE_SETTINGS` (it re-grants itself through root) and fails if the list is
+reverted within 10 seconds. Add a service to the file, not in Settings.
+
+```sh
+nix run .#m1-accessibility -- --serial SERIAL plan
+nix run .#m1-accessibility -- --serial SERIAL apply
+```
+
 ### NFC host cards (MacroDroid + nix-on-droid)
 
 MacroDroid only supplies the NFC trigger. The logic is `m1-nfc` (`nfc/m1-nfc.sh`), installed into

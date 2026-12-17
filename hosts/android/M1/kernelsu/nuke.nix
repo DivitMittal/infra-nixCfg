@@ -74,4 +74,6 @@
   "com.oplus.aiwriter"
   "com.oplus.aicall"
   "com.oplus.matrix"
+  # O Roaming (Redtea soft-SIM travel data store, /product/app/SoftsimRedteaRoaming).
+  "com.redteamobile.roaming"
 ]

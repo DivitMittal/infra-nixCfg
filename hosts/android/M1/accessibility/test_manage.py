@@ -1,9 +1,15 @@
 import unittest
 
-from manage import granted, normalize, parse_setting
+from manage import normalize, parse_setting, without_keep
 
 A = 'com.arlosoft.macrodroid/com.arlosoft.macrodroid.X'
 B = 'com.wispr.flowapp/com.wispr.flowapp.service.FlowAccessibilityService'
+HEAD = b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+TAIL = b'    <string name="preferences:dark_mode">-1</string>\n</map>\n'
+KEEP = b'''    <set name="accessibility_services_to_keep_running">
+        <string>com.arlosoft.macrodroid/.X</string>
+    </set>
+'''
 
 
 class Accessibility(unittest.TestCase):
@@ -18,10 +24,12 @@ class Accessibility(unittest.TestCase):
         self.assertEqual(parse_setting(''), set())
         self.assertEqual(parse_setting(f'com.arlosoft.macrodroid/.X:{B}\n'), {A, B})
 
-    def test_granted(self):
-        self.assertTrue(granted('      android.permission.WRITE_SECURE_SETTINGS: granted=true\n'))
-        self.assertFalse(granted('      android.permission.WRITE_SECURE_SETTINGS: granted=false\n'))
-        self.assertFalse(granted(''))
+    def test_without_keep(self):
+        self.assertEqual(without_keep(HEAD + KEEP + TAIL), HEAD + TAIL)
+        self.assertEqual(without_keep(HEAD + TAIL), HEAD + TAIL)
+        empty = b'    <set name="accessibility_services_to_keep_running" />\n'
+        self.assertEqual(without_keep(HEAD + empty + TAIL), HEAD + TAIL)
+        self.assertEqual(without_keep(b''), b'')
 
 
 if __name__ == '__main__':

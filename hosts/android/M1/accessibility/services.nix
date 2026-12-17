@@ -2,10 +2,9 @@
 # (`nix run .#m1-accessibility -- --serial SERIAL plan|apply`).
 #
 # MacroDroid's "keep accessibility services running" rewrites
-# secure/enabled_accessibility_services to its own list whenever it changes, switching any
-# other service off about a second later. m1-accessibility writes this list and briefly
-# revokes MacroDroid's WRITE_SECURE_SETTINGS so its loop picks the list up, then checks
-# that it held. Services not listed are turned off.
+# secure/enabled_accessibility_services to its saved list whenever it changes, switching any
+# other service off. m1-accessibility removes that saved list (turning the feature off) and
+# writes this one. Services not listed are turned off.
 [
   # MacroDroid triggers (NFC host cards) and UI interaction actions.
   "com.arlosoft.macrodroid/com.arlosoft.macrodroid.triggers.services.MacroDroidAccessibilityServiceJellyBean"
@@ -22,7 +21,7 @@
   "com.umutk.blackout/com.umutk.blackout.AppWatch"
   # Eta Agent.
   "io.github.mangi.eta/io.github.mangi.eta.agent.accessibility.AgentAccessibilityService"
-  # Shizuku+ Pairing Helper (wireless-debugging pairing). Its "AICore+ Automation Bridge"
-  # (af.shizuku.manager.automation.AICorePlusService) stays off.
-  "moe.shizuku.privileged.api/af.shizuku.manager.adb.AdbPairingAccessibilityService"
+  # Shizuku+ Pairing Helper is not listed: it turns itself off about a minute after it
+  # starts (written by `android`, not MacroDroid), so it would always show as drift.
+  # Enable it by hand while pairing. Its "AICore+ Automation Bridge" stays off too.
 ]

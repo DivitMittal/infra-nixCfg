@@ -1,20 +1,25 @@
 """Keep M1's declared accessibility services on.
 
-MacroDroid's "keep accessibility services running" rewrites
-secure/enabled_accessibility_services to its own list whenever it changes, which
-switches off every other service about a second later. Writing the declared list after
-revoking MacroDroid's WRITE_SECURE_SETTINGS resets that loop. MacroDroid re-grants it
-through root, which is fine once its loop has the new list.
+MacroDroid's "keep accessibility services running" (its `accessibility_services_to_keep_running`
+pref) rewrites secure/enabled_accessibility_services to that saved list whenever it
+changes, which switches every other service off. The list is only read back from the
+pref, so editing it on the device is not enough while MacroDroid runs: it flushes its
+in-memory copy over the file. apply disables the package, removes the pref (which turns
+the feature off), re-enables it and then writes the declared services.
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import re
 import shlex
 import subprocess
 
-GUARD = 'com.arlosoft.macrodroid'
-PERMISSION = 'android.permission.WRITE_SECURE_SETTINGS'
+APP = 'com.arlosoft.macrodroid'
+PREFS = f'/data/user/0/{APP}/shared_prefs/{APP}_preferences.xml'
+KEY = 'accessibility_services_to_keep_running'
+KEEP = re.compile(rb'[ \t]*<set name="' + KEY.encode() + rb'"\s*(?:/>|>.*?</set>)\r?\n?', re.S)
 
 
 def normalize(component):
@@ -32,8 +37,9 @@ def parse_setting(value):
     return {normalize(c) for c in value.split(':') if c}
 
 
-def granted(dumpsys):
-    return f'{PERMISSION}: granted=true' in dumpsys
+def without_keep(prefs):
+    """Drop MacroDroid's keep-running list, leaving every other pref byte for byte."""
+    return KEEP.sub(b'', prefs)
 
 
 def main():
@@ -44,25 +50,27 @@ def main():
     args = parser.parse_args()
     services = sorted({normalize(s) for s in json.loads(args.services.read_text())})
 
-    def root(script):
+    def root(script, data=b''):
         return subprocess.run(['adb', '-s', args.serial, 'shell', '-T', 'su -c ' + shlex.quote('set -e\n' + script)],
-                              check=True, stdout=subprocess.PIPE).stdout.decode()
+                              input=data, check=True, stdout=subprocess.PIPE).stdout
 
     root('''[ "$(getprop ro.product.device)" = OP612DL1 ]
         [ "$(getprop ro.product.model)" = CPH2767 ]''')
-    installed = set(root('pm list packages | cut -d: -f2').split())
+    installed = set(root('pm list packages | cut -d: -f2').decode().split())
     missing = sorted({s.split('/')[0] for s in services} - installed)
     if missing:
         raise SystemExit('Not installed: ' + ', '.join(missing))
 
     def state():
-        guard = GUARD in installed and granted(root(f'dumpsys package {GUARD}'))
-        setting = parse_setting(root('settings get secure enabled_accessibility_services'))
-        enabled = root('settings get secure accessibility_enabled').strip() == '1'
-        return guard, setting, enabled
+        prefs = root(f'if test -f {PREFS}; then cat {PREFS}; fi') if APP in installed else b''
+        setting = parse_setting(root('settings get secure enabled_accessibility_services').decode())
+        enabled = root('settings get secure accessibility_enabled').decode().strip() == '1'
+        return prefs, setting, enabled
 
-    guard, setting, enabled = state()
+    prefs, setting, enabled = state()
     drift = []
+    if without_keep(prefs) != prefs:
+        drift.append(f'MacroDroid {KEY}: remove')
     if setting != set(services) or not enabled:
         drift.append(f'enabled_accessibility_services: {sorted(setting)} -> {services}')
     if not drift:
@@ -72,16 +80,24 @@ def main():
         print('\n'.join(drift))
         raise SystemExit(int(args.action == 'check'))
 
-    # MacroDroid re-grants itself through its root grant, so this only knocks the running
-    # keep-alive loop off the old list. The readback below is what has to hold.
-    if guard:
-        root(f'pm revoke {GUARD} {PERMISSION}')
+    after = without_keep(prefs)
+    if after != prefs:
+        # A force-stop alone is not enough: Android rebinds MacroDroid's accessibility
+        # service at once and the new process flushes its old prefs over ours.
+        root(f'''pm disable-user --user 0 {APP} >/dev/null
+            trap 'pm enable --user 0 {APP} >/dev/null' EXIT
+            am force-stop --user 0 {APP}
+            sleep 2
+            ! pidof {APP} >/dev/null
+            sha256sum {PREFS} | grep ^{hashlib.sha256(prefs).hexdigest()} >/dev/null
+            cat > {PREFS}
+        ''', after)
     value = shlex.quote(':'.join(services))
     root(f'settings put secure enabled_accessibility_services {value}\n'
          'settings put secure accessibility_enabled 1\n'
          'sleep 10')
-    _, setting, enabled = state()
-    if setting != set(services) or not enabled:
+    prefs, setting, enabled = state()
+    if without_keep(prefs) != prefs or setting != set(services) or not enabled:
         raise SystemExit(f'Reverted within 10s: {sorted(setting)}')
     print('Accessibility services applied')
 

@@ -66,4 +66,12 @@
   # ColorOS Global Search (/product/priv-app/GlobalSearch, ad-backed search panel).
   # Only the stock OplusLauncher search bar uses it; home is Termux Launcher.
   "com.oppo.quicksearchbox"
+  # ColorOS AI suite: AI assistant (Play-updated), AI Mind Space/memory, AI Writer,
+  # AI Call Assistant and the AgentOS backend (Matrix, Play-updated). Claude holds the
+  # assistant role. AIUnit, AON and AISeal stay: Gallery matting/OCR plugins use them.
+  "com.oplus.aiassistant"
+  "com.oplus.aimemory"
+  "com.oplus.aiwriter"
+  "com.oplus.aicall"
+  "com.oplus.matrix"
 ]

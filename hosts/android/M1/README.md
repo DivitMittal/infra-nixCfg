@@ -394,11 +394,12 @@ and payment backgrounds; it is not a second LSPosed scope export.
 ### Accessibility services
 
 [accessibility/services.nix](accessibility/services.nix) lists the accessibility services
-that stay on. MacroDroid's "keep accessibility services running" puts back its own list
-whenever the setting changes, so a service enabled by hand is off again about a second
-later. `m1-accessibility` writes the declared list, briefly revokes MacroDroid's
-`WRITE_SECURE_SETTINGS` (it re-grants itself through root) and fails if the list is
-reverted within 10 seconds. Add a service to the file, not in Settings.
+that stay on. MacroDroid's "keep accessibility services running" puts back its own saved
+list whenever the setting changes, so a service enabled by hand goes off again.
+`m1-accessibility` removes that saved list from MacroDroid's prefs (with MacroDroid
+disabled, since a running copy writes it back) and writes the declared services. Add a
+service to the file, not in Settings, and don't re-enable the keep-running option in
+MacroDroid.
 
 ```sh
 nix run .#m1-accessibility -- --serial SERIAL plan

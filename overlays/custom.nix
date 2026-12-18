@@ -69,6 +69,19 @@
             find src -name '*.qml' -print0 | xargs -0 sed -i -E \
               -e 's/\b(radius|[A-Za-z]+Radius)(: *)[0-9.]+ *$/\1\20/' \
               -e 's/\b(radius|[A-Za-z]+Radius)(: *)([A-Za-z_.]+\.)?(height|width|_controlHeight) *\/ *2 *$/\1\20/'
+
+            # macOS screenshots: Vicinae already falls back to scanning
+            # `com.apple.screencapture location` (~/Pictures/Screenshots) when
+            # Spotlight is off, but gates every file on the Spotlight xattr
+            # `com.apple.metadata:kMDItemIsScreenCapture`. When a dedicated
+            # screenshot folder (not ~/Desktop) is configured, accept any valid
+            # image/video in it (readFiles already validates via QImageReader/MIME).
+            if [ -f src/server/src/services/screenshots/macos/macos-screenshot-provider.mm ]; then
+              substituteInPlace src/server/src/services/screenshots/macos/macos-screenshot-provider.mm \
+                --replace-fail \
+                  'if (hasCaptureAttribute(file.absoluteFilePath())) {' \
+                  'if (directory != QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) || hasCaptureAttribute(file.absoluteFilePath())) {'
+            fi
           '';
       });
   };

@@ -122,6 +122,16 @@
       ],
       "source": "github:researchxxl/syncthing-android"
     },
+    "com.kunzisoft.keepass.libre": {
+      "versionCode": 46200,
+      "versionName": "4.6.2",
+      "url": "https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk",
+      "sha256": "cd63cd41cb9aabc35099bdfa19b1f89c54839227e037e7251ef32609513fa4af",
+      "signerSha256": [
+        "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04"
+      ],
+      "source": "url:https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk"
+    },
     "com.github.howeyc.crocgui": {
       "versionCode": 48,
       "versionName": "11.5.2",

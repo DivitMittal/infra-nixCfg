@@ -406,6 +406,21 @@ nix run .#m1-accessibility -- --serial SERIAL plan
 nix run .#m1-accessibility -- --serial SERIAL apply
 ```
 
+### Termux Launcher settings
+
+[launcher/settings.nix](launcher/settings.nix) declares the launcher's UI settings (look, Dock,
+drawer, terminal, X11), one attrset per SharedPreferences store. The app's only restore path is
+the Import settings file picker, so `m1-launcher` merges the declared keys into the stores as
+root, with the launcher disabled while it writes, then starts it again. Undeclared keys are left
+alone. Applying closes open terminal sessions. Key names are internal to the app: after a
+launcher upgrade, run `plan`, and re-seed from `dump` if settings moved.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL plan
+nix run .#m1-launcher -- --serial SERIAL apply
+nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
+```
+
 ### NFC host cards (MacroDroid + nix-on-droid)
 
 MacroDroid only supplies the NFC trigger. The logic is `m1-nfc` (`nfc/m1-nfc.sh`), installed into

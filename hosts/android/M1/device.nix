@@ -231,7 +231,6 @@ in {
     "gr.nikolasspyr.integritycheck"
     # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
     "com.arlosoft.macrodroid"
-    "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead

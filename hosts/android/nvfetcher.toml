@@ -3,7 +3,8 @@
 
 [termux-launcher-nix]
 src.github_tag = "PickleHik3/termux-launcher"
-src.include_regex = '^nix-v[0-9]+\.[0-9]+\.[0-9]+$'
+# Track pre-releases too (e.g. nix-v2.0.0-pre.10); skip experimental suffixes like .dns.
+src.include_regex = '^nix-v[0-9]+\.[0-9]+\.[0-9]+(-pre\.[0-9]+)?$'
 src.prefix = "nix-v"
 fetch.url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v$ver/termux-app_v$ver_nix_nix_arm64-v8a.apk"
 

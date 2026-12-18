@@ -228,8 +228,11 @@ def main():
 
     # The launcher is the HOME app, so Android restarts it the moment it is killed and the new
     # process could flush its old values over ours; keep it disabled while the stores change.
+    # Disabling the app drops its HOME role, so the trap also hands the role back.
     script = [f'pm disable-user --user 0 {APP} >/dev/null',
-              f"trap 'pm enable --user 0 {APP} >/dev/null; am start -n {HOME} >/dev/null 2>&1 || true' EXIT",
+              f"trap 'pm enable --user 0 {APP} >/dev/null; "
+              f"cmd role add-role-holder --user 0 android.app.role.HOME {APP} 0 >/dev/null 2>&1 || true; "
+              f"am start -n {HOME} >/dev/null 2>&1 || true' EXIT",
               f'am force-stop --user 0 {APP}', 'sleep 2', f'! pidof {APP} >/dev/null']
     blobs = b''
     for name, (raw, new, _) in changes.items():

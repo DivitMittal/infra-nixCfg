@@ -28,6 +28,10 @@ in {
     ++ lib.optional (hostPlatform.system == "x86_64-linux") customPkgs.leetui
     ## Meta's Muse Code agent CLI/TUI (proprietary release binary)
     ++ lib.optional (lib.elem hostPlatform.system pkgs.custom.muse-code-bin.meta.platforms) pkgs.custom.muse-code-bin
+    ## muse.ai personal agent client (nikships/muse-cli)
+    ++ [pkgs.custom.muse-cli]
+    ## Grok Bot agents/groups/messages CLI (gbot)
+    ++ [pkgs.custom.grok-bot-cli]
     ++ lib.optionals hostPlatform.isDarwin [
       pkgs.xcodes
       (lib.custom.mkZbxBin "unxip")

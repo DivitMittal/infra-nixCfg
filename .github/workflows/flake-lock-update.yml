@@ -5,6 +5,8 @@
 # Or commit to trigger the pre-commit hook if enabled.
 jobs:
   locking-flake:
+    environment:
+      name: dev
     permissions:
       contents: write
       id-token: write

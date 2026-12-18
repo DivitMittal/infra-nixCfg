@@ -5,6 +5,8 @@
 # Or commit to trigger the pre-commit hook if enabled.
 jobs:
   updating-packages:
+    environment:
+      name: dev
     permissions:
       contents: write
       id-token: write
@@ -114,7 +116,10 @@ jobs:
       run: |-
         umask 077
         printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$GH_TOKEN" > "$HOME/.netrc"
-        nix develop --command pkgs-update
+        keyfile=$(mktemp)
+        trap 'rm -f "$keyfile"' EXIT
+        printf '[keys]\ngithub = "%s"\n' "$GH_TOKEN" > "$keyfile"
+        nix develop --command pkgs-update -k "$keyfile"
     - name: Open package update pull request
       uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
       with:

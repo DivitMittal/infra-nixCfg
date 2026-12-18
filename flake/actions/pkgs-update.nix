@@ -2,6 +2,7 @@
   ghaPins,
   common-permissions,
   common-actions,
+  environment,
   ...
 }: {
   flake.actions-nix.workflows.".github/workflows/pkgs-update.yml" = {
@@ -14,19 +15,22 @@
       ];
     };
     jobs.updating-packages = {
+      inherit environment;
       permissions = common-permissions // {pull-requests = "write";};
       steps =
         common-actions
         ++ [
           {
             name = "Update generated package sources";
-            # nvfetcher's version checks take GitHub credentials from ~/.netrc
-            # or a keyfile, never from GH_TOKEN; without them every GitHub
-            # source counts against the unauthenticated rate limit.
+            # nvchecker reads GitHub credentials from a -k keyfile (not GH_TOKEN
+            # or ~/.netrc); keep ~/.netrc as well for nix-prefetch-url.
             run = ''
               umask 077
               printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$GH_TOKEN" > "$HOME/.netrc"
-              nix develop --command pkgs-update
+              keyfile=$(mktemp)
+              trap 'rm -f "$keyfile"' EXIT
+              printf '[keys]\ngithub = "%s"\n' "$GH_TOKEN" > "$keyfile"
+              nix develop --command pkgs-update -k "$keyfile"
             '';
             env.GH_TOKEN = "\${{ github.token }}";
           }

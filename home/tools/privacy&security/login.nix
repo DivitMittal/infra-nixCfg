@@ -1,13 +1,4 @@
-# Credential stack, split by purpose (all raw packages, no wrappers):
-#   - Bitwarden (`bw`):           passwords
-#   - KeePassXC (`keepassxc`):    passkeys (local .kdbx synced via Syncthing)
-#   - Ente Auth (`ente`, `andcli`): TOTP (2FA)
-#   - 1Password (`op`):           recovery codes, finance, dev secrets (`Dev` vault)
-#   - Bitwarden Secrets (`bws`):  runtime / infra / CI secrets
-#
-# Headless auth, no GUI apps: agenix decrypts the bws machine-account token and
-# the read-only 1Password service-account token; the shell exports them so
-# `bws run`/`bws secret get` and `op read`/`op run` work without sign-in.
+# Credential CLIs. bws/op tokens come from agenix for headless use.
 {
   inputs,
   config,

@@ -2,6 +2,7 @@
   ghaPins,
   common-permissions,
   common-actions,
+  environment,
   ...
 }: {
   flake.actions-nix.workflows.".github/workflows/flake-lock-update.yml" = {
@@ -9,6 +10,7 @@
       workflow_dispatch = {};
     };
     jobs.locking-flake = {
+      inherit environment;
       permissions =
         common-permissions
         // {

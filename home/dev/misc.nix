@@ -26,6 +26,8 @@ in {
     # oniguruma against current nixpkgs. The release binary, published for
     # x86_64-linux only, is packaged in ai-nixCfg as leetui.
     ++ lib.optional (hostPlatform.system == "x86_64-linux") customPkgs.leetui
+    ## Meta's Muse Code agent CLI/TUI (proprietary release binary)
+    ++ lib.optional (lib.elem hostPlatform.system pkgs.custom.muse-code-bin.meta.platforms) pkgs.custom.muse-code-bin
     ++ lib.optionals hostPlatform.isDarwin [
       pkgs.xcodes
       (lib.custom.mkZbxBin "unxip")

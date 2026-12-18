@@ -315,6 +315,14 @@ in {
           exec python3 -B ${./accessibility}/manage.py --services ${json "m1-accessibility.json" (import ./accessibility/services.nix)} "$@"
         '';
       };
+      # `nix run .#m1-launcher -- --serial SERIAL plan|apply|dump`, see launcher/settings.nix.
+      m1-launcher = pkgs.writeShellApplication {
+        name = "m1-launcher";
+        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        text = ''
+          exec python3 -B ${./launcher}/manage.py --settings ${json "m1-launcher.json" (import ./launcher/settings.nix)} "$@"
+        '';
+      };
       m1-multiroute = pkgs.writeShellApplication {
         name = "m1-multiroute";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
@@ -347,6 +355,12 @@ in {
     };
 
     checks = {
+      m1-launcher = pkgs.runCommand "m1-launcher-tests" {nativeBuildInputs = [pkgs.python3];} ''
+        cd ${./launcher}
+        python3 -B -m unittest test_manage
+        touch "$out"
+      '';
+
       m1-accessibility = pkgs.runCommand "m1-accessibility-tests" {nativeBuildInputs = [pkgs.python3];} ''
         python3 -B -m unittest discover -s ${./accessibility} -p test_manage.py
         touch "$out"

@@ -40,10 +40,6 @@ rustPlatform.buildRustPackage rec {
       --replace-fail \
       'p_id == 0x4307 || p_id == 0x431D || p_id == 0x43CC' \
       'p_id == 0x4307 || p_id == 0x431D || p_id == 0x43CC || p_id == 0x43C9'
-    substituteInPlace crates/dac-peq-cli/src/main.rs \
-      --replace-fail \
-      'p_id == 0x4307 || p_id == 0x431D || p_id == 0x43CC' \
-      'p_id == 0x4307 || p_id == 0x431D || p_id == 0x43CC || p_id == 0x43C9'
     ${jq}/bin/jq '.devices += [{
       architecture: "walkplay_dsp",
       brand: "Audiocular",

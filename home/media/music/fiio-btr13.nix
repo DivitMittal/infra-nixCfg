@@ -6,13 +6,16 @@
   ...
 }: let
   cfg = config.devices.fiio.btr13;
-  # Pinned so a rebuild cannot change the packet builder underneath a profile.
-  # Bump deliberately. The BTR13 entry in this release is transcribed from
-  # FiiO's app, not verified on this hardware, so the first real session is
-  # `fiioctl info` and `fiioctl peq show` before any batch is applied.
-  fiioctl = lib.custom.mkUvxBin "fiioctl" "--from fiioctl==0.3.0 fiioctl";
+  # Pinned to the forked fix/btr13-interface-and-profile branch until upstream
+  # merges the 0xFF00 HID interface selection fix and BTR13 profile. Bump deliberately.
+  fiioctl = lib.custom.mkUvxBin "fiioctl" "--from git+https://github.com/DivitMittal/fiioctl@553ea995a6cfd54188d1a2e6517009eaa6ba7105 fiioctl";
 
   gain = lib.types.numbers.between (-12) 12;
+  saveSlot = {
+    user1 = 7;
+    user2 = 8;
+    user3 = 9;
+  };
   bandType = lib.types.submodule {
     options = {
       freq = lib.mkOption {
@@ -30,15 +33,15 @@
         description = "Filter Q.";
       };
       filter = lib.mkOption {
-        type = lib.types.enum ["peak" "low-shelf" "high-shelf" "low-pass" "high-pass"];
+        type = lib.types.enum ["peak" "low-shelf" "high-shelf" "band-pass" "low-pass" "high-pass" "all-pass"];
         default = "peak";
-        description = "Biquad type. FiiO's own app writes peak for every user band.";
+        description = "Biquad type.";
       };
     };
   };
 
   batch = let
-    switch = {
+    switch = lib.optional (cfg.eq.enable != null) {
       op = "set";
       name = "eq-switch";
       value = cfg.eq.enable;
@@ -56,12 +59,13 @@
       })
       cfg.eq.bands;
     save = lib.optional (cfg.eq.save != null) {
-      op = "save";
-      slot = cfg.eq.save;
+      op = "set";
+      name = "eq-save";
+      value = saveSlot.${cfg.eq.save};
     };
   in
     pkgs.writeText "btr13.batch.jsonl"
-    (lib.concatMapStringsSep "\n" builtins.toJSON ([switch preamp] ++ bands ++ save) + "\n");
+    (lib.concatMapStringsSep "\n" builtins.toJSON (switch ++ [preamp] ++ bands ++ save) + "\n");
 
   apply = pkgs.writeShellScriptBin "btr13-apply" ''
     set -euo pipefail
@@ -76,7 +80,7 @@
 
     info=$(${fiioctl}/bin/fiioctl info --json)
     product=$(${pkgs.jq}/bin/jq -er '.product' <<<"$info")
-    verified=$(${pkgs.jq}/bin/jq -er '.verified_on_hardware' <<<"$info")
+    verified=$(${pkgs.jq}/bin/jq -r '.verified_on_hardware // false' <<<"$info")
     if [ "$product" != "FIIO BTR13" ]; then
       echo "refusing: attached device is '$product', expected FIIO BTR13" >&2
       exit 3
@@ -86,9 +90,16 @@
     fi
 
     if [ "$dry" -eq 1 ]; then
-      exec ${fiioctl}/bin/fiioctl --dry-run batch < "$batch"
+      out=$(${fiioctl}/bin/fiioctl --dry-run batch < "$batch")
+    else
+      out=$(${fiioctl}/bin/fiioctl batch < "$batch")
     fi
-    exec ${fiioctl}/bin/fiioctl batch < "$batch"
+    printf '%s\n' "$out"
+    # fiioctl batch exits 0 even when an individual operation returns ok: false.
+    if ! printf '%s\n' "$out" | ${pkgs.jq}/bin/jq -es 'length > 0 and all(.ok == true)' > /dev/null; then
+      echo "error: one or more fiioctl batch operations failed" >&2
+      exit 1
+    fi
   '';
 in {
   options.devices.fiio.btr13 = {
@@ -96,14 +107,14 @@ in {
 
     eq = {
       enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "EQ master switch.";
+        type = lib.types.nullOr lib.types.bool;
+        default = null;
+        description = "EQ master switch (cmd 26). Null skips it; the BTR13 does not reply to cmd 26.";
       };
       preamp = lib.mkOption {
         type = gain;
         default = 0;
-        description = "Global EQ gain in dB. fiioctl quantizes this to whole decibels.";
+        description = "Global EQ gain in dB (0.1 dB resolution verified on BTR13).";
       };
       save = lib.mkOption {
         type = lib.types.nullOr (lib.types.enum ["user1" "user2" "user3"]);

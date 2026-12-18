@@ -33,8 +33,12 @@
   };
   # k9s 0.51.0 tests write to /tmp which the Nix sandbox forbids
   # (permission denied in TestEnsureBenchmarkCfg/TestSkinFileFromName/
-  # TestK9sReload); skip the check phase to build.
-  k9sPkg = pkgs.k9s.overrideAttrs (_: {doCheck = false;});
+  # TestK9sReload); skip the check phase to build. On x86_64-darwin pkgs.k9s
+  # is already a prebuilt binary, so avoid creating an extra derivation.
+  k9sPkg =
+    if pkgs.stdenv.hostPlatform.system == "x86_64-darwin"
+    then pkgs.k9s
+    else pkgs.k9s.overrideAttrs (_: {doCheck = false;});
   deferCli = config.infra.lazyPackages.cli;
   deferredVirtClis = [
     pkgs.lazydocker

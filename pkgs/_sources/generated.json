@@ -173,6 +173,66 @@
         },
         "version": "v1.2.0"
     },
+    "atuin-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "atuin-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-LPyMw9qIoJlXhcXbwSOs6bb3EWPwYc08WfDklAnI2iQ=",
+            "type": "url",
+            "url": "https://github.com/atuinsh/atuin/releases/download/v18.29.0/atuin-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "v18.29.0"
+    },
+    "beads-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "beads-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-u/c8wTycQKtaKYxHrWEWbjaFWzMWiQIf8loQ1LIpRNU=",
+            "type": "url",
+            "url": "https://github.com/steveyegge/beads/releases/download/v1.4.0/beads_1.4.0_darwin_amd64.tar.gz"
+        },
+        "version": "1.4.0"
+    },
+    "bun-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "bun-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-+wEhc5p+gOdRG2v+TSEWQitIuhigE6yt7wxCU0jpWJE=",
+            "type": "url",
+            "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-x64-baseline.zip"
+        },
+        "version": "bun-v1.4.5"
+    },
+    "carapace-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "carapace-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-SdOJG/n1OEo1dd8oGU6lvvQADAZcZa7rw4WePkPlcJI=",
+            "type": "url",
+            "url": "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_darwin_amd64.tar.gz"
+        },
+        "version": "1.8.6"
+    },
     "clamav-unofficial-sigs": {
         "cargoLock": null,
         "date": "2026-07-02",
@@ -193,6 +253,21 @@
             "type": "github"
         },
         "version": "948a1fb84c15a71910456561cec384a978b13412"
+    },
+    "cyme-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "cyme-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-VJKEyc5S0NhNeMbAJYAcVJBJaQ/5zONm8iMrOHC5+zQ=",
+            "type": "url",
+            "url": "https://github.com/tuna-f1sh/cyme/releases/download/v3.1.0/cyme-v3.1.0-universal-apple-darwin.tar.gz"
+        },
+        "version": "v3.1.0"
     },
     "diskwatch-aarch64-darwin": {
         "cargoLock": null,
@@ -275,6 +350,66 @@
         },
         "version": "v1.1.1"
     },
+    "doggo-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "doggo-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-0hVEWZo8o5uqDO4GP1htSi2PxzxDZneGoMk/xD2X/Tc=",
+            "type": "url",
+            "url": "https://github.com/mr-karan/doggo/releases/download/v1.5.0/doggo-darwin-x86_64.tar.gz"
+        },
+        "version": "v1.5.0"
+    },
+    "dolt-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "dolt-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-yG5X1DfUujPAiP/5j3wQObIWXYOH7MTivtsQCq8VVuQ=",
+            "type": "url",
+            "url": "https://github.com/dolthub/dolt/releases/download/v2.8.5/dolt-darwin-amd64.tar.gz"
+        },
+        "version": "v2.8.5"
+    },
+    "fabric-ai-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "fabric-ai-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-qj4+LKQaNq1ysQKIaQRvxyWTn9obd7tjcGhrAkDu0ig=",
+            "type": "url",
+            "url": "https://github.com/danielmiessler/fabric/releases/download/v1.4.617/fabric_Darwin_x86_64.tar.gz"
+        },
+        "version": "v1.4.617"
+    },
+    "fzf-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "fzf-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-vZvag5uMMXhF8+EXXPBh7Fwt3yCikhGzeFqGZTiBS7o=",
+            "type": "url",
+            "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-darwin_amd64.tar.gz"
+        },
+        "version": "0.76.0"
+    },
     "get-apple-firmware": {
         "cargoLock": null,
         "date": "2026-12-15",
@@ -289,6 +424,21 @@
             "url": "https://raw.githubusercontent.com/t2linux/wiki/d4b023f93741d122f997d8f5ff3bb55b49cb6a0c/docs/tools/firmware.sh"
         },
         "version": "d4b023f93741d122f997d8f5ff3bb55b49cb6a0c"
+    },
+    "glow-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "glow-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-pOR9w7AXVY2dpbbHSQjmzLU1wT2Xn+rKG/yToczN3ng=",
+            "type": "url",
+            "url": "https://github.com/charmbracelet/glow/releases/download/v3.1.0/glow_3.1.0_Darwin_x86_64.tar.gz"
+        },
+        "version": "3.1.0"
     },
     "hyperhdr-aarch64": {
         "cargoLock": null,
@@ -349,6 +499,36 @@
             "url": "https://registry.npmjs.org/instabox/-/instabox-0.8.824.tgz"
         },
         "version": "0.8.824"
+    },
+    "jujutsu-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "jujutsu-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-HnBzrRpZHuxoy9vgBwb8svEHhQXF9oevPLO2boqNMvc=",
+            "type": "url",
+            "url": "https://github.com/jj-vcs/jj/releases/download/v0.48.0/jj-v0.48.0-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "v0.48.0"
+    },
+    "k9s-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "k9s-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-K84ssRBNZabSCtlsM2GDstT1+UZkx1H1+V2Ub2UPQUA=",
+            "type": "url",
+            "url": "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Darwin_amd64.tar.gz"
+        },
+        "version": "v0.60.0"
     },
     "konnect-aarch64-darwin": {
         "cargoLock": null,
@@ -454,6 +634,21 @@
             "url": "https://github.com/sderosiaux/launchdeck/releases/download/v0.1.4/launchdeck-x86_64-apple-darwin.tar.gz"
         },
         "version": "0.1.4"
+    },
+    "lazyworktree-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "lazyworktree-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-W66bSW+gNCozbB63rhKcWx+dXjo984lPRQUjAt2wxn4=",
+            "type": "url",
+            "url": "https://github.com/chmouel/lazyworktree/releases/download/v1.54.0/lazyworktree_Darwin_all.tar.gz"
+        },
+        "version": "v1.54.0"
     },
     "libxls": {
         "cargoLock": null,
@@ -617,6 +812,36 @@
         },
         "version": "57f3b1eec9705f2a9f01758b4c9c50f22ea97453"
     },
+    "ov-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "ov-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-+JDHOrv6AMmaekQDRhaCwnI1BrFZVkba7TTsB0ELsG4=",
+            "type": "url",
+            "url": "https://github.com/noborus/ov/releases/download/v0.55.0/ov_0.55.0_darwin_amd64.zip"
+        },
+        "version": "0.55.0"
+    },
+    "ovhcloud-cli-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "ovhcloud-cli-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Ks/O0KrdKg2flZFv69+Do1T9YttHLBH5FUruuS+k990=",
+            "type": "url",
+            "url": "https://github.com/ovh/ovhcloud-cli/releases/download/v0.17.2/ovhcloud-cli_Darwin_x86_64.tar.gz"
+        },
+        "version": "v0.17.2"
+    },
     "reapack-arm64": {
         "cargoLock": null,
         "date": null,
@@ -706,6 +931,51 @@
             "url": "https://github.com/reaper-oss/sws/releases/download/v2.14.0.7/reaper_sws-x86_64.dylib"
         },
         "version": "2.14.0.7"
+    },
+    "ripgrep-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "ripgrep-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-qpGDsOC/rAPFgYiVrRi3UAHEAtIwBjiYq/5aWM1BPKo=",
+            "type": "url",
+            "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "16.0.0"
+    },
+    "rtk-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "rtk-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-MMX7n5pyAI/AtmeIA1FXzOTY/yfo1IvFLOE1/cxaYV4=",
+            "type": "url",
+            "url": "https://github.com/rtk-ai/rtk/releases/download/v1.4.0/rtk-oss-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "v1.4.0"
+    },
+    "scrcpy-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "scrcpy-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-VKazGExy1vsaDdp8sfOMxsg+p28djV/yIf4aaHCir5M=",
+            "type": "url",
+            "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-macos-x86_64-v5.1.tar.gz"
+        },
+        "version": "v5.1"
     },
     "simplex-chat-cli-aarch64-darwin": {
         "cargoLock": null,
@@ -809,6 +1079,21 @@
         },
         "version": "v0.25.2"
     },
+    "starship-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "starship-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-vU7KnBWTj4SAAujIezPVpusV1BJuIASUgrvRGGYjpVw=",
+            "type": "url",
+            "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "v1.28.0"
+    },
     "tccutil": {
         "cargoLock": null,
         "date": null,
@@ -904,6 +1189,21 @@
             "url": "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-win32-x64-2.5.1-build.2.tgz"
         },
         "version": "2.5.1-build.2"
+    },
+    "uv-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "uv-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-B/257ixH91ppCqESSZpHeV0W9NTGAD4fsDnRKaf3X0U=",
+            "type": "url",
+            "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "0.14.0"
     },
     "wacli-aarch64-darwin": {
         "cargoLock": null,
@@ -1066,5 +1366,20 @@
             "url": "https://github.com/lucasgelfond/zerobrew/releases/download/v0.4.2/zbx-darwin-x64"
         },
         "version": "0.4.2"
+    },
+    "zoxide-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "zoxide-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-4Uw/F6qT/1tEeMlu1G/jZLNyOjQsjLLZJVyUsC917XY=",
+            "type": "url",
+            "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-apple-darwin.tar.gz"
+        },
+        "version": "0.11.0"
     }
 }

@@ -29,8 +29,25 @@ in {
     # Every reconciler that touches the phone checks these first.
     inherit identity;
 
-    # Morphe-patched apps mounted over their stock installs (`nix run .#m1-morphe`).
-    morphe = import ./morphe.nix {inherit pkgs;};
+    # Morphe is off for M1: NexFusion below patches the same apps at runtime
+    # through Vector, with the official installs left untouched. No apps are
+    # declared, so the next `nix run .#m1-morphe -- --serial SERIAL apply`
+    # unmounts every patched base.apk and keeps the stock installs. After that
+    # run, set `enable = false`. morphe.nix keeps the pinned stock versions,
+    # which the morphe-nexfusion bundle targets.
+    morphe = (import ./morphe.nix {inherit pkgs;}) // {apps = {};};
+
+    # NexFusion patch sources and switches (`nix run .#m1-nexfusion -- --serial SERIAL plan|apply`).
+    # The bundle comes from DivitMittal/morphe-nexfusion (renamed from m1-nexfusion
+    # in forge-tofu), built from hxreborn/morphe-patches for the apps in morphe.nix.
+    # `version` makes apply fail until that release is installed in NexFusion's Patches tab.
+    nexfusion = {
+      enable = true;
+      sources.morphe-nexfusion = {
+        url = "DivitMittal/morphe-nexfusion";
+        version = "1.106.0";
+      };
+    };
 
     # KernelSU modules and root-side settings (`nix run .#m1-ksu -- --serial SERIAL plan|apply`).
     kernelsu = {

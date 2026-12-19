@@ -121,7 +121,8 @@ in {
 
   # Migrated from the Nord's Obtainium list (GitHub releases preferred over F-Droid).
   # Network and sync.
-  apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  # Disabled: replaced by the shellscaled KernelSU module (extensions.nix).
+  # apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";

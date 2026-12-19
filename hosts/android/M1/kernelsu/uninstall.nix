@@ -12,4 +12,7 @@
   "org.fdroid.fdroid"
   # Obtainium (dropped from device.nix; nix-android tracks app updates).
   "dev.imranr.obtainium"
+  # Play Store Ente Auth. The GitHub build (io.ente.auth.independent) is the one
+  # device.nix installs; the two package ids install side by side.
+  "io.ente.auth"
 ]

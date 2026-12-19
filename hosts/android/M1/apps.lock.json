@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1797606256,
+  "lockedAt": 1797608890,
   "packages": {
     "juloo.keyboard2": {
       "versionCode": 58,
@@ -143,16 +143,6 @@
       "url": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/download/26.09/InstallerX-Revived-online-26.09.apk",
       "versionCode": 1553,
       "versionName": "26.09"
-    },
-    "com.tailscale.ipn": {
-      "versionCode": 299575270,
-      "versionName": "1.106.7-t6e0a772fa-gcadacfb78",
-      "url": "https://github.com/tailscale/tailscale-android/releases/download/1.106.7-t6e0a772fa-gcadacfb78/tailscale-android-universal-1.106.7.apk",
-      "sha256": "de7e58c3c3fbda418580a9048a5d4e12edebf57990ac2c2aa44ddc78f3109463",
-      "signerSha256": [
-        "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf"
-      ],
-      "source": "github:tailscale/tailscale-android"
     },
     "com.yeapguy.volumescroll": {
       "versionCode": 3,

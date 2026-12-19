@@ -179,7 +179,7 @@ in {
       enable = true;
       allow = [
         "com.akylas.enforcedoze" # the service whitelists itself; declared so plan can see drift
-        "com.tailscale.ipn"
+        # "com.tailscale.ipn" # replaced by shellscaled
         "com.termux.launcher.nix"
         "org.telegram.messenger.web"
         "chat.simplex.app"

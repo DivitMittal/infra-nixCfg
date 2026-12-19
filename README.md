@@ -76,6 +76,7 @@ _From a router and a network switch to Android phones, VPSes, a k3s homelab, and
 - [Project Structure](#project-structure)
 - [Theme Pipeline](#theme-pipeline)
 - [Home Manager Profile Graph](#home-manager-profile-graph)
+- [USB DAC Profiles](#usb-dac-profiles)
 - [Secrets Management](#secrets-management)
 - [Satellite Repositories](#satellite-repositories)
 
@@ -89,6 +90,7 @@ This repository is a configuration-management platform built on [Nix](https://gi
 - **Android** (via `nix-on-droid`)
 - **\*nix (NixOS)** (including WSL via `NixOS-WSL`)
 - **Windows** (via [`nix-win`](https://github.com/jacobbrugh/nix-win), applying machine-scope state through PowerShell **DSC v3**)
+- **USB DACs** (declarative hardware PEQ profiles applied manually over USB HID from macOS)
 
 A single universal builder composes shared infrastructure, platform defaults, and per-host overrides into reproducible system closures, so every node in the fleet is built from the same codified module graph rather than bespoke, hand-maintained setup.
 
@@ -258,6 +260,17 @@ See [`lib/README.md`](./lib/README.md) for the palette structure and how to retu
 This dependency graph visualizes the dependencies of the Home-Manager profile configuration:
 
 ![Home Manager Profile Dependency Graph](./assets/home_graph.png)
+
+## USB DAC Profiles
+
+Declarative parametric EQ profiles for USB DACs are declared under `home/media/music/` and modeled as device nodes (`D1`, `D2`) in `flake/network/topology.nix`. Profiles are **not** flashed automatically during activation; each wrapper defaults to a dry run.
+
+| Device | Node | Hosts | Module / Profile | Tool | Apply command |
+| --- | --- | --- | --- | --- | --- |
+| FiiO BTR13 | `D1` | `L1`, `ASL1` | `fiio-btr13.nix`, `_btr13-profile.nix` | `fiioctl` ([fork](https://github.com/DivitMittal/fiioctl/tree/fix/btr13-interface-and-profile)) | `btr13-apply [--write]` |
+| Audiocular Aura | `D2` | `L1` | `aura.nix`, `_aura-profile.nix` | `pkgs.custom.dac-peq` (`0x3302:0x43C9`) | `aura-apply [--ram\|--flash]` |
+
+Profile files use a leading underscore so `import-tree` skips them and only the intended hosts import them via `home/configurations.nix`. Generated payloads are written to `$XDG_CONFIG_HOME/fiio/btr13.jsonl` and `$XDG_CONFIG_HOME/audiocular/aura.json`.
 
 ## Secrets Management
 

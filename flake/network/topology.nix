@@ -193,6 +193,12 @@
               type = "virtual";
               virtual = true;
             };
+            # USB-C port the Audiocular Aura (D2) is plugged into. The edge is
+            # declared from D2.
+            interfaces.usb0 = {
+              virtual = true;
+              type = "virtual";
+            };
           };
 
           # Apple Silicon MacBook — dual-boot: macOS (AS / nix-darwin) | NixOS Asahi
@@ -290,6 +296,43 @@
             interfaces.eth0 = {
               network = "home";
               type = "ethernet";
+            };
+          };
+
+          # Portable FiiO BTR13 Bluetooth DAC. It stores its own settings.
+          # Usually paired to M1 over Bluetooth; USB-C in PC mode is only for
+          # writing the declarative profile from L1 or ASL1
+          # (home/media/music/fiio-btr13.nix). Neither link is drawn: Bluetooth
+          # pairing moves, and the USB link is occasional.
+          nodes.D1 = {
+            name = "D1";
+            deviceType = "device";
+            hardware.info = "FiiO BTR13 portable Bluetooth DAC/amp (QCC5125, dual CS43131). Usually paired to M1 over Bluetooth. USB-C PC mode on L1 or ASL1 writes EQ through fiioctl. Charge protection, H/L gain, car mode and the screen timer stay on the device menu.";
+            interfaces.bt0 = {
+              virtual = true;
+              type = "virtual";
+            };
+            interfaces.usb0 = {
+              virtual = true;
+              type = "virtual";
+            };
+          };
+
+          # Wired USB DAC. Lives on L1's USB-C port, so the edge is declared
+          # here rather than as a network link.
+          nodes.D2 = {
+            name = "D2";
+            deviceType = "device";
+            hardware.info = "Audiocular Aura wired USB-C DAC/amp (TTGK Technology, USB 3302:43c9, product string Audiocular-Aura; CS43131 + SGM8262, WalkPlay scheme 16, not the CS43198 Aura Pro). Permanently attached to L1, aggregated with the Mackie Onyx as In:Onyx Out:Aura. PEQ is applied by dac-peq, not by NixOS.";
+            interfaces.usb0 = {
+              virtual = true;
+              type = "virtual";
+              physicalConnections = [
+                {
+                  node = "L1";
+                  interface = "usb0";
+                }
+              ];
             };
           };
         }

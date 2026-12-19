@@ -90,6 +90,10 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    deferred-apps = {
+      url = "github:WitteShadovv/deferred-apps";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     ## import-tree
     import-tree.url = "github:vic/import-tree";

@@ -986,11 +986,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797458536,
-        "narHash": "sha256-NZnhctujzPn1tUcK6T3iQ+WuHi6QOsJcDjpR3MH6cp0=",
+        "lastModified": 1797699939,
+        "narHash": "sha256-g9BAhQ0r3oGRk0RG3kEA2Y4ofnJnMCpE3UubB7SP4VI=",
         "owner": "DivitMittal",
         "repo": "firefox-nixCfg",
-        "rev": "0c142a4b02ca80b70d1892dab4471383bce04c47",
+        "rev": "259f9295ded645820baec085cd8c5c6eae43eed5",
         "type": "github"
       },
       "original": {
@@ -2023,11 +2023,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797603309,
-        "narHash": "sha256-KgmYPMoSk5hdt4FqL3XgGIM3ziVnDYhofKTKiJwMxEQ=",
+        "lastModified": 1797699695,
+        "narHash": "sha256-vJdDFWL+86fv1xZnxT02EhCbmogrVX/corrGQaLRbQo=",
         "ref": "master",
-        "rev": "0ca9b71b2e2247b92e99f084e2ceb4c68758e3ae",
-        "revCount": 384,
+        "rev": "ae3e75532f11a9d79ab3d8818408edcceb178a52",
+        "revCount": 387,
         "type": "git",
         "url": "ssh://git@github.com/DivitMittal/infra-nixCfg-secrets.git"
       },

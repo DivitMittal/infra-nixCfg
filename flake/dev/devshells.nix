@@ -192,6 +192,12 @@ in {
             category = "hosts";
           }
           {
+            name = "repl";
+            help = "Flake-aware nix repl (flake, lib, pkgs, configs, host/cfg/opts); NIX_REPL_HOST=<name> to pick a host";
+            command = "nix repl --file \"$PRJ_ROOT/utils/repl.nix\" \"$@\"";
+            category = "hosts";
+          }
+          {
             name = "bootstrap-remote";
             help = "Remote first-install bootstrap for any NixOS host with nixos-anywhere";
             command = "${self}/utils/bootstrap_remote.sh \"$@\"";

@@ -59,6 +59,8 @@
     #  then pkgs.brewCasks.element
     #  else pkgs.element-desktop;
 
+    inherit (pkgs.custom) openuu;
+
     rustdesk =
       if hostPlatform.isDarwin
       then pkgs.brewCasks.rustdesk

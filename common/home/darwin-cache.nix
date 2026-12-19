@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   hostPlatform,
   ...
 }: let
@@ -20,6 +21,18 @@ in {
       extra-trusted-public-keys = [publicKey];
       netrc-file = credentialPath;
     };
+
+    # T3 is only reachable at home or over the tailnet. When it isn't, drop
+    # this cache for the directory so `use flake` doesn't sit through Nix's
+    # retries (about 30s) before falling back. Any HTTP reply, 401 included,
+    # counts as reachable.
+    programs.direnv.stdlib = ''
+      if ! ${lib.getExe pkgs.curl} --silent --output /dev/null --connect-timeout 1 --max-time 2 ${endpoint}/nix-cache-info \
+        && subs=$(nix config show substituters 2>/dev/null | tr ' ' '\n' | grep -vxF ${endpoint} | xargs) \
+        && [ -n "$subs" ]; then
+        export NIX_CONFIG="''${NIX_CONFIG:+$NIX_CONFIG$'\n'}substituters = $subs"
+      fi
+    '';
 
     # The encrypted shared nix.conf optionally includes this file so cache
     # access also survives secret refreshes before the new profile is activated.

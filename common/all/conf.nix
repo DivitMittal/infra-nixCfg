@@ -24,6 +24,10 @@ in {
       extra-platforms = mkDefault ["aarch64-linux" "aarch64-darwin"];
 
       connect-timeout = 5;
+      # Treat an unreachable substituter as a cache miss: try the next one or
+      # build locally. Without it a down cache (T3's attic, off the LAN or
+      # tailnet) fails the whole build after Nix's retries.
+      fallback = true;
       log-lines = 25;
       min-free = 128000000; # 128MB
       max-free = 1000000000; # 1GB

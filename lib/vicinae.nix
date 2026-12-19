@@ -20,7 +20,10 @@
   };
 
   # Default is 13pt on macOS, 10.5pt elsewhere. Headings scale from this.
-  font.normal.size = fontSize;
+  font.normal = {
+    family = "CaskaydiaCove Nerd Font";
+    size = fontSize;
+  };
 
   # ctrl+j/k etc. in lists, in line with the rest of the setup.
   keybinding = "vim";
@@ -32,6 +35,10 @@
   favorites = ["clipboard:history"];
   fallbacks = ["files:search"];
 
-  # Type "ch" in root search to jump to clipboard history.
-  providers.clipboard.entrypoints.history.alias = "ch";
+  providers = {
+    # Type "ch" in root search to jump to clipboard history.
+    clipboard.entrypoints.history.alias = "ch";
+    # Hyper+n: open Vicinae Notes (no separate `notes:toggle` entrypoint exists).
+    notes.entrypoints.search.shortcut = "control+super+alt+shift+n";
+  };
 }

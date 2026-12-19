@@ -5,6 +5,7 @@
   hostPlatform,
   ...
 }: let
+  vicinaeBase = import (inputs.self + "/lib/vicinae.nix") {};
   raycastExtensions = import ./_extensions.nix;
   # Not inputs.vicinae.lib.<system>: that's built on vicinae's pinned nixpkgs,
   # which throws on x86_64-darwin. Same derivation, our pkgs.
@@ -48,17 +49,25 @@
   mkExtension = {
     name,
     folder ? name,
+    owner ? null,
+    repo ? null,
+    rev ? raycastExtensions.rev,
     hash,
   }: let
     src =
-      pkgs.fetchFromGitHub {
-        owner = "raycast";
-        repo = "extensions";
-        inherit (raycastExtensions) rev;
-        sparseCheckout = ["/extensions/${folder}"];
-        inherit hash;
-      }
-      + "/extensions/${folder}";
+      if owner != null
+      then
+        pkgs.fetchFromGitHub {
+          inherit owner repo rev hash;
+        }
+      else
+        pkgs.fetchFromGitHub {
+          owner = "raycast";
+          repo = "extensions";
+          inherit rev hash;
+          sparseCheckout = ["/extensions/${folder}"];
+        }
+        + "/extensions/${folder}";
     lock = builtins.fromJSON (builtins.readFile (src + "/package-lock.json"));
     apiVersion = lock.packages."node_modules/@raycast/api".version;
     hasLegacyCli = builtins.hasAttr apiVersion (legacyCliHashes.${cliDir} or {});
@@ -134,20 +143,26 @@ in {
       # Written to nix.json and layered over the GUI's settings.json, so these
       # win over anything changed in the settings window. Still GUI/sqlite-only
       # (no declarative path in vicinae): quicklinks ("Shortcuts"), snippets,
-      # and OAuth for the Google Calendar, Notion and Spotify Player extensions.
+      # and OAuth for the Google Calendar and Notion extensions.
       settings = lib.mkMerge [
-        (builtins.removeAttrs (import (inputs.self + "/lib/vicinae.nix") {}) ["font"])
+        (builtins.removeAttrs vicinaeBase ["font"])
         {
-          # stylix sets 12 from its popups size; win over it.
-          font.normal.size = lib.mkForce (
-            if hostPlatform.isDarwin
-            then 15
-            else 13
-          );
+          # stylix sets sansSerif ("DejaVu Sans") and popups size (11); win over both.
+          font.normal = {
+            family = lib.mkForce vicinaeBase.font.normal.family;
+            size = lib.mkForce (
+              if hostPlatform.isDarwin
+              then 15
+              else 13
+            );
+          };
 
           # Hyper+a (same four modifiers as the toggle in lib/vicinae.nix): pick the audio output device. Provider id is
           # the extension's package.json name (see _extensions.nix).
           providers.audio-device.entrypoints.set-output-device.shortcut = "control+super+alt+shift+a";
+
+          # Type "bt" in root search to manage Bluetooth devices via Toothpick.
+          providers.toothpick.entrypoints.manage-bluetooth-connections.alias = "bt";
 
           # Raycast script commands (same `@raycast.*` header format); they use
           # `open`/AppleScript, so macOS only.

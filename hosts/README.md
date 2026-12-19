@@ -4,6 +4,9 @@ Per-host configuration inventory for the fleet. Each platform directory
 contains an `enum.nix` that enumerates the platform's hosts via `mkCfg`, plus
 one subdirectory per host.
 
+For hosts with a spare GPU and working IOMMU isolation, see
+[Windows 11 GPU passthrough](windows-gpu-vm.md).
+
 ## Structure
 
 ```

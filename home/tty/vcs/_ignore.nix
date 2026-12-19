@@ -37,6 +37,7 @@
 
   # Personal notes
   "TODO.md"
+  "todo.txt"
 
   # Git worktrees kept inside the project directory
   ".worktrees/"

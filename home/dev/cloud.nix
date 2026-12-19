@@ -29,6 +29,7 @@
       ovhcloud-cli # OVHcloud CLI
       ;
     #gcp = pkgs.google-cloud-sdk;
+    altr = pkgs.custom.altr-bin; # Altare CLI
 
     wrangler = lib.custom.mkBunxBin "wrangler" "wrangler@latest";
   };

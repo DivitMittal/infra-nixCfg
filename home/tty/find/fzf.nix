@@ -16,8 +16,7 @@ in {
     enableFishIntegration = false;
     enableZshIntegration = false;
     enableBashIntegration = false;
-    # 26.05 fzf (Intel Macs) is < 0.73, which HM requires for nushell integration
-    enableNushellIntegration = mkIf (lib.versionOlder config.programs.fzf.package.version "0.73.0") false;
+    enableNushellIntegration = false;
 
     defaultCommand = "${pkgs.fd}/bin/fd ${fd_opts}";
 

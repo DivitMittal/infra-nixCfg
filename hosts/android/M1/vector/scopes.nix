@@ -106,8 +106,19 @@
   "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];
   "io.github.tophtab.lspstore" = ["io.github.tophtab.lspstore"];
   "io.github.mangi.eta" = ["android" "com.android.systemui" "com.google.android.googlequicksearchbox"];
-  # NexFusion: spoofing targets chosen in its UI.
+  # NexFusion: spoofing targets chosen in its UI, plus the apps the morphe-nexfusion
+  # bundle patches (../morphe.nix, ../extensions.nix). Only one Proton Pass build is
+  # installed; m1-ksu skips scope targets that are not.
   "io.github.a092devs.nexfusion" = [
+    "ai.perplexity.app.android"
+    "com.alibaba.aliexpresshd"
+    "com.bereal.ft"
+    "com.duolingo"
+    "com.kick.mobile"
+    "com.microsoft.office.outlook"
+    "com.tradingview.tradingviewapp"
+    "proton.android.pass"
+    "proton.android.pass.fdroid"
     "com.android.vending"
     "com.arlosoft.macrodroid"
     "com.google.android.apps.maps"

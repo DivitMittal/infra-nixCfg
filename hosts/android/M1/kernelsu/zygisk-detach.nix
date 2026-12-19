@@ -10,7 +10,8 @@
   "com.instagram.android"
   "com.reddit.frontpage"
   "com.whatsapp"
-  # Morphe-patched builds mounted by m1-morphe (../morphe.nix).
+  # Apps NexFusion patches at runtime, kept at the versions pinned in ../morphe.nix
+  # that the morphe-nexfusion bundle targets.
   "ai.perplexity.app.android"
   "com.alibaba.aliexpresshd"
   "com.bereal.ft"
@@ -20,7 +21,7 @@
   # GitHub-release builds (../device.nix); keep the Play Store from replacing them.
   "org.joinmastodon.android"
   "xyz.blueskyweb.app"
-  # Morphe-patched Kick (../morphe.nix).
+  # Kick, patched by NexFusion like the apps above.
   "com.kick.mobile"
   # Play-installed apps hooked by Vector modules (../vector/scopes.nix). System,
   # ColorOS and Google system packages are left to update normally.

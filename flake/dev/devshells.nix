@@ -301,6 +301,15 @@ in {
             command = "nix flake update ${myFlakeInputs}";
             category = "nix";
           }
+          {
+            name = "unit-tests";
+            help = "Run the Nix test suites (tests/*.nix) for this system with nix-unit";
+            command = ''
+              REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel)}"
+              ${pkgs.nix-unit}/bin/nix-unit --flake "$REPO_ROOT#tests.systems.${system}" "$@"
+            '';
+            category = "nix";
+          }
           (lib.mkIf
             pkgs.stdenvNoCC.hostPlatform.isDarwin
             {

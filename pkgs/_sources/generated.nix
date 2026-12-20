@@ -4,8 +4,7 @@
   fetchurl,
   fetchFromGitHub,
   dockerTools,
-}:
-{
+}: {
   BattOpt = {
     pname = "BattOpt";
     version = "2.0.4";
@@ -186,6 +185,14 @@
     src = fetchurl {
       url = "https://github.com/dkorunic/iSMC/releases/download/v0.19.0/iSMC_Darwin_all.tar.gz";
       sha256 = "sha256-6SAQR1XL5R6ZYUZ0QWbuzBWGPEESMKxTAk5SiUrVLdM=";
+    };
+  };
+  instabox = {
+    pname = "instabox";
+    version = "0.8.824";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/instabox/-/instabox-0.8.824.tgz";
+      sha256 = "sha256-3b+KPhZjZyTwBE8bmhfP+Imw31vXQEMSjbs978eaaFc=";
     };
   };
   konnect-aarch64-darwin = {

@@ -335,6 +335,21 @@
         },
         "version": "0.19.0"
     },
+    "instabox": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "instabox",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-3b+KPhZjZyTwBE8bmhfP+Imw31vXQEMSjbs978eaaFc=",
+            "type": "url",
+            "url": "https://registry.npmjs.org/instabox/-/instabox-0.8.824.tgz"
+        },
+        "version": "0.8.824"
+    },
     "konnect-aarch64-darwin": {
         "cargoLock": null,
         "date": null,

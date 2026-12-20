@@ -4,7 +4,8 @@
   fetchurl,
   fetchFromGitHub,
   dockerTools,
-}: {
+}:
+{
   BattOpt = {
     pname = "BattOpt";
     version = "2.0.4";

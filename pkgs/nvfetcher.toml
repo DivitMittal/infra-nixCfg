@@ -361,3 +361,12 @@ fetch.url = "https://github.com/matthart1983/diskwatch/releases/download/v$ver/d
 src.github = "feschber/lan-mouse"
 src.exclude_regex = "-rc|beta|alpha"
 fetch.url = "https://github.com/feschber/lan-mouse/releases/download/$ver/lan-mouse-linux-x86_64"
+
+# ============================================================
+# npm-registry packages (no public GitHub releases)
+# ============================================================
+
+# instabox ships its Go CLI for every platform inside the npm tarball (cli/).
+[instabox]
+src.cmd = "curl -fsSL https://registry.npmjs.org/instabox/latest | jq -r .version"
+fetch.url = "https://registry.npmjs.org/instabox/-/instabox-$ver.tgz"

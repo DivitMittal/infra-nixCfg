@@ -16,12 +16,13 @@
   opToken = config.age.secrets."1password/sa-L1-dev".path;
   ## Expose only keepassxc-cli (no KeePassXC.app / .desktop entry); GUI passkey
   ## handling lives in KeeForge (Darwin) and PassKeeZ (Linux).
-  keepassxcCli = pkgs.runCommand "keepassxc-cli" {
-    meta.mainProgram = "keepassxc-cli";
-  } ''
-    mkdir -p "$out/bin"
-    ln -s "${pkgs.keepassxc}/bin/keepassxc-cli" "$out/bin/keepassxc-cli"
-  '';
+  keepassxcCli =
+    pkgs.runCommand "keepassxc-cli" {
+      meta.mainProgram = "keepassxc-cli";
+    } ''
+      mkdir -p "$out/bin"
+      ln -s "${pkgs.keepassxc}/bin/keepassxc-cli" "$out/bin/keepassxc-cli"
+    '';
   ## Bitwarden Secrets Manager account lives on the EU cloud. Exported in the
   ## rc (not sessionVariables) so already-running login sessions pick it up.
   posixExports = ''

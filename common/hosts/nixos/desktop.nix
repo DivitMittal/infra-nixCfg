@@ -46,6 +46,6 @@ lib.mkIf (lib.elem config.hostSpec.hostName ["L2" "L1N" "T2" "ASL1N"]) {
   users.groups.fido = {};
   users.users.${config.hostSpec.username}.extraGroups = ["fido"];
   services.udev.extraRules = ''
-    KERNEL=="uhid", GROUP="fido", MODE="0660"
+    SUBSYSTEM=="misc", KERNEL=="uhid", GROUP="fido", MODE="0660"
   '';
 }

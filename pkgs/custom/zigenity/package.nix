@@ -4,6 +4,7 @@
   fetchzip,
   linkFarm,
   pkg-config,
+  autoPatchelfHook,
   sdl3,
   freetype,
   custom,
@@ -55,6 +56,7 @@ in
     nativeBuildInputs = [
       zig
       pkg-config
+      autoPatchelfHook
     ];
 
     buildInputs = [
@@ -72,21 +74,21 @@ in
     '';
 
     dontConfigure = true;
+    dontBuild = true;
 
-    buildPhase = ''
-      runHook preBuild
+    installPhase = ''
+      runHook preInstall
       export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-cache"
       export ZIG_LOCAL_CACHE_DIR="$TMPDIR/zig-local-cache"
       zig build \
         --system ${deps} \
         --release=small \
+        -Dcpu=baseline \
         -fsys=sdl3 \
         -fsys=freetype \
         --prefix "$out"
-      runHook postBuild
+      runHook postInstall
     '';
-
-    dontInstall = true;
 
     meta = {
       description = "Zenity-compatible Linux dialog helper written in Zig (used by PassKeeZ)";

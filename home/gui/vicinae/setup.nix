@@ -66,8 +66,14 @@
     src =
       if owner != null
       then
-        pkgs.fetchFromGitHub {
-          inherit owner repo rev hash;
+        # Fetch at evaluation time: the lock file below is read during
+        # evaluation, and pkgs.fetchFromGitHub would be a derivation for the
+        # target system, which Linux CI can't build for Darwin hosts. Same
+        # NAR hash, so the store path matches fetchFromGitHub's.
+        builtins.fetchTree {
+          type = "tarball";
+          url = "https://github.com/${owner}/${repo}/archive/${rev}.tar.gz";
+          narHash = hash;
         }
       else
         pkgs.fetchFromGitHub {

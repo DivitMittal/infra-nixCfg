@@ -40,11 +40,24 @@
     }
   );
 
-  ## Kept on Homebrew: macs-fan-control moves itself to /Applications and
-  ## installs a privileged SMC helper, which brew-nix can't handle.
+  ## Kept on Homebrew:
+  ## - macs-fan-control moves itself to /Applications and installs a privileged
+  ##   SMC helper, which brew-nix can't handle.
+  ## - keeforge lives in its own tap (not core homebrew-cask / pkgs.brewCasks)
+  ##   and ships an AuthenticationServices AutoFill/passkey extension that macOS
+  ##   registers from a real bundle in /Applications (not linkApps trampolines).
+  ##   Backed by ~/Sync/passkeys.kdbx (PassKeeZ on Linux, Keepass2Android on Android).
   ## (wezterm@nightly is declared by term-nixCfg's wezterm module.)
+  homebrew.taps = [
+    {
+      name = "keeforge/tap";
+      repo = "https://github.com/KeeForge/homebrew-tap";
+    }
+  ];
+
   homebrew.casks = [
     "macs-fan-control" # fan speed control & temperature monitor
+    "keeforge/tap/keeforge" # KeePass client & macOS AutoFill/passkey credential provider
   ];
 
   homebrew.mas = [

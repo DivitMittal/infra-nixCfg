@@ -80,17 +80,18 @@
     mkdir -p $out
     cat > $out/endpoints.json <<'EOF'
     ${builtins.toJSON {
-      proxies = lib.mapAttrs (_: site:
-        if site ? host
-        then {
-          inherit (site) host;
-          upstream = "https://${site.host}/";
-          inherit (site) redirectHosts;
-        }
-        else {
-          kind = "nix-store";
-        })
-      proxies;
+      proxies =
+        lib.mapAttrs (_: site:
+          if site ? host
+          then {
+            inherit (site) host;
+            upstream = "https://${site.host}/";
+            inherit (site) redirectHosts;
+          }
+          else {
+            kind = "nix-store";
+          })
+        proxies;
       ssh = {
         service = "qezta-ssh/ssh-portfolio";
         nodePort = 30022;

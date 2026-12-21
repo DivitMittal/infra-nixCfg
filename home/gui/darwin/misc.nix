@@ -46,7 +46,7 @@
   ## - keeforge lives in its own tap (not core homebrew-cask / pkgs.brewCasks)
   ##   and ships an AuthenticationServices AutoFill/passkey extension that macOS
   ##   registers from a real bundle in /Applications (not linkApps trampolines).
-  ##   Backed by ~/Sync/passkeys.kdbx (PassKeeZ on Linux, KeePassDX on Android).
+  ##   Backed by ~/Sync/passkeys.kdbx (PassKeeZ on Linux, Keepass2Android on Android).
   ## (wezterm@nightly is declared by term-nixCfg's wezterm module.)
   homebrew.taps = [
     {

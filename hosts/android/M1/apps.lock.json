@@ -334,16 +334,6 @@
       ],
       "source": "url:https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk"
     },
-    "com.kunzisoft.keepass.libre": {
-      "versionCode": 46200,
-      "versionName": "4.6.2",
-      "url": "https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk",
-      "sha256": "cd63cd41cb9aabc35099bdfa19b1f89c54839227e037e7251ef32609513fa4af",
-      "signerSha256": [
-        "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04"
-      ],
-      "source": "url:https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk"
-    },
     "com.mi.onextbox": {
       "versionCode": 10196,
       "versionName": "17.0.3.196",
@@ -553,6 +543,16 @@
         "1f650ec4103e3ccaadf8cae20a81693b9177eea4a8f35ea0e0ae14ebfa72c4f9"
       ],
       "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
+    },
+    "keepass2android.keepass2android_nonet": {
+      "versionCode": 257,
+      "versionName": "1.16-r2",
+      "url": "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk",
+      "sha256": "02523d4e574ac9f09f8738183e5cf46a16034be544e201ad98e01c690c1fb64b",
+      "signerSha256": [
+        "0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939"
+      ],
+      "source": "url:https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk"
     },
     "moe.shizuku.privileged.api": {
       "versionCode": 3511,

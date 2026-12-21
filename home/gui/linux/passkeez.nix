@@ -1,6 +1,6 @@
 # PassKeeZ: Linux UHID virtual FIDO2/Passkey authenticator backed by the
 # Syncthing-synced ~/Sync/passkeys.kdbx (shared with KeeForge on Darwin and
-# KeePassDX on Android). System-side uhid module, fido group, and udev rule
+# Keepass2Android on Android). System-side uhid module, fido group, and udev rule
 # live in common/hosts/nixos/desktop.nix.
 {
   config,

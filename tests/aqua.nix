@@ -1,4 +1,6 @@
-{pkgs ? import <nixpkgs> {}}: let
+{
+  pkgs ? import <nixpkgs> {},
+}: let
   fixture = ./fixtures/aqua-jq.json;
   jq = (import ../lib/aqua.nix {inherit pkgs;}).mkAquaBin fixture;
   unsupported =

@@ -831,7 +831,7 @@ L1 (`192.168.2.4`, wired USB adapter) is the centre of the desk. L2 Windows
 through L2's bottom edge or T2's right edge to return to L1. The emergency
 release shortcut on all three machines is **Ctrl+Shift+Esc**.
 
-`lib/lan-mouse.nix` declares the peers, layout, certificate fingerprint
+`common/shared/lan-mouse.nix` declares the peers, layout, certificate fingerprint
 allowlists and Windows task settings for all three machines.
 `home/tools/hid/lan-mouse.nix` consumes those settings and manages desktop
 startup. Linux builds enable layer-shell capture and
@@ -863,7 +863,7 @@ does not enable automatic login or change the password.
 L2's Windows boot gets its part through nix-win (`win-deploy L2`), from
 `hosts/win/L2/lan-mouse.nix`. That module installs the v0.11.0 Windows release
 to `%LOCALAPPDATA%\lan-mouse\bin` and writes
-`%LOCALAPPDATA%\lan-mouse\config.toml` from `lib/lan-mouse.nix`. Inspect the
+`%LOCALAPPDATA%\lan-mouse\config.toml` from `common/shared/lan-mouse.nix`. Inspect the
 settings with `nix eval --json .#lanMouse.windows.L2`.
 
 `hosts/win/L2/desk.nix` turns each `desk.daemons` entry (Lan Mouse and
@@ -906,7 +906,7 @@ respond, check the app's Local Network permission and L2's daemon log for a
 connection attempt at the time of the test.
 
 Certificate replacement requires updating
-the public fingerprint in `lib/lan-mouse.nix` and reapplying the affected
+the public fingerprint in `common/shared/lan-mouse.nix` and reapplying the affected
 configurations. Private PEM keys stay on their respective machines.
 
 ### Desk clipboard sharing (UniClipboard)

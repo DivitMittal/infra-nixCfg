@@ -5,7 +5,6 @@
   hostPlatform,
   ...
 }: let
-  vicinaeBase = import (inputs.self + "/lib/vicinae.nix") {};
   raycastExtensions = import ./_extensions.nix;
   # Not inputs.vicinae.lib.<system>: that's built on vicinae's pinned nixpkgs,
   # which throws on x86_64-darwin. Same derivation, our pkgs.
@@ -133,6 +132,11 @@
 in {
   imports = [inputs.vicinae.homeManagerModules.default];
 
+  shared.vicinae.fontSize =
+    if hostPlatform.isDarwin
+    then 15
+    else 13;
+
   programs.vicinae =
     {
       enable = true;
@@ -145,19 +149,15 @@ in {
       # (no declarative path in vicinae): quicklinks ("Shortcuts"), snippets,
       # and OAuth for the Google Calendar and Notion extensions.
       settings = lib.mkMerge [
-        (builtins.removeAttrs vicinaeBase ["font"])
+        (builtins.removeAttrs config.shared.vicinae.settings ["font"])
         {
           # stylix sets sansSerif ("DejaVu Sans") and popups size (11); win over both.
           font.normal = {
-            family = lib.mkForce vicinaeBase.font.normal.family;
-            size = lib.mkForce (
-              if hostPlatform.isDarwin
-              then 15
-              else 13
-            );
+            family = lib.mkForce config.shared.vicinae.settings.font.normal.family;
+            size = lib.mkForce config.shared.vicinae.settings.font.normal.size;
           };
 
-          # Hyper+a (same four modifiers as the toggle in lib/vicinae.nix): pick the audio output device. Provider id is
+          # Hyper+a (same four modifiers as the toggle in common/shared/vicinae.nix): pick the audio output device. Provider id is
           # the extension's package.json name (see _extensions.nix).
           providers.audio-device.entrypoints.set-output-device.shortcut = "control+super+alt+shift+a";
 

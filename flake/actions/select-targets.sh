@@ -55,8 +55,8 @@ while IFS= read -r f; do
     esac
     ;;
 
-  # flake.nix, flake.lock, mkCfg, lib, overlays, pkgs, common/all, CI itself,
-  # and anything new.
+  # flake.nix, flake.lock, mkCfg, lib, overlays, pkgs, common/all, common/shared,
+  # CI itself, and anything new.
   *)
     echo ALL
     exit 0

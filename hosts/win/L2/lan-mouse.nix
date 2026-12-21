@@ -1,14 +1,12 @@
-## Lan Mouse on L2's Windows boot: its half of the desk in lib/lan-mouse.nix.
+## Lan Mouse on L2's Windows boot: its half of the desk in common/shared/lan-mouse.nix.
 ## The login task and firewall rule come from ./desk.nix.
 {
   self,
   config,
-  lib,
   pkgs,
   ...
 }: let
-  desk = import (self + "/lib/lan-mouse.nix") {inherit lib;};
-  spec = desk.windows.L2;
+  spec = config.shared.lanMouse.windows.L2;
   release = (pkgs.callPackage (self + "/pkgs/_sources/generated.nix") {}).lan-mouse-windows-x86_64;
   # The release bundles lan-mouse.exe with the GTK DLLs it loads at start.
   package = pkgs.runCommand "lan-mouse-windows-${release.version}" {nativeBuildInputs = [pkgs.unzip];} ''

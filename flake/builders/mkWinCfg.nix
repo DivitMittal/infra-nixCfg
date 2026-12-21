@@ -37,6 +37,9 @@
         inherit specialArgs;
         modules =
           [
+            {hostSpec = {inherit hostName;};}
+            (commonDir + "/all/hostSpec.nix")
+            (inputs.import-tree (commonDir + "/shared"))
             (inputs.import-tree (commonDir + "/hosts/win"))
             (inputs.import-tree (self + "/hosts/win/${hostName}"))
           ]

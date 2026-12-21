@@ -21,10 +21,10 @@ from the prebuilt Rex flake.
 
 ## T3 listeners for RexPocket (M1)
 
-T3 also listens on `192.168.2.8:7297` (LAN) and `100.91.1.103:7297` (tailnet),
+T3 also listens on `192.168.2.8:7297` (LAN) and `<T3 tailnet IP>:7297` (tailnet),
 both plaintext with `allowAnonymous`, via `home/tty/_rex-lan.nix`.
 `hosts/nixos/T3/rex-lan.nix` limits both to M1 (LAN lease `192.168.2.7`, tailnet
-node `100.112.187.10`) if the firewall is on; it is off by default.
+node, `network.tailnet.ips.M1` in infra-nixCfg-secrets) if the firewall is on; it is off by default.
 RexPocket's host list is written by
 `nix run .#m1-rexpocket -- --serial SERIAL apply` (see
 `modules/rexpocket.nix` in nix-android-extensions). After `hts` + `hms` on T3, run

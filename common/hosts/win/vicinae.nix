@@ -2,7 +2,7 @@
 ## and vicinae-server autostart at login.
 ##
 ## Config layout (%LOCALAPPDATA%\vicinae\config):
-##   nix.json      Nix-owned settings from lib/vicinae.nix (shared with HM).
+##   nix.json      Nix-owned settings from common/shared/vicinae.nix (shared with HM).
 ##   settings.json Only {"imports":["nix.json"]}. Vicinae resolves relative
 ##                 imports against the importing file's directory
 ##                 (Manager::resolvePath in src/server/src/config/config.cpp),
@@ -10,11 +10,7 @@
 ##                 still win over nix.json.
 ## Why not VICINAE_OVERRIDES: it is split on ':' which mangles Windows drive
 ## paths (C:\...), and DSC cannot set User-scope env vars anyway.
-{
-  config,
-  self,
-  ...
-}: let
+{config, ...}: let
   home = config.win.user.homeDirectory;
 in {
   win.scoop.packages.vicinae.bucket = "extras";
@@ -22,7 +18,7 @@ in {
   win.files = {
     "vicinae/config/nix.json" = {
       targetRoot = "appdata-local";
-      text = builtins.toJSON (import (self + "/lib/vicinae.nix") {});
+      text = builtins.toJSON config.shared.vicinae.settings;
     };
     "vicinae/config/settings.json" = {
       targetRoot = "appdata-local";

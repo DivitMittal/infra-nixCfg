@@ -6,7 +6,7 @@
   pkgs,
   ...
 }: let
-  desk = import ../../../lib/lan-mouse.nix {inherit lib;};
+  desk = config.shared.lanMouse;
   hostName = config.hostSpec.hostName;
   # L2 here is the separate NixOS boot; its Windows boot uses the exported spec.
   deskHost = builtins.elem hostName ["L1" "T2"];

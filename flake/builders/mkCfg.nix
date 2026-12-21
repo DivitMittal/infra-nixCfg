@@ -79,7 +79,10 @@
         commonDir = self + "/common";
         inherit (lib.lists) optionals;
       in
-        [{hostSpec = {inherit hostName;};}]
+        [
+          {hostSpec = {inherit hostName;};}
+          (inputs.import-tree (commonDir + "/shared"))
+        ]
         ++ optionals (class != "droid") [(inputs.import-tree (commonDir + "/all"))]
         ++ optionals (class == "droid") [(commonDir + "/all/hostSpec.nix")]
         ++ optionals (class != "home" && class != "droid") [(inputs.import-tree (commonDir + "/hosts/all"))]

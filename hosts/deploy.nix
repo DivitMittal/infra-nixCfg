@@ -16,6 +16,8 @@
   username = inputs.infra-nixCfg-secrets.user.username;
   # Public VPS addresses/ports live in the private infra-nixCfg-secrets.
   inherit (inputs.infra-nixCfg-secrets.network) vps;
+  vpsPortOpts = host:
+    lib.optionals (host.sshPort != 22) ["-p" (toString host.sshPort)];
 
   activateNixOnDroid = configuration:
     inputs.deploy-rs.lib.aarch64-linux.activate.custom
@@ -148,7 +150,7 @@ in {
         path =
           inputs.deploy-rs.lib.aarch64-linux.activate.nixos
           self.nixosConfigurations.VPS0;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS0 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
     };
 
@@ -159,7 +161,7 @@ in {
       // mkVpsHomeProfile {
         system = "aarch64-linux";
         configuration = self.homeConfigurations.VPS0;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS0 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
 
     # Mumbai KVM VPS — deployed over the public NAT port
@@ -171,7 +173,7 @@ in {
       profiles.system = {
         sshUser = "root";
         user = "root";
-        sshOpts = ["-p" (toString vps.VPS1.sshPort)];
+        sshOpts = vpsPortOpts vps.VPS1;
         magicRollback = false;
         remoteBuild = true;
         path =
@@ -187,7 +189,7 @@ in {
       // mkVpsHomeProfile {
         system = "x86_64-linux";
         configuration = self.homeConfigurations.VPS1;
-        sshOpts = ["-p" (toString vps.VPS1.sshPort)];
+        sshOpts = vpsPortOpts vps.VPS1;
       };
 
     # Germany IPv6-only KVM VPS for server/background workloads.
@@ -201,7 +203,7 @@ in {
         path =
           inputs.deploy-rs.lib.x86_64-linux.activate.nixos
           self.nixosConfigurations.VPS2;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS2 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
     };
 
@@ -212,7 +214,7 @@ in {
       // mkVpsHomeProfile {
         system = "x86_64-linux";
         configuration = self.homeConfigurations.VPS2;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS2 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
   };
 }

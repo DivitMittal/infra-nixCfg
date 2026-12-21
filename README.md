@@ -49,7 +49,7 @@
 
 ### One flake. Every device I own.
 
-**28** machine configs · **9** platform classes · **2,177** commits · **453** Nix modules · **68** flake inputs · **42** custom packages · **11** CI pipelines · **13** satellite repos
+**28** machine configs · **9** platform classes · **2,177** commits · **453** Nix modules · **68** flake inputs · **42** custom packages · **11** CI pipelines · **12** satellite repos
 
 _From a router and a network switch to Android phones, VPSes, a k3s homelab, and a triple-boot laptop, everything builds from this repo._
 
@@ -281,7 +281,6 @@ Functionality is deliberately extracted into satellite repositories and consumed
 
 - [DivitMittal/ai-nixCfg](https://github.com/DivitMittal/ai-nixCfg): AI/LLM tool configurations extracted for modularity (CLI tools, cloud services, MCP servers, REPL configurations).
 - [DivitMittal/quant-nixCfg](https://github.com/DivitMittal/quant-nixCfg): Sandbox environment plus Nix home-manager modules/packages for open-source algorithmic-trading and quant workflows.
-- [DivitMittal/playbooks-4-windows](https://github.com/DivitMittal/playbooks-4-windows): Ansible IaC for the Windows 11 boot on the x86_64 MacBook (triple-boot partner of L1 & L1N); manages Scoop/Winget/MSYS2 packages, registry, and dotfiles.
 - [DivitMittal/nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions): Typed Nix modules and Python reconcilers extending `nix-android` with KernelSU/Magisk root state, Vector/LSPosed scopes, app preferences, and shared-storage payloads, each exposing plan/apply tools.
 - `DivitMittal/infra-nixCfg-secrets`: (Private) Contains encrypted secrets managed by `agenix` & `ragenix`.
 - [DivitMittal/Vim-Cfg](https://github.com/DivitMittal/Vim-Cfg): Pure-Lua standalone Neovim configuration, deployed via `nix4nvchad`.

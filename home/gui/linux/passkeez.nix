@@ -15,6 +15,8 @@ in {
   ];
 
   # PassKeeZ requires a KDBX4 database using Argon2d/Argon2id.
+  # mlock stays false (upstream default): locking Argon2/KDBX memory requires
+  # raising RLIMIT_MEMLOCK above the default user systemd limit.
   home.file.".passkeez/config.json".text = builtins.toJSON {
     db_path = "${config.home.homeDirectory}/Sync/passkeys.kdbx";
     lang = "english";
@@ -30,6 +32,12 @@ in {
       Description = "PassKeeZ FIDO2 virtual authenticator";
       PartOf = ["graphical-session.target"];
       After = ["graphical-session.target"];
+      ConditionPathExists = [
+        "/dev/uhid"
+        "${config.home.homeDirectory}/Sync/passkeys.kdbx"
+      ];
+      StartLimitIntervalSec = 60;
+      StartLimitBurst = 5;
     };
     Service = {
       ExecStart = "${passkeez}/bin/passkeez";

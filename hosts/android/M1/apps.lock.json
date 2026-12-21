@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1797608890,
+  "lockedAt": 1797890906,
   "packages": {
     "juloo.keyboard2": {
       "versionCode": 58,
@@ -39,21 +39,21 @@
       ]
     },
     "com.akylas.enforcedoze": {
-      "versionCode": 87,
-      "versionName": "1.10.3",
-      "url": "https://f-droid.org/repo/com.akylas.enforcedoze_87.apk",
-      "sha256": "d2ba0268b4dcc096c95d16adeee7a39db26ab49deccd108079f866cb9663c1ad",
+      "versionCode": 88,
+      "versionName": "1.10.4",
+      "url": "https://f-droid.org/repo/com.akylas.enforcedoze_88.apk",
+      "sha256": "ef5611f9aa02b393b902c848d1caefb630c60571af03c79ec5b4174726ea1669",
       "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
       "signerSha256": [
         "50c3301e181970be7d50b4cd51e44060db6876ebf6adb02e48336db4048e5757"
       ],
       "preferredSigner": "50c3301e181970be7d50b4cd51e44060db6876ebf6adb02e48336db4048e5757",
-      "size": 2885389,
+      "size": 2894216,
       "mirrors": [
-        "https://fdroid.tetaneutral.net/fdroid/repo/com.akylas.enforcedoze_87.apk",
-        "https://ftp.agdsn.de/fdroid/repo/com.akylas.enforcedoze_87.apk",
-        "https://ftp.fau.de/fdroid/repo/com.akylas.enforcedoze_87.apk",
-        "https://ftp.gwdg.de/pub/android/fdroid/repo/com.akylas.enforcedoze_87.apk"
+        "https://fdroid.tetaneutral.net/fdroid/repo/com.akylas.enforcedoze_88.apk",
+        "https://ftp.agdsn.de/fdroid/repo/com.akylas.enforcedoze_88.apk",
+        "https://ftp.fau.de/fdroid/repo/com.akylas.enforcedoze_88.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/com.akylas.enforcedoze_88.apk"
       ]
     },
     "io.heckel.ntfy": {
@@ -75,10 +75,10 @@
       ]
     },
     "chat.simplex.app": {
-      "versionCode": 403,
-      "versionName": "7.1.7",
-      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.7/simplex.apk",
-      "sha256": "98630f27fd8736901b9c9a0c798e87ce6d27bdc00699c25f0f9731089fef761d",
+      "versionCode": 409,
+      "versionName": "7.1.10",
+      "url": "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.10/simplex.apk",
+      "sha256": "8240ff68c2ee53fc87d198150000875d2b5167af8fa830ea3283de0fa1ccac62",
       "signerSha256": [
         "3c52c4fd3cad1c07c9b00a7080e358fab9fefcb8af5aec147765f16d0f21ad85"
       ],
@@ -125,14 +125,14 @@
       "source": "github:LemmyNet/jerboa"
     },
     "com.kitsumed.shizucallrecorder": {
-      "sha256": "b36008af1d0a0328871c5e6d55d635ee3cc9ca3fed7e7ea4920f32439777f2e5",
+      "versionCode": 21,
+      "versionName": "2.1.0",
+      "url": "https://github.com/kitsumed/ShizuCallRecorder/releases/download/v2.1.0/ShizuCallRecorder-2.1.0.apk",
+      "sha256": "94b84df0cb347c50b887ff5499180473a449e2971edb922d490037986c75cc7e",
       "signerSha256": [
         "9d3565f7c56e00ad830be8572684bb95b2f2a555e1c3ca403f948819125877ea"
       ],
-      "source": "github:kitsumed/ShizuCallRecorder",
-      "url": "https://github.com/kitsumed/ShizuCallRecorder/releases/download/v2.0.0/ShizuCallRecorder-2.0.0.apk",
-      "versionCode": 20,
-      "versionName": "2.0.0"
+      "source": "github:kitsumed/ShizuCallRecorder"
     },
     "com.rosan.installer.x.revived": {
       "sha256": "fe7ac4737885a0426042222e27ed0a637e481e72c742ebe09142fd51448ae85b",
@@ -165,10 +165,10 @@
       "source": "github:thetwom/Tuner"
     },
     "io.github.a092devs.nexfusion": {
-      "versionCode": 142,
-      "versionName": "5.1.32",
-      "url": "https://github.com/a092devs/NexFusion/releases/download/5.1.32/NexFusion-5.1.32.apk",
-      "sha256": "9748c81c33398e55bdbfb1ebf98bbfba1581ec8d3e10544593a0bfd1d0670a7b",
+      "versionCode": 145,
+      "versionName": "5.1.35",
+      "url": "https://github.com/a092devs/NexFusion/releases/download/5.1.35/NexFusion-5.1.35.apk",
+      "sha256": "ddd2337d0cc9cad8ddc1176721fe48c7b11301d72ee16e0b32114715139428a4",
       "signerSha256": [
         "440acf4a66bcf0230717a62fa9782f7eea4c59a99332a1a04ef50989677ee2e3"
       ],
@@ -205,20 +205,20 @@
       "source": "github:Mangi-11/Eta"
     },
     "me.leaver.rexpocket": {
-      "versionCode": 57,
-      "versionName": "0.3.9",
-      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.3.9/RexPocket-0.3.9.apk",
-      "sha256": "b687ca7d31e071db255723f2cc6844b5c0245f23c132e068377e4901871d97b6",
+      "versionCode": 58,
+      "versionName": "0.3.10",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.3.10/RexPocket-0.3.10.apk",
+      "sha256": "46436273e67a63134bcb592e9de86bafd4d552c95dc2b084d89d7285c7778939",
       "signerSha256": [
         "da17b9d921a0ab419eeafba7a461e5044702a0bd26d10cd128a3c37da783f076"
       ],
       "source": "github:leizhiyuan/rexpocket"
     },
     "me.rerere.rikkahub": {
-      "versionCode": 202,
-      "versionName": "3.4.0",
-      "url": "https://github.com/rikkahub/rikkahub/releases/download/3.4.0/rikkahub-3.4.0-arm64-v8a.apk",
-      "sha256": "b92977c587888a460a2c6bc513e6b14c9d2ea2149947f0d20d00980ec983aa1c",
+      "versionCode": 203,
+      "versionName": "3.4.1",
+      "url": "https://github.com/rikkahub/rikkahub/releases/download/3.4.1/rikkahub-3.4.1-arm64-v8a.apk",
+      "sha256": "fc8787e57d8361a97b4a333aa627844a2bb5aaaa5b870c5c51d447c2e612f0f3",
       "signerSha256": [
         "2ab3ecd515c24a19eb6c317dd99c0b94ac15f5822228ab9cf520a8ab444ea3f1"
       ],
@@ -255,10 +255,10 @@
       "source": "github:mastodon/mastodon-android"
     },
     "xyz.blueskyweb.app": {
-      "versionCode": 1740,
-      "versionName": "1.139.0",
-      "url": "https://github.com/bluesky-social/social-app/releases/download/1.139.0/Bluesky-1.139.0.apk",
-      "sha256": "a612c7367764ff3b689aba5c3c6e7ca08a343d0ed828991e81f2c8750101bc13",
+      "versionCode": 1746,
+      "versionName": "1.139.1",
+      "url": "https://github.com/bluesky-social/social-app/releases/download/1.139.1/Bluesky-1.139.1.apk",
+      "sha256": "4bf4915454feb1123116792728515c170327f7a91d40bfbe0364392f735355ec",
       "signerSha256": [
         "40058ec68a355521d08df24998cf99a71491335c65d75885039e80c025aaddff"
       ],
@@ -396,13 +396,13 @@
     },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
-      "versionName": "2.0.0-pre.10",
-      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.10/termux-app_v2.0.0-pre.10_nix_nix_arm64-v8a.apk",
-      "sha256": "aea9cd3beb14e7fe51a5d53a6623ceed1f6b4541234fe4d9ea4725cc88329f50",
+      "versionName": "2.0.0-pre.12",
+      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk",
+      "sha256": "f68f3a1cb7823d978e786b24558d7f0332648042c6feb60a231019d66730b428",
       "signerSha256": [
         "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
       ],
-      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.10/termux-app_v2.0.0-pre.10_nix_nix_arm64-v8a.apk"
+      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk"
     },
     "com.termux.launcher.nix.api": {
       "versionCode": 1004,
@@ -646,6 +646,6 @@
     }
   },
   "repoTimestamps": {
-    "https://f-droid.org/repo": 1797442303038
+    "https://f-droid.org/repo": 1797797630992
   }
 }

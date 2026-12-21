@@ -69,7 +69,7 @@
 
   inputs = {
     nixvirt = {
-      url = "github:AshleyYakeley/NixVirt/v0.6.0";
+      url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

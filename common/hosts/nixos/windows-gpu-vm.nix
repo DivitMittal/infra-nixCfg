@@ -29,6 +29,17 @@ in {
       default = true;
       description = "Attach dedicated PCI devices to the guest. Disable for a SPICE-only guest with the same disk and identity.";
     };
+    spice = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Attach SPICE console, virtual VGA display, and USB tablet input. Disable after GPU drivers and remote/physical display are configured in passthrough mode.";
+    };
+    machine = mkOption {
+      type = types.strMatching "[a-zA-Z0-9._-]+";
+      default = "q35";
+      example = "pc-q35-9.2";
+      description = "QEMU machine type. Pin a versioned q35 machine type in NixVirt mode to avoid silent chipset upgrades on QEMU updates.";
+    };
     iommu = mkOption {
       type = types.nullOr (types.enum ["amd" "intel"]);
       default = null;
@@ -93,14 +104,29 @@ in {
           message = "virtualisation.windowsGpuVm.pciDevices must contain unique PCI addresses and cannot be empty.";
         }
         {
+          assertion = cfg.passthrough || cfg.spice;
+          message = "virtualisation.windowsGpuVm.spice cannot be disabled when passthrough is false.";
+        }
+        {
+          assertion = cfg.installIso != cfg.diskPath;
+          message = "virtualisation.windowsGpuVm.installIso cannot be the same path as diskPath.";
+        }
+        {
           assertion = !cfg.nixvirt.enable || (cfg.nixvirt.uuid != null && cfg.nixvirt.macAddress != null);
           message = "virtualisation.windowsGpuVm.nixvirt requires a persistent uuid and macAddress.";
+        }
+        {
+          assertion = !cfg.nixvirt.enable || lib.length config.virtualisation.libvirt.connections.${connection}.domains == 1;
+          message = "virtualisation.windowsGpuVm.nixvirt requires exclusive control of virtualisation.libvirt.connections.\"${connection}\".domains.";
         }
       ];
 
       # AMD-Vi is enabled automatically when exposed by firmware. Do not claim
       # any GPU at boot: libvirt detaches the selected addresses at guest start.
-      boot.kernelParams = optional (cfg.passthrough && cfg.iommu == "intel") "intel_iommu=on";
+      boot.kernelParams = lib.optionals cfg.passthrough (
+        optional (cfg.iommu == "intel") "intel_iommu=on"
+        ++ ["iommu=pt"]
+      );
       boot.kernelModules = lib.optionals cfg.passthrough (
         ["vfio_pci" "vfio_iommu_type1"]
         ++ optional (cfg.iommu == "intel") "kvm_intel"
@@ -116,11 +142,11 @@ in {
       environment.etc."libvirt/windows-gpu.xml".text = ''
         <domain type='kvm'>
           <name>${domainName}</name>
-          ${optionalString (cfg.nixvirt.uuid != null) "<uuid>${lib.toLower (toString cfg.nixvirt.uuid)}</uuid>"}
+          ${optionalString (cfg.nixvirt.uuid != null) "<uuid>${lib.toLower cfg.nixvirt.uuid}</uuid>"}
           <memory unit='MiB'>${toString cfg.memoryMiB}</memory>
           <vcpu>${toString cfg.vcpus}</vcpu>
           <os firmware='efi'>
-            <type arch='x86_64' machine='q35'>hvm</type>
+            <type arch='x86_64' machine='${escapeXml cfg.machine}'>hvm</type>
             <firmware>
               <feature enabled='yes' name='secure-boot'/>
               <feature enabled='yes' name='enrolled-keys'/>
@@ -128,9 +154,30 @@ in {
             ${optionalString (cfg.installIso != null) "<boot dev='cdrom'/>"}
             <boot dev='hd'/>
           </os>
-          <features><acpi/><apic/><smm state='on'/></features>
+          <features>
+            <acpi/>
+            <apic/>
+            <hyperv mode='custom'>
+              <relaxed state='on'/>
+              <vapic state='on'/>
+              <spinlocks state='on' retries='8191'/>
+              <vpindex state='on'/>
+              <runtime state='on'/>
+              <synic state='on'/>
+              <stimer state='on'/>
+              <frequencies state='on'/>
+              <tlbflush state='on'/>
+              <ipi state='on'/>
+            </hyperv>
+            <smm state='on'/>
+          </features>
           <cpu mode='host-passthrough'/>
-          <clock offset='localtime'/>
+          <clock offset='localtime'>
+            <timer name='rtc' tickpolicy='catchup'/>
+            <timer name='pit' tickpolicy='delay'/>
+            <timer name='hpet' present='no'/>
+            <timer name='hypervclock' present='yes'/>
+          </clock>
           <devices>
             <emulator>/run/libvirt/nix-emulators/qemu-system-x86_64</emulator>
             <disk type='file' device='disk'>
@@ -147,12 +194,16 @@ in {
           </disk>
         ''}
             <interface type='network'>
-              ${optionalString (cfg.nixvirt.macAddress != null) "<mac address='${lib.toLower (toString cfg.nixvirt.macAddress)}'/>"}
+              ${optionalString (cfg.nixvirt.macAddress != null) "<mac address='${lib.toLower cfg.nixvirt.macAddress}'/>"}
               <source network='default'/>
               <model type='e1000e'/>
             </interface>
-            <graphics type='spice' autoport='yes' listen='127.0.0.1'/>
-            <video><model type='vga'/></video>
+            ${optionalString cfg.spice ''
+          <controller type='usb' model='qemu-xhci'/>
+          <input type='tablet' bus='usb'/>
+          <graphics type='spice' autoport='yes' listen='127.0.0.1'/>
+          <video><model type='vga'/></video>
+        ''}
             <tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>
             ${optionalString cfg.passthrough (lib.concatMapStrings hostdev cfg.pciDevices)}
           </devices>
@@ -179,13 +230,13 @@ in {
         serviceConfig.RemainAfterExit = true;
         path = [config.virtualisation.libvirtd.package];
         preStart = ''
-          set -e
-          expected_uuid=${lib.escapeShellArg (lib.toLower (toString cfg.nixvirt.uuid))}
-          domains=$(virsh -c ${connection} list --all --uuid)
+          set -euo pipefail
+          expected_uuid=${lib.escapeShellArg (lib.toLower cfg.nixvirt.uuid)}
+          domains=$(virsh -c ${lib.escapeShellArg connection} list --all --uuid)
           while IFS= read -r uuid; do
             [[ -n "$uuid" ]] || continue
             if [[ "$uuid" != "$expected_uuid" ]] ||
-              [[ $(virsh -c ${connection} domname "$uuid") != ${domainName} ]]; then
+              [[ $(virsh -c ${lib.escapeShellArg connection} domname "$uuid") != ${lib.escapeShellArg domainName} ]]; then
               echo "Refusing Windows GPU VM reconciliation: unexpected domain $uuid in ${connection}." >&2
               exit 1
             fi

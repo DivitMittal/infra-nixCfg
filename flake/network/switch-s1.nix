@@ -3,11 +3,7 @@
   self,
   ...
 }: {
-  perSystem = {
-    pkgs,
-    system,
-    ...
-  }: let
+  perSystem = {pkgs, ...}: let
     # Forked TP-Link Easy Smart provider. The pinned branch includes upstream
     # PR #9's session-cookie fix plus a switch-wide 802.1Q mode resource used by
     # S1. Keep Terraform's source address as lucavb/tplink-easysmart to preserve
@@ -38,8 +34,10 @@
       }
     '';
 
+    # Pass perSystem's pkgs (nixpkgs-2605 on x86_64-darwin) instead of system so
+    # terranix doesn't evaluate nixpkgs-unstable (26.11 dropped x86_64-darwin).
     switchS1Tf = inputs.terranix.lib.terranixConfiguration {
-      inherit system;
+      inherit pkgs;
       modules = [self.switchConfigurations.S1];
     };
 

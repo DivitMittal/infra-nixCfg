@@ -19,18 +19,16 @@ from the prebuilt Rex flake.
   Tailscale node, no firewall changes. Reach it over existing SSH, e.g.
   `ssh -t T3 rex`.
 
-## T3 listeners for RexPocket (M1)
+## T3 listener for RexPocket (M1)
 
-T3 also listens on `192.168.2.8:7297` (LAN) and `100.91.1.103:7297` (tailnet),
-both plaintext with `allowAnonymous`, via `home/tty/_rex-lan.nix`.
-`hosts/nixos/T3/rex-lan.nix` limits both to M1 (LAN lease `192.168.2.7`, tailnet
-node `100.112.187.10`) if the firewall is on; it is off by default.
-RexPocket's host list is written by
+T3 also listens on `192.168.2.8:7297` (LAN), plaintext with `allowAnonymous`,
+via `home/tty/_rex-lan.nix`. Away from home M1 reaches it through T1's tailnet
+subnet route (which SNATs to `192.168.2.3`). `hosts/nixos/T3/rex-lan.nix`
+restricts the port on T3's firewall to M1 (`192.168.2.7`) and T1
+(`192.168.2.3`). RexPocket's host list is written by
 `nix run .#m1-rexpocket -- --serial SERIAL apply` (see
 `modules/rexpocket.nix` in nix-android-extensions). After `hts` + `hms` on T3, run
-`systemctl --user restart rex` once (ends sessions) to start the listeners.
-The tailnet entry needs M1's own Tailscale (`viaTailscale`, external mode);
-M1's Shellscaled does not accept the subnet route.
+`systemctl --user restart rex` once (ends sessions) to start the listener.
 
 ## T1 (excluded)
 

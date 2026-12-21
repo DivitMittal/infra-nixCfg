@@ -1,10 +1,31 @@
 {
+  config,
   pkgs,
   hostPlatform,
   lib,
   ...
 }: let
-  sofficeWrapper = lib.optional hostPlatform.isDarwin (
+  deferOffice = config.infra.lazyPackages.office;
+  deferCreative = config.infra.lazyPackages.creative;
+
+  libreofficePkg =
+    if hostPlatform.isDarwin
+    then
+      pkgs.libreoffice-bin.overrideAttrs (oldAttrs: {
+        installPhase =
+          oldAttrs.installPhase
+          + ''
+            rm -f $out/bin/soffice
+          '';
+      })
+    else pkgs.libreoffice;
+
+  gimpPkg =
+    if hostPlatform.isDarwin
+    then pkgs.brewCasks.gimp.override {variation = "tahoe";}
+    else pkgs.gimp;
+
+  sofficeWrapper = lib.optional (hostPlatform.isDarwin && !deferOffice) (
     pkgs.writeShellScriptBin "soffice" ''
       exec ${pkgs.libreoffice-bin}/Applications/LibreOffice.app/Contents/MacOS/soffice "$@"
     ''
@@ -21,22 +42,29 @@ in {
         else if lib.meta.availableOn hostPlatform pkgs.onlyoffice-desktopeditors
         then pkgs.onlyoffice-desktopeditors
         else null;
+
       libreoffice =
-        if hostPlatform.isDarwin
+        if !deferOffice
+        then libreofficePkg
+        else if hostPlatform.isDarwin
         then
-          pkgs.libreoffice-bin.overrideAttrs (oldAttrs: {
-            installPhase =
-              oldAttrs.installPhase
-              + ''
-                rm -f $out/bin/soffice
-              '';
-          })
-        else pkgs.libreoffice;
+          lib.custom.mkDeferredDarwinApp pkgs {
+            package = libreofficePkg;
+            appName = "LibreOffice";
+            binLinks.soffice = "Applications/LibreOffice.app/Contents/MacOS/soffice";
+          }
+        else null;
 
       gimp =
-        if hostPlatform.isDarwin
-        then pkgs.brewCasks.gimp.override {variation = "tahoe";}
-        else pkgs.gimp;
+        if !deferCreative
+        then gimpPkg
+        else if hostPlatform.isDarwin
+        then
+          lib.custom.mkDeferredDarwinApp pkgs {
+            package = gimpPkg;
+            appName = "GIMP";
+          }
+        else null;
 
       microsoft-excel =
         if hostPlatform.isDarwin
@@ -150,4 +178,19 @@ in {
       #   else null;
     })
     ++ sofficeWrapper;
+
+  programs.deferredApps.extraApps = lib.mkIf hostPlatform.isLinux (
+    lib.optionalAttrs deferOffice {
+      libreoffice = {
+        package = libreofficePkg;
+        categories = ["Office"];
+      };
+    }
+    // lib.optionalAttrs deferCreative {
+      gimp = {
+        package = gimpPkg;
+        categories = ["Graphics"];
+      };
+    }
+  );
 }

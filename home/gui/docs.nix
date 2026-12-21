@@ -1,9 +1,12 @@
 {
+  config,
   pkgs,
   hostPlatform,
   lib,
   ...
 }: let
+  deferCreative = config.infra.lazyPackages.creative;
+
   mkCalibreWrapper = name:
     pkgs.writeShellScriptBin name ''
       exec ${pkgs.brewCasks.calibre}/Applications/calibre.app/Contents/MacOS/${name} "$@"
@@ -31,18 +34,36 @@
     "web2disk"
   ];
 
-  calibreWrappers = lib.optionals hostPlatform.isDarwin (map mkCalibreWrapper calibreBinaries);
+  calibreWrappers = lib.optionals (hostPlatform.isDarwin && !deferCreative) (map mkCalibreWrapper calibreBinaries);
+
+  deferredDarwinCalibre = lib.custom.mkDeferredDarwinApp pkgs {
+    package = pkgs.brewCasks.calibre;
+    appName = "calibre";
+    binLinks = lib.genAttrs calibreBinaries (name: "Applications/calibre.app/Contents/MacOS/${name}");
+  };
 in {
   ## Calibre ebook management
   programs.calibre = {
-    enable = true;
+    enable = !(hostPlatform.isLinux && deferCreative);
     package =
       if hostPlatform.isDarwin
-      then pkgs.brewCasks.calibre
+      then
+        (
+          if deferCreative
+          then deferredDarwinCalibre
+          else pkgs.brewCasks.calibre
+        )
       else pkgs.calibre;
   };
 
   home.packages = calibreWrappers;
+
+  programs.deferredApps.extraApps = lib.mkIf (hostPlatform.isLinux && deferCreative) {
+    calibre = {
+      package = pkgs.calibre;
+      categories = ["Office"];
+    };
+  };
 
   # sioyek uses RGB 0.0-1.0 color format; stylix generates hex which is incompatible.
   # The custom colors below are intentional, so disable stylix's target.

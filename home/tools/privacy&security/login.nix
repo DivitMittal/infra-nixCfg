@@ -2,9 +2,15 @@
 {
   inputs,
   config,
+  lib,
   pkgs,
   ...
 }: let
+  deferCli = config.infra.lazyPackages.cli;
+  deferredLoginClis = [
+    pkgs.bitwarden-cli
+    pkgs.proton-pass-cli
+  ];
   secretsPath = inputs.infra-nixCfg-secrets + "/secrets";
   bwsToken = config.age.secrets."bitwarden/bws-token".path;
   opToken = config.age.secrets."1password/sa-L1-dev".path;
@@ -16,16 +22,18 @@
     [ -r ${opToken} ] && export OP_SERVICE_ACCOUNT_TOKEN="$(cat ${opToken})"
   '';
 in {
-  home.packages = [
-    pkgs.bitwarden-cli
-    pkgs.custom.bws-bin
-    pkgs.keepassxc
-    pkgs._1password-cli
-    pkgs.proton-pass-cli
-    pkgs.custom.ente-cli-bin
-    pkgs.andcli
-    pkgs.cotp
-  ];
+  home.packages =
+    [
+      pkgs.custom.bws-bin
+      pkgs.keepassxc
+      pkgs._1password-cli
+      pkgs.custom.ente-cli-bin
+      pkgs.andcli
+      pkgs.cotp
+    ]
+    ++ lib.optionals (!deferCli) deferredLoginClis;
+
+  programs.deferredApps.cliPackages = lib.optionals deferCli deferredLoginClis;
 
   age.secrets = {
     "bitwarden/bws-token".file = secretsPath + "/cloud/bitwarden/bws-token.age";

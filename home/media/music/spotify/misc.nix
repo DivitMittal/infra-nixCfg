@@ -1,12 +1,16 @@
 {
+  config,
   lib,
   pkgs,
   ...
-}: {
-  home.packages = lib.attrsets.attrValues {
-    inherit
-      (pkgs.stable)
-      spotdl
-      ;
-  };
+}: let
+  deferCli = config.infra.lazyPackages.cli;
+in {
+  home.packages = [
+    (
+      if deferCli
+      then lib.custom.mkUvxBin "spotdl" "spotdl"
+      else pkgs.stable.spotdl
+    )
+  ];
 }

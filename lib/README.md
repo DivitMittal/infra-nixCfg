@@ -6,9 +6,10 @@ Shared library functions and the platform's single source-of-truth design-system
 
 ```
 lib/
-├── aqua.nix        # mkAquaBin: package a pinned Aqua registry asset with Nix
-├── custom.nix      # lib.custom.* helpers (mkZbxBin, mkUvxBin, mkBunxBin, mkNixRunBin, scanPaths)
-└── palette.nix     # Source-of-truth cyberpunk palette (base16 + fonts + opacity + wallpaper)
+├── aqua.nix                # mkAquaBin: package a pinned Aqua registry asset with Nix
+├── custom.nix              # lib.custom.* helpers (mkZbxBin, mkUvxBin, mkBunxBin, mkNixRunBin, mkDeferredDarwinApp, scanPaths)
+├── deferred-darwin-app.nix # mkDeferredDarwinApp: lightweight macOS .app stub + CLI shims
+└── palette.nix             # Source-of-truth cyberpunk palette (base16 + fonts + opacity + wallpaper)
 ```
 
 ## `aqua.nix` — pinned release binaries

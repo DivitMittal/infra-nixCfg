@@ -5,47 +5,55 @@
   lib,
   ...
 }: let
-  deferBlender = hostPlatform.isLinux && config.infra.lazyPackages.blender;
+  deferBlender = config.infra.lazyPackages.blender;
+  deferFreecad = config.infra.lazyPackages.cad;
+
+  freecad =
+    if hostPlatform.isDarwin
+    then pkgs.brewCasks.freecad
+    else pkgs.freecad;
+
   blender =
     if hostPlatform.isDarwin
     then pkgs.brewCasks.blender
     else pkgs.blender;
+
+  mkApp = defer: pkg: appName:
+    if !defer
+    then [pkg]
+    else if hostPlatform.isDarwin
+    then [
+      (lib.custom.mkDeferredDarwinApp pkgs {
+        package = pkg;
+        inherit appName;
+      })
+    ]
+    else [];
 in {
-  options.infra.lazyPackages.blender = lib.mkEnableOption "on-demand Blender on Linux";
+  home.packages =
+    [
+      ## Python CAD (build123d), not packaged in nixpkgs. Runs Python in an
+      ## ephemeral uv env with build123d + ocp_vscode, so `show()` works with
+      ## OCP CAD Viewer (`python -m ocp_vscode` for the standalone viewer)
+      (pkgs.writeShellScriptBin "build123d" ''
+        exec ${pkgs.uv}/bin/uv run --no-project --with build123d --with ocp_vscode python "$@"
+      '')
+    ]
+    ++ mkApp deferFreecad freecad "FreeCAD"
+    ++ mkApp deferBlender blender "Blender";
 
-  config =
-    {
-      assertions = [
-        {
-          assertion = !config.infra.lazyPackages.blender || hostPlatform.isLinux;
-          message = "infra.lazyPackages.blender is only supported on Linux.";
-        }
-      ];
-
-      home.packages =
-        lib.attrValues {
-          ## Parametric CAD
-          freecad =
-            if hostPlatform.isDarwin
-            then pkgs.brewCasks.freecad
-            else pkgs.freecad;
-
-          ## Python CAD (build123d), not packaged in nixpkgs. Runs Python in an
-          ## ephemeral uv env with build123d + ocp_vscode, so `show()` works with
-          ## OCP CAD Viewer (`python -m ocp_vscode` for the standalone viewer)
-          build123d = pkgs.writeShellScriptBin "build123d" ''
-            exec ${pkgs.uv}/bin/uv run --no-project --with build123d --with ocp_vscode python "$@"
-          '';
-        }
-        ++ lib.optional (!deferBlender) blender;
-    }
-    // lib.optionalAttrs hostPlatform.isLinux {
-      programs.deferredApps = lib.mkIf deferBlender {
-        enable = true;
-        extraApps.blender = {
-          package = blender;
-          categories = ["Graphics" "3DGraphics"];
-        };
+  programs.deferredApps.extraApps = lib.mkIf hostPlatform.isLinux (
+    lib.optionalAttrs deferBlender {
+      blender = {
+        package = blender;
+        categories = ["Graphics" "3DGraphics"];
       };
-    };
+    }
+    // lib.optionalAttrs deferFreecad {
+      freecad = {
+        package = freecad;
+        categories = ["Graphics" "Engineering"];
+      };
+    }
+  );
 }

@@ -21,7 +21,10 @@
       ./vpn.nix
     ]
     ++ lib.lists.optionals hostPlatform.isDarwin [(inputs.import-tree ./darwin)]
-    ++ lib.lists.optionals hostPlatform.isLinux [(inputs.import-tree ./linux)]
+    ++ lib.lists.optionals hostPlatform.isLinux [
+      (inputs.import-tree ./linux)
+      inputs.deferred-apps.homeManagerModules.default
+    ]
     ++ [
       inputs.term-nixCfg.homeManagerConfigurations.gui
     ];

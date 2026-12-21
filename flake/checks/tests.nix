@@ -46,18 +46,32 @@ in {
       fileset = lib.fileset.unions [../../utils ../../tests/shell];
     };
   in {
-    checks = {
-      shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
-        cd ${scripts}
-        shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh tests/shell/*.bash
-        touch $out
-      '';
+    checks =
+      {
+        shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
+          cd ${scripts}
+          shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh tests/shell/*.bash
+          touch $out
+        '';
 
-      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
-        export HOME=$TMPDIR
-        bats --print-output-on-failure ${scripts}/tests/shell
-        touch $out
-      '';
-    };
+        shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
+          export HOME=$TMPDIR
+          bats --print-output-on-failure ${scripts}/tests/shell
+          touch $out
+        '';
+
+        tests-aqua = import ../../tests/aqua.nix {inherit pkgs;};
+        tests-aqua-updater = pkgs.runCommandLocal "tests-aqua-updater" {nativeBuildInputs = [pkgs.python3];} ''
+          cd ${lib.fileset.toSource {
+            root = ../../.;
+            fileset = lib.fileset.unions [../../utils/update-aqua-manifest.py ../../tests/test_aqua_manifest.py ../../tests/fixtures];
+          }}
+          python3 -B tests/test_aqua_manifest.py
+          touch $out
+        '';
+      }
+      // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+        tests-deferred-apps = import ../../tests/deferred-apps.nix {inherit inputs pkgs;};
+      };
   };
 }

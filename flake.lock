@@ -4235,7 +4235,8 @@
         "treefmt-nix": "treefmt-nix_7",
         "vicinae": "vicinae",
         "yazi": "yazi",
-        "yazi-plugins": "yazi-plugins"
+        "yazi-plugins": "yazi-plugins",
+        "deferred-apps": "deferred-apps"
       }
     },
     "rust-overlay": {
@@ -5155,6 +5156,26 @@
         "owner": "madler",
         "ref": "v1.3.1",
         "repo": "zlib",
+        "type": "github"
+      }
+    },
+    "deferred-apps": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787048494,
+        "narHash": "sha256-/cpNNN7UODBpDddUX3MApyS9ZFnuucVGrwJvJG+GGCA=",
+        "owner": "WitteShadovv",
+        "repo": "deferred-apps",
+        "rev": "2bf0cd898bd8ee07c9580c096b1182c7712a6a61",
+        "type": "github"
+      },
+      "original": {
+        "owner": "WitteShadovv",
+        "repo": "deferred-apps",
         "type": "github"
       }
     }

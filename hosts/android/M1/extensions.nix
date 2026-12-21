@@ -115,6 +115,7 @@ in {
       hosts = let
         # Rex runs as `div`'s user service (docs/rex.md). Keys/passwords and the
         # host-key fingerprint are entered/confirmed once in the app.
+        inherit (flake.inputs.infra-nixCfg-secrets.network) vps;
         ssh = host: port: {
           inherit host port;
           sshUser = "div";
@@ -124,9 +125,9 @@ in {
         T3.host = "192.168.2.8";
         "T3-ssh" = ssh "192.168.2.8" 22 // {label = "T3 (SSH)";};
         T2 = ssh "192.168.2.171" 22;
-        VPS0 = ssh "80.225.249.202" 22;
-        VPS1 = ssh "148.113.8.216" 20041;
-        VPS2 = ssh "2a0e:97c0:3e3:34d::1" 22;
+        VPS0 = ssh vps.VPS0.address vps.VPS0.sshPort;
+        VPS1 = ssh vps.VPS1.address vps.VPS1.sshPort;
+        VPS2 = ssh vps.VPS2.address vps.VPS2.sshPort;
       };
       settings = {
         design_mode = "Dark";

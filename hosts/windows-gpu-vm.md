@@ -26,6 +26,8 @@ Add this to the intended host's NixOS configuration and replace the example addr
 virtualisation.windowsGpuVm = {
   enable = true;
   passthrough = true; # Default
+  spice = true; # Default; set false after GPU display/remote access works
+  machine = "q35"; # Default; pin e.g. "pc-q35-9.2" in NixVirt mode
   iommu = "intel"; # "intel" or "amd" for passthrough
   pciDevices = [ "0000:01:00.0" "0000:01:00.1" ];
   diskPath = "/var/lib/libvirt/images/windows-gpu.qcow2"; # Default
@@ -61,7 +63,7 @@ virtualisation.windowsGpuVm.nixvirt = {
 };
 ```
 
-When adopting an existing `windows-gpu`, shut it down and use `sudo virsh -c qemu:///system dumpxml --inactive windows-gpu` to read its UUID and NIC MAC. Copy those values exactly rather than generating new ones. Back up its inactive XML, disk, persistent EFI variable store (UEFI NVRAM), and TPM state before adoption. If external autostart was configured, disable it first, for example with `sudo virsh -c qemu:///system autostart --disable windows-gpu` for libvirt autostart. Also disable any external service that starts the VM automatically.
+When adopting an existing `windows-gpu`, shut it down and use `sudo virsh -c qemu:///system dumpxml --inactive windows-gpu` to read its UUID, NIC MAC, and canonicalized `<type machine='...'>` (for example `pc-q35-9.2`). Copy those values into `nixvirt.uuid`, `nixvirt.macAddress`, and `machine` rather than generating new ones or leaving `machine = "q35"`, so QEMU upgrades do not silently change the guest chipset and trigger Windows activation or BitLocker recovery. Back up its inactive XML, disk, persistent EFI variable store (UEFI NVRAM), and TPM state before adoption. If external autostart was configured, disable it first, for example with `sudo virsh -c qemu:///system autostart --disable windows-gpu` for libvirt autostart. Also disable any external service that starts the VM automatically.
 
 NixVirt registers or updates the guest automatically on boot or switch. It does not autostart, stop, or restart the VM (`active = null`, `restart = false`). This two-profile approach and lifecycle policy are inspired by the [Valkyrie VM module in maydayv7/dotfiles](https://github.com/maydayv7/dotfiles/blob/HEAD/modules/hosts/valkyrie/_vm/default.nix).
 
@@ -81,7 +83,7 @@ Continue to use root `virsh` for guest power in both registration modes.
 
 **Console user:** Open the `windows-gpu` SPICE console from a viewer such as virt-manager connected to `qemu:///system`, using an account authorized for that connection. Do not run the graphical viewer as root just to get access. Use SPICE for installation even in passthrough mode. The guest uses Secure Boot UEFI and an emulated TPM 2.0, with a SATA disk as the install target.
 
-After installation, shut down Windows, set `installIso = null`, and rebuild. In managed mode, NixVirt updates the registered definition. In manual mode, the rebuild updates only the generated XML. Eject the ISO from the registered guest without replacing its definition:
+After installation, shut down Windows, set `installIso = null`, and rebuild. Once GPU drivers and a physical monitor or remote display (such as Sunshine/Moonlight) are working in passthrough mode, you can also set `spice = false` to remove the virtual VGA display and SPICE console. In managed mode, NixVirt updates the registered definition. In manual mode, the rebuild updates only the generated XML. Eject the ISO from the registered guest without replacing its definition:
 
 ```sh
 sudo virsh -c qemu:///system change-media windows-gpu sdb --eject --config

@@ -245,6 +245,12 @@ in {
     "fi.zendit.aven"
     # LSPosed Start: tile/shortcut that opens the Vector (LSPosed) manager. Root in kernelsu/root.nix.
     "merbah3266.lsposed.start"
+    # AI chat / voice clients (RikkaHub and Eta are declared under apps.release above).
+    "ai.x.grok" # Grok
+    "ai.x.grok.bot" # Grokbot
+    "com.anthropic.claude" # Claude
+    "com.anthropic.aibo" # Claude Duet
+    "com.openai.chatgpt" # ChatGPT
   ];
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.

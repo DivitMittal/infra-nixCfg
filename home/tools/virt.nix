@@ -31,6 +31,16 @@
     mountType = "virtiofs";
     network.mode = "shared";
   };
+  # k9s 0.51.0 tests write to /tmp which the Nix sandbox forbids
+  # (permission denied in TestEnsureBenchmarkCfg/TestSkinFileFromName/
+  # TestK9sReload); skip the check phase to build.
+  k9sPkg = pkgs.k9s.overrideAttrs (_: {doCheck = false;});
+  deferCli = config.infra.lazyPackages.cli;
+  deferredVirtClis = [
+    pkgs.lazydocker
+    pkgs.kubectl
+    k9sPkg
+  ];
 in {
   # colima manages Lima VMs; macOS-only (launchd-backed)
   # isService = false → no launchd agent; start manually with `colima start`
@@ -56,24 +66,19 @@ in {
     ''
   );
 
-  home.packages = lib.attrsets.attrValues {
-    inherit
-      (pkgs)
-      ### container management
-      ## docker
-      docker
-      docker-compose
-      lazydocker
-      ## kubernetes
-      kubectl
-      ### virtualization
-      #virt-manager libvirt qemu
-      ;
+  home.packages =
+    lib.attrsets.attrValues {
+      inherit
+        (pkgs)
+        ### container management
+        ## docker
+        docker
+        docker-compose
+        ### virtualization
+        #virt-manager libvirt qemu
+        ;
+    }
+    ++ lib.optionals (!deferCli) deferredVirtClis;
 
-    ## kubernetes
-    # k9s 0.51.0 tests write to /tmp which the Nix sandbox forbids
-    # (permission denied in TestEnsureBenchmarkCfg/TestSkinFileFromName/
-    # TestK9sReload); skip the check phase to build.
-    k9s = pkgs.k9s.overrideAttrs (_: {doCheck = false;});
-  };
+  programs.deferredApps.cliPackages = lib.optionals deferCli deferredVirtClis;
 }

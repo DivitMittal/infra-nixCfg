@@ -3,7 +3,13 @@
   pkgs,
   config,
   ...
-}: {
+}: let
+  deferCli = config.infra.lazyPackages.cli;
+  cloudClis = [
+    pkgs.oci-cli # Oracle Cloud Infrastructure CLI
+    pkgs.ovhcloud-cli # OVHcloud CLI
+  ];
+in {
   programs.awscli = {
     enable = false;
     package = pkgs.awscli2;
@@ -24,17 +30,15 @@
   # instabox CLI sends usage telemetry to PostHog unless this is set.
   home.sessionVariables.INSTABOX_NO_TELEMETRY = "1";
 
-  home.packages = lib.attrsets.attrValues {
-    ## cloud-platforms-cli
-    inherit
-      (pkgs)
-      oci-cli # Oracle Cloud Infrastructure CLI
-      ovhcloud-cli # OVHcloud CLI
-      ;
-    #gcp = pkgs.google-cloud-sdk;
-    altr = pkgs.custom.altr-bin; # Altare CLI
-    instabox = pkgs.custom.instabox-bin; # instabox.sh CLI
+  home.packages =
+    lib.attrsets.attrValues {
+      #gcp = pkgs.google-cloud-sdk;
+      altr = pkgs.custom.altr-bin; # Altare CLI
+      instabox = pkgs.custom.instabox-bin; # instabox.sh CLI
 
-    wrangler = lib.custom.mkBunxBin "wrangler" "wrangler@latest";
-  };
+      wrangler = lib.custom.mkBunxBin "wrangler" "wrangler@latest";
+    }
+    ++ lib.optionals (!deferCli) cloudClis;
+
+  programs.deferredApps.cliPackages = lib.optionals deferCli cloudClis;
 }

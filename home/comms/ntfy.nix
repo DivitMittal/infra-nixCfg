@@ -39,10 +39,20 @@
     if hostPlatform.isDarwin
     then "Library/Application Support"
     else lib.removePrefix "${config.home.homeDirectory}/" config.xdg.configHome;
+
+  deferCli = config.infra.lazyPackages.cli;
 in {
   age.secrets."ntfy/token" = lib.mkIf haveSecret {file = secretFile;};
 
-  home.packages = [ntfy];
+  home.packages = lib.optional (!deferCli) ntfy;
+
+  programs.deferredApps.extraApps = lib.optionalAttrs deferCli {
+    ntfy = {
+      package = ntfy;
+      exe = "ntfy";
+      cliOnly = true;
+    };
+  };
 
   home.file."${configDir}/ntfy/client.yml".source = (pkgs.formats.yaml {}).generate "ntfy-client.yml" {
     # Point this at a self-hosted server to make it the default for short

@@ -1,9 +1,12 @@
 {
+  config,
   pkgs,
   lib,
   hostPlatform,
   ...
 }: let
+  deferBrowsers = config.infra.lazyPackages.browsers;
+
   # brew-api's cask snapshot lags Homebrew, and both browsers' CDNs drop old
   # DMGs as soon as a new release lands. Track Homebrew's current release.
   pinCask = cask: version: url: sha256:
@@ -21,15 +24,47 @@
     "9c545d60f154ee33f84d293edb026af053a1ed4ef74a5d6a3d5f0b7e479c7ca1";
 in {
   home.packages =
-    lib.optionals hostPlatform.isDarwin [
-      mullvadBrowser
-      torBrowser
-    ]
-    ++ lib.optionals (hostPlatform.system == "x86_64-linux") [
+    lib.optionals hostPlatform.isDarwin (
+      if deferBrowsers
+      then [
+        (lib.custom.mkDeferredDarwinApp pkgs {
+          package = mullvadBrowser;
+          appName = "Mullvad Browser";
+        })
+        (lib.custom.mkDeferredDarwinApp pkgs {
+          package = torBrowser;
+          appName = "Tor Browser";
+        })
+      ]
+      else [
+        mullvadBrowser
+        torBrowser
+      ]
+    )
+    ++ lib.optionals (!deferBrowsers && hostPlatform.system == "x86_64-linux") [
       pkgs.mullvad-browser
       pkgs.tor-browser
     ]
-    ++ lib.optionals (hostPlatform.system == "i686-linux") [
+    ++ lib.optionals (!deferBrowsers && hostPlatform.system == "i686-linux") [
       pkgs.tor-browser
     ];
+
+  programs.deferredApps.extraApps = lib.mkIf (hostPlatform.isLinux && deferBrowsers) (
+    lib.optionalAttrs (hostPlatform.system == "x86_64-linux") {
+      mullvad-browser = {
+        package = pkgs.mullvad-browser;
+        categories = ["Network" "WebBrowser"];
+      };
+      tor-browser = {
+        package = pkgs.tor-browser;
+        categories = ["Network" "WebBrowser"];
+      };
+    }
+    // lib.optionalAttrs (hostPlatform.system == "i686-linux") {
+      tor-browser = {
+        package = pkgs.tor-browser;
+        categories = ["Network" "WebBrowser"];
+      };
+    }
+  );
 }

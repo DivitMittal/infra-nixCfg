@@ -1,14 +1,16 @@
 {
+  config,
   pkgs,
   lib,
   ...
-}: {
-  home.packages = lib.attrsets.attrValues {
-    inherit
-      (pkgs)
-      #calcurse
-      gcalcli
-      #calcure
-      ;
-  };
+}: let
+  deferCli = config.infra.lazyPackages.cli;
+in {
+  home.packages = lib.optionals (!deferCli) [
+    #pkgs.calcurse
+    pkgs.gcalcli
+    #pkgs.calcure
+  ];
+
+  programs.deferredApps.cliPackages = lib.optionals deferCli [pkgs.gcalcli];
 }

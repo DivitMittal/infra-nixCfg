@@ -1,31 +1,48 @@
 {
+  config,
   pkgs,
   hostPlatform,
   lib,
   ...
-}: {
-  home.packages = lib.attrsets.attrValues ({
-      # au-lab =
-      #   if hostPlatform.isDarwin
-      #   then
-      #     (pkgs.brewCasks.au-lab.overrideAttrs (oldAttrs: {
-      #       src = pkgs.fetchurl {
-      #         url = lib.lists.head oldAttrs.src.urls;
-      #         hash = "sha256-sjlpgwwtaF4ldr8EI3Cpzboai+7eYj8LvrBjWf7chFk=";
-      #       };
-      #     }))
-      #   else null;
-
-      ## Musescore Score Editor
-      musescore =
-        if hostPlatform.isDarwin
-        then pkgs.brewCasks.musescore
-        else pkgs.musescore;
-    }
-    // lib.optionalAttrs hostPlatform.isDarwin {
+}: let
+  deferCreative = config.infra.lazyPackages.creative;
+  musescorePkg =
+    if hostPlatform.isDarwin
+    then pkgs.brewCasks.musescore
+    else pkgs.musescore;
+in {
+  home.packages =
+    (
+      if !deferCreative
+      then [musescorePkg]
+      else if hostPlatform.isDarwin
+      then [
+        (lib.custom.mkDeferredDarwinApp pkgs {
+          package = musescorePkg;
+          appName = "MuseScore 4";
+        })
+      ]
+      else []
+    )
+    ++ lib.optionals hostPlatform.isDarwin [
       ## inMusic (Akai Professional, AIR Music Technology) installer/manager
-      inherit (pkgs.brewCasks) inmusic-software-center;
-    });
+      (
+        if deferCreative
+        then
+          lib.custom.mkDeferredDarwinApp pkgs {
+            package = pkgs.brewCasks.inmusic-software-center;
+            appName = "inMusic Software Center";
+          }
+        else pkgs.brewCasks.inmusic-software-center
+      )
+    ];
+
+  programs.deferredApps.extraApps = lib.mkIf (hostPlatform.isLinux && deferCreative) {
+    musescore = {
+      package = musescorePkg;
+      categories = ["AudioVideo" "Audio"];
+    };
+  };
 
   ## Vendor plugin/instrument managers kept on Homebrew:
   ## - native-access: unversioned "latest" download (brew-nix can't pin its

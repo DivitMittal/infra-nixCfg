@@ -235,10 +235,9 @@ bootstrap-remote <host> --target root@203.0.113.10 --build-on auto --check
   by-id path of its boot volume. Both values live in the private
   `infra-nixCfg-secrets` (`homelab.macs.VPS0`, `homelab.disks.VPS0`).
 - `VPS1` is the Mumbai KVM VPS. It uses static private IPv4
-  `10.10.10.51/24` and is reached for deploys through public NAT at
-  `148.113.8.216:20041`.
-- `VPS2` is the Germany KVM VPS. It is IPv6-only at
-  `2a0e:97c0:3e3:34d::1/64` with gateway `fe80::1` on `eth0`.
+  `10.10.10.51/24` and is reached for deploys through public NAT
+  (`network.vps.VPS1` in infra-nixCfg-secrets).
+- `VPS2` is the Germany KVM VPS. It is IPv6-only (`/64` from `network.vps.VPS2`) with gateway `fe80::1` on `eth0`.
 
 `VPS1` and `VPS2` disko layouts target `/dev/sda`; `VPS0` targets its OCI by-id
 disk. For an Oracle Ubuntu image, bootstrap through the `ubuntu` user only after
@@ -246,14 +245,15 @@ confirming passwordless sudo works.
 
 ```bash
 # VPS0's by-id disk path: homelab.disks.VPS0 in infra-nixCfg-secrets
-bootstrap-remote VPS0 --target ubuntu@80.225.249.202 --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --check
-bootstrap-remote VPS0 --target ubuntu@80.225.249.202 --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --yes-destroy-disk
+# Addresses/ports: network.vps.<host> in infra-nixCfg-secrets
+bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --check
+bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --yes-destroy-disk
 
-bootstrap-remote VPS1 --target root@148.113.8.216 --port 20041 --check
-bootstrap-remote VPS1 --target root@148.113.8.216 --port 20041 --yes-destroy-disk
+bootstrap-remote VPS1 --target root@<VPS1-address> --port <VPS1-sshPort> --check
+bootstrap-remote VPS1 --target root@<VPS1-address> --port <VPS1-sshPort> --yes-destroy-disk
 
-bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --check
-bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --yes-destroy-disk
+bootstrap-remote VPS2 --target root@<VPS2-address> --check
+bootstrap-remote VPS2 --target root@<VPS2-address> --yes-destroy-disk
 ```
 
 ### Home lab: roles and bring-up order

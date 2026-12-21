@@ -14,6 +14,10 @@
   ...
 }: let
   username = inputs.infra-nixCfg-secrets.user.username;
+  # Public VPS addresses/ports live in the private infra-nixCfg-secrets.
+  inherit (inputs.infra-nixCfg-secrets.network) vps;
+  vpsPortOpts = host:
+    lib.optionals (host.sshPort != 22) ["-p" (toString host.sshPort)];
 
   activateNixOnDroid = configuration:
     inputs.deploy-rs.lib.aarch64-linux.activate.custom
@@ -137,7 +141,7 @@ in {
 
     # Oracle Cloud A1 Flex VPS in Mumbai.
     VPS0 = {
-      hostname = "80.225.249.202";
+      hostname = vps.VPS0.address;
       profiles.system = {
         sshUser = "root";
         user = "root";
@@ -146,30 +150,30 @@ in {
         path =
           inputs.deploy-rs.lib.aarch64-linux.activate.nixos
           self.nixosConfigurations.VPS0;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS0 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
     };
 
     "VPS0-home" =
       {
-        hostname = "80.225.249.202";
+        hostname = vps.VPS0.address;
       }
       // mkVpsHomeProfile {
         system = "aarch64-linux";
         configuration = self.homeConfigurations.VPS0;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS0 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
 
     # Mumbai KVM VPS — deployed over the public NAT port
-    # (public :20041 → internal :22). deploy-rs connects as root (key-only,
+    # (vps.VPS1.sshPort → internal :22). deploy-rs connects as root (key-only,
     # PermitRootLogin prohibit-password) and activates directly;
     # magicRollback disabled to avoid false rollbacks over the NAT path.
     VPS1 = {
-      hostname = "148.113.8.216";
+      hostname = vps.VPS1.address;
       profiles.system = {
         sshUser = "root";
         user = "root";
-        sshOpts = ["-p" "20041"];
+        sshOpts = vpsPortOpts vps.VPS1;
         magicRollback = false;
         remoteBuild = true;
         path =
@@ -180,17 +184,17 @@ in {
 
     "VPS1-home" =
       {
-        hostname = "148.113.8.216";
+        hostname = vps.VPS1.address;
       }
       // mkVpsHomeProfile {
         system = "x86_64-linux";
         configuration = self.homeConfigurations.VPS1;
-        sshOpts = ["-p" "20041"];
+        sshOpts = vpsPortOpts vps.VPS1;
       };
 
     # Germany IPv6-only KVM VPS for server/background workloads.
     VPS2 = {
-      hostname = "2a0e:97c0:3e3:34d::1";
+      hostname = vps.VPS2.address;
       profiles.system = {
         sshUser = "root";
         user = "root";
@@ -199,18 +203,18 @@ in {
         path =
           inputs.deploy-rs.lib.x86_64-linux.activate.nixos
           self.nixosConfigurations.VPS2;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS2 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
     };
 
     "VPS2-home" =
       {
-        hostname = "2a0e:97c0:3e3:34d::1";
+        hostname = vps.VPS2.address;
       }
       // mkVpsHomeProfile {
         system = "x86_64-linux";
         configuration = self.homeConfigurations.VPS2;
-        sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+        sshOpts = vpsPortOpts vps.VPS2 ++ ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
       };
   };
 }

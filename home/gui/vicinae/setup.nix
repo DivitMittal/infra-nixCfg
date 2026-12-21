@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   inputs,
@@ -6,6 +7,15 @@
   ...
 }: let
   raycastExtensions = import ./_extensions.nix;
+
+  # Reuse the "infra" Spotify Developer App from home/media/music/spotify/spotify_player.nix.
+  # clientSecret is decrypted at runtime by agenix and rendered into a 0600
+  # VICINAE_OVERRIDES file so it never enters the Nix store.
+  spotifyClientId = "561a7e0b6be94efc8f25374180fbe62a";
+  spotifyRedirectUri = "http://127.0.0.1:8989/login";
+  spotifySecretFile = inputs.infra-nixCfg-secrets + "/secrets/media/spotify-client-secret.age";
+  haveSpotifySecret = builtins.pathExists spotifySecretFile;
+  spotifyOverridePath = "${config.xdg.configHome}/vicinae/spotify-secret.json";
   # Not inputs.vicinae.lib.<system>: that's built on vicinae's pinned nixpkgs,
   # which throws on x86_64-darwin. Same derivation, our pkgs.
   mkRayCastExtension = pkgs.callPackage "${inputs.vicinae}/nix/mkRayCastExtension.nix" {};
@@ -167,8 +177,16 @@ in {
           # Raycast script commands (same `@raycast.*` header format); they use
           # `open`/AppleScript, so macOS only.
           providers.scripts.preferences.customDirs = lib.optionals hostPlatform.isDarwin ["${./scripts}"];
+
+          # Pre-fill the Spotify extension's Developer App credentials;
+          # clientSecret is layered on via settingOverrides below.
+          providers."@mattisssa/spotify-player".preferences = {
+            clientId = spotifyClientId;
+            redirectUri = spotifyRedirectUri;
+          };
         }
       ];
+      settingOverrides = lib.optional haveSpotifySecret spotifyOverridePath;
     }
     // lib.optionalAttrs hostPlatform.isLinux {
       systemd.enable = true;
@@ -176,6 +194,59 @@ in {
     // lib.optionalAttrs hostPlatform.isDarwin {
       launchd.enable = true;
     };
+
+  age.secrets."spotify/client-secret" = lib.mkIf haveSpotifySecret {
+    file = spotifySecretFile;
+  };
+
+  home.activation.vicinaeSpotifySecret = lib.mkIf haveSpotifySecret (
+    lib.hm.dag.entryAfter
+    (
+      ["writeBoundary"]
+      ++ lib.optional hostPlatform.isDarwin "setupLaunchAgents"
+      ++ lib.optional hostPlatform.isLinux "reloadSystemd"
+    )
+    ''
+      secret_path=${lib.escapeShellArg config.age.secrets."spotify/client-secret".path}
+      out_path=${lib.escapeShellArg spotifyOverridePath}
+
+      # On macOS activate-agenix runs asynchronously via launchd; wait briefly on first activation.
+      i=0
+      while [ ! -r "$secret_path" ] && [ "$i" -lt 10 ]; do
+        sleep 0.2
+        i=$((i + 1))
+      done
+
+      if [ -r "$secret_path" ]; then
+        if [ -s "$secret_path" ]; then
+          mkdir -p "$(dirname "$out_path")"
+          (
+            umask 077
+            tmp="$(mktemp "$(dirname "$out_path")/.spotify-secret.XXXXXX")"
+            trap 'rm -f "$tmp"' EXIT
+            ${lib.getExe pkgs.jq} -n \
+              --arg clientId ${lib.escapeShellArg spotifyClientId} \
+              --rawfile clientSecret "$secret_path" \
+              --arg redirectUri ${lib.escapeShellArg spotifyRedirectUri} \
+              '{
+                providers: {
+                  "@mattisssa/spotify-player": {
+                    preferences: {
+                      clientId: $clientId,
+                      clientSecret: ($clientSecret | gsub("[\r\n]+$"; "")),
+                      redirectUri: $redirectUri
+                    }
+                  }
+                }
+              }' > "$tmp"
+            chmod 600 "$tmp"
+            mv -f "$tmp" "$out_path"
+            trap - EXIT
+          )
+        fi
+      fi
+    ''
+  );
 
   # Upstream downloads a pinned Node runtime for extensions, but on macOS it
   # always fetches darwin-arm64 ("we only support apple silicon macs"), so on

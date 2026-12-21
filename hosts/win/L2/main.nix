@@ -7,7 +7,7 @@
 ## existed despite the Ansible task having no feature gate — a pre-existing
 ## gap, not something this migration introduced). Add files under ./files/
 ## and wire them into win.files here once vanee's dotfiles exist.
-{inputs, ...}: {
+_: {
   win.user.name = "vanee";
 
   # vanee's Windows-side apps, from what was installed on 2026-11-19. CLI
@@ -67,8 +67,6 @@
   # win.winget.packages."WireGuard.WireGuard" = {};
 
   windot = {
-    gitFullName = inputs.infra-nixCfg-secrets.user.userFullName;
-    gitEmail = inputs.infra-nixCfg-secrets.user.email.dev;
     gitSigningKey = null;
 
     isLaptop = true;

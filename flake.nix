@@ -68,6 +68,11 @@
     });
 
   inputs = {
+    nixvirt = {
+      url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ### nixpkgs (from most unstable to stable)
     #nixpkgs-staging.url = "github:nixos/nixpkgs/staging";
     nixpkgs-master.url = "github:nixos/nixpkgs/master";

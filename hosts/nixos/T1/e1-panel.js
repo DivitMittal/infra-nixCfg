@@ -91,9 +91,11 @@ class E1Panel extends HTMLElement {
     const known = (items) => items.filter((i) => this._hass.states[i.entity]);
     const lights = known(this._config.lights);
     const cameras = known(this._config.cameras);
+    const missing = (s) =>
+      ["unavailable", "unknown"].includes(this._hass.states[s.entity].state);
+    // Offline sensors are hidden unless marked `always`, which shows a dash.
     const sensors = known(this._config.sensors).filter(
-      (s) =>
-        !["unavailable", "unknown"].includes(this._hass.states[s.entity].state),
+      (s) => s.always || !missing(s),
     );
     const key = JSON.stringify(
       [lights, cameras, sensors].map((l) =>
@@ -110,7 +112,9 @@ class E1Panel extends HTMLElement {
         el.className = "sensor";
         const value = document.createElement("b");
         const number = Number(st.state);
-        value.textContent = `${Number.isFinite(number) ? Math.round(number * 10) / 10 : st.state}${st.attributes.unit_of_measurement ?? ""}`;
+        value.textContent = missing(s)
+          ? "–"
+          : `${Number.isFinite(number) ? Math.round(number * 10) / 10 : st.state}${s.unit ?? st.attributes.unit_of_measurement ?? ""}`;
         const label = document.createElement("span");
         label.textContent = s.name;
         el.append(value, label);

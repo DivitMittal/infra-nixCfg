@@ -106,6 +106,12 @@
             ];
             sensors = [
               {
+                entity = "sensor.xiaomi_i2_2056657428_cpa4m_pm2_5_density_p_3_4";
+                name = "PM2.5 µg/m³";
+                unit = "";
+                always = true;
+              }
+              {
                 entity = "sensor.desk_ambient_light_temperature";
                 name = "Desk";
               }

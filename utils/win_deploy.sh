@@ -337,7 +337,7 @@ switch ($Action) {
               $startIdx = 3
             }
             $chunkText = [System.Text.Encoding]::UTF8.GetString($buf, $startIdx, $emitLen - $startIdx)
-            $chunkText = $chunkText.Replace([char]0, '')
+            $chunkText = $chunkText -replace "\x00", ''
             $newOffset = $Offset + $emitLen
           }
         }

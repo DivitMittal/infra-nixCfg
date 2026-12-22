@@ -66,7 +66,6 @@
     # `override: "--silent"` on VS Code is already covered unconditionally.
     packages = {
       "Microsoft.WindowsTerminal" = {};
-      "Microsoft.PowerBI" = {};
       "Microsoft.VisualStudioCode" = {};
       "Microsoft.VCRedist.2015+.x64" = {};
       "Microsoft.VCRedist.2015+.x86" = {};

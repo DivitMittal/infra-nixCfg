@@ -16,10 +16,11 @@
 in {
   win.scoop.packages.vicinae.bucket = "extras";
 
-  win.files."vicinae/config/nix.json" = {
-    targetRoot = "appdata-local";
-    text = builtins.toJSON config.shared.vicinae.settings;
-  };
+  # Under "home", not "appdata-local": nix-win copies the files tree into the
+  # toplevel before win.packages, read-only, and that second copy then fails
+  # silently on any root both trees share (which would drop win.packages like
+  # lan-mouse and uniclipboard under appdata-local).
+  win.files."AppData/Local/vicinae/config/nix.json".text = builtins.toJSON config.shared.vicinae.settings;
 
   win.activationScripts.vicinaeSettings = {
     deps = ["files"];

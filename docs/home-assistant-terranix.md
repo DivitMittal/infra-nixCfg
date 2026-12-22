@@ -100,3 +100,34 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
   - Onboard via Home Assistant's **ONVIF** or **Generic Camera** (RTSP)
     integration, then assign the `camera.*` entity in `entity_assignments` with
     the `cameras` label.
+- **Smart Life / Tuya Wi-Fi bulbs (`tuya_local`)**:
+  - `make-all/tuya-local` is declaratively pinned in
+    `hosts/nixos/T1/home-assistant.nix` and mounted read-only into T1's Home
+    Assistant container at `/config/custom_components/tuya_local` (no HACS
+    required).
+  - Reserve static DHCP leases on R1 (`hosts/openwrt/R1`) for each bulb so
+    local LAN IPs remain fixed across router reboots.
+  - No device reset or re-pairing is required: in Home Assistant, open
+    **Settings → Devices & services → Add integration → Tuya Local** and sign
+    in with the Smart Life mobile app QR code to fetch local keys for existing
+    bulbs and control them locally over LAN.
+  - Wire the discovered `light.*` entity IDs into `entity_assignments` (which
+    manages `homeassistant_entity_settings` and additive
+    `homeassistant_entity_label` resources):
+
+    ```hcl
+    entity_assignments = {
+      "light.living_room_bulb" = {
+        area_key = "living_room"
+        name     = "Living Room Bulb"
+        icon     = "mdi:lightbulb"
+        labels   = ["lighting"]
+      }
+      "light.desk_bulb" = {
+        area_key = "desk"
+        name     = "Desk Bulb"
+        icon     = "mdi:lightbulb"
+        labels   = ["lighting"]
+      }
+    }
+    ```

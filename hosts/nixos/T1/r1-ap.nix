@@ -61,8 +61,19 @@ in {
       };
     };
   };
-  # The USB adapter can disappear and return without rebooting the host.
-  systemd.services.hostapd.wantedBy = [deviceUnit];
+  # The USB adapter can disappear and return without rebooting the host, and
+  # udev can finish renaming it to r1ap0 after network.target. nixpkgs's
+  # hostapd unit already sets after/bindsTo on deviceUnit; mirror that on
+  # dnsmasq (used only for r1ap0 DHCP) and wire wantedBy on both so they wait
+  # for r1ap0 and restart with it.
+  systemd.services = {
+    hostapd.wantedBy = [deviceUnit];
+    dnsmasq = {
+      after = [deviceUnit];
+      bindsTo = [deviceUnit];
+      wantedBy = [deviceUnit];
+    };
+  };
 
   services.dnsmasq = {
     enable = true;

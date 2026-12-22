@@ -98,6 +98,14 @@ _: {
     type = "number";
     default = 12;
   };
+  # The whole 200 GB Always Free block-storage pool (boot + block volumes
+  # share it). Sized at launch rather than grown later because
+  # nixos-anywhere/disko partitions whatever disk exists at install time;
+  # growing afterwards means resizing the partition and filesystem by hand.
+  variable.oci_boot_volume_size_in_gbs = {
+    type = "number";
+    default = 200;
+  };
   variable.oci_display_name = {
     type = "string";
     default = "VPS0";
@@ -123,6 +131,7 @@ _: {
     source_details = {
       source_type = "image";
       source_id = "\${var.oci_image_ocid}";
+      boot_volume_size_in_gbs = "\${var.oci_boot_volume_size_in_gbs}";
     };
     shape_config = {
       ocpus = "\${var.oci_ocpus}";

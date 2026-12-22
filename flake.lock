@@ -365,6 +365,50 @@
         "type": "github"
       }
     },
+    "audio-res-switcher": {
+      "inputs": {
+        "actions-nix": [
+          "actions-nix"
+        ],
+        "devshell": [
+          "devshell"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-2605": [
+          "nixpkgs-2605"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797884911,
+        "narHash": "sha256-Fzr2CO1fGNRSlpXwAB9dW0kR4UcS6nHeFG9br+VA3e0=",
+        "owner": "DivitMittal",
+        "repo": "AudioResSwitcher-Launcher",
+        "rev": "9a106e3f154796e0a99a3eb7fde63edd89138926",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DivitMittal",
+        "repo": "AudioResSwitcher-Launcher",
+        "type": "github"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -4217,6 +4261,7 @@
         "ai-nixCfg": "ai-nixCfg",
         "android-kvm": "android-kvm",
         "areofyl-fetch": "areofyl-fetch",
+        "audio-res-switcher": "audio-res-switcher",
         "brew-api": "brew-api",
         "brew-nix": "brew-nix",
         "deferred-apps": "deferred-apps",

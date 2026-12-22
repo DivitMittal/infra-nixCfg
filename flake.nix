@@ -546,6 +546,20 @@
       # vicinae.cachix.org has binaries for; nixpkgs' vicinae everywhere else.
       inputs.systems.follows = "systems";
     };
+    audio-res-switcher = {
+      url = "github:DivitMittal/AudioResSwitcher-Launcher";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        "nixpkgs-2605".follows = "nixpkgs-2605";
+        import-tree.follows = "import-tree";
+        flake-parts.follows = "flake-parts";
+        systems.follows = "systems";
+        devshell.follows = "devshell";
+        treefmt-nix.follows = "treefmt-nix";
+        git-hooks.follows = "git-hooks";
+        actions-nix.follows = "actions-nix";
+      };
+    };
 
     ## Topology
     nix-topology = {

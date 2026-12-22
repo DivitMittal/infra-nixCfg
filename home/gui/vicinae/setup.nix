@@ -159,7 +159,10 @@ in {
       package = pkgs.vicinae;
       extensions =
         map mkExtension raycastExtensions.extensions
-        ++ lib.optionals hostPlatform.isDarwin (map mkStoreExtension raycastExtensions.storeExtensions);
+        ++ lib.optionals hostPlatform.isDarwin (
+          map mkStoreExtension raycastExtensions.storeExtensions
+          ++ [inputs.audio-res-switcher.packages.${hostPlatform.system}.vicinae-extension]
+        );
       # Written to nix.json and layered over the GUI's settings.json, so these
       # win over anything changed in the settings window. Still GUI/sqlite-only
       # (no declarative path in vicinae): quicklinks ("Shortcuts"), snippets,

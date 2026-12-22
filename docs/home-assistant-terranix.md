@@ -1,0 +1,102 @@
+# Home Assistant Terranix stack
+
+Home Assistant areas, labels, entity metadata, and opt-in integrations are
+declared with Terranix in `network/home-assistant/` and exposed by
+`flake/network/home-assistant.nix` as `nix run .#home-assistant-tf -- <command>`.
+
+The stack uses OpenTofu (`>= 1.10.0`) with the pinned `toelke/homeassistant`
+(`= 1.2.0`) provider and enforced PBKDF2 + AES-GCM encryption for both state and
+saved plans. Local state lives outside the repository at:
+
+```
+${XDG_STATE_HOME:-$HOME/.local/state}/infra-nixCfg/home-assistant
+```
+
+## 1. One-time Home Assistant onboarding
+
+1. Open `http://192.168.2.3:8123` on the LAN (or via Tailscale subnet routing)
+   and complete the initial Home Assistant onboarding wizard (create the admin
+   user, set home location/units).
+2. Create a Long-Lived Access Token:
+   - Open your user profile (bottom-left) → **Security** → **Long-lived access
+     tokens** → **Create token** (e.g. `infra-nixCfg-tofu`).
+   - Copy the token immediately; Home Assistant only displays it once.
+
+## 2. Store encrypted secrets
+
+Encrypt both the Long-Lived Access Token and a persistent state encryption
+passphrase (at least 32 random characters; retain it for state recovery) in the
+private `infra-nixCfg-secrets` repo:
+
+- `secrets/homelab/home-assistant-token.age`
+- `secrets/homelab/home-assistant-state-passphrase.age`
+
+```bash
+# Example using the private secrets recipient:
+printf '%s' '<ha-long-lived-token>' \
+  | age --encrypt --recipient '<recipient>' \
+  > /path/to/infra-nixCfg-secrets/secrets/homelab/home-assistant-token.age
+
+openssl rand -base64 36 \
+  | age --encrypt --recipient '<recipient>' \
+  > /path/to/infra-nixCfg-secrets/secrets/homelab/home-assistant-state-passphrase.age
+```
+
+When those files exist in `infra-nixCfg-secrets`, `home-assistant-tf` decrypts
+them automatically at runtime using `~/.ssh/agenix/id_ed25519` (override with
+`HA_AGE_IDENTITY`) without writing plaintext to disk or stdout.
+
+You can also supply credentials explicitly via environment variables:
+
+- `HA_TOKEN` / `TF_VAR_ha_token` / `HOMEASSISTANT_TOKEN` (supports `file:/path`)
+  or `HA_TOKEN_FILE=/path/to/token.age`
+- `TF_VAR_state_passphrase` / `HA_STATE_PASSPHRASE` (supports `file:/path`) or
+  `HA_STATE_PASSPHRASE_FILE=/path/to/passphrase.age`
+- `HA_URL` (defaults to `http://192.168.2.3:8123`)
+
+## 3. Initialize, plan, and apply
+
+```bash
+nix run .#home-assistant-tf -- init
+nix run .#home-assistant-tf -- validate
+nix run .#home-assistant-tf -- plan
+nix run .#home-assistant-tf -- show
+nix run .#home-assistant-tf -- apply
+```
+
+- `plan` removes any previous saved plan and writes a new encrypted
+  `reviewed.tfplan`. Extra arguments (such as `-var-file=/path/to/devices.tfvars`)
+  are forwarded to `tofu plan`.
+- `apply` executes only the reviewed saved plan and deletes it afterward.
+- `import <resource_address> <id>` imports existing Home Assistant resources
+  (for example, `nix run .#home-assistant-tf -- import homeassistant_area.living_room living_room`).
+
+## 4. Device integration with static R1 DHCP leases
+
+Assign static DHCP leases for IoT devices in `hosts/openwrt/R1` first so LAN
+addresses remain stable across router reboots, then wire discovered entity IDs
+into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
+
+- **WLED + DHT11 desk light and sensors**:
+  - Give the ESP controller a static R1 DHCP lease (e.g. `192.168.2.50`).
+  - Add it to `wled_hosts` to manage the `wled` integration declaratively, then
+    bind its DHT11 temperature/humidity sensors via `desk_temperature_entity_id`
+    and `desk_humidity_entity_id`, and assign `light.wled_*` / `sensor.wled_*`
+    in `entity_assignments` with the `lighting` and `sensors` labels.
+- **Xiaomi Air Purifier**:
+  - Reserve a static R1 DHCP lease and onboard via the built-in `xiaomi_miio`
+    integration (using the local device token) or the official `ha_xiaomi_home`
+    integration.
+  - Assign the resulting `fan.*` and `sensor.*` entities to `living_room` (or
+    `home`) in `entity_assignments` with the `air_quality` (and `sensors`) label.
+- **Xiaomi Mi Home Camera**:
+  - Reserve a static R1 DHCP lease. Prefer local RTSP/ONVIF (if supported by the
+    model/firmware) or `ha_xiaomi_home` for Home Assistant ingestion.
+  - Assign the `camera.*` entity in `entity_assignments` with the `cameras`
+    label.
+- **CP Plus ezyKam+ (local ONVIF/RTSP)**:
+  - Reserve a static R1 DHCP lease and enable ONVIF/RTSP local streaming in the
+    camera settings (blocking cloud WAN egress on R1 once local streaming works).
+  - Onboard via Home Assistant's **ONVIF** or **Generic Camera** (RTSP)
+    integration, then assign the `camera.*` entity in `entity_assignments` with
+    the `cameras` label.

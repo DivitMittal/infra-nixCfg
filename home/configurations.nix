@@ -32,7 +32,14 @@ in {
   WSL = mkHome "WSL" "x86_64-linux" wslModules;
   L2W = mkHome "L2W" "x86_64-linux" (wslModules
     ++ [
-      ({lib, ...}: {
+      ({
+        lib,
+        pkgs,
+        ...
+      }: {
+        # Nightly yazi compiles from source, and that thrashes L2's 4 GB WSL VM
+        # until it stops responding. Use the cached nixpkgs build.
+        programs.yazi.package = lib.mkForce pkgs.yazi;
         hostSpec = {
           username = lib.mkForce "vanee";
           home = lib.mkForce "/home/vanee";

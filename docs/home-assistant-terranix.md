@@ -128,7 +128,7 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
       listen: ""
     streams:
       balcony: "xiaomi://<user-id>:i2@<camera-ip>?did=<did>&model=chuangmi.camera.026c05&transport=udp"
-      balcony_h264: "ffmpeg:balcony#video=h264#width=1280"
+      balcony_h264: "ffmpeg:balcony#video=h264#width=1280#raw=-g 10"
     preload:
       balcony: "video&audio" # reconnecting on demand is unreliable
     ```

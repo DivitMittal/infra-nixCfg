@@ -133,6 +133,10 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
       balcony: "video&audio" # reconnecting on demand is unreliable
     ```
 
+    Preload one camera at most. Keeping four streams open saturated the 2.4 GHz
+    Wi-Fi on R0: devices there went from about 20 ms to over 1000 ms, and the
+    Study bulb and the ONVIF camera dropped out of Home Assistant.
+
   - Add `rtsp://10.88.0.1:18554/<name>_h264` through the **Generic Camera**
     integration. The cameras send H.265, which many browsers cannot play.
   - The camera must keep the same IP address, so reserve its DHCP lease on the

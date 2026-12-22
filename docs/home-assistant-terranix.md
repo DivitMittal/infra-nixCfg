@@ -109,10 +109,35 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
   - `ha_xiaomi_home` `v0.5.0` does **not** include a `camera.py` platform, so it
     only exposes supported non-camera MIoT entities (controls/sensors/events)
     after Mi Home OAuth login rather than live video streams.
-  - For live video ingestion in Home Assistant, prefer local RTSP/ONVIF (if
-    supported by the model/firmware) or a camera-streaming integration, then
-    assign the `camera.*` entity in `entity_assignments` with the `cameras`
-    label.
+  - Live video comes from the `go2rtc-xiaomi` container on T1
+    (`hosts/nixos/T1/home-assistant.nix`), tested with
+    `chuangmi.camera.026c05`. The service is skipped until
+    `/var/lib/go2rtc-xiaomi/go2rtc.yaml` exists. That file is runtime state
+    (mode `0600`) because go2rtc stores the Xiaomi login token in it. Never
+    commit it.
+  - To recreate the file, start from the settings below, then sign in through
+    go2rtc's own API (`POST /api/xiaomi`), which is separate from the Mi Home
+    OAuth login. The API listens on T1's loopback only, so use an SSH tunnel.
+
+    ```yaml
+    api:
+      listen: "127.0.0.1:11984"
+    rtsp:
+      listen: "10.88.0.1:18554" # podman0, reachable from Home Assistant
+    webrtc:
+      listen: ""
+    streams:
+      balcony: "xiaomi://<user-id>:i2@<camera-ip>?did=<did>&model=chuangmi.camera.026c05&transport=udp"
+      balcony_h264: "ffmpeg:balcony#video=h264#width=1280"
+    preload:
+      balcony: "video&audio" # reconnecting on demand is unreliable
+    ```
+
+  - Add `rtsp://10.88.0.1:18554/<name>_h264` through the **Generic Camera**
+    integration. The cameras send H.265, which many browsers cannot play.
+  - The camera must keep the same IP address, so reserve its DHCP lease on the
+    router that serves it.
+
 - **CP Plus ezyKam+ (local ONVIF/RTSP)**:
   - Reserve a static R1 DHCP lease and enable ONVIF/RTSP local streaming in the
     camera settings (blocking cloud WAN egress on R1 once local streaming works).

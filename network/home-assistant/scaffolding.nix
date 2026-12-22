@@ -28,7 +28,10 @@
 #      }
 #    }
 #
-# 2. Xiaomi Air Purifier (via xiaomi_miio or ha_xiaomi_home integration):
+# 2. Xiaomi Air Purifier (via ha_xiaomi_home, declaratively mounted on T1 with
+#    zero re-pairing via Mi Home OAuth login — region `i2` for India; redirect
+#    URL is `http://homeassistant.local:8123` — or built-in local xiaomi_miio
+#    with the extracted device token; assign static DHCP lease on R1):
 #    entity_assignments = {
 #      "fan.xiaomi_air_purifier" = {
 #        area_key = "living_room"
@@ -42,7 +45,9 @@
 #      }
 #    }
 #
-# 3. Xiaomi Mi Home Camera (local RTSP/ONVIF or ha_xiaomi_home):
+# 3. Xiaomi Mi Home Camera (static DHCP lease on R1; ha_xiaomi_home v0.5.0 has
+#    no camera.py platform for video streams, so it only exposes supported MIoT
+#    controls/sensors/events — use local RTSP/ONVIF for live camera feeds):
 #    entity_assignments = {
 #      "camera.xiaomi_living_room" = {
 #        area_key = "living_room"

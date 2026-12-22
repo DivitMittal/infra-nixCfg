@@ -83,16 +83,35 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
     bind its DHT11 temperature/humidity sensors via `desk_temperature_entity_id`
     and `desk_humidity_entity_id`, and assign `light.wled_*` / `sensor.wled_*`
     in `entity_assignments` with the `lighting` and `sensors` labels.
-- **Xiaomi Air Purifier**:
-  - Reserve a static R1 DHCP lease and onboard via the built-in `xiaomi_miio`
-    integration (using the local device token) or the official `ha_xiaomi_home`
-    integration.
+- **Xiaomi Air Purifier (`ha_xiaomi_home` or `xiaomi_miio`)**:
+  - `XiaoMi/ha_xiaomi_home` (`v0.5.0`, `hacs.json` min HA `2024.4.4`, runtime
+    state stored under `/config/.storage/xiaomi_home`) is declaratively pinned
+    in `hosts/nixos/T1/home-assistant.nix` and mounted read-only into T1's
+    Home Assistant container at `/config/custom_components/xiaomi_home` (no
+    HACS required).
+  - Reserve a static R1 DHCP lease (`hosts/openwrt/R1`) so LAN addresses remain
+    fixed across router reboots.
+  - Zero reset or re-pairing is required: in Home Assistant, open
+    **Settings → Devices & services → Add integration → Xiaomi Home**, accept
+    the user agreement, select your Mi Home cloud region (e.g. `i2` for India),
+    and complete the browser Mi Home OAuth login. Because `ha_xiaomi_home`
+    hardcodes the registered Xiaomi OAuth redirect URL to
+    `http://homeassistant.local:8123`, if `homeassistant.local` does not resolve
+    from your browser machine, either replace `homeassistant.local` with
+    `192.168.2.3` in the redirected `/api/webhook/...` URL or temporarily map
+    `homeassistant.local` to `192.168.2.3` in `/etc/hosts` during onboarding.
+  - As a local-only alternative for air purifiers, onboard via the built-in
+    `xiaomi_miio` integration using the extracted local device token.
   - Assign the resulting `fan.*` and `sensor.*` entities to `living_room` (or
     `home`) in `entity_assignments` with the `air_quality` (and `sensors`) label.
 - **Xiaomi Mi Home Camera**:
-  - Reserve a static R1 DHCP lease. Prefer local RTSP/ONVIF (if supported by the
-    model/firmware) or `ha_xiaomi_home` for Home Assistant ingestion.
-  - Assign the `camera.*` entity in `entity_assignments` with the `cameras`
+  - Reserve a static R1 DHCP lease (`hosts/openwrt/R1`).
+  - `ha_xiaomi_home` `v0.5.0` does **not** include a `camera.py` platform, so it
+    only exposes supported non-camera MIoT entities (controls/sensors/events)
+    after Mi Home OAuth login rather than live video streams.
+  - For live video ingestion in Home Assistant, prefer local RTSP/ONVIF (if
+    supported by the model/firmware) or a camera-streaming integration, then
+    assign the `camera.*` entity in `entity_assignments` with the `cameras`
     label.
 - **CP Plus ezyKam+ (local ONVIF/RTSP)**:
   - Reserve a static R1 DHCP lease and enable ONVIF/RTSP local streaming in the

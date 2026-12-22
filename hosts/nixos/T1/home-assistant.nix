@@ -16,6 +16,12 @@
     tag = "2026.12.0";
     hash = "sha256-wvZFAoZtCWfIHI9uMy+pj44j9ZVbWtynAOMCFQEWSq0=";
   };
+  xiaomiHome = pkgs.fetchFromGitHub {
+    owner = "XiaoMi";
+    repo = "ha_xiaomi_home";
+    tag = "v0.5.0";
+    hash = "sha256-m6Az3HN/MfhCrB+QZfDtoBW+lnmPYQsrlAGrF72q7fU=";
+  };
   configuration = pkgs.writeText "home-assistant.yaml" ''
     default_config:
     automation: !include automations.yaml
@@ -46,6 +52,7 @@ in {
               "${dir}:/config"
               "${configuration}:/config/configuration.yaml:ro"
               "${tuyaLocal}/custom_components/tuya_local:/config/custom_components/tuya_local:ro"
+              "${xiaomiHome}/custom_components/xiaomi_home:/config/custom_components/xiaomi_home:ro"
             ];
             # Enforce the dashboard's bind address at the container boundary.
             # Home Assistant migrates HTTP YAML to UI-managed settings.

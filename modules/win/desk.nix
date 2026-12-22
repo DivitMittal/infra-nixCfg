@@ -88,12 +88,42 @@
     Register-ScheduledTask -TaskName ${psSingleQuote name} -TaskPath '\' -Description ${psSingleQuote "${name}, managed by nix-win."} -Action $deskAction -Trigger $deskTrigger -Principal $deskPrincipal -Settings $deskSettings -Force | Out-Null
   '';
 
-  restartTaskScript = name: d: ''
-    Stop-ScheduledTask -TaskName ${psSingleQuote name}
-    ${lib.optionalString (d.processes != []) ''
-      Get-Process -Name ${lib.concatMapStringsSep ", " psSingleQuote d.processes} -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    ''}Start-ScheduledTask -TaskName ${psSingleQuote name}
-  '';
+  # Starting is not enough: Lan Mouse 0.11 can panic within milliseconds of
+  # launch (it posts to its capture thread before that thread has a message
+  # queue). conhost still exits 0, so the task's own RestartCount never fires
+  # and the daemon stays down until the next logon. Check it survives, and retry.
+  restartTaskScript = name: d: let
+    processNames = lib.concatMapStringsSep ", " psSingleQuote d.processes;
+    waitUntilStopped = ''
+      # IgnoreNew drops a start while the previous instance is still winding down.
+      for ($deskWait = 0; $deskWait -lt 20 -and (Get-ScheduledTask -TaskName ${psSingleQuote name}).State -eq 'Running'; $deskWait++) {
+          Start-Sleep -Milliseconds 250
+      }
+    '';
+  in
+    if d.processes == []
+    then ''
+      Stop-ScheduledTask -TaskName ${psSingleQuote name}
+      ${waitUntilStopped}
+      Start-ScheduledTask -TaskName ${psSingleQuote name}
+    ''
+    else ''
+      $deskUp = $false
+      for ($deskTry = 1; $deskTry -le 5 -and -not $deskUp; $deskTry++) {
+          Stop-ScheduledTask -TaskName ${psSingleQuote name}
+          Get-Process -Name ${processNames} -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          ${waitUntilStopped}
+          Start-ScheduledTask -TaskName ${psSingleQuote name}
+          Start-Sleep -Seconds 4
+          $deskUp = @(Get-Process -Name ${processNames} -ErrorAction SilentlyContinue).Count -gt 0
+          if (-not $deskUp) {
+              Write-Host ${psSingleQuote "nix-win: ${name} exited right after starting, retrying..."} -ForegroundColor Yellow
+          }
+      }
+      if (-not $deskUp) {
+          Write-Warning ${psSingleQuote "nix-win: ${name} did not stay running, see ${d.log}"}
+      }
+    '';
 in {
   options.desk = {
     daemons = mkOption {

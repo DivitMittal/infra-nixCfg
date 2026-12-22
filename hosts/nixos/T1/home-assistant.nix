@@ -10,6 +10,12 @@
   secret = name: inputs.infra-nixCfg-secrets + "/secrets/homelab/${name}.age";
   credentials = ["mqtt-home-assistant" "mqtt-wled-desk"];
   enabled = lib.all (name: builtins.pathExists (secret name)) credentials;
+  tuyaLocal = pkgs.fetchFromGitHub {
+    owner = "make-all";
+    repo = "tuya-local";
+    tag = "2026.12.0";
+    hash = "sha256-wvZFAoZtCWfIHI9uMy+pj44j9ZVbWtynAOMCFQEWSq0=";
+  };
   configuration = pkgs.writeText "home-assistant.yaml" ''
     default_config:
     automation: !include automations.yaml
@@ -39,6 +45,7 @@ in {
             volumes = [
               "${dir}:/config"
               "${configuration}:/config/configuration.yaml:ro"
+              "${tuyaLocal}/custom_components/tuya_local:/config/custom_components/tuya_local:ro"
             ];
             # Enforce the dashboard's bind address at the container boundary.
             # Home Assistant migrates HTTP YAML to UI-managed settings.
@@ -54,6 +61,7 @@ in {
       };
       systemd.tmpfiles.rules = [
         "d ${dir} 0700 root root -"
+        "d ${dir}/custom_components 0700 root root -"
         "f ${dir}/automations.yaml 0600 root root - []"
         "f ${dir}/scripts.yaml 0600 root root - {}"
         "f ${dir}/scenes.yaml 0600 root root - []"

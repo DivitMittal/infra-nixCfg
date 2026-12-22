@@ -61,6 +61,25 @@
 #        labels   = ["cameras"]
 #      }
 #    }
+#
+# 5. Smart Life / Tuya Wi-Fi bulbs (via tuya_local, declaratively mounted on T1;
+#    zero device reset/re-pairing via Smart Life app QR login in Tuya Local,
+#    with static DHCP leases on R1; manages homeassistant_entity_settings +
+#    additive homeassistant_entity_label resources):
+#    entity_assignments = {
+#      "light.living_room_bulb" = {
+#        area_key = "living_room"
+#        name     = "Living Room Bulb"
+#        icon     = "mdi:lightbulb"
+#        labels   = ["lighting"]
+#      }
+#      "light.desk_bulb" = {
+#        area_key = "desk"
+#        name     = "Desk Bulb"
+#        icon     = "mdi:lightbulb"
+#        labels   = ["lighting"]
+#      }
+#    }
 _: {
   variable = {
     wled_hosts = {

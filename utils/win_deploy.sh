@@ -155,6 +155,8 @@ nix_local_opts=(--option connect-timeout 3)
 archive=$(nix "${nix_local_opts[@]}" flake archive --json "git+file://$root?rev=$rev")
 src=$(jq -r .path <<<"$archive")
 secrets=$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$archive")
+# Also private, and the distro has no GitHub key: ship it like the secrets.
+quant=$(jq -r '.inputs["quant-nixCfg"].path' <<<"$archive")
 
 # Derive Windows and WSL usernames from the pinned flake so host configs stay
 # the single source of truth.
@@ -181,10 +183,10 @@ in_wsl() { remote "wsl -d $distro -u root -- /bin/sh -c \"PATH=/run/current-syst
 
 if [ "$mode" != --upgrade-only ]; then
   # The fresh distro has flakes off, and nixos-rebuild only takes --option.
-  nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets"
+  nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets --override-input quant-nixCfg path:$quant"
 
   echo "win-deploy: importing $rev into $host's $distro store..."
-  nix-store --export "$src" "$secrets" | in_wsl "nix-store --import >/dev/null"
+  nix-store --export "$src" "$secrets" "$quant" | in_wsl "nix-store --import >/dev/null"
 
   if [ "$mode" = all ] || [ "$mode" = --wsl-only ]; then
     echo "win-deploy: switching $distro to .#$wsl_attr..."

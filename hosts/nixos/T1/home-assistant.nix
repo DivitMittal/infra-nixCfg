@@ -34,7 +34,7 @@ in {
         oci-containers = {
           backend = "podman";
           containers.home-assistant = {
-            # Home Assistant 2026.11.2.
+            # Home Assistant 2026.11.2 (compatible with E1's Companion 2026.11.1).
             image = "ghcr.io/home-assistant/home-assistant@sha256:493a07e8f6530fc640223f4a0a5248f20a61ca2f718bb1d31efbf08a2c5ea28f";
             volumes = [
               "${dir}:/config"
@@ -47,6 +47,10 @@ in {
             environment.TZ = "Asia/Kolkata";
           };
         };
+      };
+      systemd.services.podman-home-assistant = {
+        after = ["network-online.target"];
+        wants = ["network-online.target"];
       };
       systemd.tmpfiles.rules = [
         "d ${dir} 0700 root root -"
@@ -65,11 +69,21 @@ in {
             users = {
               home-assistant = {
                 passwordFile = config.age.secrets.mqtt-home-assistant.path; # ggignore: runtime path, not a password
-                acl = ["read homeassistant/sensor/+/#" "read wled/desk/#" "write homeassistant/status"];
+                acl = [
+                  "read homeassistant/#"
+                  "write homeassistant/status"
+                  "readwrite wled/desk/#"
+                ];
               };
               wled-desk = {
                 passwordFile = config.age.secrets.mqtt-wled-desk.path; # ggignore: runtime path, not a password
-                acl = ["readwrite wled/desk/#" "write homeassistant/sensor/+/#"];
+                acl = [
+                  "readwrite wled/desk/#"
+                  "read homeassistant/status"
+                  "write homeassistant/sensor/+/#"
+                  "write homeassistant/+/+/config"
+                  "write homeassistant/+/+/+/config"
+                ];
               };
             };
           }

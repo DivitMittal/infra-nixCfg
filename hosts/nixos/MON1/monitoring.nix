@@ -32,6 +32,7 @@
   httpTargets = [
     "http://192.168.2.1" # router LuCI
     "http://192.168.2.2" # S1 web UI
+    "http://192.168.2.3:8123" # Home Assistant
     "http://T3.lan:31200" # RSSHub
   ];
 

@@ -274,19 +274,22 @@ T1's systemd so it can start and recover independently of the k3s control plane.
 
 #### Home Assistant on T1
 
-`T1/home-assistant.nix` declares the Home Assistant container, Mosquitto, MQTT
+`T1/home-assistant.nix` declares the digest-pinned Home Assistant `2026.11.2`
+container (compatible with E1's Companion app `2026.11.1`), Mosquitto, MQTT
 topic permissions, and persistent storage. The stack is enabled once the
 pinned private flake input contains both `secrets/homelab/mqtt-home-assistant.age`
-and `secrets/homelab/mqtt-wled-desk.age`. Publish the encrypted entries in the
-secrets repo, update that input, and evaluate T1 in CI before rolling out the
-host change. Keep TCP 8123 and 1883 off WAN port forwards.
+and `secrets/homelab/mqtt-wled-desk.age`. MON1 probes `http://192.168.2.3:8123`
+through blackbox. Keep TCP 8123 and 1883 off WAN port forwards.
 
 1. Open `http://192.168.2.3:8123` on the trusted LAN and create the owner account.
 2. Add the MQTT integration using broker `192.168.2.3:1883` and username
    `home-assistant`. Enter the decrypted client password at onboarding.
-3. Add WLED using its device IP. The container uses a bridged network, so use
-   manual setup for the light and MQTT discovery for the sensors. In WLED MQTT
-   settings, use the same broker with username `wled-desk` and device topic
+3. Connect the WLED ESP32 to T1's dedicated `R1` 2.4 GHz AP (`192.168.50.0/24`)
+   and add WLED in Home Assistant using its leased IP. The container uses a
+   bridged network and multicast does not cross the routed subnet, so use manual
+   setup for the native WLED integration and MQTT for discovery, sensor
+   telemetry, and optional MQTT light control. In WLED MQTT settings, use the
+   same broker (`192.168.2.3:1883`) with username `wled-desk` and device topic
    `wled/desk`. Leave the firmware's discovery prefix as `homeassistant`.
    Check that temperature and humidity update after the ESP32 restarts.
 4. Keep Home Assistant backups off T1. Nix owns the base YAML. Onboarding,

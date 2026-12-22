@@ -706,6 +706,29 @@ for existing-policy adoption, encrypted state, enrollment and verification.
 Linux remote clients must enable subnet-route acceptance. CI is granted only
 TCP access to the T3 cache, not LAN management access.
 
+### T1 dedicated access point (R1)
+
+`hosts/nixos/T1/r1-ap.nix` runs T1's RTL8821CU USB adapter as a 2.4 GHz,
+20 MHz WPA2-PSK/CCMP AP with SSID `R1` on channel 6 (`countryCode = "IN"`).
+The interface is named `r1ap0` by driver (`rtw88_8821cu`) rather than USB port.
+Its passphrase stays in `infra-nixCfg-secrets/secrets/homelab/t1-wled-ap.age`
+and is decrypted by agenix to `/run/agenix/r1-ap` (readable by root when
+onboarding clients such as the ESP32 WLED controller).
+
+The AP gateway is `192.168.50.1/24`, with DHCP leases `.20` through `.99` and
+DNS pointed at R1 (`192.168.2.1`). `hosts/openwrt/R1/modules/r1-ap.nix` adds a
+static route (`r1_ap`) on R1 for `192.168.50.0/24` via T1 (`192.168.2.3`),
+allowing LAN clients and Home Assistant to reach AP clients (such as WLED's
+HTTP/JSON API and MQTT) without double NAT. Use the leased IP for Home
+Assistant; multicast discovery does not automatically cross the routed subnet.
+Wi-Fi carries control and MQTT traffic; HyperHDR continues to use USB Adalight.
+
+Verify `systemctl status hostapd dnsmasq`, `iw dev r1ap0 info`, the DHCP lease
+in `/var/lib/dnsmasq/dnsmasq.leases`, and `ip route show 192.168.50.0/24` on R1
+(`192.168.2.1`). An enabled AP and a working route do not prove a client has
+associated: check the lease and WLED's `/json/info` endpoint before reporting
+client connectivity.
+
 ### Firmware/UEFI/BIOS updates (fwupd)
 
 `services.fwupd` is enabled for T1-T3 and L1N (real x86_64 UEFI hardware; see

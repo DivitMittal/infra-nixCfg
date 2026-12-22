@@ -698,7 +698,8 @@ R1 is the only router and R0's gateway/DNS (`192.168.2.1`). R0 runs no
 firewall, DHCP, DNS or RA: it is a dumb AP, everything bridges into a single
 `br-lan`. Its radios replace the old ISP Wi-Fi: one SSID, every client on
 `192.168.2.0/24`. T1's RTL8821CU adapter is left for the dedicated IoT/WLED
-AP on 2.4 GHz channel 6; R0 uses channels 1 and 36 to stay clear of it.
+AP on 2.4 GHz channel 1 (if R0 is later flashed, pick a non-overlapping
+2.4 GHz channel in `hosts/openwrt/R0/modules/wifi.nix`).
 `br-lan` also keeps the kit's `192.168.1.99`, so a laptop with a static
 192.168.1.x on `lan2` can always reach R0.
 
@@ -744,7 +745,9 @@ TCP access to the T3 cache, not LAN management access.
 ### T1 dedicated access point (R1)
 
 `hosts/nixos/T1/r1-ap.nix` runs T1's RTL8821CU USB adapter as a 2.4 GHz,
-20 MHz WPA2-PSK/CCMP AP with SSID `R1` on channel 6 (`countryCode = "IN"`).
+20 MHz WPA2-PSK/CCMP AP with SSID `R1` on channel 1 (`countryCode = "IN"`,
+Wi-Fi 5/VHT and 802.11h disabled, and Bluetooth disabled on T1 to avoid
+2.4 GHz coexistence overhead on the single-radio combo dongle).
 The interface is named `r1ap0` by driver (`rtw88_8821cu`) rather than USB port.
 Its passphrase stays in `infra-nixCfg-secrets/secrets/homelab/t1-wled-ap.age`
 and is decrypted by agenix to `/run/agenix/r1-ap` (readable by root when

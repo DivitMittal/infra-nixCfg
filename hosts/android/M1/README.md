@@ -347,6 +347,15 @@ updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
 
+Unexpected Keyboard's own split option only works on screens at least 600 dp wide or
+in landscape, so `m1-keyboard` installs two layouts: TLTR with a built-in gap
+(`SPLIT_GAP` in [keyboard.py](keyboard/keyboard.py)) for portrait, and plain TLTR for
+landscape, which the app splits itself. `STYLE` in the same file sets the look: pitch
+black with hairline key outlines, and a lower keyboard so split keys aren't tall and
+narrow. The launcher's keyboard has the same gap built
+into its [layout.xml](../../droid/M1/keyboard/layout.xml), because 2.0.0-pre.12 draws
+`keyboard_form = "split"` as docked.
+
 ## Recovery (`recovery/`)
 
 Edit [recovery/theme.nix](recovery/theme.nix) to set AERA's native preset, six-digit

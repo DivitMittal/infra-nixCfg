@@ -11,11 +11,18 @@
 }: let
   cfg = config.windot;
   home = config.win.user.homeDirectory;
-  configHome = "${home}\\.config";
+  mkPsEnvLine = name: value: let
+    quoted = "'${lib.replaceStrings ["'"] ["''"] value}'";
+    expr =
+      if builtins.match ".*%[^%]+%.*" value != null
+      then "[Environment]::ExpandEnvironmentVariables(${quoted})"
+      else quoted;
+  in "$env:${name} = ${expr}";
+  envLines = lib.concatStringsSep "\n" (lib.mapAttrsToList mkPsEnvLine cfg.env);
   gitSettings = lib.recursiveUpdate config.shared.git.settings (
     {
       core = {
-        editor = "nvim";
+        inherit (cfg) editor;
         excludesfile = "~/.config/git/ignore";
       };
       credential.selected = "manager";
@@ -47,10 +54,12 @@ in {
     featureMsys2 = lib.mkOption {
       type = lib.types.bool;
       default = true;
+      description = "Whether to install MSYS2, add its mingw64 bin to userPath, and define the `msys` shell helper.";
     };
     featureStarship = lib.mkOption {
       type = lib.types.bool;
       default = true;
+      description = "Whether to manage starship.toml and initialize Starship in the PowerShell profile.";
     };
   };
 
@@ -83,16 +92,9 @@ in {
       # Managed by nix-win — do not edit by hand.
 
       # ── Environment Variables ──────────────────────────────────────────────
-      # Duplicates the Machine-scope values from ../settings.nix so this shell
-      # sees them immediately, without waiting for a new logon/process.
-      $env:EDITOR         = "vim"
-      $env:VISUAL         = "vim"
-      $env:SHELL          = "pwsh"
-      $env:XDG_CONFIG_HOME = "${configHome}"
-      $env:XDG_DATA_HOME   = "${home}\.local\share"
-      $env:XDG_CACHE_HOME  = "${home}\.cache"
-      $env:STARSHIP_CONFIG = "${configHome}\starship.toml"
-      $env:GIT_CONFIG_GLOBAL = "${configHome}\git\config"
+      # Generated from windot.env (also written to HKCU\Environment via DSC in
+      # ../settings.nix) so this shell sees changes immediately without a new logon.
+      ${envLines}
 
       # ── Aliases — Package Management ───────────────────────────────────────
       function scoop-ultimate {

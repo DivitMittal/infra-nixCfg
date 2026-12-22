@@ -1,0 +1,143 @@
+## Reusable Windows desk daemon module.
+## Each entry under `desk.daemons` gets a native PowerShell 7 scheduled task
+## running headless in the user's interactive logon session, automatic firewall
+## rule and prompt-Block cleanup wiring (when `windot.firewall.enable` is true),
+## and a post-switch restart so updated binaries or configs take effect without
+## logging out.
+{
+  config,
+  lib,
+  ...
+}: let
+  inherit (lib) mkOption types;
+  cfg = config.desk.daemons;
+  user = config.win.user.name;
+  system32 = "C:\\Windows\\System32";
+
+  psSingleQuote = s: "'${lib.replaceStrings ["'"] ["''"] s}'";
+
+  daemon = types.submodule ({config, ...}: {
+    options = {
+      executable = mkOption {
+        type = types.str;
+        description = "Absolute path of the executable the login task runs.";
+      };
+      arguments = mkOption {
+        type = types.str;
+        default = "";
+        description = "Command-line arguments passed to the executable.";
+      };
+      environment = mkOption {
+        type = types.attrsOf types.str;
+        default = {};
+        description = "Environment variables set before launching the executable.";
+      };
+      listener = mkOption {
+        type = types.str;
+        default = config.executable;
+        description = "Absolute path of the executable that accepts inbound traffic.";
+      };
+      log = mkOption {
+        type = types.str;
+        description = "Absolute path the daemon's stdout and stderr are appended to.";
+      };
+      processes = mkOption {
+        type = types.listOf types.str;
+        default = [];
+        description = "Process names stopped before the task restarts.";
+      };
+      runLevel = mkOption {
+        type = types.enum ["Limited" "Highest"];
+        default = "Limited";
+        description = "Scheduled task privilege level.";
+      };
+      restartCount = mkOption {
+        type = types.int;
+        default = 3;
+        description = "Number of restart attempts on failure (0 disables automatic restarts).";
+      };
+      restartIntervalMinutes = mkOption {
+        type = types.int;
+        default = 1;
+        description = "Minutes between automatic restart attempts.";
+      };
+    };
+  });
+
+  registerTaskScript = name: d: let
+    environment = lib.concatStrings (lib.mapAttrsToList (key: value: "set ${key}=${value}&& ") d.environment);
+    argsPart = lib.optionalString (d.arguments != "") " ${d.arguments}";
+    command = ''${environment}"${d.executable}"${argsPart} >> "${d.log}" 2>&1'';
+    # A headless conhost gives the console daemon no window at all.
+    # powershell -WindowStyle Hidden is ignored when Windows Terminal is the
+    # default console host, which left a blank window open while it ran.
+    actionExecutable = "${system32}\\conhost.exe";
+    actionArguments = ''--headless "${system32}\cmd.exe" /d /s /c "${command}"'';
+    restartParams = lib.optionalString (d.restartCount > 0) " -RestartCount ${toString d.restartCount} -RestartInterval (New-TimeSpan -Minutes ${toString d.restartIntervalMinutes})";
+  in ''
+    $deskLogDir = Split-Path -Parent ${psSingleQuote d.log}
+    if ($deskLogDir -and -not (Test-Path -LiteralPath $deskLogDir)) {
+        New-Item -ItemType Directory -Path $deskLogDir -Force | Out-Null
+    }
+    $deskAction = New-ScheduledTaskAction -Execute ${psSingleQuote actionExecutable} -Argument ${psSingleQuote actionArguments}
+    $deskTrigger = New-ScheduledTaskTrigger -AtLogOn -User ${psSingleQuote user}
+    # Interactive runs the task in the user's desktop session, where desk
+    # daemons can capture input and reach the clipboard.
+    $deskPrincipal = New-ScheduledTaskPrincipal -UserId ${psSingleQuote user} -LogonType Interactive -RunLevel ${psSingleQuote d.runLevel}
+    $deskSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew${restartParams}
+    Register-ScheduledTask -TaskName ${psSingleQuote name} -TaskPath '\' -Description ${psSingleQuote "${name}, managed by nix-win."} -Action $deskAction -Trigger $deskTrigger -Principal $deskPrincipal -Settings $deskSettings -Force | Out-Null
+  '';
+
+  restartTaskScript = name: d: ''
+    Stop-ScheduledTask -TaskName ${psSingleQuote name}
+    ${lib.optionalString (d.processes != []) ''
+      Get-Process -Name ${lib.concatMapStringsSep ", " psSingleQuote d.processes} -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    ''}Start-ScheduledTask -TaskName ${psSingleQuote name}
+  '';
+in {
+  options.desk = {
+    daemons = mkOption {
+      type = types.attrsOf daemon;
+      default = {};
+      description = "Desk daemons run at logon, keyed by scheduled task name.";
+    };
+
+    listeners = mkOption {
+      type = types.listOf types.str;
+      readOnly = true;
+      description = "Inbound listener executable paths across all configured desk.daemons.";
+    };
+  };
+
+  config = lib.mkMerge [
+    {
+      desk.listeners = lib.unique (lib.mapAttrsToList (_: d: d.listener) cfg);
+    }
+    (lib.mkIf (cfg != {}) {
+      # Wire desk daemon listeners into the reusable firewall module; these only
+      # take effect when the host enables `windot.firewall.enable`.
+      windot.firewall = {
+        allowPrograms = lib.mapAttrs (_: d: {program = lib.mkDefault d.listener;}) cfg;
+        promptBlockPrograms = config.desk.listeners;
+      };
+
+      win.activationScripts.deskTasks = {
+        deps = ["dsc"];
+        text = ''
+          Write-Host "nix-win: registering desk daemon scheduled tasks..." -ForegroundColor Cyan
+          ${lib.concatStrings (lib.mapAttrsToList registerTaskScript cfg)}
+        '';
+      };
+
+      # Restart so a new binary or config takes over without logging out.
+      # Stopping a task does not always reach the daemon it started.
+      win.activationScripts.serviceReloads = {
+        deps = ["deskTasks"];
+        text = lib.mkAfter ''
+          Write-Host "nix-win: restarting desk daemons..." -ForegroundColor Cyan
+          ${lib.concatStrings (lib.mapAttrsToList restartTaskScript cfg)}
+        '';
+      };
+    })
+  ];
+}

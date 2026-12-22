@@ -1,4 +1,7 @@
-## Start WinRM, listening on loopback only, before nix-win applies DSC.
+## Start WinRM, listening on loopback only, before nix-win applies DSC — but
+## only when at least one PSDSC resource (`Microsoft.Windows/WindowsPowerShell`)
+## is actually declared. Native DSC v3 resources (e.g. Microsoft.Windows/Registry)
+## do not use WinRM.
 ##
 ## DSC v3's Microsoft.Windows/WindowsPowerShell adapter calls Windows
 ## PowerShell's Invoke-DscResource, which reaches the local configuration
@@ -10,10 +13,16 @@
   config,
   lib,
   ...
-}: {
+}: let
+  allDscResources =
+    config.win.dsc.sshResources
+    ++ config.win.dsc.nativeResourcesList
+    ++ config.win.dsc.extraResources;
+  hasPsDsc = builtins.any (r: (r.type or null) == "Microsoft.Windows/WindowsPowerShell") allDscResources;
+in {
   config = lib.mkIf config.win.dsc.enable {
     win.activationScripts.dsc.text = lib.mkMerge [
-      (lib.mkBefore ''
+      (lib.mkIf hasPsDsc (lib.mkBefore ''
         Write-Host "nix-win: ensuring loopback WinRM for Windows PowerShell DSC..." -ForegroundColor Cyan
         Set-Service -Name WinRM -StartupType Automatic
         Start-Service -Name WinRM
@@ -24,7 +33,7 @@
                 New-WSManInstance -ResourceURI winrm/config/Listener -SelectorSet @{ Address = $address; Transport = 'HTTP' } | Out-Null
             }
         }
-      '')
+      ''))
 
       # nix-win ignores `dsc config set`'s exit code, so a failing resource
       # used to leave the switch reporting success. Its PATH restore after dsc

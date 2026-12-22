@@ -402,7 +402,7 @@
     ## Typed extension modules and Python reconcilers for nix-android devices
     ## (KOReader, keyboard, KernelSU, app prefs); hosts/android only sets values.
     nix-android-extensions = {
-      url = "github:DivitMittal/nix-android-extensions?ref=feat/termux-launcher";
+      url = "github:DivitMittal/nix-android-extensions";
       #url = "path:/Users/div/Projects/Cfgs/nix-android-extensions";
       inputs = {
         nixpkgs.follows = "nixpkgs";

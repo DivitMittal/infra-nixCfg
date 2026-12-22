@@ -126,10 +126,10 @@ in {
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
-  # Keepass2Android Offline (nonet): Android Credential Manager / passkey provider
+  # Keepass2Android (online build): Android Credential Manager / passkey provider
   # backed by /storage/emulated/0/Sync/passkeys.kdbx (synced with L1 via Syncthing-Fork).
   # Pinned by URL because releases publish both online/nonet and multi-ABI APKs.
-  apps.release."keepass2android.keepass2android_nonet".url = "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk";
+  apps.release."keepass2android.keepass2android".url = "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk";
   apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,

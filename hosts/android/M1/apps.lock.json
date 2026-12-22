@@ -544,15 +544,15 @@
       ],
       "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
     },
-    "keepass2android.keepass2android_nonet": {
+    "keepass2android.keepass2android": {
       "versionCode": 257,
       "versionName": "1.16-r2",
-      "url": "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk",
-      "sha256": "02523d4e574ac9f09f8738183e5cf46a16034be544e201ad98e01c690c1fb64b",
+      "url": "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk",
+      "sha256": "99e6deed1410d656194453887b95cecfdc42d931c4e87579ced7d24dd5b9bf0f",
       "signerSha256": [
         "0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939"
       ],
-      "source": "url:https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk"
+      "source": "url:https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk"
     },
     "moe.shizuku.privileged.api": {
       "versionCode": 3511,

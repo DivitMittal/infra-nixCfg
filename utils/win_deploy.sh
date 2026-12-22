@@ -2,14 +2,16 @@
 # Deploy a Windows host's NixOS-WSL distro and its nix-win configuration from
 # a workstation, over the Windows host's own OpenSSH server.
 #
-#   win-deploy L2              # rebuild L2W, then nix-win switch for l2
-#   win-deploy L2 --wsl-only   # only the NixOS-WSL distro
-#   win-deploy L2 --win-only   # only nix-win
-#   win-deploy L2 --build      # nix-win build, no activation
+#   win-deploy L2                 # rebuild L2W, then nix-win switch for l2
+#   win-deploy L2 --wsl-only      # only the NixOS-WSL distro
+#   win-deploy L2 --win-only      # only nix-win
+#   win-deploy L2 --build         # nix-win build, no activation
+#   win-deploy L2 --upgrade       # deploy, then upgrade Windows packages (Scoop, WinGet, Store)
+#   win-deploy L2 --upgrade-only  # only upgrade Windows packages (Scoop, WinGet, Store)
 #
 # Environment overrides:
 #   WIN_DEPLOY_SSH_KEY         SSH private key (default: ~/.ssh/agenix/id_ed25519)
-#   WIN_DEPLOY_STALL_TIMEOUT   Seconds with no log growth before failing (default: 300)
+#   WIN_DEPLOY_STALL_TIMEOUT   Seconds with no log growth before failing (default: 300; 600 with upgrades)
 #   WIN_DEPLOY_POLL_INTERVAL   Seconds between log/status polls (default: 5)
 #   WIN_DEPLOY_MAX_WAIT        Overall nix-win timeout in seconds (default: 3600)
 #   WIN_DEPLOY_HOST            Override target SSH host/IP
@@ -35,7 +37,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: win-deploy <host> [--wsl-only|--win-only|--build]" >&2
+  echo "usage: win-deploy <host> [--wsl-only|--win-only|--build|--upgrade-only] [--upgrade]" >&2
   exit 2
 }
 
@@ -53,14 +55,48 @@ require_pos_int() {
   fi
 }
 
-[ "$#" -ge 1 ] && [ "$#" -le 2 ] || usage
+[ "$#" -ge 1 ] || usage
 host="$1"
-mode="${2:-all}"
-
-case "$mode" in
-all | --wsl-only | --win-only | --build) ;;
-*) usage ;;
+case "$host" in
+-*) usage ;;
 esac
+shift
+
+mode=""
+upgrade_flag=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  --wsl-only | --win-only | --build | --upgrade-only)
+    if [ -n "$mode" ]; then
+      echo "win-deploy: cannot combine $mode with $1" >&2
+      exit 2
+    fi
+    mode="$1"
+    ;;
+  --upgrade)
+    upgrade_flag=1
+    ;;
+  *)
+    usage
+    ;;
+  esac
+  shift
+done
+
+mode="${mode:-all}"
+if [ "$upgrade_flag" -eq 1 ]; then
+  case "$mode" in
+  --wsl-only | --build | --upgrade-only)
+    echo "win-deploy: cannot combine $mode with --upgrade" >&2
+    exit 2
+    ;;
+  esac
+fi
+
+run_upgrade=0
+if [ "$upgrade_flag" -eq 1 ] || [ "$mode" = --upgrade-only ]; then
+  run_upgrade=1
+fi
 
 ## Per-host transport settings (usernames are derived from the flake below).
 # winConfigurations keys are lowercased Windows hostnames (hosts/win/enum.nix).
@@ -91,7 +127,11 @@ distro="${WIN_DEPLOY_DISTRO:-$distro}"
 wsl_attr="${WIN_DEPLOY_WSL_ATTR:-$wsl_attr}"
 win_attr="${WIN_DEPLOY_WIN_ATTR:-$win_attr}"
 
-stall_timeout="${WIN_DEPLOY_STALL_TIMEOUT:-300}"
+default_stall_timeout=300
+if [ "$run_upgrade" -eq 1 ]; then
+  default_stall_timeout=600
+fi
+stall_timeout="${WIN_DEPLOY_STALL_TIMEOUT:-$default_stall_timeout}"
 poll_interval="${WIN_DEPLOY_POLL_INTERVAL:-5}"
 max_wait="${WIN_DEPLOY_MAX_WAIT:-3600}"
 require_pos_int WIN_DEPLOY_STALL_TIMEOUT "$stall_timeout"
@@ -101,7 +141,7 @@ require_pos_int WIN_DEPLOY_MAX_WAIT "$max_wait"
 ## Pin the committed tree: uncommitted edits are not deployed.
 root=$(git rev-parse --show-toplevel)
 rev=$(git -C "$root" rev-parse HEAD)
-if [ -n "$(git -C "$root" status --porcelain)" ]; then
+if [ "$mode" != --upgrade-only ] && [ -n "$(git -C "$root" status --porcelain)" ]; then
   echo "win-deploy: deploying $rev; uncommitted changes are not included" >&2
 fi
 
@@ -115,7 +155,6 @@ nix_local_opts=(--option connect-timeout 3)
 archive=$(nix "${nix_local_opts[@]}" flake archive --json "git+file://$root?rev=$rev")
 src=$(jq -r .path <<<"$archive")
 secrets=$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$archive")
-nixwin_rev=$(jq -r '.nodes["nix-win"].locked.rev' "$root/flake.lock")
 
 # Derive Windows and WSL usernames from the pinned flake so host configs stay
 # the single source of truth.
@@ -139,29 +178,32 @@ remote() { ssh "${ssh_opts[@]}" "$target" "$@"; }
 # NixOS-WSL's welcome banner into the output.
 in_wsl() { remote "wsl -d $distro -u root -- /bin/sh -c \"PATH=/run/current-system/sw/bin; $1\""; }
 
-# The fresh distro has flakes off, and nixos-rebuild only takes --option.
-nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets"
+if [ "$mode" != --upgrade-only ]; then
+  # The fresh distro has flakes off, and nixos-rebuild only takes --option.
+  nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets"
 
-echo "win-deploy: importing $rev into $host's $distro store..."
-nix-store --export "$src" "$secrets" | in_wsl "nix-store --import >/dev/null"
+  echo "win-deploy: importing $rev into $host's $distro store..."
+  nix-store --export "$src" "$secrets" | in_wsl "nix-store --import >/dev/null"
 
-if [ "$mode" = all ] || [ "$mode" = --wsl-only ]; then
-  echo "win-deploy: switching $distro to .#$wsl_attr..."
-  in_wsl "nixos-rebuild switch $nix_flags --flake path:$src#$wsl_attr"
+  if [ "$mode" = all ] || [ "$mode" = --wsl-only ]; then
+    echo "win-deploy: switching $distro to .#$wsl_attr..."
+    in_wsl "nixos-rebuild switch $nix_flags --flake path:$src#$wsl_attr"
+  fi
+
+  [ "$mode" = --wsl-only ] && exit 0
+
+  ## nix-win builds by itself through `wsl.exe -u <user>`; it can't take
+  ## --override-input, so the switch below builds the config first with the
+  ## override (as that user), which leaves nothing for nix-win to fetch.
+  echo "win-deploy: building winConfigurations.$win_attr..."
+  remote "wsl -d $distro -u $wsl_user -- /bin/sh -c \"PATH=/run/current-system/sw/bin; nix build --no-link $nix_flags path:$src#winConfigurations.$win_attr.config.system.build.toplevel\""
+
+  nixwin_rev=$(jq -r '.nodes["nix-win"].locked.rev' "$root/flake.lock")
+  cli=$(in_wsl "nix build --no-link --print-out-paths --option connect-timeout 3 --extra-experimental-features 'nix-command flakes' github:jacobbrugh/nix-win/$nixwin_rev#nix-win" | tr -d '\r' | tail -1)
+
+  command="switch"
+  [ "$mode" = --build ] && command="build"
 fi
-
-[ "$mode" = --wsl-only ] && exit 0
-
-## nix-win builds by itself through `wsl.exe -u <user>`; it can't take
-## --override-input, so the switch below builds the config first with the
-## override (as that user), which leaves nothing for nix-win to fetch.
-echo "win-deploy: building winConfigurations.$win_attr..."
-remote "wsl -d $distro -u $wsl_user -- /bin/sh -c \"PATH=/run/current-system/sw/bin; nix build --no-link $nix_flags path:$src#winConfigurations.$win_attr.config.system.build.toplevel\""
-
-cli=$(in_wsl "nix build --no-link --print-out-paths --option connect-timeout 3 --extra-experimental-features 'nix-command flakes' github:jacobbrugh/nix-win/$nixwin_rev#nix-win" | tr -d '\r' | tail -1)
-
-command="switch"
-[ "$mode" = --build ] && command="build"
 
 console_user=$(remote 'powershell -NoProfile -NonInteractive -Command "(Get-CimInstance Win32_ComputerSystem).UserName"' | tr -d '\r' | tail -1)
 if [ "${console_user##*\\}" != "$win_user" ]; then
@@ -173,14 +215,209 @@ fi
 ## distro's /mnt/c), then run the runner as a task in the user's session.
 stage="/mnt/c/Users/$win_user/AppData/Local/nix-win/deploy"
 stage_win="C:\\Users\\$win_user\\AppData\\Local\\nix-win\\deploy"
-remote "wsl -d $distro -u $wsl_user -- /bin/sh -c \"PATH=/run/current-system/sw/bin; mkdir -p $stage && rm -f $stage/done $stage/log.txt $stage/run.ps1 $stage/task.ps1 && cp -f $cli/nix-win.ps1 $stage/nix-win.ps1 && cat > $stage/run.ps1\"" <<EOF
+stage_cmd="mkdir -p $stage && rm -f $stage/done $stage/log.txt $stage/run.ps1 $stage/task.ps1"
+if [ "$mode" != --upgrade-only ]; then
+  stage_cmd="$stage_cmd && cp -f $cli/nix-win.ps1 $stage/nix-win.ps1"
+fi
+stage_cmd="$stage_cmd && cat > $stage/run.ps1"
+
+{
+  cat <<EOF
 \$ErrorActionPreference = 'Stop'
 \$code = 1
 Start-Transcript -Path '$stage_win\\log.txt' -Force | Out-Null
+EOF
+
+  if [ "$run_upgrade" -eq 1 ]; then
+    cat <<'EOF'
+
+function Invoke-StreamedCommand {
+  param(
+    [Parameter(Mandatory = $true)][string]$Command,
+    [string[]]$Arguments = @(),
+    [string]$StdInText
+  )
+  $ErrorActionPreference = 'Continue'
+  $PSNativeCommandUseErrorActionPreference = $false
+  try {
+    $global:LASTEXITCODE = 0
+    $emit = {
+      $text = if ($_ -is [string]) {
+        $_
+      } elseif ($_ -is [System.Management.Automation.ErrorRecord]) {
+        $_.ToString()
+      } else {
+        ($_ | Out-String).TrimEnd("`r", "`n")
+      }
+      foreach ($line in ($text -split "`r?`n")) {
+        if ($line -notmatch '^\s*[-\\|/]\s*$') {
+          Write-Host $line
+        }
+      }
+    }
+    if ($PSBoundParameters.ContainsKey('StdInText')) {
+      $StdInText | & $Command @Arguments 2>&1 | ForEach-Object $emit
+    } else {
+      & $Command @Arguments 2>&1 | ForEach-Object $emit
+    }
+    if ($null -eq $LASTEXITCODE) { return 0 }
+    return [int]$LASTEXITCODE
+  } catch {
+    Write-Host "ERROR: $_"
+    return 1
+  }
+}
+
+function Invoke-WindowsUpgrades {
+  $ErrorActionPreference = 'Continue'
+  $PSNativeCommandUseErrorActionPreference = $false
+  $failedSteps = New-Object System.Collections.Generic.List[string]
+
+  Write-Host '=== [1/3] Scoop upgrade ==='
+  $scoopCmd = Get-Command scoop -ErrorAction SilentlyContinue
+  if (-not $scoopCmd) {
+    Write-Host 'scoop not found; skipping.'
+  } else {
+    $scoopFailed = $false
+    # openssh stays held so sshd is not disrupted mid-deploy; scoop update --all respects holds.
+    $scoopSteps = @(
+      @{ Label = 'scoop update'; Args = @('update') },
+      @{ Label = 'scoop update --all'; Args = @('update', '--all') },
+      @{ Label = 'scoop cleanup --all'; Args = @('cleanup', '--all') },
+      @{ Label = 'scoop cache rm *'; Args = @('cache', 'rm', '*') }
+    )
+    foreach ($s in $scoopSteps) {
+      Write-Host "--> $($s.Label)"
+      $rc = Invoke-StreamedCommand -Command $scoopCmd.Source -Arguments $s.Args
+      if ($rc -ne 0) {
+        Write-Host "WARN: $($s.Label) exited with code $rc"
+        $scoopFailed = $true
+      }
+    }
+    if ($scoopFailed) {
+      $failedSteps.Add('scoop')
+    }
+  }
+
+  Write-Host '=== [2/3] WinGet upgrade ==='
+  $wingetCmd = Get-Command winget -ErrorAction SilentlyContinue
+  if (-not $wingetCmd) {
+    Write-Host 'winget not found; skipping.'
+  } else {
+    $wingetFailed = $false
+    $tempPins = New-Object System.Collections.Generic.List[string]
+    try {
+      Write-Host '--> winget source update --disable-interactivity'
+      $srcRc = Invoke-StreamedCommand -Command $wingetCmd.Source -Arguments @('source', 'update', '--disable-interactivity')
+      if ($srcRc -ne 0) {
+        Write-Host ("WARN: winget source update exited with code {0} (0x{1:X8})" -f $srcRc, ($srcRc -band 0xFFFFFFFF))
+        $wingetFailed = $true
+      }
+
+      # Temporarily pin any WinGet-managed OpenSSH package so sshd is not killed mid-deploy.
+      $existingPinsText = (& $wingetCmd.Source pin list --accept-source-agreements --disable-interactivity 2>&1 | Out-String)
+      $global:LASTEXITCODE = 0
+      $opensshLines = & $wingetCmd.Source list --query openssh --accept-source-agreements --disable-interactivity 2>&1
+      if ($LASTEXITCODE -eq 0) {
+        foreach ($line in $opensshLines) {
+          $s = "$line"
+          if ($s -match '(?i)\b([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]*openssh[A-Za-z0-9_.-]*|[A-Za-z0-9_.-]*openssh[A-Za-z0-9_.-]*\.[A-Za-z0-9_.-]+)\b') {
+            $pkgId = $Matches[1]
+            if ($existingPinsText -notmatch [regex]::Escape($pkgId) -and -not $tempPins.Contains($pkgId)) {
+              Write-Host "Temporarily pinning WinGet package '$pkgId' to protect SSH session..."
+              $pinRc = Invoke-StreamedCommand -Command $wingetCmd.Source -Arguments @('pin', 'add', '--id', $pkgId, '--exact', '--accept-source-agreements', '--disable-interactivity')
+              if ($pinRc -eq 0) {
+                $tempPins.Add($pkgId)
+              }
+            }
+          }
+        }
+      }
+
+      Write-Host '--> winget upgrade --all --accept-source-agreements --accept-package-agreements --silent --disable-interactivity'
+      $wgRc = Invoke-StreamedCommand -Command $wingetCmd.Source -Arguments @(
+        'upgrade', '--all',
+        '--accept-source-agreements',
+        '--accept-package-agreements',
+        '--silent',
+        '--disable-interactivity'
+      )
+      # Benign WinGet no-op codes:
+      #   0x8A15002B (-1978335189): APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE
+      #   0x8A150014 (-1978335212): APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND
+      #   0x8A150061 (-1978335135): APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED
+      $benignWingetCodes = @(0, -1978335189, -1978335212, -1978335135)
+      if ($wgRc -in $benignWingetCodes) {
+        if ($wgRc -ne 0) {
+          Write-Host ("WinGet reported no applicable upgrades (exit {0} / 0x{1:X8}); treating as up to date." -f $wgRc, ($wgRc -band 0xFFFFFFFF))
+        }
+      } else {
+        Write-Host ("WARN: winget upgrade exited with code {0} (0x{1:X8})" -f $wgRc, ($wgRc -band 0xFFFFFFFF))
+        $wingetFailed = $true
+      }
+    } catch {
+      Write-Host "ERROR: WinGet upgrade threw: $_"
+      $wingetFailed = $true
+    } finally {
+      foreach ($pkgId in $tempPins) {
+        Write-Host "Removing temporary WinGet pin for '$pkgId'..."
+        [void](Invoke-StreamedCommand -Command $wingetCmd.Source -Arguments @('pin', 'remove', '--id', $pkgId, '--exact', '--accept-source-agreements', '--disable-interactivity'))
+      }
+    }
+    if ($wingetFailed) {
+      $failedSteps.Add('winget')
+    }
+  }
+
+  Write-Host '=== [3/3] Microsoft Store upgrade ==='
+  $storeCmd = Get-Command store -ErrorAction SilentlyContinue
+  if (-not $storeCmd) {
+    Write-Host 'store CLI not found; skipping.'
+  } else {
+    Write-Host '--> store updates --apply'
+    # Pipe 'y' + EOF so store CLI can never hang if it ever prompts on stdin.
+    $storeRc = Invoke-StreamedCommand -Command $storeCmd.Source -Arguments @('updates', '--apply') -StdInText 'y'
+    if ($storeRc -ne 0) {
+      Write-Host "WARN: store updates --apply exited with code $storeRc"
+      $failedSteps.Add('store')
+    }
+  }
+
+  if ($failedSteps.Count -gt 0) {
+    Write-Host ("=== Windows upgrade finished with failures in: {0} ===" -f ($failedSteps -join ', '))
+    return 1
+  }
+  Write-Host '=== Windows upgrade completed successfully ==='
+  return 0
+}
+EOF
+  fi
+
+  cat <<'EOF'
+
 try {
+EOF
+
+  if [ "$mode" != --upgrade-only ]; then
+    cat <<EOF
   \$global:LASTEXITCODE = 0
   & '$stage_win\\nix-win.ps1' $command -FlakeUri 'path:$src' -FlakeAttr 'winConfigurations.$win_attr' -WslDistro '$distro' -WslUser '$wsl_user'
   \$code = if (\$LASTEXITCODE) { \$LASTEXITCODE } else { 0 }
+EOF
+    if [ "$run_upgrade" -eq 1 ]; then
+      cat <<'EOF'
+  if ($code -eq 0) {
+    $code = Invoke-WindowsUpgrades
+  }
+EOF
+    fi
+  else
+    cat <<'EOF'
+  $code = Invoke-WindowsUpgrades
+EOF
+  fi
+
+  cat <<EOF
 } catch {
   Write-Host \$_
   \$code = 1
@@ -189,6 +426,7 @@ try {
   Set-Content -Path '$stage_win\\done' -Value \$code -Encoding Ascii
 }
 EOF
+} | remote "wsl -d $distro -u $wsl_user -- /bin/sh -c \"PATH=/run/current-system/sw/bin; $stage_cmd\""
 
 # Staging task.ps1 avoids nested cmd.exe / PowerShell quoting over SSH and
 # keeps ScheduledTasks management, live log streaming, diagnostics, and cleanup
@@ -423,7 +661,15 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap cleanup EXIT
 
-echo "win-deploy: nix-win $command on $host (stall timeout: ${stall_timeout}s)..."
+if [ "$mode" = --upgrade-only ]; then
+  action_label="Windows upgrades"
+elif [ "$run_upgrade" -eq 1 ]; then
+  action_label="nix-win $command + Windows upgrades"
+else
+  action_label="nix-win $command"
+fi
+
+echo "win-deploy: $action_label on $host (stall timeout: ${stall_timeout}s)..."
 task_active=1
 run_task_ps1 "-Action start -WinUser \"$win_user\""
 
@@ -538,7 +784,7 @@ while true; do
   elapsed=$((now - start_ts))
   if [ "$elapsed" -ge "$max_wait" ]; then
     [ "$last_chunk_ended_nl" -eq 0 ] && printf '\n'
-    echo "win-deploy: nix-win did not finish within ${max_wait}s" >&2
+    echo "win-deploy: $action_label did not finish within ${max_wait}s" >&2
     print_diagnostics
     exit 1
   fi

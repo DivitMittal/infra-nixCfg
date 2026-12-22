@@ -505,6 +505,14 @@
       sha256 = "sha256-c0enRIXFN+dMDdxTQ3hFv0almTF0dfrSHILNigJp2Js=";
     };
   };
+  rex-windows-x86_64 = {
+    pname = "rex-windows-x86_64";
+    version = "0.1.1-912";
+    src = fetchurl {
+      url = "https://dl.superlogical.com/public/rex-win32/preview/Rex-0.1.1-912-x64.exe";
+      sha256 = "sha256-/e/YjGB94HaGCJJwz84KEpAsp5EiXYvIpq6XSU9G4WI=";
+    };
+  };
   ripgrep-x86_64-darwin = {
     pname = "ripgrep-x86_64-darwin";
     version = "16.0.0";

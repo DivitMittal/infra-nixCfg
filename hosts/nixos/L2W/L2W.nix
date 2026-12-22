@@ -16,12 +16,29 @@
     max-jobs = lib.mkForce 2;
     cores = lib.mkForce 3;
   };
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 12 * 1024;
-    }
-  ];
+  # systemd treats WSL as a container and ignores fstab swap entries, so
+  # swapDevices does nothing here. Enable the file from a plain service.
+  systemd.services.wsl-swapfile = {
+    description = "Swap file for memory-heavy Nix builds";
+    wantedBy = ["multi-user.target"];
+    before = ["nix-daemon.service"];
+    path = [pkgs.util-linux pkgs.gnugrep];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      file=/var/lib/swapfile
+      if grep -q "^$file " /proc/swaps; then exit 0; fi
+      if [ ! -e "$file" ]; then
+        rm -f "$file.tmp"
+        (umask 077 && fallocate -l 12G "$file.tmp")
+        mkswap "$file.tmp"
+        mv "$file.tmp" "$file"
+      fi
+      swapon "$file"
+    '';
+  };
 
   # The Linux side of L2's Windows/WSL split (see common/hosts/win/packages.nix):
   # language toolchains and CLI/TUI tools, which were previously scoop installs

@@ -69,5 +69,18 @@ _: {
         virtual = true;
       };
     };
+
+    services = {
+      home-assistant = {
+        name = "Home Assistant";
+        icon = "services.home-assistant";
+        info = "http://192.168.2.3:8123";
+      };
+      mosquitto = {
+        name = "Mosquitto";
+        icon = "services.mosquitto";
+        info = "mqtt://192.168.2.3:1883";
+      };
+    };
   };
 }

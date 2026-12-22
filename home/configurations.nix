@@ -10,6 +10,7 @@
   rexModule = ./tty/_rex-server.nix;
   vpsModules = profiles.headless ++ [rexModule];
   lazyModule = {infra.lazyPackages.enable = true;};
+  wslModules = profiles.ttyDev ++ [lazyModule];
 in {
   # Darwin
   L1 = mkHome "L1" "x86_64-darwin" (profiles.full ++ [lazyModule]);
@@ -25,7 +26,19 @@ in {
       })
     ]);
   ASL1N = mkHome "ASL1N" "aarch64-linux" (profiles.full ++ [lazyModule]);
-  WSL = mkHome "WSL" "x86_64-linux" (profiles.ttyDev ++ [lazyModule]);
+  # Both WSL distros share the same ttyDev/ai-nixCfg Home Manager deployment.
+  # home/tty/wsl.nix keeps Windows dotfile sync strictly on WSL so nix-win stays
+  # the single owner on L2.
+  WSL = mkHome "WSL" "x86_64-linux" wslModules;
+  L2W = mkHome "L2W" "x86_64-linux" (wslModules
+    ++ [
+      ({lib, ...}: {
+        hostSpec = {
+          username = lib.mkForce "vanee";
+          home = lib.mkForce "/home/vanee";
+        };
+      })
+    ]);
   colima = mkHome "colima" "x86_64-linux" (profiles.ttyDev ++ [lazyModule]);
   colima-arm = mkHome "colima-arm" "aarch64-linux" (profiles.ttyDev ++ [lazyModule]);
 

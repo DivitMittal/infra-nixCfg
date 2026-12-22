@@ -161,9 +161,10 @@ secrets=$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$archive")
 meta=$(nix "${nix_local_opts[@]}" eval --json \
   --override-input infra-nixCfg-secrets "path:$secrets" \
   "path:$src#." \
-  --apply "f: { winUser = f.winConfigurations.\"$win_attr\".config.win.user.name; wslUser = f.nixosConfigurations.\"$wsl_attr\".config.wsl.defaultUser; }")
+  --apply "f: { winUser = f.winConfigurations.\"$win_attr\".config.win.user.name; wslUser = f.nixosConfigurations.\"$wsl_attr\".config.wsl.defaultUser; hasHome = f.homeConfigurations ? \"$wsl_attr\"; }")
 win_user=$(jq -r .winUser <<<"$meta")
 wsl_user=$(jq -r .wslUser <<<"$meta")
+has_home=$(jq -r .hasHome <<<"$meta")
 if [ -z "$win_user" ] || [ "$win_user" = "null" ] || [ -z "$wsl_user" ] || [ "$wsl_user" = "null" ]; then
   echo "win-deploy: failed to resolve users for $host (win_attr=$win_attr, wsl_attr=$wsl_attr)" >&2
   exit 1
@@ -188,6 +189,14 @@ if [ "$mode" != --upgrade-only ]; then
   if [ "$mode" = all ] || [ "$mode" = --wsl-only ]; then
     echo "win-deploy: switching $distro to .#$wsl_attr..."
     in_wsl "nixos-rebuild switch $nix_flags --flake path:$src#$wsl_attr"
+    if [ "$has_home" = "true" ]; then
+      echo "win-deploy: switching $wsl_user's Home Manager to .#homeConfigurations.$wsl_attr..."
+      remote "wsl -d $distro -u $wsl_user -- /bin/sh -eu" <<EOF
+export PATH=/run/current-system/sw/bin
+hm=\$(nix build --no-link --print-out-paths $nix_flags path:$src#homeConfigurations.$wsl_attr.activationPackage)
+HOME_MANAGER_BACKUP_EXT=hm-bak "\$hm/activate"
+EOF
+    fi
   fi
 
   [ "$mode" = --wsl-only ] && exit 0

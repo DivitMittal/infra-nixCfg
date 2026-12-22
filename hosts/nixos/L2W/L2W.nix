@@ -1,7 +1,14 @@
 # NixOS-WSL inside L2's Windows install. Besides being a Linux shell there, it
 # is where nix-win evaluates winConfigurations.l2: nix-win.ps1 runs
 # `wsl.exe -d NixOS -u <Windows username>`, so the default user is vanee.
-{pkgs, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
+  # Windows manages networking in WSL2; NetworkManager has no interfaces to
+  # bring online and NetworkManager-wait-online fails on switch.
+  networking.networkmanager.enable = lib.mkForce false;
   networking.nameservers = [];
 
   # The Linux side of L2's Windows/WSL split (see common/hosts/win/packages.nix):

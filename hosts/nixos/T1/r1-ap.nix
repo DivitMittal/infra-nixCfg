@@ -37,11 +37,18 @@ in {
     enable = true;
     radios.${iface} = {
       band = "2g";
-      channel = 6;
+      # Channel 6 is heavily congested in the room; channel 1 is ~26 dB quieter.
+      channel = 1;
       # Unset (world) regdomain caps TX and marks channels passive.
       countryCode = "IN";
       # Keep the verified 20 MHz channel width for ESP32 clients.
       wifi4.capabilities = [];
+      # Disable Wi-Fi 5 (802.11ac/VHT); nixpkgs enables it by default even on 2.4 GHz.
+      wifi5.enable = false;
+      settings = {
+        # 802.11h (DFS/TPC) is 5 GHz only; nixpkgs enables it whenever countryCode is set.
+        ieee80211h = lib.mkForce false;
+      };
       networks.${iface} = {
         ssid = "R1";
         authentication = {
@@ -53,6 +60,8 @@ in {
           # nixpkgs's wpa2-sha1 preset sets ieee80211w = 1 unconditionally;
           # keep PMF disabled for ESP32 compatibility.
           ieee80211w = lib.mkForce 0;
+          # Unused with wpa2-sha1; nixpkgs sets it to 1 by default.
+          sae_require_mfp = 0;
           # rtw88_8821cu misreports TX status in AP mode, so hostapd treats
           # delivered frames as lost and kicks ESP32 clients mid-handshake.
           disassoc_low_ack = 0;
@@ -61,6 +70,10 @@ in {
       };
     };
   };
+
+  # Disable Bluetooth on T1 to avoid 2.4 GHz coexistence overhead on the
+  # single-radio rtw88_8821cu combo dongle (hci0).
+  hardware.bluetooth.enable = lib.mkForce false;
   # The USB adapter can disappear and return without rebooting the host, and
   # udev can finish renaming it to r1ap0 after network.target. nixpkgs's
   # hostapd unit already sets after/bindsTo on deviceUnit; mirror that on

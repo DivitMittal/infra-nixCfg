@@ -29,7 +29,6 @@ _: {
     clink.bucket = "main";
     atuin.bucket = "main";
     zoxide.bucket = "main";
-    neovim.bucket = "main"; # git's core.editor on Windows
     gh.bucket = "main"; # Windows-side git auth
     winfetch.bucket = "main";
 

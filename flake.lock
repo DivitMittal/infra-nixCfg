@@ -2515,15 +2515,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797679231,
-        "narHash": "sha256-qNTxcUS6yQgwxizsdK7ZeoesQB6kmkTlGBKzVcgOAW4=",
+        "lastModified": 1797955628,
+        "narHash": "sha256-4HJtvC9WMhpSF/xIoZF/IQtL4Zfvpwt3pHAEAyt+fbY=",
         "owner": "DivitMittal",
         "repo": "nix-android-extensions",
-        "rev": "5aee7dff7cb5f7eab213490f20ac6eba32a1a7e0",
+        "rev": "95d5254e199b08ffcb9b483dcef88b5c71791f6f",
         "type": "github"
       },
       "original": {
         "owner": "DivitMittal",
+        "ref": "feat/termux-launcher",
         "repo": "nix-android-extensions",
         "type": "github"
       }

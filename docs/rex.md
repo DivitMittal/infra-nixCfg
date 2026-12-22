@@ -60,17 +60,25 @@ the linger module rather than adding listeners.
   package, so Rex is not added to L1's profile.
 - `services.rex` is Linux-only (asserts).
 
-## L2 (Windows boot) via L2W
+## Windows desktop (`L1`, `L2`) & L2W server
 
-Rex has no Windows binary, so L2's Windows side uses the Linux server inside
-its NixOS-WSL distro (L2W):
+Rex Desktop for Windows (preview channel) is installed declaratively on every
+Windows host via `nix-win`:
 
-| Piece                                    | File                      |
-| ---------------------------------------- | ------------------------- |
-| System `services.rex` running as `vanee` | `hosts/nixos/L2W/rex.nix` |
-| pwsh `rex` shim + `.wslconfig` keepalive | `hosts/win/L2/main.nix`   |
+| Piece                                          | File                               |
+| ---------------------------------------------- | ---------------------------------- |
+| Versioned binary pin (`rex-windows-x86_64`)    | `pkgs/nvfetcher.toml`              |
+| `win.packages.rex-desktop` + Start Menu `.lnk` | `common/hosts/win/rex-desktop.nix` |
+| System `services.rex` running as `vanee` (L2W) | `hosts/nixos/L2W/rex.nix`          |
+| pwsh `rex` shim + `.wslconfig` keepalive (L2)  | `hosts/win/L2/main.nix`            |
 
-- Uses the NixOS module (not the HM user service) so systemd starts it at
+- `Rex-<ver>-x64.exe` is a standalone native executable (`rexapp.exe`) tracked
+  from the Sparkle `appcast.xml` on `dl.superlogical.com`. `nix-win` places it
+  at `%LOCALAPPDATA%\rex-desktop\bin\rexapp.exe` (on user `PATH`) and creates
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Rex.lnk`. Disable per host
+  with `windot.rexDesktop.enable = false;`.
+- L2's `rex` CLI/server shim still targets the Linux server inside L2W:
+  uses the NixOS module (not the HM user service) so systemd starts it at
   distro boot without linger. Socket `/run/rex/server.sock`, mode 0600, no
   TCP or Tailscale listener. `REX_RUNTIME_DIR=/run/rex` points clients at it.
 - `.wslconfig` disables WSL's idle shutdown so sessions survive with no

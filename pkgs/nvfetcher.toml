@@ -227,6 +227,14 @@ src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
 
+# Rex Desktop (superlogical) preview channel for Windows (common/hosts/win/rex-desktop.nix).
+# Version tracks the Sparkle appcast build ("0.1.1-912"); the versioned EXE is
+# the immutable twin of .../download/rex-win32/preview/latest.exe.
+[rex-windows-x86_64]
+src.webpage = "https://dl.superlogical.com/public/rex-win32/preview/appcast.xml"
+src.regex = 'Rex-(\d+\.\d+\.\d+-\d+)-x64\.exe'
+fetch.url = "https://dl.superlogical.com/public/rex-win32/preview/Rex-$ver-x64.exe"
+
 [zerobrew-zb-aarch64]
 src.github = "lucasgelfond/zerobrew"
 src.prefix = "v"

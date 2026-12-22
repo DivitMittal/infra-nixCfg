@@ -9,8 +9,9 @@
 ## threading a "win" special-case through logic that every other host class
 ## (nixos/darwin/droid/home) also depends on.
 ##
-## Directory conventions mirror mkCfg: common/hosts/win/ (shared Windows
-## config) + hosts/win/<hostName>/ (per-host), both pulled in via import-tree.
+## Directory conventions mirror mkCfg: modules/win/ (reusable opt-in Windows
+## modules), common/hosts/win/ (shared Windows config), and
+## hosts/win/<hostName>/ (per-host), all pulled in via import-tree.
 {
   inputs,
   withSystem,
@@ -40,6 +41,7 @@
             {hostSpec = {inherit hostName;};}
             (commonDir + "/all/hostSpec.nix")
             (inputs.import-tree (commonDir + "/shared"))
+            (inputs.import-tree (self + "/modules/win"))
             (inputs.import-tree (commonDir + "/hosts/win"))
             (inputs.import-tree (self + "/hosts/win/${hostName}"))
           ]

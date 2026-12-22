@@ -28,18 +28,26 @@ class SplitTests(unittest.TestCase):
     def test_landscape_keeps_plain_layout(self):
         self.assertEqual(keyboard.desired_layouts(LAYOUT)[1]["xml"], LAYOUT)
 
-    def test_orientation_drift_is_pending(self):
-        for value, expected in (("0", None), ("1", ["layouts"])):
-            root = ET.fromstring(f'<map><int name="current_layout_landscape" value="{value}"/></map>')
-            with patch.object(keyboard, "_read_prefs", return_value=(root, ["layouts"])):
-                self.assertEqual(keyboard.read_prefs(None, "p")[1], expected)
-
-    def test_write_sets_layout_per_orientation(self):
-        root = ET.Element("map")
+    def written_prefs(self):
+        root = ET.fromstring('<map><string name="theme">system</string><int name="other" value="3"/></map>')
         with patch.object(keyboard, "_write_prefs"):
             keyboard.write_prefs(None, "p", root, LAYOUT, "1")
-        self.assertEqual({e.get("name"): e.get("value") for e in root},
-                         {"current_layout_portrait": "0", "current_layout_landscape": "1"})
+        return root
+
+    def test_write_sets_managed_prefs_only(self):
+        root = self.written_prefs()
+        self.assertEqual(len(root.findall("./*[@name='theme']")), 1)
+        self.assertEqual({e.get("name"): keyboard.pref_value(root, e.get("name")) for e in root},
+                         {"other": 3, **keyboard.PREFS})
+
+    def test_any_drift_is_pending(self):
+        with patch.object(keyboard, "_read_prefs", return_value=(self.written_prefs(), ["layouts"])):
+            self.assertEqual(keyboard.read_prefs(None, "p")[1], ["layouts"])
+        for name in keyboard.PREFS:
+            root = self.written_prefs()
+            root.remove(root.find(f"./*[@name='{name}']"))
+            with patch.object(keyboard, "_read_prefs", return_value=(root, ["layouts"])):
+                self.assertIsNone(keyboard.read_prefs(None, "p")[1], name)
 
 
 class IdentityTests(unittest.TestCase):

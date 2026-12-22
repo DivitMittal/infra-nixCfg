@@ -19,6 +19,15 @@ import deploy
 SPLIT_GAP = 1.4
 # Index into the installed layouts. The app uses the landscape one from 600 dp up.
 LAYOUT_INDEXES = {"current_layout_portrait": 0, "current_layout_landscape": 1}
+# Flat, terminal-like look: pitch black, square cells told apart by hairlines only.
+STYLE = {
+    "theme": "altblack",  # #000000 keys and background, 1dp #2a2a2a outlines
+    "keyboard_height": 25,  # percent; 35 made the narrower split keys nearly 2:1
+    "key_horizontal_margin": 1.0,
+    "key_vertical_margin": 1.0,
+}
+PREFS = LAYOUT_INDEXES | STYLE
+PREF_TAGS = {int: "int", float: "float", str: "string"}
 _read_prefs = deploy.read_prefs
 _write_prefs = deploy.write_prefs
 
@@ -58,22 +67,32 @@ def desired_layouts(layout_xml):
     return [{"kind": "custom", "xml": xml} for xml in (split_layout(layout_xml), layout_xml)]
 
 
+def pref_value(root, name):
+    element = root.find(f"./*[@name='{name}']")
+    if element is None:
+        return None
+    if element.tag == "string":
+        return element.text or ""
+    return {"int": int, "float": float}.get(element.tag, str)(element.get("value"))
+
+
 def read_prefs(device, prefs):
-    """Report the layouts as missing when the per-orientation choice has drifted."""
+    """Report the layouts as missing when any other managed preference has drifted."""
     root, current = _read_prefs(device, prefs)
-    for name, value in LAYOUT_INDEXES.items():
-        element = root.find(f"./int[@name='{name}']")
-        if int(element.get("value") if element is not None else 0) != value:
-            return root, None
+    if any(pref_value(root, name) != value for name, value in PREFS.items()):
+        return root, None
     return root, current
 
 
 def write_prefs(device, prefs, root, layout_xml, uid):
-    for name, value in LAYOUT_INDEXES.items():
-        element = root.find(f"./int[@name='{name}']")
-        if element is None:
-            element = ET.SubElement(root, "int", {"name": name})
-        element.set("value", str(value))
+    for name, value in PREFS.items():
+        for element in root.findall(f"./*[@name='{name}']"):
+            root.remove(element)
+        element = ET.SubElement(root, PREF_TAGS[type(value)], {"name": name})
+        if isinstance(value, str):
+            element.text = value
+        else:
+            element.set("value", str(value))
     _write_prefs(device, prefs, root, layout_xml, uid)
 
 

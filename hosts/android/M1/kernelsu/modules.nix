@@ -84,6 +84,11 @@ in {
   system_app_nuker = tracked "system_app_nuker";
   # HideNavBar (Magisk-Modules-Repo/HideNavBar v13.0) was on the Nord but its customize.sh
   # aborts on Android 14+ (MAXAPI=33), so it can't install here. Upstream is unmaintained.
+  # Rootful AIDL/AELI audio DSP (replaces RootlessJamesDSP on M1). Bundles com.lightning.dsp APK.
+  ainur_lightningdsp = {
+    url = gh "zahahah/LightningDSP" "v6.7.7" "LightningDSP-v6.7.7.zip";
+    sha256 = "4b54525dab3e9e645f47065de5bc9a80e08c348dc30aaf3763212ac8c45ba546";
+  };
   rclone = tracked "rclone";
   youtube-morphe-jhc = {
     url = jhc "20221133" "youtube-morphe-module-v21.35.448-all.zip";

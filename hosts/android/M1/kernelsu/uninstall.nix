@@ -15,7 +15,9 @@
   # Play Store Ente Auth. The GitHub build (io.ente.auth.independent) is the one
   # device.nix installs; the two package ids install side by side.
   "io.ente.auth"
-  # KeePassDX (replaced by Keepass2Android Offline in device.nix).
+  # KeePassDX (replaced by Keepass2Android in device.nix).
   "com.kunzisoft.keepass.libre"
   "com.kunzisoft.keepass.free"
+  # RootlessJamesDSP (replaced by rootful LightningDSP via ainur_lightningdsp in kernelsu/modules.nix).
+  "me.timschneeberger.rootlessjamesdsp"
 ]

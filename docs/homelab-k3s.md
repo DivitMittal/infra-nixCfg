@@ -48,6 +48,69 @@ capacity; they neither cap host processes nor guarantee desktop responsiveness
 under arbitrary load. Size additional pod requests/limits before scheduling
 work onto T2. Role labels are scheduling hints, not isolation or taints.
 
+## Declaring apps
+
+Workloads are declared through `homelab.k3s` in
+`modules/hosts/nixos/k3s-apps.nix`, imported by `hosts/nixos/T3/k3s.nix`.
+Each `homelab.k3s.apps.<name>` is a [nixidy](https://nixidy.dev) application:
+typed Kubernetes resources (plus `helm.releases` and `yamls` when needed),
+checked at evaluation against the Kubernetes API version of the k3s package.
+nixidy is only a library here. The module renders each app to
+`services.k3s.manifests.<name>`, so k3s's deploy controller applies it as one
+AddOn, the manifest ships in the system closure, and deploy-rs stays the only
+apply path. No Argo CD is involved.
+
+```nix
+homelab.k3s.apps.example = {
+  namespace = "example";            # default: the app name
+  images = [inputs.foo.packages.x86_64-linux.image];  # optional, preloaded
+  module.resources.deployments.example.spec = {
+    selector.matchLabels.app = "example";
+    template.metadata.labels.app = "example";
+    template.spec.containers.example = {
+      image = "registry.example/example:1.0";
+      ports.http.containerPort = 8080;
+    };
+  };
+};
+```
+
+- Named lists (containers, ports, volumes, volumeMounts) can be attrsets keyed
+  by name. Keep `env` as a list: an attrset sorts the variables, which changes
+  the pod template and restarts the pod.
+- The module adds the Namespace (`createNamespace = false` to skip it) and
+  labels every object with `app.kubernetes.io/managed-by=infra-nixCfg` and
+  `homelab.k3s/app=<name>`.
+- `images` are preloaded into containerd and restart `k3s.service` when they
+  change. Use `imagePullPolicy = "Never"` for them.
+- App names must be DNS labels: k3s names an AddOn after its file up to the
+  first dot. Keep an existing app's name; a rename creates a new AddOn and
+  leaves the old one's resources running.
+
+### Removing things
+
+- Removing a resource from an app prunes it on the next apply: the deploy
+  controller owns everything an AddOn created.
+- Removing a whole app deletes nothing. Move its name to
+  `homelab.k3s.retired` instead. The module keeps an empty manifest under that
+  name and passes it to `--disable`, and k3s then deletes every resource the
+  AddOn created, the manifest and the AddOn. That includes PVCs, so local-path
+  data goes with them. Leave the name in `retired`; it is harmless once the
+  AddOn is gone and keeps a fresh cluster from ever creating it.
+- Names of k3s's packaged components (coredns, traefik, ...) are rejected in
+  `retired`; those belong in `services.k3s.disable`.
+
+### Previewing a deploy
+
+`deploy .#T3 --dry-activate` prints, after the NixOS dry activation, a
+server-side `kubectl diff` of every app and, for each retired app that still
+exists, the objects k3s would delete. The diff shows fields the new manifest
+sets that differ from the cluster. Fields only removed from a manifest are
+still pruned on apply but don't appear in this diff.
+
+`nix-unit --flake .#tests.systems.x86_64-linux` covers the module in
+`tests/k3s-apps.nix` (rendering, labels, retirement, name guards).
+
 ## RSSHub and Redis
 
 `hosts/nixos/T3/rsshub.nix` supplies a single k3s auto-deploy manifest containing
@@ -246,10 +309,11 @@ if cache restoration matters. Keep the bootstrap age identity recoverable.
 Test restoration onto T3 before treating backups as usable. A second agent
 cannot recover the server database.
 
-NixOS rebuilds update the auto-deploy manifest. Removing entries or the file
-does **not** garbage-collect Kubernetes resources. Plan explicit `kubectl`
-cleanup after removing declarative ownership; deleting a PVC may reclaim its
-local data. Do not delete the namespace/PVC casually. T3 rebuilds, Recreate
+NixOS rebuilds update the auto-deploy manifest. Removing a resource from an
+app prunes it; removing a whole app does **not** garbage-collect anything, so
+retire it through `homelab.k3s.retired` (see [Removing things](#removing-things)).
+Retiring or deleting a PVC reclaims its local data, so do not retire an app
+with a PVC casually. T3 rebuilds, Recreate
 rollouts and reboots can interrupt service. Upgrade server first, then agent,
 and keep their k3s versions compatible.
 

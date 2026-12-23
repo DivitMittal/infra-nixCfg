@@ -1,76 +1,66 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!--
-  TLTR for the Termux Launcher's built-in keyboard (~/.termux/keyboard/layout.xml).
-  https://github.com/DivitMittal/TLTR
+  Two-thumb layout for the Termux Launcher's built-in keyboard (~/.termux/keyboard/layout.xml),
+  the same as hosts/android/M1/keyboard/layout.xml plus the launcher's own swipes. TLTR (https://github.com/DivitMittal/TLTR)
+  is a ten-finger layout with thumb keys, so only its features carry over, not its shape:
 
-  QWERTY for the letters; TLTR's layers stay positional, so TR and TL sit on the
-  same keys as on the Piantor/kanata layout whatever letter is printed there. The
-  on-screen keyboard has no layers, so they are folded onto each key:
+    kept      bracket pairs on S D F, < > on C V, ! @ # $ on Q W E R, and Fn as the TL
+              navigation layer (arrows on I J K L), with Fn + number swipe for F1-F10
+    changed   Shift and Backspace sit beside the bottom letter row, Space is one wide
+              central bar for either thumb, and , . flank it. There is no split gap,
+              because it would come out of the key width.
 
-    tap                    base layer (QWERTY)
-    ne swipe / sw swipe    TR layer: the symbol / its TLTR-shifted symbol
-    nw swipe / se swipe    keys from TLTR's outer columns and launcher extras
-    Fn + key               TL layer (navigation), and F1-F12 on TR's numpad
-    Shift + key            TLTR's own shifted pairs (, _  . ?  / \  ...)
-
-  Fn is the TL thumb key; tap to latch it for one key, hold to lock it.
-  Rendered in keymap.svg next to this file (see keymap.yml).
-
-  The halves are parted by shift="1.4" in every row. Termux Launcher 2.0.0-pre.12 draws
-  its own "split" keyboard form as docked, so the gap has to be in the layout.
+  Swipes follow the arc of the thumb on that side: up-left / down-right on the left half,
+  up-right / down-left on the right half. TLTR's shifted symbols are the second swipe, so
+  auto-capitalisation can't turn a leading "." or "-" into another character.
 -->
-<keyboard bottom_row="false" name="TLTR QWERTY" script="latin">
+<keyboard bottom_row="false" name="TLTR thumbs" script="latin">
   <row>
-    <key c="q" ne="!" sw="`" se="esc"/>
-    <key c="w" ne="\@" sw="~"/>
-    <key c="e" ne="\#" sw="^"/>
-    <key c="r" ne="$" sw="₹"/>
-    <key c="t"/>
-    <key c="y" ne="%" shift="1.4"/>
-    <key c="u" ne="7"/>
-    <key c="i" ne="8"/>
-    <key c="o" ne="9"/>
-    <key c="p" ne="+" sw="=" nw="'" se="&quot;"/>
+    <key c="q" nw="1" se="!"/>
+    <key c="w" nw="2" se="\@"/>
+    <key c="e" nw="3" se="\#"/>
+    <key c="r" nw="4" se="$" sw="₹"/>
+    <key c="t" nw="5" se="%"/>
+    <key c="y" ne="6" sw="^"/>
+    <key c="u" ne="7" sw="~"/>
+    <key c="i" ne="8" sw="`"/>
+    <key c="o" ne="9" sw="+"/>
+    <key c="p" ne="0" sw="="/>
   </row>
   <row>
-    <key c="a" ne="&amp;" sw="|" nw="tab"/>
-    <key c="s" ne="[" sw="]"/>
-    <key c="d" ne="{" sw="}"/>
-    <key c="f" ne="(" sw=")"/>
+    <key width="1.5" c="a" nw="&amp;" se="|"/>
+    <key c="s" nw="[" se="]"/>
+    <key c="d" nw="{" se="}"/>
+    <key c="f" nw="(" se=")"/>
     <key c="g"/>
-    <key c="h" ne="*" shift="1.4"/>
-    <key c="j" ne="4"/>
-    <key c="k" ne="5"/>
-    <key c="l" ne="6"/>
-    <key c=";" ne="-" sw="–"/>
+    <key c="h" ne="*"/>
+    <key c="j" ne="-" sw="–"/>
+    <key c="k" ne="'" sw="&quot;"/>
+    <key width="1.5" c="l" ne=";" sw=":"/>
   </row>
   <row>
+    <key width="1.5" role="action" c="shift" ne="capslock"/>
     <key c="z"/>
     <key c="x"/>
-    <key c="c" ne="&lt;"/>
-    <key c="v" ne="&gt;"/>
+    <key c="c" nw="&lt;"/>
+    <key c="v" nw="&gt;"/>
     <key c="b"/>
-    <key c="n" ne="0" shift="1.4"/>
-    <key c="m" ne="1"/>
-    <key c="," ne="2" sw="_"/>
-    <key c="." ne="3" sw="\?"/>
-    <key c="/" ne="/" sw="\\"/>
+    <key c="n"/>
+    <key c="m" ne="/" sw="\\"/>
+    <key width="1.5" role="action" c="backspace" ne="delete" w="delete_word"/>
   </row>
-  <!-- TLTR thumbs are TL | Shift | Space | TR; TR lives on the swipes above. -->
-  <row height="0.95">
-    <key width="1.2" c="ctrl" ne="meta" sw="switch_clipboard" se="switch_numeric"/>
-    <key width="1.1" c="fn" nw="alt" ne="change_method" se="config"/>
-    <key width="1.2" c="shift" ne="capslock"/>
-    <key width="1.45" c="space" w="cursor_left" n="tool:app.command_palette:󱎱"
-         nw="tool:window.previous:󰜳" sw="tool:session.previous:󰜹"/>
-    <key width="1.45" shift="1.4" c="space" e="cursor_right" s="switch_backward"
-         ne="tool:window.next:󰜶" se="tool:session.next:󰜰"/>
-    <key width="1.1" c="compose" nw="home" ne="page_up" sw="page_down" se="end" w="left" e="right" n="up" s="down"/>
-    <key width="1.2" c="backspace" ne="delete"/>
-    <key width="1.3" c="enter" n="voice_typing" ne="tool:wall.display:󰍹"/>
+  <!-- The bottom corners are the hardest spots for a thumb, so the keys there are wider. -->
+  <row>
+    <key width="1.3" role="action" c="ctrl" nw="meta" ne="change_method" sw="switch_clipboard" se="switch_numeric"/>
+    <key width="1.1" role="action" c="fn" nw="esc" ne="alt" sw="switch_emoji" se="config"/>
+    <key c="," nw="_"/>
+    <key width="3.2" role="space_bar" c="space" w="cursor_left" e="cursor_right" n="tool:app.command_palette:󱎱" s="switch_backward" nw="tool:window.previous:󰜳" sw="tool:session.previous:󰜹" ne="tool:window.next:󰜶" se="tool:session.next:󰜰"/>
+    <key c="." ne="\?" sw="!"/>
+    <key width="1.1" role="action" c="tab" nw="home" ne="page_up" sw="end" se="page_down" w="left" e="right" n="up" s="down"/>
+    <key width="1.3" role="action" c="enter" nw="voice_typing" ne="tool:wall.display:󰍹" sw="compose"/>
   </row>
   <modmap>
-    <!-- TL: navigation on the right hand, as on the Piantor. -->
+    <!-- TL: navigation under the right thumb while the left one holds or latches Fn. -->
     <fn a="q" b="esc"/>
     <fn a="y" b="page_up"/>
     <fn a="u" b="home"/>
@@ -80,9 +70,6 @@
     <fn a="j" b="left"/>
     <fn a="k" b="down"/>
     <fn a="l" b="right"/>
-    <fn a="m" b="backspace"/>
-    <fn a="," b="delete"/>
-    <!-- TR's F-key legends: Fn + a number swipe gives the F-key. -->
     <fn a="1" b="f1"/>
     <fn a="2" b="f2"/>
     <fn a="3" b="f3"/>
@@ -93,23 +80,7 @@
     <fn a="8" b="f8"/>
     <fn a="9" b="f9"/>
     <fn a="0" b="f10"/>
-    <fn a="*" b="f11"/>
-    <fn a="%" b="f12"/>
-    <!-- TLTR's shifted pairs, where they differ from US ANSI. -->
-    <shift a="'" b="&quot;"/>
-    <shift a=";" b=":"/>
-    <shift a="," b="_"/>
-    <shift a="." b="\?"/>
-    <shift a="/" b="\\"/>
-    <shift a="!" b="`"/>
-    <shift a="\@" b="~"/>
-    <shift a="\#" b="^"/>
-    <shift a="$" b="₹"/>
-    <shift a="&amp;" b="|"/>
-    <shift a="[" b="]"/>
-    <shift a="{" b="}"/>
-    <shift a="(" b=")"/>
-    <shift a="=" b="—"/>
-    <shift a="-" b="–"/>
+    <fn a="-" b="f11"/>
+    <fn a="=" b="f12"/>
   </modmap>
 </keyboard>

@@ -1,5 +1,7 @@
 """Verify the M1 CLI cannot reconcile B1 or an unauthorized device."""
 
+from pathlib import Path
+import string
 import unittest
 from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
@@ -7,27 +9,32 @@ import xml.etree.ElementTree as ET
 import keyboard
 
 
-LAYOUT = """<keyboard name="T"><row><key c="a"/><key c="b" split_before="true"/></row>
-<row><key width="2" c="space" split_at="1" w="cursor_left" e="cursor_right"/></row></keyboard>"""
+LAYOUT = (Path(__file__).parent / "layout.xml").read_text()
+DIRECTIONS = ("c", "n", "ne", "e", "se", "s", "sw", "w", "nw")
 
 
-class SplitTests(unittest.TestCase):
-    def test_parts_rows_and_wide_keys(self):
-        rows = ET.fromstring(keyboard.split_layout(LAYOUT, 1.4)).findall("row")
-        self.assertEqual([k.get("shift") for k in rows[0]], [None, "1.4"])
-        left, right = rows[1]
-        self.assertEqual((left.get("c"), left.get("width"), left.get("w"), left.get("e")),
-                         ("space", "1", "cursor_left", None))
-        self.assertEqual((right.get("c"), right.get("width"), right.get("shift"), right.get("e")),
-                         ("space", "1", "1.4", "cursor_right"))
+class LayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = ET.fromstring(LAYOUT).findall("row")
+        self.keys = [key for row in self.rows for key in row]
 
-    def test_rejects_row_without_marker(self):
-        with self.assertRaisesRegex(ValueError, "split marker"):
-            keyboard.split_layout("<keyboard><row><key c='a'/></row></keyboard>")
+    def test_rows_fill_the_width(self):
+        for row in self.rows:
+            self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in row), 10)
 
-    def test_landscape_keeps_plain_layout(self):
-        self.assertEqual(keyboard.desired_layouts(LAYOUT)[1]["xml"], LAYOUT)
+    def test_every_ascii_character_is_reachable(self):
+        values = {k.get(d) for k in self.keys for d in DIRECTIONS} - {None}
+        values = {v[1:] if len(v) == 2 and v[0] == "\\" else v for v in values}
+        missing = {chr(c) for c in range(33, 127)} - values - set(string.ascii_uppercase)
+        self.assertEqual(missing, set())
 
+    def test_letters_are_single_taps(self):
+        taps = [k.get("c") for k in self.keys]
+        for letter in string.ascii_lowercase:
+            self.assertEqual(taps.count(letter), 1, letter)
+
+
+class PrefsTests(unittest.TestCase):
     def written_prefs(self):
         root = ET.fromstring('<map><string name="theme">system</string><int name="other" value="3"/></map>')
         with patch.object(keyboard, "_write_prefs"):

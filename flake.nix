@@ -304,6 +304,15 @@
         actions-nix.follows = "actions-nix";
       };
     };
+    ## Typed Kubernetes resources for T3's k3s apps (modules/hosts/nixos/k3s-apps.nix).
+    ## Used as a library through nixidy.lib.mkEnv; k3s applies the output, not Argo CD.
+    nixidy = {
+      url = "github:arnarg/nixidy";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+      };
+    };
     # Marketing site. No package output; T3 builds adapter-static itself.
     qezta-site = {
       url = "github:Qezta/site";

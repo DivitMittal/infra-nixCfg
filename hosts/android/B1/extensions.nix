@@ -4,6 +4,7 @@
 {
   config,
   pkgs,
+  flake,
   ...
 }: let
   source = ./.;
@@ -32,6 +33,7 @@ in {
     keyboard = {
       enable = true;
       driver = "${source}/keyboard";
+      layout = flake.inputs.TLTR + "/unexpected-keyboard/b1.xml";
       pythonPath = ["${source}/controller"];
       args = ["--profile" "${profile}"];
     };

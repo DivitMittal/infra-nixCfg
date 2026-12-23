@@ -346,10 +346,11 @@ updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
 
-[keyboard/layout.xml](keyboard/layout.xml) is a two-thumb layout with TLTR's features:
-bracket pairs, symbol positions, and Fn as the navigation layer. It has QWERTY letters,
-Shift and Backspace beside the bottom letter row, and one central Space. There is no
-portrait gap, because it would come out of the key width. The app splits the layout itself in landscape.
+[keyboard/layout.xml](keyboard/layout.xml) keeps TLTR's numbers, symbols, swipe directions,
+Shift pairs and Fn navigation exactly where they are. Only the thumb keys differ: Shift and
+Backspace sit at the ends of the bottom letter row, and Space is one central bar with `/`
+beside it. There is no portrait gap, because it would come out of the key width. The app
+splits the layout itself in landscape.
 `STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
 The launcher's [layout.xml](../../droid/M1/keyboard/layout.xml) is the same layout plus
 its launcher swipes, so change both together.

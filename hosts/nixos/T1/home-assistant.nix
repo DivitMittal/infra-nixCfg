@@ -28,6 +28,9 @@
     # history, energy, voice, cloud, Bluetooth and network discovery. T1 is the
     # router, so Home Assistant runs only what is used.
     config:
+    homeassistant:
+      latitude: !secret home_latitude
+      longitude: !secret home_longitude
     frontend:
       extra_module_url:
         - /local/e1-panel.js?v=${builtins.hashFile "md5" ./e1-panel.js}
@@ -118,7 +121,7 @@
             ];
             sensors = [
               {
-                entity = "sensor.xiaomi_i2_2056657428_cpa4m_pm2_5_density_p_3_4";
+                entity = "sensor.air_purifier_pm2_5";
                 name = "PM2.5 µg/m³";
                 unit = "";
                 always = true;
@@ -148,7 +151,12 @@ in {
       ];
     }
     (lib.mkIf enabled {
-      age.secrets = lib.genAttrs credentials (name: {file = secret name;});
+      age.secrets =
+        lib.genAttrs credentials (name: {file = secret name;})
+        // {
+          "home-assistant-secrets.yaml".file = secret "home-assistant-secrets.yaml";
+          "go2rtc-xiaomi.yaml".file = secret "go2rtc-xiaomi.yaml";
+        };
 
       virtualisation = {
         podman.enable = true;
@@ -160,6 +168,7 @@ in {
             volumes = [
               "${dir}:/config"
               "${configuration}:/config/configuration.yaml:ro"
+              "${config.age.secrets."home-assistant-secrets.yaml".path}:/config/secrets.yaml:ro"
               "${e1Dashboard}:/config/e1-panel.yaml:ro"
               "${./e1-panel.js}:/config/www/e1-panel.js:ro"
               "${tuyaLocal}/custom_components/tuya_local:/config/custom_components/tuya_local:ro"
@@ -178,6 +187,7 @@ in {
           containers.go2rtc-xiaomi = {
             image = "docker.io/alexxit/go2rtc@sha256:9d36e11da12b098efae2342c50f11e4531874762f4b275151ddb23fe8f3e2a81";
             # go2rtc.yaml is runtime state: go2rtc writes the Xiaomi token to it.
+            # A missing file is seeded from the encrypted copy.
             volumes = ["${go2rtcDir}:/config"];
             extraOptions = ["--network=host" "--cpus=1" "--memory=384m"];
           };
@@ -187,8 +197,8 @@ in {
       systemd.services.podman-go2rtc-xiaomi = {
         after = ["podman-home-assistant.service" "network-online.target"];
         wants = ["podman-home-assistant.service" "network-online.target"];
-        unitConfig.ConditionPathExists = "${go2rtcDir}/go2rtc.yaml";
         preStart = lib.mkAfter ''
+          [ -s ${go2rtcDir}/go2rtc.yaml ] || install -m 0600 ${config.age.secrets."go2rtc-xiaomi.yaml".path} ${go2rtcDir}/go2rtc.yaml
           for _ in $(seq 60); do
             ${pkgs.iproute2}/bin/ip -4 -o addr show dev podman0 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q inet && exit 0
             sleep 1
@@ -198,6 +208,7 @@ in {
         '';
       };
       systemd.services.podman-home-assistant = {
+        restartTriggers = [(secret "home-assistant-secrets.yaml")];
         after = ["network-online.target"];
         wants = ["network-online.target"];
       };

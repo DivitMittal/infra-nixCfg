@@ -15,6 +15,10 @@ in {
     file = inputs.infra-nixCfg-secrets + "/secrets/homelab/t1-wled-ap.age";
     mode = "0400";
   };
+  age.secrets.r1-ap-dhcp-hosts = {
+    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/r1-ap-dhcp-hosts.age";
+    owner = "dnsmasq";
+  };
 
   # USB-port-derived interface names change when the adapter is moved.
   # This is T1's only adapter using this driver; no private MAC is needed.
@@ -96,8 +100,8 @@ in {
       bind-dynamic = true;
       port = 0;
       dhcp-range = ["192.168.50.20,192.168.50.99,255.255.255.0,12h"];
-      # Home Assistant reads WLED's sensors from this address.
-      dhcp-host = ["a0:f2:62:f4:49:e4,192.168.50.99"];
+      # Reserves 192.168.50.99 for WLED, where Home Assistant reads its sensors.
+      dhcp-hostsfile = config.age.secrets.r1-ap-dhcp-hosts.path;
       dhcp-option = [
         "option:router,192.168.50.1"
         "option:dns-server,192.168.2.1"

@@ -9,21 +9,21 @@
 #    wled_hosts = {
 #      desk = { host = "192.168.2.50" }
 #    }
-#    desk_temperature_entity_id = "sensor.wled_desk_temperature"
-#    desk_humidity_entity_id    = "sensor.wled_desk_humidity"
+#    study_temperature_entity_id = "sensor.wled_desk_temperature"
+#    study_humidity_entity_id   = "sensor.wled_desk_humidity"
 #    entity_assignments = {
 #      "light.wled_desk" = {
-#        area_key = "desk"
+#        area_key = "study"
 #        name     = "Desk LED Strip"
 #        icon     = "mdi:led-strip-variant"
 #        labels   = ["lighting"]
 #      }
 #      "sensor.wled_desk_temperature" = {
-#        area_key = "desk"
+#        area_key = "study"
 #        labels   = ["sensors"]
 #      }
 #      "sensor.wled_desk_humidity" = {
-#        area_key = "desk"
+#        area_key = "study"
 #        labels   = ["sensors"]
 #      }
 #    }
@@ -34,13 +34,13 @@
 #    with the extracted device token; assign static DHCP lease on R1):
 #    entity_assignments = {
 #      "fan.xiaomi_air_purifier" = {
-#        area_key = "living_room"
+#        area_key = "study"
 #        name     = "Air Purifier"
 #        icon     = "mdi:air-purifier"
 #        labels   = ["air_quality"]
 #      }
 #      "sensor.xiaomi_air_purifier_pm25" = {
-#        area_key = "living_room"
+#        area_key = "study"
 #        labels   = ["air_quality", "sensors"]
 #      }
 #    }
@@ -49,9 +49,9 @@
 #    no camera.py platform for video streams, so it only exposes supported MIoT
 #    controls/sensors/events — use local RTSP/ONVIF for live camera feeds):
 #    entity_assignments = {
-#      "camera.xiaomi_living_room" = {
-#        area_key = "living_room"
-#        name     = "Living Room Camera"
+#      "camera.kitchen" = {
+#        area_key = "study"
+#        name     = "Kitchen Camera"
 #        icon     = "mdi:cctv"
 #        labels   = ["cameras"]
 #      }
@@ -60,7 +60,7 @@
 # 4. CP Plus ezyKam+ (local ONVIF/RTSP integration):
 #    entity_assignments = {
 #      "camera.cpplus_entry" = {
-#        area_key = "home"
+#        area_key = "first_floor_stairs"
 #        name     = "Entry Camera"
 #        icon     = "mdi:cctv"
 #        labels   = ["cameras"]
@@ -72,14 +72,14 @@
 #    with static DHCP leases on R1; manages homeassistant_entity_settings +
 #    additive homeassistant_entity_label resources):
 #    entity_assignments = {
-#      "light.living_room_bulb" = {
-#        area_key = "living_room"
-#        name     = "Living Room Bulb"
+#      "light.study_bulb" = {
+#        area_key = "study"
+#        name     = "Study Bulb"
 #        icon     = "mdi:lightbulb"
 #        labels   = ["lighting"]
 #      }
 #      "light.desk_bulb" = {
-#        area_key = "desk"
+#        area_key = "study"
 #        name     = "Desk Bulb"
 #        icon     = "mdi:lightbulb"
 #        labels   = ["lighting"]
@@ -95,18 +95,11 @@ _: {
     entity_assignments = {
       type = "map(object({ area_key = optional(string), name = optional(string), icon = optional(string), labels = optional(set(string), []) }))";
       default = {};
-      description = "Map of Home Assistant entity_id to area_key (desk|living_room|home|study|stairs), optional display name/icon, and additive label keys.";
+      description = "Map of Home Assistant entity_id to area_key (see areas.nix), optional display name/icon, and additive label keys.";
     };
   };
 
   locals = {
-    area_id_by_key = {
-      desk = "\${homeassistant_area.desk.id}";
-      living_room = "\${homeassistant_area.living_room.id}";
-      home = "\${homeassistant_area.home.id}";
-      study = "\${homeassistant_area.study.id}";
-      stairs = "\${homeassistant_area.stairs.id}";
-    };
     label_id_by_key = {
       managed_by_tofu = "\${homeassistant_label.managed_by_tofu.id}";
       lighting = "\${homeassistant_label.lighting.id}";

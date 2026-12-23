@@ -302,11 +302,12 @@ in {
         // import ./vector/settings.nix;
     };
 
-    # Full per-app reconcilers for BlackOut, XGesture, Cucuto, and ntfy
-    # (`m1-blackout`, `m1-xgesture`, `m1-cucuto`, `m1-ntfy`: plan|apply).
+    # Full per-app reconcilers for BlackOut, XGesture, Cucuto, ntfy, and LightningDSP
+    # (`m1-blackout`, `m1-xgesture`, `m1-cucuto`, `m1-ntfy`, `m1-lightningdsp`: plan|apply).
     blackout = import ./blackout.nix;
     xgesture = import ./xgesture.nix;
     cucuto = import ./cucuto.nix {inherit pkgs flake;};
+    lightningdsp = import ./lightningdsp.nix;
     ntfy = {
       enable = true;
       defaultBaseUrl = "https://ntfy.sh";

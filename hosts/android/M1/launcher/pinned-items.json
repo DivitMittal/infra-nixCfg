@@ -642,7 +642,7 @@
       "tintColor": -14671840,
       "apps": [
         {
-          "packageName": "me.timschneeberger.rootlessjamesdsp",
+          "packageName": "com.lightning.dsp",
           "activityName": "me.timschneeberger.rootlessjamesdsp.activity.MainActivity"
         },
         {

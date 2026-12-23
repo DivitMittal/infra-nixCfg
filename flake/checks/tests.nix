@@ -30,6 +30,7 @@
       packages = suite ../../tests/packages.nix;
       modules-home = suite ../../tests/modules-home.nix;
       homelab-storage = suite ../../tests/homelab-storage.nix;
+      k3s-apps = suite ../../tests/k3s-apps.nix;
       ## Eval-only, so Linux evaluates it against aarch64-darwin pkgs: CI runs
       ## nix-unit on a Linux runner, so a darwin-only suite would never run there.
       modules-darwin =

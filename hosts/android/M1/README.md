@@ -349,11 +349,16 @@ nix run .#m1-keyboard -- --serial SERIAL apply
 ```
 
 `plan` is read-only and returns exit code 3 if changes are pending. `apply`
-manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
-as B1 and makes it the default input method for Android's owner user. It
+manages the standalone app's layout and makes it the default input method for Android's owner user. It
 updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
+
+The layout itself lives in
+[TLTR](https://github.com/DivitMittal/TLTR/tree/master/unexpected-keyboard): `tltr.xml` for this
+app and `termux-launcher.xml` for the launcher's keyboard. To change one, push it to TLTR, run
+`nix flake update TLTR` here, then apply. The app splits the layout itself in landscape.
+`STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
 
 ## Recovery (`recovery/`)
 

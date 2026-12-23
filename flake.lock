@@ -121,11 +121,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797268420,
-        "narHash": "sha256-ScgSloWKozSBWmhsfcN5qas/GXjIWZFldrG+D03xQrM=",
+        "lastModified": 1798030949,
+        "narHash": "sha256-CLllVI72606z94W27B9fBNg27bIRwKbxfA7i2GrBVAk=",
         "owner": "DivitMittal",
         "repo": "TLTR",
-        "rev": "8b89c84e885ccf312bb4beb00e0b3c65407b6ced",
+        "rev": "b562c1b169a6ff646039eb6bac44ac7f529f7e5a",
         "type": "github"
       },
       "original": {
@@ -2515,11 +2515,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797679231,
-        "narHash": "sha256-qNTxcUS6yQgwxizsdK7ZeoesQB6kmkTlGBKzVcgOAW4=",
+        "lastModified": 1798024869,
+        "narHash": "sha256-U0sLsbFVv3gEPYKrIoie+G0zbx0fyiXX4ihVtY483F4=",
         "owner": "DivitMittal",
         "repo": "nix-android-extensions",
-        "rev": "5aee7dff7cb5f7eab213490f20ac6eba32a1a7e0",
+        "rev": "de9aac8857f47f05947845cbcfc16d0a14a7c3b1",
         "type": "github"
       },
       "original": {
@@ -2721,6 +2721,21 @@
       "original": {
         "owner": "nix-community",
         "repo": "nix-index-database",
+        "type": "github"
+      }
+    },
+    "nix-kube-generators": {
+      "locked": {
+        "lastModified": 1748274972,
+        "narHash": "sha256-Z8Bh7Y9Rr8PPspfb5M1nNW+zdwdyt43htN1lDqiH09M=",
+        "owner": "farcaller",
+        "repo": "nix-kube-generators",
+        "rev": "eeeaeacd7b7a2618baf08b8458f3dc4766752df8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "farcaller",
+        "repo": "nix-kube-generators",
         "type": "github"
       }
     },
@@ -2936,6 +2951,30 @@
       "original": {
         "owner": "nix-community",
         "repo": "nixd",
+        "type": "github"
+      }
+    },
+    "nixidy": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nix-kube-generators": "nix-kube-generators",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797976036,
+        "narHash": "sha256-MXj3vpLEy/mPg7ZaKhnnPjgpY2LMc/8HOnUXZGhpfik=",
+        "owner": "arnarg",
+        "repo": "nixidy",
+        "rev": "819c8ec1ec2a5590f10d9c3e6908f5b01fbcbcea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "arnarg",
+        "repo": "nixidy",
         "type": "github"
       }
     },
@@ -4295,6 +4334,7 @@
         "nix-on-droid-launcher": "nix-on-droid-launcher",
         "nix-topology": "nix-topology",
         "nix-win": "nix-win",
+        "nixidy": "nixidy",
         "nixos-apple-silicon": "nixos-apple-silicon",
         "nixos-hardware": "nixos-hardware",
         "nixos-wsl": "nixos-wsl",

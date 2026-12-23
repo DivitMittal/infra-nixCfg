@@ -15,9 +15,8 @@ _: {
   # ripgrep, lazygit, yazi, croc, ouch, ffmpeg, claude-code, codex) are
   # declared in WSL instead: hosts/nixos/L2W. Not declared, and left as is:
   # apm and warp (purpose unclear; scoop `warp` is dgiagio's single-binary
-  # packer, not Cloudflare WARP), firefox and
-  # epic-games-launcher (their scoop installs had failed). OpenSSH is
-  # declared in ./sshd.nix. Cloudflare WARP
+  # packer, not Cloudflare WARP), and firefox (managed by firefox-nixCfg).
+  # OpenSSH is declared in ./sshd.nix. Cloudflare WARP
   # was the WireGuard.WireGuard winget package + a wgcf profile
   # (utils/provision_l2_warp.sh), no WARP app; both are commented out below.
   win.scoop.buckets = {
@@ -29,7 +28,6 @@ _: {
     clink.bucket = "main";
     atuin.bucket = "main";
     zoxide.bucket = "main";
-    neovim.bucket = "main"; # git's core.editor on Windows
     gh.bucket = "main"; # Windows-side git auth
     winfetch.bucket = "main";
 
@@ -42,11 +40,13 @@ _: {
     trafficmonitor.bucket = "extras";
     files-np.bucket = "nonportable";
     hwinfo.bucket = "extras";
+    mpv.bucket = "extras"; # also the viewer for the USB HDMI capture card
 
     # Apps
     kicad.bucket = "extras";
     zoom.bucket = "extras";
     steam.bucket = "games";
+    epic-games-launcher.bucket = "games";
 
     # Networking and sync
     # Tailscale moved to a headless tailscaled inside L2W

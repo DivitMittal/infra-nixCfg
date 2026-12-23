@@ -932,6 +932,21 @@
     },
     "version": "2.14.0.7"
   },
+  "rex-windows-x86_64": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "rex-windows-x86_64",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-/e/YjGB94HaGCJJwz84KEpAsp5EiXYvIpq6XSU9G4WI=",
+      "type": "url",
+      "url": "https://dl.superlogical.com/public/rex-win32/preview/Rex-0.1.1-912-x64.exe"
+    },
+    "version": "0.1.1-912"
+  },
   "ripgrep-x86_64-darwin": {
     "cargoLock": null,
     "date": null,

@@ -7,6 +7,10 @@
 ## instead (e.g. hosts/nixos/L2W), so each exists on one side only.
 ## Undeclared scoop apps are left alone (win.scoop.cleanup stays "none").
 {
+  config,
+  lib,
+  ...
+}: {
   win.scoop = {
     enable = true;
 
@@ -17,36 +21,42 @@
       versions = "https://github.com/ScoopInstaller/Versions";
     };
 
-    packages = {
-      # ── Development ──────────────────────────────────────────────────────
-      # Toolchains (node, python, …) are in WSL; vim is $EDITOR in pwsh.
-      git.bucket = "main";
-      vim.bucket = "main";
-      pwsh.bucket = "main";
+    packages =
+      {
+        # ── Development ──────────────────────────────────────────────────────
+        # Toolchains (node, python, …) are in WSL; neovim is the default
+        # windot.editor (EDITOR/VISUAL/git core.editor), with vim as fallback.
+        git.bucket = "main";
+        neovim.bucket = "main";
+        vim.bucket = "main";
+        pwsh.bucket = "main";
 
-      # ── CLI Utilities ────────────────────────────────────────────────────
-      "7zip".bucket = "main";
-      nircmd.bucket = "main";
-      sudo.bucket = "main";
-      innounp.bucket = "main";
-      sysinternals.bucket = "extras"; # includes PsShutdown; no standalone manifest
+        # ── CLI Utilities ────────────────────────────────────────────────────
+        "7zip".bucket = "main";
+        nircmd.bucket = "main";
+        sudo.bucket = "main";
+        innounp.bucket = "main";
+        sysinternals.bucket = "extras"; # includes PsShutdown; no standalone manifest
 
-      # ── Dev Environment ──────────────────────────────────────────────────
-      msys2.bucket = "main";
-      mingw-winlibs-llvm-ucrt.bucket = "versions";
-      whkd.bucket = "extras";
+        # ── Dev Environment ──────────────────────────────────────────────────
+        # Standalone WinLibs LLVM/UCRT toolchain (independent of MSYS2).
+        mingw-winlibs-llvm-ucrt.bucket = "versions";
+        whkd.bucket = "extras";
 
-      # ── Applications ─────────────────────────────────────────────────────
-      wezterm.bucket = "extras";
-      starship.bucket = "main";
-      fastfetch.bucket = "main";
-      dark.bucket = "main";
-      onlyoffice-desktopeditors.bucket = "extras";
-      localsend.bucket = "extras";
+        # ── Applications ─────────────────────────────────────────────────────
+        wezterm.bucket = "extras";
+        starship.bucket = "main";
+        fastfetch.bucket = "main";
+        dark.bucket = "main";
+        onlyoffice-desktopeditors.bucket = "extras";
+        localsend.bucket = "extras";
 
-      # ── Fonts ────────────────────────────────────────────────────────────
-      "Cascadia-Code".bucket = "nerd-fonts";
-    };
+        # ── Fonts ────────────────────────────────────────────────────────────
+        "Cascadia-Code".bucket = "nerd-fonts";
+      }
+      // lib.optionalAttrs config.windot.featureMsys2 {
+        msys2.bucket = "main";
+      };
   };
 
   win.winget = {
@@ -56,7 +66,6 @@
     # `override: "--silent"` on VS Code is already covered unconditionally.
     packages = {
       "Microsoft.WindowsTerminal" = {};
-      "Microsoft.PowerBI" = {};
       "Microsoft.VisualStudioCode" = {};
       "Microsoft.VCRedist.2015+.x64" = {};
       "Microsoft.VCRedist.2015+.x86" = {};

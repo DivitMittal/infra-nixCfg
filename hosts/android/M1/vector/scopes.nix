@@ -99,10 +99,7 @@
   "app.mauri.cucuto" = ["android"];
   "com.slideindex.app" = ["android" "com.android.phone" "com.android.providers.telephony"];
   "ymg.pwcca.facebookgoodies" = ["com.facebook.katana"];
-  # Open in-app browser links externally, scoped to MacroDroid (was Tasker).
-  "com.fuck.iab" = ["com.arlosoft.macrodroid"];
   "eu.hxreborn.amznkiller" = ["in.amazon.mShop.android.shopping"];
-  "eu.hxreborn.phdp" = ["com.android.systemui"];
   "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];
   "io.github.tophtab.lspstore" = ["io.github.tophtab.lspstore"];
   "io.github.mangi.eta" = ["android" "com.android.systemui" "com.google.android.googlequicksearchbox"];
@@ -133,6 +130,13 @@
   # "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
-  # Blackout 0.38 (sideloaded, no public release to pin). Scope as found on the device.
-  "com.umutk.blackout" = ["com.moonshot.kimichat" "com.umutk.blackout"];
+  # Blackout 0.38 (sideloaded, no public release to pin).
+  # Native dark-grey apps get AMOLED grey->black + built-in recolor only (no fd_apps/smart_apps).
+  "com.umutk.blackout" = [
+    "com.android.vending"
+    "com.anthropic.claude"
+    "com.moonshot.kimichat"
+    "com.openai.chatgpt"
+    "com.umutk.blackout"
+  ];
 }

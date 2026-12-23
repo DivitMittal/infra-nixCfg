@@ -38,6 +38,18 @@ _: {
       icon = "mdi:home";
       labels = ["\${homeassistant_label.managed_by_tofu.id}"];
     };
+    study = {
+      id = "study";
+      name = "Study";
+      icon = "mdi:bookshelf";
+      labels = ["\${homeassistant_label.managed_by_tofu.id}"];
+    };
+    stairs = {
+      id = "stairs";
+      name = "Second Floor Stairs";
+      icon = "mdi:stairs";
+      labels = ["\${homeassistant_label.managed_by_tofu.id}"];
+    };
   };
 
   output.area_ids = {
@@ -46,6 +58,8 @@ _: {
       desk = "\${homeassistant_area.desk.id}";
       living_room = "\${homeassistant_area.living_room.id}";
       home = "\${homeassistant_area.home.id}";
+      study = "\${homeassistant_area.study.id}";
+      stairs = "\${homeassistant_area.stairs.id}";
     };
   };
 }

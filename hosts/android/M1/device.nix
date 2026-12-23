@@ -134,6 +134,15 @@ in {
   # Home Assistant companion, for T1's instance (http://192.168.2.3:8123). The full build
   # has Google location and push. Pinned by URL: releases also ship minimal, car and Wear APKs.
   apps.release."io.homeassistant.companion.android".url = "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk";
+  # Background location feeds the Home Assistant map. The battery exemption keeps updates coming.
+  android.permissions."io.homeassistant.companion.android".grant = [
+    "android.permission.ACCESS_FINE_LOCATION"
+    "android.permission.ACCESS_COARSE_LOCATION"
+    "android.permission.ACCESS_BACKGROUND_LOCATION"
+    "android.permission.ACCESS_LOCAL_NETWORK"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.

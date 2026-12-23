@@ -95,7 +95,7 @@ _: {
     entity_assignments = {
       type = "map(object({ area_key = optional(string), name = optional(string), icon = optional(string), labels = optional(set(string), []) }))";
       default = {};
-      description = "Map of Home Assistant entity_id to area_key (desk|living_room|home), optional display name/icon, and additive label keys.";
+      description = "Map of Home Assistant entity_id to area_key (desk|living_room|home|study|stairs), optional display name/icon, and additive label keys.";
     };
   };
 
@@ -104,6 +104,8 @@ _: {
       desk = "\${homeassistant_area.desk.id}";
       living_room = "\${homeassistant_area.living_room.id}";
       home = "\${homeassistant_area.home.id}";
+      study = "\${homeassistant_area.study.id}";
+      stairs = "\${homeassistant_area.stairs.id}";
     };
     label_id_by_key = {
       managed_by_tofu = "\${homeassistant_label.managed_by_tofu.id}";

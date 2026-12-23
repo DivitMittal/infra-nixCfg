@@ -231,6 +231,61 @@ in {
     dock_background_color = "texture:aurora_mist";
   };
 
+  multitouch = {
+    defaults_merged = true;
+    gesture_entries.json = [
+      {
+        id = "default_pinch3";
+        kind = "PINCH";
+        fingers = 3;
+        action = "5\u001f"; # home
+        area = "anywhere";
+      }
+      {
+        id = "default_spread3";
+        kind = "SPREAD";
+        fingers = 3;
+        action = "24\u001f"; # screenshot
+        area = "anywhere";
+      }
+      {
+        id = "default_down3";
+        kind = "SWIPE_DOWN";
+        fingers = 3;
+        action = "4\u001f"; # back
+        area = "anywhere";
+      }
+      {
+        id = "default_up3";
+        kind = "SWIPE_UP";
+        fingers = 3;
+        action = "21\u001f"; # open_notifications
+        area = "anywhere";
+      }
+      {
+        id = "default_right3";
+        kind = "SWIPE_RIGHT";
+        fingers = 3;
+        action = "20\u001f"; # previous_app
+        area = "anywhere";
+      }
+      {
+        id = "default_pinch4";
+        kind = "PINCH";
+        fingers = 4;
+        action = "6\u001f"; # recents
+        area = "anywhere";
+      }
+      {
+        id = "default_ccw4";
+        kind = "ROTATE_COUNTER_CLOCKWISE";
+        fingers = 4;
+        action = "23\u001f"; # lock_screen
+        area = "anywhere";
+      }
+    ];
+  };
+
   physicalKey = {
     enabled = false;
   };

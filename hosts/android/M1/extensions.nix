@@ -302,11 +302,30 @@ in {
         // import ./vector/settings.nix;
     };
 
-    # Full per-app reconcilers for BlackOut, XGesture, and Cucuto
-    # (`m1-blackout`, `m1-xgesture`, `m1-cucuto`: plan|apply|dump).
+    # Full per-app reconcilers for BlackOut, XGesture, Cucuto, and ntfy
+    # (`m1-blackout`, `m1-xgesture`, `m1-cucuto`, `m1-ntfy`: plan|apply).
     blackout = import ./blackout.nix;
     xgesture = import ./xgesture.nix;
     cucuto = import ./cucuto.nix {inherit pkgs flake;};
+    ntfy = {
+      enable = true;
+      defaultBaseUrl = "https://ntfy.sh";
+      settings = {
+        DarkMode = "2";
+        DynamicColors = false;
+        MinPriority = "1";
+        ConnectionProtocol = "ws"; # WebSockets hold lower overhead than jsonhttp for instant delivery
+        UnifiedPushEnabled = true;
+        BroadcastEnabled = true;
+        MessageBarEnabled = true;
+        AutoDelete = "2592000"; # 30 days
+        AutoDownload = "1048576"; # 1 MiB
+        InsistentMaxPriority = false;
+        RecordLogs = false;
+      };
+      # Private topic subscriptions can live in infra-nixCfg-secrets or be passed via --subscriptions-file.
+      subscriptions = flake.inputs.infra-nixCfg-secrets.ntfy.subscriptions or [];
+    };
 
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.

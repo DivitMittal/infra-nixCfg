@@ -8,7 +8,8 @@ const CSS = `
 .root { display: grid; grid-template-columns: 1fr 440px; gap: 24px; height: 100%;
   box-sizing: border-box; padding: 24px; }
 .left { display: flex; flex-direction: column; justify-content: center; padding-left: 12px; }
-.time { font-size: 148px; font-weight: 300; line-height: 1; letter-spacing: -5px; }
+.time { font-size: 148px; font-weight: 300; line-height: 1; letter-spacing: -5px; white-space: nowrap; }
+.ampm { font-size: 40px; font-weight: 400; letter-spacing: 0; margin-left: 14px; color: #b8bcc4; }
 .date { font-size: 30px; color: #b8bcc4; margin-top: 10px; }
 .sensors { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 32px; }
 .sensor b { display: block; font-size: 38px; font-weight: 400; }
@@ -50,7 +51,7 @@ class E1Panel extends HTMLElement {
   connectedCallback() {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" }).innerHTML = `<style>${CSS}</style>
-        <div class="root"><div class="left"><div class="time"></div><div class="date"></div>
+        <div class="root"><div class="left"><div class="time"><span class="hm"></span><span class="ampm"></span></div><div class="date"></div>
         <div class="sensors"></div></div><div class="right"></div></div><div class="video"></div>`;
       this.shadowRoot
         .querySelector(".video")
@@ -77,13 +78,23 @@ class E1Panel extends HTMLElement {
   _clock() {
     const timeZone = this._hass?.config?.time_zone;
     const now = new Date();
-    const set = (sel, options) => {
-      const text = now.toLocaleString("en-GB", { timeZone, ...options });
+    const format = (options) =>
+      new Intl.DateTimeFormat("en-GB", { timeZone, ...options });
+    const set = (sel, text) => {
       const el = this.shadowRoot.querySelector(sel);
       if (el.textContent !== text) el.textContent = text;
     };
-    set(".time", { hour: "2-digit", minute: "2-digit" });
-    set(".date", { weekday: "long", day: "numeric", month: "long" });
+    const time = Object.fromEntries(
+      format({ hour: "numeric", minute: "2-digit", hourCycle: "h12" })
+        .formatToParts(now)
+        .map(({ type, value }) => [type, value]),
+    );
+    set(".hm", `${time.hour}:${time.minute}`);
+    set(".ampm", time.dayPeriod);
+    set(
+      ".date",
+      format({ weekday: "long", day: "numeric", month: "long" }).format(now),
+    );
   }
 
   _render() {

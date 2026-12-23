@@ -33,4 +33,11 @@
     fd_apps = ["com.moonshot.kimichat"];
     smart_apps = ["com.moonshot.kimichat"];
   };
+
+  # Compose apps bypass Resources.getColor; Canvas/Paint recolor rules crush dark greys to #000000.
+  apps = {
+    "com.moonshot.kimichat".recolor = "161616>000000>12;242424>000000>8";
+    "com.anthropic.claude".recolor = "161616>000000>12;242424>000000>8";
+    "com.openai.chatgpt".recolor = "161616>000000>12;242424>000000>8";
+  };
 }

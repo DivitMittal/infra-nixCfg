@@ -81,10 +81,10 @@ in {
     # "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
-    # RootlessJamesDSP: system-wide audio DSP. Its GitHub releases (timschneeb/RootlessJamesDSP)
-    # ship no APKs, so F-Droid is the open-source source. Settings: Nord backup in
-    # Sync/Bak/JamesDSP, restore from the app's Settings > Backup.
-    "me.timschneeberger.rootlessjamesdsp"
+    # RootlessJamesDSP: system-wide audio DSP for non-rooted devices. Kept commented out here
+    # so non-rooted hosts can inherit it; M1 uses rootful LightningDSP (ainur_lightningdsp in
+    # kernelsu/modules.nix) instead.
+    # "me.timschneeberger.rootlessjamesdsp"
     # EnforceDoze: belt-and-braces deep Doze on screen-off. ColorOS already dozes after
     # ~1 min, so this is insurance. Allowlist and switches: extensions.enforcedoze.
     # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).

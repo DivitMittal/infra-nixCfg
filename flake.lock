@@ -2071,11 +2071,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797837241,
-        "narHash": "sha256-d0LyMkZ3snUUeaFj75okAUCcyQ+OZW6nhsCmrjCQTFU=",
+        "lastModified": 1797993098,
+        "narHash": "sha256-z3FcHjWhBZQljV+AQi0PwzKaFzou0o5zYezrh6eHYgU=",
         "ref": "master",
-        "rev": "95b3c94167f570036a2f822219d6e62a2c12c292",
-        "revCount": 392,
+        "rev": "84b970f02f1b6f5afb7d025dfed84dffc2312cca",
+        "revCount": 395,
         "type": "git",
         "url": "ssh://git@github.com/DivitMittal/infra-nixCfg-secrets.git"
       },
@@ -2515,11 +2515,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797956197,
-        "narHash": "sha256-4HJtvC9WMhpSF/xIoZF/IQtL4Zfvpwt3pHAEAyt+fbY=",
+        "lastModified": 1797993092,
+        "narHash": "sha256-eSpcAPiXCS1lVzHjDAylbM7jtfKctc/dnfxevY53PIk=",
         "owner": "DivitMittal",
         "repo": "nix-android-extensions",
-        "rev": "43479db3933b7aa6f0bfaf2b4176ede7285f1b83",
+        "rev": "75a22053384c615a5bce1add73b514f86810a63e",
         "type": "github"
       },
       "original": {

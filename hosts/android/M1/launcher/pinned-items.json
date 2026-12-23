@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 5,
+  "items": [
+    {
+      "type": "app",
+      "packageName": "com.truecaller",
+      "activityName": "com.truecaller.ui.TruecallerInit"
+    },
+    {
+      "type": "app",
+      "packageName": "com.google.android.googlequicksearchbox",
+      "activityName": "com.google.android.googlequicksearchbox.SearchActivity"
+    },
+    {
+      "type": "app",
+      "packageName": "io.github.jqssun.helium",
+      "activityName": "com.google.android.apps.chrome.Main"
+    },
+    {
+      "type": "app",
+      "packageName": "com.openai.chatgpt",
+      "activityName": "com.openai.chatgpt.MainActivity"
+    },
+    {
+      "type": "app",
+      "packageName": "com.anthropic.claude",
+      "activityName": "com.anthropic.claude.mainactivity.MainActivity"
+    },
+    {
+      "type": "app",
+      "packageName": "launcher:entry",
+      "activityName": "terminal"
+    }
+  ],
+  "folders": [
+    {
+      "id": "058d06e7-25b0-4e99-b754-8668f2fedc0b",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "in.mobility.bharatTaxi",
+          "activityName": "com.mobility.movingtech.MainActivity"
+        },
+        {
+          "packageName": "com.sraoss.dmrc",
+          "activityName": "com.sraoss.dmrc.MainActivity"
+        },
+        {
+          "packageName": "com.heerofreedo",
+          "activityName": "com.heerofreedo.MainActivity"
+        },
+        {
+          "packageName": "com.olacabs.customer",
+          "activityName": "com.olacabs.customer.ui.NewSplashActivity"
+        },
+        {
+          "packageName": "com.rapido.passenger",
+          "activityName": "com.rapido.passenger.DefaultAlias"
+        },
+        {
+          "packageName": "com.ubercab",
+          "activityName": "com.ubercab.presidio.app.core.root.RootActivity"
+        },
+        {
+          "packageName": "com.zoomcar",
+          "activityName": "com.zoomcar.splash.SplashActivity"
+        }
+      ]
+    },
+    {
+      "id": "2e607793-a390-4488-b101-21541c52ebec",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "in.amazon.mShop.android.shopping",
+          "activityName": "com.amazon.mShop.amazonnow.AmazonNowHomeActivityAlias"
+        },
+        {
+          "packageName": "com.bigbasket.mobileapp",
+          "activityName": "com.bigbasket.mobileapp.activity.SplashActivityDefault"
+        },
+        {
+          "packageName": "com.grofers.customerapp",
+          "activityName": "com.grofers.customerapp.DEFAULT"
+        },
+        {
+          "packageName": "com.zeptoconsumerapp",
+          "activityName": "com.zeptoconsumerapp.MainActivity"
+        },
+        {
+          "packageName": "com.application.zomato",
+          "activityName": "com.application.zomato.default"
+        },
+        {
+          "packageName": "in.swiggy.android.instamart",
+          "activityName": "in.swiggy.android.FestiveIcon"
+        }
+      ]
+    },
+    {
+      "id": "033fe541-ea53-49f8-9f0d-efced88cfed9",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.openai.chatgpt",
+          "activityName": "com.openai.chatgpt.MainActivity"
+        },
+        {
+          "packageName": "com.anthropic.claude",
+          "activityName": "com.anthropic.claude.mainactivity.MainActivity"
+        },
+        {
+          "packageName": "com.anthropic.aibo",
+          "activityName": "com.anthropic.claude.aibo.app.AiboLauncherActivity"
+        },
+        {
+          "packageName": "io.elevenlabs.coreapp",
+          "activityName": "io.elevenlabs.coreapp.MainActivity"
+        },
+        {
+          "packageName": "io.github.mangi.eta",
+          "activityName": "io.github.mangi.eta.ui.MainActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.labs.whisk",
+          "activityName": "com.google.android.apps.labs.whisk.MainActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.labs.reuben",
+          "activityName": "com.google.android.apps.labs.media.producer.MainActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.bard",
+          "activityName": "com.google.android.apps.bard.shellapp.BardEntryPointActivity"
+        },
+        {
+          "packageName": "ai.x.grok",
+          "activityName": "ai.x.grok.main.GrokActivity"
+        },
+        {
+          "packageName": "ai.x.grok.bot",
+          "activityName": "ai.x.grok.bot.MainActivity"
+        },
+        {
+          "packageName": "com.moonshot.kimichat",
+          "activityName": "com.moonshot.kimichat.MainActivity"
+        },
+        {
+          "packageName": "kling.ai.video.chat",
+          "activityName": "com.yxcorp.gifshow.kling.KLingHomeActivity"
+        },
+        {
+          "packageName": "com.facebook.aura",
+          "activityName": "com.facebook.aura.main.AuraMainActivity"
+        },
+        {
+          "packageName": "me.rerere.rikkahub",
+          "activityName": "me.rerere.rikkahub.RouteActivity"
+        },
+        {
+          "packageName": "com.suno.android",
+          "activityName": "com.suno.android.MainActivity"
+        },
+        {
+          "packageName": "com.wispr.flowapp",
+          "activityName": "com.wispr.flowapp.activity.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "80ae5b89-f224-4a38-a22c-b1d205f12d53",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.eltavine.duckdetector",
+          "activityName": "android.app.NativeActivity"
+        },
+        {
+          "packageName": "gr.nikolasspyr.integritycheck",
+          "activityName": "gr.nikolasspyr.integritycheck.MainActivity"
+        },
+        {
+          "packageName": "io.github.vvb2060.keyattestation",
+          "activityName": "io.github.vvb2060.keyattestation.home.HomeActivity"
+        },
+        {
+          "packageName": "com.reveny.nativecheck",
+          "activityName": "com.reveny.nativecheck.ui.activity.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "e9a7195d-a858-4e30-9374-2f1e5404bb58",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.dcb",
+          "activityName": "com.dcb.EntryActivity"
+        },
+        {
+          "packageName": "com.fedmobile",
+          "activityName": "in.co.federalbank.federalbank.SplashScreenActivity"
+        },
+        {
+          "packageName": "com.csam.icici.bank.imobile",
+          "activityName": "com.icici.v3.activation.presentation.welcome.activity.WelcomeActivity"
+        },
+        {
+          "packageName": "de.number26.android",
+          "activityName": "de.number26.machete.android.refactor.presentation.settings.customize_icon.launch_aliases.TealActivityLauncher"
+        },
+        {
+          "packageName": "finance.global.travel.niyo",
+          "activityName": "finance.global.travel.niyo.MainActivity"
+        },
+        {
+          "packageName": "com.abnamro.nl.mobile.payments",
+          "activityName": "com.abnamro.nl.mobile.payments.ui.RoutingActivity"
+        }
+      ]
+    },
+    {
+      "id": "fcf06879-6294-4317-b5d3-05ad74a362f9",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "in.amazon.mShop.android.shopping",
+          "activityName": "com.amazon.mShop.home.HomeActivity"
+        },
+        {
+          "packageName": "com.flipkart.android",
+          "activityName": "com.flipkart.android.SplashActivity"
+        },
+        {
+          "packageName": "com.myntra.android",
+          "activityName": "com.myntra.android.activities.react.ReactActivity.EORS_PRIMARY"
+        },
+        {
+          "packageName": "com.fsn.nykaa.man",
+          "activityName": "com.fsn.nykaa.default"
+        },
+        {
+          "packageName": "com.olx.southasia",
+          "activityName": "com.olxgroup.panamera.app.users.onboarding.activities.SplashActivity"
+        }
+      ]
+    },
+    {
+      "id": "88de8308-1610-40fd-9b84-6c7c206a25e1",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.onepassword.android",
+          "activityName": "com.onepassword.android.app.StartActivity"
+        },
+        {
+          "packageName": "com.azure.authenticator",
+          "activityName": "com.azure.authenticator.ui.LaunchActivity"
+        },
+        {
+          "packageName": "oracle.idm.mobile.authenticator",
+          "activityName": "oracle.idm.mobile.authenticator.ui.SplashActivity"
+        },
+        {
+          "packageName": "com.x8bit.bitwarden",
+          "activityName": "com.x8bit.bitwarden.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "ea22e58e-d408-4961-b552-768f47c2076f",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.deltaexchangeindia",
+          "activityName": "com.deltaexchangeindia.MainActivity"
+        },
+        {
+          "packageName": "com.dhan.live",
+          "activityName": "com.raise.dhan.default"
+        },
+        {
+          "packageName": "atws.app",
+          "activityName": "atws.activity.launcher.LauncherActivity"
+        },
+        {
+          "packageName": "com.zerodha.kite3",
+          "activityName": "com.zerodha.kite3.MainActivity"
+        },
+        {
+          "packageName": "com.kotak.neo",
+          "activityName": "com.ksec.neomobile.IconDefault"
+        },
+        {
+          "packageName": "com.avuscapital.trading212",
+          "activityName": "com.avuscapital.trading212.MainActivity"
+        },
+        {
+          "packageName": "in.upstox.app",
+          "activityName": "in.upstox.pro.beta.app.UpstoxMainActivity"
+        },
+        {
+          "packageName": "com.dhanoptions.live",
+          "activityName": "com.dhanoptions.live.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "3245b113-0829-4e50-8c2e-f91bb671f4ea",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.digilocker.android",
+          "activityName": "in.gov.digilocker.views.mainactivity.SplashScreenActivity"
+        },
+        {
+          "packageName": "in.gov.uidai.pehchaan",
+          "activityName": "in.gov.uidai.pehchaan.onboarding.SplashActivity"
+        },
+        {
+          "packageName": "nic.goi.aarogyasetu",
+          "activityName": "nic.goi.aarogyasetu.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "08eabe60-ccd0-4ba4-82d3-237a40f8b296",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "xyz.blueskyweb.app",
+          "activityName": "xyz.blueskyweb.app.MainActivity"
+        },
+        {
+          "packageName": "io.element.android.x",
+          "activityName": "io.element.android.x.MainActivity"
+        },
+        {
+          "packageName": "com.jerboa",
+          "activityName": "com.jerboa.MainActivity"
+        },
+        {
+          "packageName": "org.joinmastodon.android",
+          "activityName": "org.joinmastodon.android.MainActivity"
+        },
+        {
+          "packageName": "chat.simplex.app",
+          "activityName": "chat.simplex.app.MainActivity_default"
+        },
+        {
+          "packageName": "com.instagram.barcelona",
+          "activityName": "com.instagram.barcelona.mainactivity.BarcelonaActivity"
+        },
+        {
+          "packageName": "com.zulipmobile",
+          "activityName": "com.zulip.flutter.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "b1e52df8-fe18-4117-9f92-239dd43a8e79",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.amazon.dee.app",
+          "activityName": "com.amazon.dee.app.icon_alias.ClassicIconAlias"
+        },
+        {
+          "packageName": "com.cpplusworld.ezykamp",
+          "activityName": "com.smart.ThingSplashActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.chromecast.app",
+          "activityName": "com.google.android.apps.chromecast.app.DiscoveryActivity"
+        },
+        {
+          "packageName": "com.xiaomi.smarthome",
+          "activityName": "com.xiaomi.smarthome.SmartHomeMainActivity"
+        },
+        {
+          "packageName": "com.xiaomi.hm.health",
+          "activityName": "com.xiaomi.hm.health.activity.StartUpActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.adm",
+          "activityName": "com.google.android.apps.adm.activities.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "b5859941-d8c5-4f51-b824-41b3a205a8f7",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "activityName": "com.google.android.apps.photos.home.HomeActivity"
+        },
+        {
+          "packageName": "com.oneplus.gallery",
+          "activityName": "com.coloros.gallery3d.app.MainActivity"
+        },
+        {
+          "packageName": "org.fossify.gallery",
+          "activityName": "org.fossify.gallery.activities.SplashActivity.Grey_black"
+        }
+      ]
+    },
+    {
+      "id": "bab8d3e3-63fe-43be-a525-a6e01a3d4d43",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "activityName": "com.netflix.mediaclient.ui.launch.UIWebViewActivity"
+        },
+        {
+          "packageName": "in.startv.hotstar",
+          "activityName": "com.hotstar.MainActivity"
+        },
+        {
+          "packageName": "com.google.android.youtube",
+          "activityName": "com.google.android.youtube.app.honeycomb.Shell$HomeActivity"
+        }
+      ]
+    },
+    {
+      "id": "de5d0241-c1cc-4cc1-9d56-3a0db3e113ca",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.discord",
+          "activityName": "com.discord.main.MainDefault"
+        },
+        {
+          "packageName": "com.facebook.katana",
+          "activityName": "com.facebook.katana.LoginActivity"
+        },
+        {
+          "packageName": "com.instagram.android",
+          "activityName": "com.instagram.android.activity.MainTabActivity"
+        },
+        {
+          "packageName": "com.reddit.frontpage",
+          "activityName": "launcher.default"
+        },
+        {
+          "packageName": "com.snapchat.android",
+          "activityName": "com.snapchat.android.LandingPageActivity"
+        },
+        {
+          "packageName": "tv.twitch.android.app",
+          "activityName": "tv.twitch.android.app.core.LandingActivity"
+        },
+        {
+          "packageName": "com.twitter.android",
+          "activityName": "com.x.android.main.MainActivity"
+        },
+        {
+          "packageName": "com.kick.mobile",
+          "activityName": "com.kick.mobile.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "9d134708-15fb-4158-8f1e-ea17ba95a233",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "io.github.rushiranpise.aanext",
+          "activityName": "io.github.rushiranpise.aanext.SettingsActivity"
+        },
+        {
+          "packageName": "eu.hxreborn.amznkiller",
+          "activityName": "eu.hxreborn.amznkiller.LauncherAlias"
+        },
+        {
+          "packageName": "com.astraflow.tool",
+          "activityName": "com.astraflow.tool.LauncherBlueDark"
+        },
+        {
+          "packageName": "com.Bilibili_Innocent_Lab.xposedmodule",
+          "activityName": "com.Bilibili_Innocent_Lab.xposedmodule.Home"
+        },
+        {
+          "packageName": "com.umutk.blackout",
+          "activityName": "com.umutk.blackout.MainActivity"
+        },
+        {
+          "packageName": "eu.hxreborn.cleanshare",
+          "activityName": "eu.hxreborn.cleanshare.LauncherAlias"
+        },
+        {
+          "packageName": "app.mauri.cucuto",
+          "activityName": "app.mauri.cucuto.MainActivity"
+        },
+        {
+          "packageName": "io.github.kvmy666.duostatusbar",
+          "activityName": "io.github.kvmy666.duostatusbar.MainActivity"
+        },
+        {
+          "packageName": "ymg.pwcca.facebookgoodies",
+          "activityName": "ymg.pwcca.facebookgoodies.SettingsActivity"
+        },
+        {
+          "packageName": "ps.reso.instaeclipse",
+          "activityName": "ps.reso.instaeclipse.MainActivity"
+        },
+        {
+          "packageName": "io.github.chimio.inxlocker",
+          "activityName": "io.github.chimio.inxlocker.Home"
+        },
+        {
+          "packageName": "io.github.tophtab.lspstore",
+          "activityName": "io.github.tophtab.lspstore.LauncherActivity"
+        },
+        {
+          "packageName": "io.github.linoleic.multiroute",
+          "activityName": "com.multiroute.MainActivity"
+        },
+        {
+          "packageName": "io.github.a092devs.nexfusion",
+          "activityName": "io.github.a092devs.nexfusion.ui.MainActivityAlias"
+        },
+        {
+          "packageName": "com.mi.onextbox",
+          "activityName": "com.mi.onextbox.LauncherAlias"
+        },
+        {
+          "packageName": "one.dot.rex",
+          "activityName": "one.dot.rex.LauncherActivityAlias"
+        },
+        {
+          "packageName": "com.aoya.telegami",
+          "activityName": "com.aoya.telegami.MainActivityLauncher"
+        },
+        {
+          "packageName": "merbah3266.lsposed.start",
+          "activityName": "merbah3266.lsposed.start.VectorAlias"
+        },
+        {
+          "packageName": "com.wmods.wppenhacer",
+          "activityName": "com.wmods.wppenhacer.activities.LauncherActivity"
+        },
+        {
+          "packageName": "com.slideindex.app",
+          "activityName": "com.slideindex.app.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "2e99645c-8c49-4700-94ec-f428eaef571e",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.termux.launcher.nix.api",
+          "activityName": "com.termux.api.activities.TermuxAPILauncherActivity"
+        },
+        {
+          "packageName": "com.termux.launcher.nix.boot",
+          "activityName": "com.termux.boot.BootActivity"
+        },
+        {
+          "packageName": "com.termux",
+          "activityName": "com.termux.app.TermuxActivity"
+        },
+        {
+          "packageName": "com.termux.launcher.nix",
+          "activityName": "com.termux.app.TermuxActivity"
+        }
+      ]
+    },
+    {
+      "id": "b63c4475-3cc0-4bf6-b7b6-14e9c2051bc7",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "me.timschneeberger.rootlessjamesdsp",
+          "activityName": "me.timschneeberger.rootlessjamesdsp.activity.MainActivity"
+        },
+        {
+          "packageName": "com.kitsumed.shizucallrecorder",
+          "activityName": "com.kitsumed.shizucallrecorder.MainActivity"
+        },
+        {
+          "packageName": "moe.shizuku.privileged.api",
+          "activityName": "af.shizuku.manager.LauncherAlias"
+        },
+        {
+          "packageName": "moe.matthew.homesnap",
+          "activityName": "moe.matthew.homesnap.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "9da7d756-c914-4061-804b-e688ea78d3b9",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.coindcx.btc",
+          "activityName": "com.coindcx.MainActivity"
+        },
+        {
+          "packageName": "com.coinmarketcap.android",
+          "activityName": "com.coinmarketcap.android.LaunchActivity"
+        },
+        {
+          "packageName": "app.phantom",
+          "activityName": "app.phantom.MainActivity"
+        },
+        {
+          "packageName": "zebpay.Application",
+          "activityName": "com.zebpay.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "5b968f81-3451-4c46-9df3-3d521318c00b",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.elearnmarkets.application",
+          "activityName": "com.elearnmarkets.application.MainActivity"
+        },
+        {
+          "packageName": "com.divum.MoneyControl",
+          "activityName": "com.moneycontrol.handheld.SplashActivity.NONPRO"
+        },
+        {
+          "packageName": "in.stockedge.app",
+          "activityName": "in.stockedge.app.GateActivity"
+        },
+        {
+          "packageName": "com.tradingview.tradingviewapp",
+          "activityName": "com.tradingview.tradingviewapp.root.view.RootActivity"
+        }
+      ]
+    },
+    {
+      "id": "625dfb64-d694-450e-ac61-f7fa3a2a913b",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "drawerAnchor": "com.duolingo/com.duolingo.app.LoginActivity",
+      "apps": [
+        {
+          "packageName": "com.akylas.enforcedoze",
+          "activityName": "com.akylas.enforcedoze.MainActivity"
+        },
+        {
+          "packageName": "org.frknkrc44.hma_oss",
+          "activityName": "org.frknkrc44.hma_oss.MainActivityLauncher"
+        },
+        {
+          "packageName": "com.rosan.installer.x.revived",
+          "activityName": "com.rosan.installer.ui.activity.LauncherAlias"
+        },
+        {
+          "packageName": "com.rifsxd.ksunext",
+          "activityName": "com.rifsxd.ksunext.ui.MainActivity"
+        },
+        {
+          "packageName": "com.dp.logcatapp",
+          "activityName": "com.dp.logcatapp.activities.MainActivity"
+        },
+        {
+          "packageName": "com.strawing.duckusb.zygisk",
+          "activityName": "com.strawing.duckusb.zygisk.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "a77956ab-9416-4115-a3e6-cbc12daf60fe",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.vkontakte.android",
+          "activityName": "com.vk.android.launcher.icons.IconAlias.DefaultIcon"
+        },
+        {
+          "packageName": "com.tencent.mm",
+          "activityName": "com.tencent.mm.ui.LauncherUI"
+        },
+        {
+          "packageName": "com.sina.weibo",
+          "activityName": "com.sina.weibo.SplashActivity"
+        },
+        {
+          "packageName": "tv.danmaku.bili",
+          "activityName": "tv.danmaku.bili.MainActivityV2"
+        }
+      ]
+    },
+    {
+      "id": "a57da399-6d51-4e50-a874-f75d83eefdfe",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.oplus.games",
+          "activityName": "com.oplus.assistant.activity.StartActivity"
+        },
+        {
+          "packageName": "com.nvidia.geforcenow",
+          "activityName": "com.nvidia.geforcenow.LaunchActivity"
+        },
+        {
+          "packageName": "com.jio.jiogames",
+          "activityName": "com.jio.jiogamestore.NewMainActivity"
+        }
+      ]
+    },
+    {
+      "id": "56fd9863-ef60-4cff-8819-2b01d80e3a5f",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.linkedin.android",
+          "activityName": "com.linkedin.android.authenticator.LaunchActivityDefault"
+        },
+        {
+          "packageName": "com.hirist.jobseeker",
+          "activityName": "com.highorbit.jobseeker.hirist.MainActivity"
+        },
+        {
+          "packageName": "us.zoom.videomeetings",
+          "activityName": "com.zipow.videobox.LauncherActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.tachyon",
+          "activityName": "com.google.android.apps.tachyon.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "42c8efa4-efe5-44ba-a47a-df2d02e1d4c2",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "org.telegram.messenger.web",
+          "activityName": "org.telegram.messenger.DefaultIcon"
+        },
+        {
+          "packageName": "com.whatsapp.w4b",
+          "activityName": "com.whatsapp.Main"
+        },
+        {
+          "packageName": "com.whatsapp",
+          "activityName": "com.whatsapp.Main"
+        },
+        {
+          "packageName": "com.snowcorp.stickerly.android",
+          "activityName": "com.snowcorp.stickerly.android.LauncherEntryActivity"
+        },
+        {
+          "packageName": "org.thoughtcrime.securesms",
+          "activityName": "org.thoughtcrime.securesms.RoutingActivityAltDarkVariant"
+        }
+      ]
+    },
+    {
+      "id": "fe584dd2-d9f0-451e-be27-914cf9e17bf5",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "dev.imranr.obtainium",
+          "activityName": "dev.imranr.obtainium.MainActivity"
+        },
+        {
+          "packageName": "com.android.vending",
+          "activityName": "com.android.vending.AssetBrowserActivity"
+        },
+        {
+          "packageName": "com.aurora.store",
+          "activityName": "com.aurora.store.ComposeActivity"
+        },
+        {
+          "packageName": "com.guberdev.apkupdater",
+          "activityName": "com.apkupdater.ui.activity.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "bb247bec-0502-44b7-bcb3-235f166c69a1",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "fit.cure.android",
+          "activityName": "fit.cure.android.MainActivityDefault"
+        },
+        {
+          "packageName": "com.application.zomato.district",
+          "activityName": "com.application.zomato.gooutandroid.MainActivity"
+        },
+        {
+          "packageName": "com.strava",
+          "activityName": "com.strava.SplashActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.maps",
+          "activityName": "com.google.android.maps.MapsActivity"
+        }
+      ]
+    },
+    {
+      "id": "f6eb395c-6cb4-49a5-a6ca-a82b131a13a1",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "io.github.jqssun.helium",
+          "activityName": "com.google.android.apps.chrome.Main"
+        },
+        {
+          "packageName": "com.google.android.googlequicksearchbox",
+          "activityName": "com.google.android.googlequicksearchbox.SearchActivity"
+        },
+        {
+          "packageName": "com.google.ar.lens",
+          "activityName": "com.google.vr.apps.ornament.app.lens.LensLauncherActivity"
+        }
+      ]
+    },
+    {
+      "id": "6938cd21-e9d0-478d-875c-79f9d905f070",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "org.fossify.filemanager",
+          "activityName": "org.fossify.filemanager.activities.SplashActivity.Grey_black"
+        },
+        {
+          "packageName": "com.oplus.phonemanager",
+          "activityName": "com.oplus.phonemanager.FakeActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.nbu.files",
+          "activityName": "com.google.android.apps.nbu.files.home.HomeActivity"
+        },
+        {
+          "packageName": "com.oneplus.filemanager",
+          "activityName": "com.oplus.filemanager.main.ui.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "b3165341-ae0a-4f1f-87f9-ab8200f3ed2a",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.jio.myjio",
+          "activityName": "com.jio.myjio.dashboard.activities.SplashActivity"
+        },
+        {
+          "packageName": "com.mventus.selfcare.activity",
+          "activityName": "com.mventus.selfcare.activity.MainActivityic_launcher"
+        },
+        {
+          "packageName": "com.truecaller",
+          "activityName": "com.truecaller.ui.TruecallerInit"
+        },
+        {
+          "packageName": "com.scaleforce.mobile.myexcitel",
+          "activityName": "com.scaleforce.mobile.myexcitel.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "0cf232ad-a193-4ecc-9cff-1cdf2343dee9",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.fiio.control",
+          "activityName": "com.fiio.control.app.MainActivity"
+        },
+        {
+          "packageName": "com.music.myaudiocular",
+          "activityName": "com.music.myaudiocular.MainActivity"
+        },
+        {
+          "packageName": "com.spotify.music",
+          "activityName": "com.spotify.music.MainActivity"
+        },
+        {
+          "packageName": "de.moekadu.tuner",
+          "activityName": "de.moekadu.tuner.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "a7df9e25-8230-421f-a9eb-4e85f098a3c7",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "fi.zendit.aven",
+          "activityName": "fi.zendit.aven.MainActivity"
+        },
+        {
+          "packageName": "notion.id",
+          "activityName": "notion.local.id.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "0cd5ddb6-3f41-4714-be03-f3fd9aa35ed0",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.github.howeyc.crocgui",
+          "activityName": "org.golang.app.GoNativeActivity"
+        },
+        {
+          "packageName": "org.localsend.localsend_app",
+          "activityName": "org.localsend.localsend_app.MainActivity"
+        },
+        {
+          "packageName": "io.heckel.ntfy",
+          "activityName": "io.heckel.ntfy.ui.MainActivity"
+        },
+        {
+          "packageName": "app.uniclipboard.android",
+          "activityName": "app.uniclipboard.android.MainActivity"
+        },
+        {
+          "packageName": "com.github.catfriend1.syncthingfork",
+          "activityName": "com.nutomic.syncthingandroid.onboarding.OnboardingActivity"
+        }
+      ]
+    },
+    {
+      "id": "0e6fea28-bdf5-44b2-bae7-e6093d3547ce",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.google.android.apps.nbu.paisa.user",
+          "activityName": "com.google.nbu.paisa.flutter.gpay.app.LauncherActivity"
+        },
+        {
+          "packageName": "com.citrus.citruspay",
+          "activityName": "com.citrus.citruspay.Onboarding.view.activities.SplashActivity"
+        },
+        {
+          "packageName": "com.google.android.apps.walletnfcrel",
+          "activityName": "com.google.commerce.tapandpay.android.wallet.WalletActivity"
+        },
+        {
+          "packageName": "com.Splitwise.SplitwiseMobile",
+          "activityName": "com.Splitwise.SplitwiseMobile.views.SplitwiseSplashScreen"
+        },
+        {
+          "packageName": "in.amazon.mShop.android.shopping",
+          "activityName": "com.amazon.mShop.amazonpay.AmazonPayHomeActivityAlias"
+        }
+      ]
+    },
+    {
+      "id": "c14fc35c-e7e9-484b-89a5-dda4650d4110",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.github.android",
+          "activityName": "com.github.android.main.MainActivity"
+        },
+        {
+          "packageName": "me.leaver.rexpocket",
+          "activityName": "me.leaver.rexpocket.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "a39b0d1e-b504-48be-aa8c-bec401b2821d",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.microsoft.office.outlook",
+          "activityName": "com.microsoft.office.outlook.MainActivity"
+        },
+        {
+          "packageName": "net.thunderbird.android.beta",
+          "activityName": "net.thunderbird.app.common.MainActivity"
+        }
+      ]
+    },
+    {
+      "id": "17a65729-3917-463a-a9e4-309eeb4cd381",
+      "title": "Folder",
+      "rows": 3,
+      "columns": 3,
+      "tintOverrideEnabled": false,
+      "tintColor": -14671840,
+      "apps": [
+        {
+          "packageName": "com.oplus.aiassistant",
+          "activityName": "com.oplus.aiassistant.shell.AiAssistantShellActivity"
+        },
+        {
+          "packageName": "com.oplus.aimemory",
+          "activityName": "com.oplus.aimemory.MainActivity"
+        },
+        {
+          "packageName": "com.heytap.cloud",
+          "activityName": "com.heytap.cloud.home.ui.CloudLauncherActivity"
+        },
+        {
+          "packageName": "com.redteamobile.roaming",
+          "activityName": "com.redteamobile.roaming.MainActivity"
+        },
+        {
+          "packageName": "com.coloros.ocrscanner",
+          "activityName": "com.oplus.scanner.ui.main.CameraActivity"
+        }
+      ]
+    }
+  ],
+  "appIconOverrides": []
+}

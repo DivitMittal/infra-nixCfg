@@ -314,16 +314,6 @@
       ],
       "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
     },
-    "com.fuck.iab": {
-      "versionCode": 71,
-      "versionName": "1.8.5",
-      "url": "https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk",
-      "sha256": "f48ee84e7a83466e8f9547122151306fd63875d788e2254a3cb2f783dc20ed5d",
-      "signerSha256": [
-        "037461246f670a9bf3beb562464201f24ea9a44b594257c18bde11748021601c"
-      ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk"
-    },
     "com.golda.patchertiktok": {
       "versionCode": 54,
       "versionName": "4.5.0",
@@ -463,16 +453,6 @@
         "32b98dc709a7ee15fae073493a1aeca5d428316cc0d8b8f878eed64ba37f3297"
       ],
       "source": "url:https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk"
-    },
-    "eu.hxreborn.phdp": {
-      "versionCode": 212000,
-      "versionName": "2.12.0",
-      "url": "https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk",
-      "sha256": "2d592f6c72a4e416fb0e49cfaca7438138b706f4b26a8188f39a6d6fcf09feb6",
-      "signerSha256": [
-        "32b98dc709a7ee15fae073493a1aeca5d428316cc0d8b8f878eed64ba37f3297"
-      ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk"
     },
     "io.ente.auth.independent": {
       "versionCode": 1158,

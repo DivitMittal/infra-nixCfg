@@ -91,6 +91,38 @@ in {
       };
       # ColorOS reads its own keys too; leave the oplus SMS sound alone.
       ringtoneKeys = ["ringtone" "ringtone_sim2" "oplus_customize_default_ringtone" "oplus_customize_default_ringtone_sim2"];
+      # Shared CC0-1.0 chiptune zip tone (from Cucuto's demo pack) for all AI agent apps.
+      # Applied by `nix run .#m1-app-sounds -- --serial SERIAL plan|apply` (reboot to apply).
+      appNotificationSounds.ai-agents = {
+        name = "AI Agents";
+        source = let
+          pack = pkgs.fetchurl {
+            url = "https://github.com/mauriciabad/cucuto/releases/download/packs-v2/app.mauri.demo.chiptune-critters-1.2.0.soundpack.zip";
+            sha256 = "74bb303d6b833311a345cae64ebc01c2e021a8b2a3744dc655d7d53bd8e8b6c7";
+          };
+        in
+          pkgs.runCommand "ai-agents-chiptune-zip.flac" {
+            nativeBuildInputs = [pkgs.unzip pkgs.ffmpeg-headless];
+          } ''
+            unzip -p ${pack} characters/bee/clips/zip.ogg > clip.ogg
+            ffmpeg -nostdin -loglevel error -i clip.ogg \
+              -map_metadata -1 -metadata title="AI Agents" \
+              -c:a flac -ar 48000 -f flac "$out"
+          '';
+        packages = [
+          "com.anthropic.claude"
+          "com.anthropic.aibo"
+          "com.openai.chatgpt"
+          "ai.x.grok"
+          "ai.x.grok.bot"
+          "com.moonshot.kimichat"
+          "ai.perplexity.app.android"
+          "me.rerere.rikkahub"
+          "fi.zendit.aven"
+          "io.github.mangi.eta"
+          "io.heckel.ntfy"
+        ];
+      };
     };
 
     keyboard = {
@@ -121,6 +153,13 @@ in {
           sshUser = "div";
         };
       in {
+        # L1's Rex server exposes its own Tailscale node (`l1-rex`) over HTTPS.
+        L1 = {
+          host = "l1-rex.tail631d03.ts.net";
+          port = 443;
+          plaintext = false;
+          viaTailscale = true;
+        };
         # LAN address; away from home it routes through T1's tailnet subnet route.
         T3.host = "192.168.2.8";
         "T3-ssh" = ssh "192.168.2.8" 22 // {label = "T3 (SSH)";};
@@ -258,6 +297,12 @@ in {
       };
     };
 
+    # Full per-app reconcilers for BlackOut, XGesture, and Cucuto
+    # (`m1-blackout`, `m1-xgesture`, `m1-cucuto`: plan|apply|dump).
+    blackout = import ./blackout.nix;
+    xgesture = import ./xgesture.nix;
+    cucuto = import ./cucuto.nix {inherit pkgs flake;};
+
     # Android 17 does not read the legacy restrictions file on M1.
     # Use Titanium's external loader for Chrome Web Store extensions instead.
     titanium = {
@@ -274,6 +319,14 @@ in {
         "iaiomicjabeggjcfkbimgmglanimpnae" # Tab Session Manager
         "jhnleheckmknfcgijgkadoemagpecfol" # Auto Tab Discard
       ];
+    };
+
+    # Termux Launcher UI settings (`nix run .#m1-launcher -- --serial SERIAL plan|apply|dump|dump-pinned`).
+    # Kept out of `deployment`: applying restarts the HOME app and closes terminal sessions.
+    termux-launcher = {
+      enable = true;
+      stores = import ./launcher/settings.nix;
+      pinnedItems = ./launcher/pinned-items.json;
     };
 
     thunderbird = {
@@ -316,14 +369,6 @@ in {
           exec python3 -B ${./accessibility}/manage.py --services ${json "m1-accessibility.json" (import ./accessibility/services.nix)} "$@"
         '';
       };
-      # `nix run .#m1-launcher -- --serial SERIAL plan|apply|dump`, see launcher/settings.nix.
-      m1-launcher = pkgs.writeShellApplication {
-        name = "m1-launcher";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
-        text = ''
-          exec python3 -B ${./launcher}/manage.py --settings ${json "m1-launcher.json" (import ./launcher/settings.nix)} "$@"
-        '';
-      };
       m1-multiroute = pkgs.writeShellApplication {
         name = "m1-multiroute";
         runtimeInputs = [pkgs.android-tools pkgs.python3];
@@ -356,12 +401,6 @@ in {
     };
 
     checks = {
-      m1-launcher = pkgs.runCommand "m1-launcher-tests" {nativeBuildInputs = [pkgs.python3];} ''
-        cd ${./launcher}
-        python3 -B -m unittest test_manage
-        touch "$out"
-      '';
-
       m1-accessibility = pkgs.runCommand "m1-accessibility-tests" {nativeBuildInputs = [pkgs.python3];} ''
         python3 -B -m unittest discover -s ${./accessibility} -p test_manage.py
         touch "$out"

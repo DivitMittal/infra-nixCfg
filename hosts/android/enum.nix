@@ -49,6 +49,32 @@ in {
     lib,
     ...
   }: let
+    deploy = host: let
+      prefix = lib.toLower host;
+      name = "${prefix}-deploy";
+      packages = self.packages.${system};
+      tools = {
+        M1 = ["android" "ksu" "keyboard" "syncthing" "rexpocket" "enforcedoze" "vector" "titanium" "nexfusion" "morphe" "koreader" "accessibility" "aera-theme"];
+        B1 = ["device" "magisk" "keyboard" "syncthing" "koreader"];
+        E1 = ["android"];
+      };
+      toolArg = key: let
+        pkg =
+          {
+            android = "android-rebuild";
+            koreader = "${prefix}-koreader-deploy";
+          }.${
+            key
+          } or "${prefix}-${key}";
+      in "--tool ${key}=${lib.getExe' packages.${pkg} pkg}";
+    in
+      pkgs.writeShellApplication {
+        inherit name;
+        text = ''
+          exec ${pkgs.python3}/bin/python3 -B ${./deploy/deploy.py} --device ${host} \
+            ${lib.concatMapStringsSep " " toolArg tools.${host}} "$@"
+        '';
+      };
     devices = map (host: (extended system host).config.extensions) ["M1" "B1"];
     collect = key: lib.foldl' (acc: device: acc // device.${key}) {} devices;
   in
@@ -70,6 +96,10 @@ in {
         checks =
           collect "checks"
           // {
+            android-deploy = pkgs.runCommand "android-deploy-tests" {nativeBuildInputs = [pkgs.python3];} ''
+              python3 -B -m unittest discover -s ${./deploy}
+              touch "$out"
+            '';
             e1-twrp = pkgs.runCommand "e1-twrp-tests" {nativeBuildInputs = [pkgs.python3];} ''
               python3 -B -m unittest discover -s ${./E1/recovery} -p test_twrp.py
               touch "$out"
@@ -103,6 +133,9 @@ in {
           '';
       })
       (lib.attrsets.optionalAttrs (builtins.elem system ["aarch64-darwin" "x86_64-darwin" "x86_64-linux"]) {
+        packages.m1-deploy = deploy "M1";
+        packages.b1-deploy = deploy "B1";
+        packages.e1-deploy = deploy "E1";
         # aarch64-darwin (ASL1) and x86_64-linux (T2, E1's controller) get the
         # CLI straight from upstream. nix-android's own flake restricts its
         # `systems` to x86_64-linux/aarch64-darwin, so x86_64-darwin (L1) has no

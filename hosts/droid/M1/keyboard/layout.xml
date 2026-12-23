@@ -10,6 +10,10 @@
   Only the thumb keys differ, because two thumbs also type the letters: Shift and
   Backspace sit at the ends of the bottom letter row, Space is one central bar, and /
   moves down beside it. That row has eleven keys, so they are slightly narrower.
+
+  Free corners hold editing swipes on their Ctrl-shortcut letters: A select all, Z undo,
+  Y redo, X cut, C copy, V paste. G jumps a word left or right, and Backspace deletes
+  a word back (down-left) or forward (down-right).
 -->
 <keyboard bottom_row="false" name="TLTR thumbs" script="latin">
   <row>
@@ -18,18 +22,18 @@
     <key c="e" ne="\#" sw="^"/>
     <key c="r" ne="$" sw="₹"/>
     <key c="t"/>
-    <key c="y" ne="%"/>
+    <key c="y" ne="%" sw="redo"/>
     <key c="u" ne="7"/>
     <key c="i" ne="8"/>
     <key c="o" ne="9"/>
     <key c="p" ne="+" sw="=" nw="'" se="&quot;"/>
   </row>
   <row>
-    <key c="a" ne="&amp;" sw="|" nw="tab"/>
+    <key c="a" ne="&amp;" sw="|" nw="tab" se="selectAll"/>
     <key c="s" ne="[" sw="]"/>
     <key c="d" ne="{" sw="}"/>
     <key c="f" ne="(" sw=")"/>
-    <key c="g"/>
+    <key c="g" sw="←w:ctrl,left" se="w→:ctrl,right"/>
     <key c="h" ne="*"/>
     <key c="j" ne="4"/>
     <key c="k" ne="5"/>
@@ -38,16 +42,16 @@
   </row>
   <row>
     <key width="0.909" role="action" c="shift" ne="capslock"/>
-    <key width="0.909" c="z"/>
-    <key width="0.909" c="x"/>
-    <key width="0.909" c="c" ne="&lt;"/>
-    <key width="0.909" c="v" ne="&gt;"/>
+    <key width="0.909" c="z" sw="undo"/>
+    <key width="0.909" c="x" sw="cut"/>
+    <key width="0.909" c="c" ne="&lt;" sw="copy"/>
+    <key width="0.909" c="v" ne="&gt;" sw="paste"/>
     <key width="0.909" c="b"/>
     <key width="0.909" c="n" ne="0"/>
     <key width="0.909" c="m" ne="1"/>
     <key width="0.909" c="," ne="2" sw="_"/>
     <key width="0.909" c="." ne="3" sw="\?"/>
-    <key width="0.909" role="action" c="backspace" ne="delete" sw="delete_word"/>
+    <key width="0.909" role="action" c="backspace" ne="delete" sw="delete_word" se="forward_delete_word"/>
   </row>
   <row>
     <key width="1.5" role="action" c="ctrl" ne="meta" sw="switch_clipboard" se="switch_numeric"/>

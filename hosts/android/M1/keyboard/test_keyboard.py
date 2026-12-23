@@ -34,6 +34,12 @@ class LayoutTests(unittest.TestCase):
         expected = dict(zip("uiojklnm,.", "7894560123")) | dict(zip("qwerasdfcvyhp;", "!@#$&[{(<>%*+-"))
         self.assertEqual({k: swipes[k].lstrip("\\") for k in expected}, expected)
 
+    def test_editing_swipes_follow_ctrl_shortcuts(self):
+        keys = {k.get("c"): k for k in self.keys}
+        self.assertEqual(keys["a"].get("se"), "selectAll")
+        for letter, action in {"z": "undo", "y": "redo", "x": "cut", "c": "copy", "v": "paste"}.items():
+            self.assertEqual(keys[letter].get("sw"), action)
+
     def test_letters_are_single_taps(self):
         taps = [k.get("c") for k in self.keys]
         for letter in string.ascii_lowercase:

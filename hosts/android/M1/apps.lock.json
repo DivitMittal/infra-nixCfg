@@ -544,6 +544,16 @@
       ],
       "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
     },
+    "io.homeassistant.companion.android": {
+      "versionCode": 26808,
+      "versionName": "2026.12.3-full",
+      "url": "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk",
+      "sha256": "46c50b57b969e825c57f177cafcbf488087dd6bb1161539f1c32a0081faa74b8",
+      "signerSha256": [
+        "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a"
+      ],
+      "source": "url:https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk"
+    },
     "keepass2android.keepass2android_nonet": {
       "versionCode": 257,
       "versionName": "1.16-r2",

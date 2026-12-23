@@ -96,6 +96,8 @@ in {
       bind-dynamic = true;
       port = 0;
       dhcp-range = ["192.168.50.20,192.168.50.99,255.255.255.0,12h"];
+      # Home Assistant reads WLED's sensors from this address.
+      dhcp-host = ["a0:f2:62:f4:49:e4,192.168.50.99"];
       dhcp-option = [
         "option:router,192.168.50.1"
         "option:dns-server,192.168.2.1"

@@ -37,6 +37,18 @@
     stream:
     logger:
       default: warning
+    # WLED's DHT11 temperature is only in its JSON API, not in MQTT.
+    rest:
+      - resource: http://192.168.50.99/json/info
+        scan_interval: 60
+        sensor:
+          - name: Desk Temperature
+            unique_id: wled_desk_dht11_temperature
+            value_template: "{{ value_json.wled_assitant.dht11.temp_c }}"
+            availability: "{{ value_json.wled_assitant.dht11.status == 'ok' }}"
+            device_class: temperature
+            state_class: measurement
+            unit_of_measurement: "°C"
     lovelace:
       dashboards:
         e1-panel:
@@ -112,8 +124,8 @@
                 always = true;
               }
               {
-                entity = "sensor.desk_ambient_light_temperature";
-                name = "Desk";
+                entity = "sensor.desk_temperature";
+                name = "Temperature";
               }
               {
                 entity = "sensor.desk_ambient_light_humidity";

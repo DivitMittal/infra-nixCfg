@@ -257,45 +257,49 @@ in {
     # WaEnhancer's live Ghost Mode toggle lives in WhatsApp, not in these prefs.
     vector = {
       enable = true;
-      modules.waenhancer.settings = {
-        hideread = true;
-        hideaudioseen = true;
-        hideonceseen = true;
-        hideread_group = true;
-        hidestatusview = true;
-        hidereceipt = true;
-        ghostmode_t = true;
-        ghostmode_r = true;
-        viewonce = true;
-      };
-      modules.instaeclipse.settings = {
-        isGhostSeen = true;
-        isGhostTyping = true;
-        isGhostScreenshot = true;
-        isGhostViewOnce = true;
-        isGhostStory = true;
-        isGhostLive = true;
-        allowScreenshots = true;
-        keepEphemeralMessages = true;
-        permanentViewMode = true;
-        keepUnsentMessages = true;
-        keepUnsentInChat = true;
-        keepEditHistory = true;
-        disableStoryFlipping = true;
-        disableSearchHistory = true;
-        isAdBlockEnabled = true;
-        isAnalyticsBlocked = true;
-        disableTrackingLinks = true;
-      };
-      modules.telgami.settings = {
-        HideOnlineStatus = true;
-        HideTyping = true;
-        HideStoryViewStatus = true;
-        HideSeenPrivateChat = true;
-        HideSeenChannel = true;
-        PreventSecretMediaDeletion = true;
-        DisableAds = true;
-      };
+      modules =
+        {
+          waenhancer.settings = {
+            hideread = true;
+            hideaudioseen = true;
+            hideonceseen = true;
+            hideread_group = true;
+            hidestatusview = true;
+            hidereceipt = true;
+            ghostmode_t = true;
+            ghostmode_r = true;
+            viewonce = true;
+          };
+          instaeclipse.settings = {
+            isGhostSeen = true;
+            isGhostTyping = true;
+            isGhostScreenshot = true;
+            isGhostViewOnce = true;
+            isGhostStory = true;
+            isGhostLive = true;
+            allowScreenshots = true;
+            keepEphemeralMessages = true;
+            permanentViewMode = true;
+            keepUnsentMessages = true;
+            keepUnsentInChat = true;
+            keepEditHistory = true;
+            disableStoryFlipping = true;
+            disableSearchHistory = true;
+            isAdBlockEnabled = true;
+            isAnalyticsBlocked = true;
+            disableTrackingLinks = true;
+          };
+          telgami.settings = {
+            HideOnlineStatus = true;
+            HideTyping = true;
+            HideStoryViewStatus = true;
+            HideSeenPrivateChat = true;
+            HideSeenChannel = true;
+            PreventSecretMediaDeletion = true;
+            DisableAds = true;
+          };
+        }
+        // import ./vector/settings.nix;
     };
 
     # Full per-app reconcilers for BlackOut, XGesture, and Cucuto

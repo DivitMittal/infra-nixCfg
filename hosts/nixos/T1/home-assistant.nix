@@ -94,13 +94,18 @@
             ];
             cameras = [
               {
-                entity = "camera.balcony";
-                name = "Balcony";
+                entity = "camera.first_floor_stairs";
+                name = "Stairs 1";
                 icon = "mdi:cctv";
               }
               {
                 entity = "camera.second_floor_stairs";
-                name = "Stairs";
+                name = "Stairs 2";
+                icon = "mdi:cctv";
+              }
+              {
+                entity = "camera.balcony";
+                name = "Balcony";
                 icon = "mdi:cctv";
               }
               {

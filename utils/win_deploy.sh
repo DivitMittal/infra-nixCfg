@@ -181,6 +181,46 @@ remote() { ssh "${ssh_opts[@]}" "$target" "$@"; }
 # NixOS-WSL's welcome banner into the output.
 in_wsl() { remote "wsl -d $distro -u root -- /bin/sh -c \"PATH=/run/current-system/sw/bin; $1\""; }
 
+# Home Manager's agenix needs this machine's identities. They live in Bitwarden
+# Secrets Manager; seed them once, over stdin so they never reach argv, a log
+# or the store.
+seed_agenix_identities() {
+  local dir=".ssh/agenix" secrets_json mlkem ed25519
+  if remote "wsl -d $distro -u $wsl_user -- /bin/sh -s" <<EOF; then
+[ -s "\$HOME/$dir/id_mlkem" ] && [ -s "\$HOME/$dir/id_ed25519" ]
+EOF
+    return 0
+  fi
+
+  echo "win-deploy: seeding $wsl_user's agenix identities from bws..."
+  if ! secrets_json=$(bws secret list -o json); then
+    echo "win-deploy: bws failed; cannot seed the agenix identities" >&2
+    return 1
+  fi
+  mlkem=$(jq -r '.[] | select(.key == "AGE_IDENTITY_MLKEM") | .value | @base64' <<<"$secrets_json")
+  ed25519=$(jq -r '.[] | select(.key == "AGE_IDENTITY_ED25519_B64") | .value' <<<"$secrets_json")
+  if [ -z "$mlkem" ] || [ -z "$ed25519" ]; then
+    echo "win-deploy: AGE_IDENTITY_MLKEM or AGE_IDENTITY_ED25519_B64 is missing from bws" >&2
+    return 1
+  fi
+
+  remote "wsl -d $distro -u $wsl_user -- /bin/sh -eu" <<EOF
+export PATH=/run/current-system/sw/bin
+umask 077
+mkdir -p "\$HOME/$dir"
+cd "\$HOME/$dir"
+base64 -d >id_mlkem.tmp <<'KEY'
+$mlkem
+KEY
+base64 -d >id_ed25519.tmp <<'KEY'
+$ed25519
+KEY
+chmod 600 id_mlkem.tmp id_ed25519.tmp
+mv -f id_mlkem.tmp id_mlkem
+mv -f id_ed25519.tmp id_ed25519
+EOF
+}
+
 if [ "$mode" != --upgrade-only ]; then
   # The fresh distro has flakes off, and nixos-rebuild only takes --option.
   nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets --override-input quant-nixCfg path:$quant"
@@ -192,6 +232,7 @@ if [ "$mode" != --upgrade-only ]; then
     echo "win-deploy: switching $distro to .#$wsl_attr..."
     in_wsl "nixos-rebuild switch $nix_flags --flake path:$src#$wsl_attr"
     if [ "$has_home" = "true" ]; then
+      seed_agenix_identities
       echo "win-deploy: switching $wsl_user's Home Manager to .#homeConfigurations.$wsl_attr..."
       remote "wsl -d $distro -u $wsl_user -- /bin/sh -eu" <<EOF
 export PATH=/run/current-system/sw/bin

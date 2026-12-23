@@ -202,10 +202,7 @@ in {
   # XGesture (full build, matches the installed APK hash).
   apps.release."com.slideindex.app".url = "https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk";
   apps.release."ymg.pwcca.facebookgoodies".url = "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk";
-  apps.release."com.fuck.iab".url = "https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk";
   apps.release."eu.hxreborn.amznkiller".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.amznkiller/releases/download/260402-2.6.1/amznkiller-v2.6.1-release.apk";
-  # Punch-hole download progress ring around the camera cutout.
-  apps.release."eu.hxreborn.phdp".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk";
   apps.release."io.github.kvmy666.duostatusbar".url = "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/download/160-2.2.5/DuoStatusBar-2.2.5.apk";
   # LSP Store: Xposed module repository browser.
   apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk";

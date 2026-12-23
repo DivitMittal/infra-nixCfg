@@ -46,7 +46,7 @@
     <key width="0.909" c="m" ne="1"/>
     <key width="0.909" c="," ne="2" sw="_"/>
     <key width="0.909" c="." ne="3" sw="\?"/>
-    <key width="0.909" role="action" c="backspace" ne="delete" w="delete_word"/>
+    <key width="0.909" role="action" c="backspace" ne="delete" sw="delete_word"/>
   </row>
   <row>
     <key width="1.5" role="action" c="ctrl" ne="meta" sw="switch_clipboard" se="switch_numeric"/>

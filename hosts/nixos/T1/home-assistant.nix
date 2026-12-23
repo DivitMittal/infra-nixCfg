@@ -32,6 +32,7 @@
       latitude: !secret home_latitude
       longitude: !secret home_longitude
     frontend:
+      themes: !include_dir_merge_named themes
       extra_module_url:
         - /local/e1-panel.js?v=${builtins.hashFile "md5" ./e1-panel.js}
     go2rtc:

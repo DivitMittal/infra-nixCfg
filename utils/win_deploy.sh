@@ -195,6 +195,9 @@ if [ "$mode" != --upgrade-only ]; then
       echo "win-deploy: switching $wsl_user's Home Manager to .#homeConfigurations.$wsl_attr..."
       remote "wsl -d $distro -u $wsl_user -- /bin/sh -eu" <<EOF
 export PATH=/run/current-system/sw/bin
+# WSLg sets DISPLAY even when its X server is unreachable, and Home Manager's
+# xrdb reload then fails the activation.
+unset DISPLAY WAYLAND_DISPLAY
 hm=\$(nix build --no-link --print-out-paths $nix_flags path:$src#homeConfigurations.$wsl_attr.activationPackage)
 HOME_MANAGER_BACKUP_EXT=hm-bak "\$hm/activate"
 EOF

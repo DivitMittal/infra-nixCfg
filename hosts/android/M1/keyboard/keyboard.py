@@ -14,14 +14,17 @@ from xml.etree.ElementTree import ParseError
 
 import deploy
 
-# Key-width units; rows are 10 wide, so 1.0 is about 9% of the keyboard.
-SPLIT_GAP = 1.0
+# Key-width units; rows are 10 wide, so 0.6 is about 6% of the keyboard.
+SPLIT_GAP = 0.6
 # Index into the installed layouts. The app uses the landscape one from 600 dp up.
 LAYOUT_INDEXES = {"current_layout_portrait": 0, "current_layout_landscape": 1}
 # Flat, terminal-like look: pitch black, square cells told apart by hairlines only.
 STYLE = {
     "theme": "altblack",  # #000000 keys and background, 1dp #2a2a2a outlines
-    "keyboard_height": 28,  # percent; 35 made the narrower split keys nearly 2:1
+    # Percent. Key width is fixed by the ten columns, so this sets the key shape:
+    # 23 is almost square, 35 is nearly 2:1.
+    "keyboard_height": 23,
+    "character_size": 1.3,  # labels scale with key height; keeps them readable
     "horizontal_margin_portrait": 0,  # dp; the width goes to the keys
     "key_horizontal_margin": 1.0,
     "key_vertical_margin": 1.0,

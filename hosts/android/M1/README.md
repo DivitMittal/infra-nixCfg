@@ -352,7 +352,7 @@ in landscape, so `m1-keyboard` installs two layouts: TLTR with a built-in gap
 (`SPLIT_GAP` in [keyboard.py](keyboard/keyboard.py)) for portrait, and plain TLTR for
 landscape, which the app splits itself. `STYLE` in the same file sets the look: pitch
 black with hairline key outlines, and a lower keyboard so split keys aren't tall and
-narrow. The launcher's keyboard has the same gap built
+narrow. The launcher's keyboard has its own gap built
 into its [layout.xml](../../droid/M1/keyboard/layout.xml), because 2.0.0-pre.12 draws
 `keyboard_form = "split"` as docked.
 

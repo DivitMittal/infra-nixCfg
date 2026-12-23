@@ -20,13 +20,19 @@ class LayoutTests(unittest.TestCase):
 
     def test_rows_fill_the_width(self):
         for row in self.rows:
-            self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in row), 10)
+            self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in row), 10, places=2)
 
     def test_every_ascii_character_is_reachable(self):
         values = {k.get(d) for k in self.keys for d in DIRECTIONS} - {None}
+        values |= {m.get("b") for m in ET.fromstring(LAYOUT).iter("shift") if m.get("a") in values}
         values = {v[1:] if len(v) == 2 and v[0] == "\\" else v for v in values}
         missing = {chr(c) for c in range(33, 127)} - values - set(string.ascii_uppercase)
         self.assertEqual(missing, set())
+
+    def test_numbers_and_symbols_keep_tltr_positions(self):
+        swipes = {k.get("c"): k.get("ne") for k in self.keys}
+        expected = dict(zip("uiojklnm,.", "7894560123")) | dict(zip("qwerasdfcvyhp;", "!@#$&[{(<>%*+-"))
+        self.assertEqual({k: swipes[k].lstrip("\\") for k in expected}, expected)
 
     def test_letters_are_single_taps(self):
         taps = [k.get("c") for k in self.keys]

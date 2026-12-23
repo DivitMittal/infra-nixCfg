@@ -2,6 +2,14 @@
 # Applied by `nix run .#m1-xgesture -- --serial SERIAL plan|apply|dump`.
 # Reconciles slide_index_settings.preferences_pb (settings, trigger handles,
 # gesture rules), startup mirror XMLs, dock, multitouch, and physical keys.
+#
+# Layout:
+#   - Both sides (22%-78% height): Short in = Back, Long in = Previous app
+#   - Right edge (navigation & one-handed): Quick Launcher, Notification Center,
+#     Floating Pointer, App Index, Lock Screen, Task Switcher
+#   - Left edge (power-user AI/text): Clipboard, Quick Settings, Screen Translate,
+#     Universal Copy, Regional Screenshot, Search Panel
+#   - Bottom edge (enabled): Home, Recents, Free-window hover, Task Switcher
 let
   bothEdges = rule: [
     (rule // {side = "left";})
@@ -38,23 +46,23 @@ in {
 
   triggers = {
     left.default = {
-      topFraction = 0.3;
-      heightFraction = 0.38;
+      topFraction = 0.22;
+      heightFraction = 0.56;
       enabled = true;
       alignOppositeSide = true;
       alignOppositeDesign = true;
-      alignOppositeGestures = true;
+      alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
       longSwipeDistanceDp = 120.0;
       passthrough = false;
     };
     right.default = {
-      topFraction = 0.3;
-      heightFraction = 0.38;
+      topFraction = 0.22;
+      heightFraction = 0.56;
       enabled = true;
       alignOppositeSide = true;
       alignOppositeDesign = true;
-      alignOppositeGestures = true;
+      alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
       longSwipeDistanceDp = 120.0;
       passthrough = false;
@@ -62,10 +70,10 @@ in {
     bottom.default = {
       topFraction = 0.05;
       heightFraction = 0.9;
-      enabled = false;
+      enabled = true;
       alignOppositeSide = false;
       alignOppositeDesign = false;
-      alignOppositeGestures = true;
+      alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
       longSwipeDistanceDp = 120.0;
       passthrough = false;
@@ -76,58 +84,102 @@ in {
       enabled = false;
       alignOppositeSide = false;
       alignOppositeDesign = false;
-      alignOppositeGestures = true;
+      alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
       longSwipeDistanceDp = 120.0;
       passthrough = false;
     };
   };
 
+  replaceRules = true;
+
   gestures =
     builtins.concatLists [
+      # Shared navigation muscle memory on both left & right edges
       (bothEdges {
         trigger = "short_swipe_in";
         action = "back";
       })
       (bothEdges {
-        trigger = "short_swipe_up_right";
-        action = "floating_pointer";
-      })
-      (bothEdges {
-        trigger = "short_swipe_up";
-        action = "quick_launcher";
-        body = "default";
-        triggerMode = "on_release";
-      })
-      (bothEdges {
-        trigger = "short_swipe_down";
-        action = "widget_component";
-        body = "notification_center";
-        triggerMode = "on_release";
+        trigger = "long_swipe_in";
+        action = "previous_app";
       })
       (bothEdges {
         trigger = "short_single_tap";
         action = "click_passthrough";
       })
-      (bothEdges {
-        trigger = "long_swipe_in";
-        action = "back";
-      })
-      (bothEdges {
-        trigger = "long_swipe_down_right";
-        action = "task_switcher";
-      })
-      (bothEdges {
+    ]
+    ++ [
+      # Right edge: navigation & one-handed cursor
+      {
+        side = "right";
+        trigger = "short_swipe_up_right";
+        action = "floating_pointer";
+      }
+      {
+        side = "right";
+        trigger = "short_swipe_up";
+        action = "quick_launcher";
+        body = "default";
+        triggerMode = "on_release";
+      }
+      {
+        side = "right";
+        trigger = "short_swipe_down";
+        action = "widget_component";
+        body = "notification_center";
+        triggerMode = "on_release";
+      }
+      {
+        side = "right";
         trigger = "long_swipe_up";
         action = "open_index";
         triggerMode = "continuous";
-      })
-      (bothEdges {
+      }
+      {
+        side = "right";
         trigger = "long_swipe_down";
-        action = "quick_launcher";
-      })
-    ]
-    ++ [
+        action = "lock_screen";
+      }
+      {
+        side = "right";
+        trigger = "long_swipe_down_right";
+        action = "task_switcher";
+      }
+
+      # Left edge: power-user AI / text / capture tools
+      {
+        side = "left";
+        trigger = "short_swipe_up";
+        action = "open_clipboard_panel";
+      }
+      {
+        side = "left";
+        trigger = "short_swipe_down";
+        action = "open_quick_settings";
+      }
+      {
+        side = "left";
+        trigger = "short_swipe_up_right";
+        action = "screen_translate";
+      }
+      {
+        side = "left";
+        trigger = "long_swipe_up";
+        action = "universal_copy";
+      }
+      {
+        side = "left";
+        trigger = "long_swipe_down";
+        action = "regional_screenshot_pick";
+      }
+      {
+        side = "left";
+        trigger = "long_swipe_down_right";
+        action = "search_panel";
+      }
+
+      # Bottom edge (enabled)
       {
         side = "bottom";
         trigger = "short_swipe_in";
@@ -154,6 +206,8 @@ in {
         trigger = "short_swipe_in_hover";
         action = "free_window_current_app";
       }
+
+      # Top edge (disabled)
       {
         side = "top";
         trigger = "short_single_tap";

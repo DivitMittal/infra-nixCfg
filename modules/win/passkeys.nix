@@ -38,7 +38,12 @@ in {
     # machine-wide; the Store build does not, and it updates itself.
     win.winget.packages."9NWNFHJPSPGZ".source = "msstore";
 
-    # Keeps the database in sync with the other devices.
+    # Keeps the database in sync with the other devices. Pairing is done once in
+    # Syncthing itself; the ignore file limits this machine to the database.
+    win.files."Sync/.stignore".text = ''
+      !/passkeys.kdbx
+      *
+    '';
     desk.daemons.Syncthing = {
       executable = "${scoopApp "syncthing"}\\syncthing.exe";
       arguments = "serve --no-browser";

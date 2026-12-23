@@ -284,26 +284,25 @@ in {
       # T1 announces .local names for devices that cannot do it themselves. The
       # Home Assistant container is bridged, so its own mDNS never reaches the
       # LAN. R0, R1 and S1 have no mDNS responder.
-      systemd.services =
-        lib.mapAttrs' (name: address:
-          lib.nameValuePair "mdns-${lib.toLower name}" {
-            description = "Announce ${name}.local on the LAN";
-            after = ["avahi-daemon.service" "network-online.target"];
-            wants = ["network-online.target"];
-            bindsTo = ["avahi-daemon.service"];
-            wantedBy = ["multi-user.target"];
-            serviceConfig = {
-              ExecStart = "${pkgs.avahi}/bin/avahi-publish -a -R ${name}.local ${address}";
-              Restart = "always";
-              RestartSec = 5;
-              DynamicUser = true;
-            };
-          }) {
-          homeassistant = lanAddress;
-          R0 = "192.168.1.1";
-          R1 = "192.168.2.1";
-          S1 = "192.168.2.2";
-        };
+      systemd.services = lib.mapAttrs' (name: address:
+        lib.nameValuePair "mdns-${lib.toLower name}" {
+          description = "Announce ${name}.local on the LAN";
+          after = ["avahi-daemon.service" "network-online.target"];
+          wants = ["network-online.target"];
+          bindsTo = ["avahi-daemon.service"];
+          wantedBy = ["multi-user.target"];
+          serviceConfig = {
+            ExecStart = "${pkgs.avahi}/bin/avahi-publish -a -R ${name}.local ${address}";
+            Restart = "always";
+            RestartSec = 5;
+            DynamicUser = true;
+          };
+        }) {
+        homeassistant = lanAddress;
+        R0 = "192.168.1.1";
+        R1 = "192.168.2.1";
+        S1 = "192.168.2.2";
+      };
     })
   ];
 }

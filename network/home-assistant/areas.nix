@@ -58,6 +58,13 @@
       floor = "second_floor";
     };
   };
+  mkArea = id: area:
+    removeAttrs area ["floor"]
+    // {
+      inherit id;
+      floor_id = "\${homeassistant_floor.${area.floor}.id}";
+      labels = managed;
+    };
 in {
   # Set either to "" on a fresh instance, before WLED's sensors exist.
   variable = {
@@ -75,14 +82,7 @@ in {
 
   resource.homeassistant_floor = lib.mapAttrs (id: floor: floor // {inherit id;}) floors;
 
-  resource.homeassistant_area = lib.mapAttrs (id: area:
-    removeAttrs area ["floor"]
-    // {
-      inherit id;
-      floor_id = "\${homeassistant_floor.${area.floor}.id}";
-      labels = managed;
-    })
-  areas;
+  resource.homeassistant_area = lib.mapAttrs mkArea areas;
 
   # Used by scaffolding.nix to resolve area_key.
   locals.area_id_by_key = lib.mapAttrs (id: _: "\${homeassistant_area.${id}.id}") areas;

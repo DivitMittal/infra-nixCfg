@@ -26,7 +26,8 @@
   #     "Account_Entry0":     { "web_passwd": "..." },
   #     "Account_TelnetEntry":{ "telnet_passwd": "..." },
   #     "_smb":               { "user": "...", "password": "..." },
-  #     "_wan":               { "ppp_mac": "...", "voice_mac": "..." }
+  #     "_wan":               { "ppp_mac": "...", "voice_mac": "..." },
+  #     "_dhcp":              { "<mac>": "<reserved ip>" }
   #   }
   #
   # Without it, credentials stay whatever they are on the device. Drift

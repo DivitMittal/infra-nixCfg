@@ -131,6 +131,18 @@ in {
   # Pinned by URL because releases publish both online/nonet and multi-ABI APKs.
   apps.release."keepass2android.keepass2android".url = "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk";
   apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
+  # Home Assistant companion, for T1's instance (http://192.168.2.3:8123). The full build
+  # has Google location and push. Pinned by URL: releases also ship minimal, car and Wear APKs.
+  apps.release."io.homeassistant.companion.android".url = "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk";
+  # Background location feeds the Home Assistant map. The battery exemption keeps updates coming.
+  android.permissions."io.homeassistant.companion.android".grant = [
+    "android.permission.ACCESS_FINE_LOCATION"
+    "android.permission.ACCESS_COARSE_LOCATION"
+    "android.permission.ACCESS_BACKGROUND_LOCATION"
+    "android.permission.ACCESS_LOCAL_NETWORK"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
@@ -240,6 +252,8 @@ in {
     "com.google.android.apps.adm" # Google Find Hub
     # Aven (aventasks.dev) phone companion: Play is its only official Android source.
     "fi.zendit.aven"
+    # Mi Home: Xiaomi cameras and the air purifier. Xiaomi publishes no stable APK URL.
+    "com.xiaomi.smarthome"
     # LSPosed Start: tile/shortcut that opens the Vector (LSPosed) manager. Root in kernelsu/root.nix.
     "merbah3266.lsposed.start"
     # AI chat / voice clients (RikkaHub and Eta are declared under apps.release above).

@@ -1,9 +1,8 @@
-# Pure-black AMOLED theme for Home Assistant on T1 (/var/lib/home-assistant/themes).
-# Requires `frontend: themes: !include_dir_merge_named themes` in Home Assistant's
-# configuration.yaml, then select "AMOLED Black" under Profile -> Theme in the app.
+# Pure-black AMOLED theme for Home Assistant on T1, mounted at /config/themes.
+# home-assistant.nix loads that directory. Select "AMOLED Black" under
+# Profile -> Theme in the app.
 {pkgs, ...}: let
-  dir = "/var/lib/home-assistant";
-  amoledTheme = pkgs.writeText "amoled-black.yaml" ''
+  themes = pkgs.writeTextDir "amoled-black.yaml" ''
     AMOLED Black:
       # True #000000 OLED surfaces with hairline card borders and untouched accent/entity colors.
       modes:
@@ -28,8 +27,6 @@
           secondary-text-color: "#9E9E9E"
   '';
 in {
-  systemd.tmpfiles.rules = [
-    "d ${dir}/themes 0755 root root -"
-    "L+ ${dir}/themes/amoled-black.yaml - - - - ${amoledTheme}"
-  ];
+  # A symlink into /nix/store would dangle inside the container.
+  virtualisation.oci-containers.containers.home-assistant.volumes = ["${themes}:/config/themes:ro"];
 }

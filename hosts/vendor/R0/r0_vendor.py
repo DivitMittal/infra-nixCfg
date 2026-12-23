@@ -15,6 +15,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -134,6 +135,7 @@ def load(a):
             sa = secrets.get("Samba_Entry0", {})
             smb = secrets.pop("_smb", {})
             wan = secrets.pop("_wan", {})
+            a.dhcp = secrets.pop("_dhcp", {})
             a.ppp_mac = a.ppp_mac or wan.get("ppp_mac")
             a.voice_mac = a.voice_mac or wan.get("voice_mac")
             a.user = (os.environ.get("R0_SMB_USER") or smb.get("user")
@@ -166,25 +168,44 @@ HOOK_LOG = "/tmp/r0-wan-mac.log"
 HOOK_PID = "/tmp/r0-wan-mac.pid"
 
 
+def leases(dhcp):
+    """udhcpd static_lease lines from {MAC: IP}. Rejects anything unsafe to embed in sh."""
+    for mac, ip in dhcp.items():
+        if not (re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", mac) and re.fullmatch(r"192\.168\.1\.\d{1,3}", ip)):
+            sys.exit(f"_dhcp: bad reservation for {ip!r}")
+    if len(set(dhcp.values())) != len(dhcp):
+        sys.exit("_dhcp: the same address is reserved twice")
+    return "\n".join(f"static_lease {mac} {ip}" for mac, ip in dhcp.items())
+
+
 def hook(a):
     """(Re)start the WAN MAC watchdog on the ONT. Lives in /tmp: rerun after a reboot."""
     if not (a.ppp_mac and a.voice_mac):
         sys.exit("no WAN MACs: set _wan.ppp_mac/voice_mac in R0-vendor.age or R0_PPP_MAC/R0_VOICE_MAC")
     script = open(a.hook_script).read()
     for k, v in {"PPP_IF": a.ppp_if, "VOICE_IF": a.voice_if,
-                 "PPP_MAC": a.ppp_mac.upper(), "VOICE_MAC": a.voice_mac.upper()}.items():
+                 "PPP_MAC": a.ppp_mac.upper(), "VOICE_MAC": a.voice_mac.upper(),
+                 "DHCP_LEASES": leases(a.dhcp)}.items():
         script = script.replace(f"@{k}@", v)
     body = "\n".join([
-        f"[ -f {HOOK_PID} ] && kill $(cat {HOOK_PID}) 2>/dev/null",
-        f"cat > {HOOK_REMOTE} <<'R0V_HOOK_EOF'",
+        f"cat > {HOOK_REMOTE}.new <<'R0V_HOOK_EOF'",
         script.rstrip("\n"),
         "R0V_HOOK_EOF",
+        # This sh lacks some syntax. Keep the running hook if it can't parse the new one.
+        f"if sh -n {HOOK_REMOTE}.new; then",
+        f"[ -f {HOOK_PID} ] && kill $(cat {HOOK_PID}) 2>/dev/null",
+        f"mv {HOOK_REMOTE}.new {HOOK_REMOTE}",
         f"chmod 700 {HOOK_REMOTE}",
         f"sh {HOOK_REMOTE} > {HOOK_LOG} 2>&1 < /dev/null &",
         f"echo $! > {HOOK_PID}",
-        f"echo started pid $(cat {HOOK_PID})",
+        "sleep 2",
+        f"[ -d /proc/$(cat {HOOK_PID}) ] && echo started pid $(cat {HOOK_PID})",
+        "fi",
     ])
-    print(run_root(a, body))
+    out = run_root(a, body)
+    print(out)
+    if "started pid" not in out:
+        sys.exit("hook did not start")
 
 
 def hook_status(a):
@@ -193,6 +214,7 @@ def hook_status(a):
         f"ifconfig {a.ppp_if} | grep HWaddr",
         "ifconfig ppp0 2>/dev/null | grep 'inet addr' || echo 'ppp0: down'",
         "tcapi get Wan_PVC0_Entry0 ConnectionError",
+        "echo \"dhcp: $(grep -c '^static_lease' /etc/udhcpd.conf) reservation(s) active\"",
         f"cat {HOOK_LOG} 2>/dev/null",
     ])))
 
@@ -216,6 +238,7 @@ def main():
     p.add_argument("--voice-mac", default=os.environ.get("R0_VOICE_MAC"))
     a = p.parse_args()
 
+    a.dhcp = {}
     desired, secret_keys = load(a)
     if a.mode == "hook":
         return hook(a)

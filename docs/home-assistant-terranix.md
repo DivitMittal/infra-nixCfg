@@ -69,7 +69,7 @@ nix run .#home-assistant-tf -- apply
   are forwarded to `tofu plan`.
 - `apply` executes only the reviewed saved plan and deletes it afterward.
 - `import <resource_address> <id>` imports existing Home Assistant resources
-  (for example, `nix run .#home-assistant-tf -- import homeassistant_area.living_room living_room`).
+  (for example, `nix run .#home-assistant-tf -- import homeassistant_area.study study`).
 
 ## 4. Device integration with static R1 DHCP leases
 
@@ -80,8 +80,8 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
 - **WLED + DHT11 desk light and sensors**:
   - Give the ESP controller a static R1 DHCP lease (e.g. `192.168.2.50`).
   - Add it to `wled_hosts` to manage the `wled` integration declaratively, then
-    bind its DHT11 temperature/humidity sensors via `desk_temperature_entity_id`
-    and `desk_humidity_entity_id`, and assign `light.wled_*` / `sensor.wled_*`
+    bind its DHT11 temperature/humidity sensors via `study_temperature_entity_id`
+    and `study_humidity_entity_id`, and assign `light.wled_*` / `sensor.wled_*`
     in `entity_assignments` with the `lighting` and `sensors` labels.
 - **Xiaomi Air Purifier (`ha_xiaomi_home` or `xiaomi_miio`)**:
   - `XiaoMi/ha_xiaomi_home` (`v0.5.0`, `hacs.json` min HA `2024.4.4`, runtime
@@ -102,8 +102,8 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
     `homeassistant.local` to `192.168.2.3` in `/etc/hosts` during onboarding.
   - As a local-only alternative for air purifiers, onboard via the built-in
     `xiaomi_miio` integration using the extracted local device token.
-  - Assign the resulting `fan.*` and `sensor.*` entities to `living_room` (or
-    `home`) in `entity_assignments` with the `air_quality` (and `sensors`) label.
+  - Assign the resulting `fan.*` and `sensor.*` entities to `study` (or
+    another area from `areas.nix`) in `entity_assignments` with the `air_quality` (and `sensors`) label.
 - **Xiaomi Mi Home Camera**:
   - Reserve a static R1 DHCP lease (`hosts/openwrt/R1`).
   - `ha_xiaomi_home` `v0.5.0` does **not** include a `camera.py` platform, so it
@@ -133,6 +133,10 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
       balcony: "video&audio" # reconnecting on demand is unreliable
     ```
 
+    Preload one camera at most. Keeping four streams open saturated the 2.4 GHz
+    Wi-Fi on R0: devices there went from about 20 ms to over 1000 ms, and the
+    Study bulb and the ONVIF camera dropped out of Home Assistant.
+
   - Add `rtsp://10.88.0.1:18554/<name>_h264` through the **Generic Camera**
     integration. The cameras send H.265, which many browsers cannot play.
   - The camera must keep the same IP address, so reserve its DHCP lease on the
@@ -149,8 +153,9 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
     `hosts/nixos/T1/home-assistant.nix` and mounted read-only into T1's Home
     Assistant container at `/config/custom_components/tuya_local` (no HACS
     required).
-  - Reserve static DHCP leases on R1 (`hosts/openwrt/R1`) for each bulb so
-    local LAN IPs remain fixed across router reboots.
+  - Bulbs and cameras on R0's Wi-Fi need a fixed address, because Home
+    Assistant and go2rtc store it. Add new ones to `_dhcp` in `R0-vendor.age`
+    (see `hosts/vendor/R0/README.md`).
   - No device reset or re-pairing is required: in Home Assistant, open
     **Settings → Devices & services → Add integration → Tuya Local** and sign
     in with the Smart Life mobile app QR code to fetch local keys for existing
@@ -161,14 +166,14 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
 
     ```hcl
     entity_assignments = {
-      "light.living_room_bulb" = {
-        area_key = "living_room"
+      "light.study_bulb" = {
+        area_key = "study"
         name     = "Living Room Bulb"
         icon     = "mdi:lightbulb"
         labels   = ["lighting"]
       }
       "light.desk_bulb" = {
-        area_key = "desk"
+        area_key = "study"
         name     = "Desk Bulb"
         icon     = "mdi:lightbulb"
         labels   = ["lighting"]

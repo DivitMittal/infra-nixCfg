@@ -20,7 +20,7 @@ STYLE = {
     "theme": "altblack",  # #000000 keys and background, 1dp #2a2a2a outlines
     # Percent. Key width is fixed by the ten columns, so this sets the key shape:
     # 23 is almost square but small to hit, 35 is nearly 2:1.
-    "keyboard_height": 27,
+    "keyboard_height": 30,
     "character_size": 1.3,  # labels scale with key height; keeps them readable
     "horizontal_margin_portrait": 0,  # dp; the width goes to the keys
     "key_horizontal_margin": 1.0,

@@ -40,6 +40,7 @@ _: {
     trafficmonitor.bucket = "extras";
     files-np.bucket = "nonportable";
     hwinfo.bucket = "extras";
+    mpv.bucket = "extras"; # also the viewer for the USB HDMI capture card
 
     # Apps
     kicad.bucket = "extras";

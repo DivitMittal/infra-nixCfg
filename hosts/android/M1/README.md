@@ -341,20 +341,18 @@ nix run .#m1-keyboard -- --serial SERIAL apply
 ```
 
 `plan` is read-only and returns exit code 3 if changes are pending. `apply`
-manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
-as B1 and makes it the default input method for Android's owner user. It
+manages the standalone app's layout and makes it the default input method for Android's owner user. It
 updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
 
-Unexpected Keyboard's own split option only works on screens at least 600 dp wide or
-in landscape, so `m1-keyboard` installs two layouts: TLTR with a built-in gap
-(`SPLIT_GAP` in [keyboard.py](keyboard/keyboard.py)) for portrait, and plain TLTR for
-landscape, which the app splits itself. `STYLE` in the same file sets the look: pitch
-black with hairline key outlines, and a lower keyboard so split keys aren't tall and
-narrow. The launcher's keyboard has its own gap built
-into its [layout.xml](../../droid/M1/keyboard/layout.xml), because 2.0.0-pre.12 draws
-`keyboard_form = "split"` as docked.
+[keyboard/layout.xml](keyboard/layout.xml) is a two-thumb layout with TLTR's features:
+bracket pairs, symbol positions, and Fn as the navigation layer. It has QWERTY letters,
+Shift and Backspace beside the bottom letter row, and one central Space. There is no
+portrait gap, because it would come out of the key width. The app splits the layout itself in landscape.
+`STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
+The launcher's [layout.xml](../../droid/M1/keyboard/layout.xml) is the same layout plus
+its launcher swipes, so change both together.
 
 ## Recovery (`recovery/`)
 

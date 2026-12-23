@@ -128,6 +128,7 @@ in {
     keyboard = {
       enable = true;
       driver = ./keyboard;
+      layout = ./keyboard/layout.xml;
     };
 
     koreader = {

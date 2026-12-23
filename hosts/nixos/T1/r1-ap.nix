@@ -15,6 +15,10 @@ in {
     file = inputs.infra-nixCfg-secrets + "/secrets/homelab/t1-wled-ap.age";
     mode = "0400";
   };
+  age.secrets.r1-ap-dhcp-hosts = {
+    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/r1-ap-dhcp-hosts.age";
+    owner = "dnsmasq";
+  };
 
   # USB-port-derived interface names change when the adapter is moved.
   # This is T1's only adapter using this driver; no private MAC is needed.
@@ -94,14 +98,23 @@ in {
     settings = {
       interface = iface;
       bind-dynamic = true;
-      port = 0;
+      except-interface = "lo";
+      # R1's dnsmasq ignores queries from outside its own LAN subnet, so clients
+      # here ask T1, which forwards from its LAN address.
+      no-resolv = true;
+      server = ["192.168.2.1"];
       dhcp-range = ["192.168.50.20,192.168.50.99,255.255.255.0,12h"];
+      # Reserves 192.168.50.99 for WLED, where Home Assistant reads its sensors.
+      dhcp-hostsfile = config.age.secrets.r1-ap-dhcp-hosts.path;
       dhcp-option = [
         "option:router,192.168.50.1"
-        "option:dns-server,192.168.2.1"
+        "option:dns-server,192.168.50.1"
       ];
     };
   };
-  networking.firewall.interfaces.${iface}.allowedUDPPorts = [67];
+  networking.firewall.interfaces.${iface} = {
+    allowedTCPPorts = [53];
+    allowedUDPPorts = [53 67];
+  };
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 }

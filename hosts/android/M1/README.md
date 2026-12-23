@@ -182,6 +182,14 @@ and disabled Firefox add-ons are intentionally omitted. Aria2 Integration is
 also omitted because M1 has no configured aria2 RPC endpoint. No unrelated
 similarly named replacement is installed.
 
+## Smart home apps
+
+`device.nix` installs the Home Assistant companion from its GitHub release and
+expects Mi Home from Google Play. After `android-rebuild switch`, run
+`android-rebuild assist` to open the Mi Home listing. Then sign in to Home
+Assistant at `http://192.168.2.3:8123` (LAN, or away from home through T1's
+tailnet subnet route) and allow location to appear on its map.
+
 ## Release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under

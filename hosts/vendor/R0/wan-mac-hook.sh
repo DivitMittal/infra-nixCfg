@@ -11,13 +11,23 @@
 # The rootfs is read-only squashfs and /tmp is ramfs, so this does not
 # survive a reboot. Re-run the hook after one.
 #
-# Placeholders filled in by r0_vendor.py: @PPP_IF@ @VOICE_IF@ @PPP_MAC@ @VOICE_MAC@
+# It also keeps the DHCP reservations in place. The firmware loses most
+# Dhcpd_Entry* nodes on commit, and its vendor-class pools hand cameras a
+# dynamic address even when one is reserved. So write udhcpd's files directly.
+#
+# r0_vendor.py fills in the @...@ placeholders below. Do not name them in
+# comments: DHCP_LEASES expands to several lines ("static_lease MAC IP" each).
 export PATH=/userfs/bin:/usr/bin:/bin:/usr/sbin:/sbin
 PPP_IF=@PPP_IF@
 VOICE_IF=@VOICE_IF@
 PPP_MAC=@PPP_MAC@
 VOICE_MAC=@VOICE_MAC@
 INTERVAL=10
+LEASES='@DHCP_LEASES@'
+CONF=/etc/udhcpd.conf
+# One letter per try. Each try restarts the Wi-Fi, so never loop forever.
+# This box's sh has no $((arithmetic)).
+DHCP_TRIES=xxxxx
 
 mac_of() {
   ifconfig "$1" 2>/dev/null | sed -n 's/.*HWaddr \([0-9A-Fa-f:]*\).*/\1/p'
@@ -43,6 +53,41 @@ dial() {
   echo $! >/var/run/ppp0/ppp0.pid
 }
 
+dhcp_ok() {
+  [ -z "$LEASES" ] && return 0
+  [ -f "$CONF" ] || return 1
+  grep -q '^enable Yes' /etc/udhcpd_*option.conf && return 1
+  [ "$(grep '^static_lease' "$CONF")" = "$LEASES" ]
+}
+
+apply_dhcp() {
+  echo "$(date) restoring DHCP reservations"
+  ap=$(tcapi get WLan_Common APOn)
+  # Wi-Fi off first, so clients come back asking for an address.
+  if [ "$ap" = 1 ]; then
+    tcapi set WLan_Common APOn 0
+    tcapi commit WLan
+  fi
+  killall -9 udhcpd 2>/dev/null
+  sleep 1
+  new=$(grep -v '^static_lease' "$CONF")
+  {
+    echo "$new"
+    echo "$LEASES"
+  } >"$CONF"
+  for f in /etc/udhcpd_*option.conf; do
+    new=$(sed 's/^enable .*/enable No/' "$f")
+    echo "$new" >"$f"
+  done
+  : >/etc/udhcpd.leases
+  /usr/sbin/udhcpd >/dev/null 2>&1 </dev/null &
+  if [ "$ap" = 1 ]; then
+    sleep 20
+    tcapi set WLan_Common APOn 1
+    tcapi commit WLan
+  fi
+}
+
 while :; do
   if [ -n "$(mac_of "$PPP_IF")" ]; then
     # ifconfig prints upper case; the box has no tr.
@@ -60,6 +105,11 @@ while :; do
       echo "$(date) pppd not running, dialing"
       dial
     fi
+  fi
+  # Internet first, then DHCP.
+  if [ -n "$DHCP_TRIES" ] && pidof pppd >/dev/null && ! dhcp_ok; then
+    DHCP_TRIES=${DHCP_TRIES#x}
+    apply_dhcp
   fi
   sleep "$INTERVAL"
 done

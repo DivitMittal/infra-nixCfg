@@ -153,8 +153,9 @@ into `network/home-assistant/scaffolding.nix` (or a private `.tfvars` file):
     `hosts/nixos/T1/home-assistant.nix` and mounted read-only into T1's Home
     Assistant container at `/config/custom_components/tuya_local` (no HACS
     required).
-  - Reserve static DHCP leases on R1 (`hosts/openwrt/R1`) for each bulb so
-    local LAN IPs remain fixed across router reboots.
+  - Bulbs and cameras on R0's Wi-Fi need a fixed address, because Home
+    Assistant and go2rtc store it. Add new ones to `_dhcp` in `R0-vendor.age`
+    (see `hosts/vendor/R0/README.md`).
   - No device reset or re-pairing is required: in Home Assistant, open
     **Settings → Devices & services → Add integration → Tuya Local** and sign
     in with the Smart Life mobile app QR code to fetch local keys for existing

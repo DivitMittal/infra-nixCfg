@@ -42,7 +42,7 @@
     keyboard_voice_polish_level = "polished";
     keyboard_voice_silence_timeout_ms = "5000";
     keyboard_voice_sounds = true;
-    # Only "custom" reads ~/.termux/keyboard/layout.xml (TLTR, hosts/droid/M1/keyboard);
+    # Only "custom" reads ~/.termux/keyboard/layout.xml (TLTR, hosts/droid/M1/home-manager.nix);
     # any other value shows a bundled layout and ignores the file.
     terl_keyboard_layout = "custom";
     terl_keyboard_layout_base = "qwerty"; # shown if the file is missing

@@ -131,10 +131,12 @@
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
   # Blackout 0.38 (sideloaded, no public release to pin).
-  # io.homeassistant.companion.android gets AMOLED grey->black + WebBlack only (no fd_apps/smart_apps).
+  # Native dark-grey apps get AMOLED grey->black + built-in recolor only (no fd_apps/smart_apps).
   "com.umutk.blackout" = [
+    "com.android.vending"
+    "com.anthropic.claude"
     "com.moonshot.kimichat"
+    "com.openai.chatgpt"
     "com.umutk.blackout"
-    "io.homeassistant.companion.android"
   ];
 }

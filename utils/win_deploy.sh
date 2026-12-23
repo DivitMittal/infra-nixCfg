@@ -186,9 +186,7 @@ in_wsl() { remote "wsl -d $distro -u root -- /bin/sh -c \"PATH=/run/current-syst
 # or the store.
 seed_agenix_identities() {
   local dir=".ssh/agenix" secrets_json mlkem ed25519
-  if remote "wsl -d $distro -u $wsl_user -- /bin/sh -s" <<EOF; then
-[ -s "\$HOME/$dir/id_mlkem" ] && [ -s "\$HOME/$dir/id_ed25519" ]
-EOF
+  if remote "wsl -d $distro -u $wsl_user -- /bin/sh -s" <<<"[ -s \"\$HOME/$dir/id_mlkem\" ] && [ -s \"\$HOME/$dir/id_ed25519\" ]"; then
     return 0
   fi
 

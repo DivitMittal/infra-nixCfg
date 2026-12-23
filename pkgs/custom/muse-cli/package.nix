@@ -40,9 +40,15 @@ python3Packages.buildPythonApplication rec {
   '';
 
   makeWrapperArgs = [
-    "--suffix PATH : ${lib.makeBinPath [bun]}"
+    # One word per element: structured attrs pass each through unsplit.
+    "--suffix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [bun])
     # Updates come from Nix, not `muse-cli update`.
-    "--set-default MUSE_NO_UPDATE_CHECK 1"
+    "--set-default"
+    "MUSE_NO_UPDATE_CHECK"
+    "1"
   ];
 
   pythonImportsCheck = ["muse_cli"];

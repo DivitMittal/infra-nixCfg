@@ -128,7 +128,7 @@ in {
     keyboard = {
       enable = true;
       driver = ./keyboard;
-      layout = ./keyboard/layout.xml;
+      layout = flake.inputs.TLTR + "/unexpected-keyboard/tltr.xml";
     };
 
     koreader = {

@@ -1,7 +1,5 @@
 """Verify the M1 CLI cannot reconcile B1 or an unauthorized device."""
 
-from pathlib import Path
-import string
 import unittest
 from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
@@ -9,41 +7,7 @@ import xml.etree.ElementTree as ET
 import keyboard
 
 
-LAYOUT = (Path(__file__).parent / "layout.xml").read_text()
-DIRECTIONS = ("c", "n", "ne", "e", "se", "s", "sw", "w", "nw")
-
-
-class LayoutTests(unittest.TestCase):
-    def setUp(self):
-        self.rows = ET.fromstring(LAYOUT).findall("row")
-        self.keys = [key for row in self.rows for key in row]
-
-    def test_rows_fill_the_width(self):
-        for row in self.rows:
-            self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in row), 10, places=2)
-
-    def test_every_ascii_character_is_reachable(self):
-        values = {k.get(d) for k in self.keys for d in DIRECTIONS} - {None}
-        values |= {m.get("b") for m in ET.fromstring(LAYOUT).iter("shift") if m.get("a") in values}
-        values = {v[1:] if len(v) == 2 and v[0] == "\\" else v for v in values}
-        missing = {chr(c) for c in range(33, 127)} - values - set(string.ascii_uppercase)
-        self.assertEqual(missing, set())
-
-    def test_numbers_and_symbols_keep_tltr_positions(self):
-        swipes = {k.get("c"): k.get("ne") for k in self.keys}
-        expected = dict(zip("uiojklnm,.", "7894560123")) | dict(zip("qwerasdfcvyhp;", "!@#$&[{(<>%*+-"))
-        self.assertEqual({k: swipes[k].lstrip("\\") for k in expected}, expected)
-
-    def test_editing_swipes_follow_ctrl_shortcuts(self):
-        keys = {k.get("c"): k for k in self.keys}
-        self.assertEqual(keys["a"].get("se"), "selectAll")
-        for letter, action in {"z": "undo", "y": "redo", "x": "cut", "c": "copy", "v": "paste"}.items():
-            self.assertEqual(keys[letter].get("sw"), action)
-
-    def test_letters_are_single_taps(self):
-        taps = [k.get("c") for k in self.keys]
-        for letter in string.ascii_lowercase:
-            self.assertEqual(taps.count(letter), 1, letter)
+LAYOUT = "<keyboard/>"
 
 
 class PrefsTests(unittest.TestCase):

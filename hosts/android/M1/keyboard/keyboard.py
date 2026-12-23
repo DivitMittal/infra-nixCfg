@@ -1,6 +1,6 @@
 """Manage M1's system-wide Unexpected Keyboard, not Termux Launcher's keyboard.
 
-layout.xml next to this file is the two-thumb layout. The app splits it by itself in
+The two-thumb layout comes from the TLTR repo (unexpected-keyboard/tltr.xml). The app splits it by itself in
 landscape and never in portrait, where a gap would only make the keys narrower.
 """
 

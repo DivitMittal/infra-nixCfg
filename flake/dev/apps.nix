@@ -104,6 +104,7 @@
             ## These shells only enumerate packages and never install app bundles.
             ## Home Manager's default copyApps activation rejects Intel Darwin.
             (lib.optionalAttrs hostPlatform.isDarwin {targets.darwin.copyApps.enable = false;})
+            (inputs.import-tree (self + "/common/shared"))
             (inputs.import-tree (self + "/common/home")) # hm.nix, helpers.nix, age.nix, conf.nix, stylix.nix
             self.outputs.homeManagerModules.default
           ]

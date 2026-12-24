@@ -227,6 +227,14 @@ src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
 
+# Rex Desktop (superlogical) preview channel for Windows (common/hosts/win/rex-desktop.nix).
+# Version tracks the Sparkle appcast build ("0.1.1-912"); the versioned EXE is
+# the immutable twin of .../download/rex-win32/preview/latest.exe.
+[rex-windows-x86_64]
+src.webpage = "https://dl.superlogical.com/public/rex-win32/preview/appcast.xml"
+src.regex = 'Rex-(\d+\.\d+\.\d+-\d+)-x64\.exe'
+fetch.url = "https://dl.superlogical.com/public/rex-win32/preview/Rex-$ver-x64.exe"
+
 [zerobrew-zb-aarch64]
 src.github = "lucasgelfond/zerobrew"
 src.prefix = "v"
@@ -361,6 +369,102 @@ fetch.url = "https://github.com/matthart1983/diskwatch/releases/download/v$ver/d
 src.github = "feschber/lan-mouse"
 src.exclude_regex = "-rc|beta|alpha"
 fetch.url = "https://github.com/feschber/lan-mouse/releases/download/$ver/lan-mouse-linux-x86_64"
+
+# ============================================================
+# x86_64-darwin prebuilt CLI binaries (overlays/custom.nix)
+# nixpkgs-26.05-darwin stays frozen while nixpkgs-unstable dropped x86_64-darwin,
+# and Homebrew ships no Intel macOS bottles for these formulas.
+# ============================================================
+
+[atuin-x86_64-darwin]
+src.github = "atuinsh/atuin"
+fetch.url = "https://github.com/atuinsh/atuin/releases/download/$ver/atuin-x86_64-apple-darwin.tar.gz"
+
+[rtk-x86_64-darwin]
+src.github = "rtk-ai/rtk"
+fetch.url = "https://github.com/rtk-ai/rtk/releases/download/$ver/rtk-oss-x86_64-apple-darwin.tar.gz"
+
+[ripgrep-x86_64-darwin]
+src.github = "BurntSushi/ripgrep"
+fetch.url = "https://github.com/BurntSushi/ripgrep/releases/download/$ver/ripgrep-$ver-x86_64-apple-darwin.tar.gz"
+
+[uv-x86_64-darwin]
+src.github = "astral-sh/uv"
+fetch.url = "https://github.com/astral-sh/uv/releases/download/$ver/uv-x86_64-apple-darwin.tar.gz"
+
+[bun-x86_64-darwin]
+src.github = "oven-sh/bun"
+fetch.url = "https://github.com/oven-sh/bun/releases/download/$ver/bun-darwin-x64-baseline.zip"
+
+[jujutsu-x86_64-darwin]
+src.github = "jj-vcs/jj"
+fetch.url = "https://github.com/jj-vcs/jj/releases/download/$ver/jj-$ver-x86_64-apple-darwin.tar.gz"
+
+[dolt-x86_64-darwin]
+src.github = "dolthub/dolt"
+fetch.url = "https://github.com/dolthub/dolt/releases/download/$ver/dolt-darwin-amd64.tar.gz"
+
+[glow-x86_64-darwin]
+src.github = "charmbracelet/glow"
+src.prefix = "v"
+fetch.url = "https://github.com/charmbracelet/glow/releases/download/v$ver/glow_$ver_Darwin_x86_64.tar.gz"
+
+[k9s-x86_64-darwin]
+src.github = "derailed/k9s"
+fetch.url = "https://github.com/derailed/k9s/releases/download/$ver/k9s_Darwin_amd64.tar.gz"
+
+[beads-x86_64-darwin]
+src.github = "steveyegge/beads"
+src.prefix = "v"
+fetch.url = "https://github.com/steveyegge/beads/releases/download/v$ver/beads_$ver_darwin_amd64.tar.gz"
+
+[fabric-ai-x86_64-darwin]
+src.github = "danielmiessler/fabric"
+fetch.url = "https://github.com/danielmiessler/fabric/releases/download/$ver/fabric_Darwin_x86_64.tar.gz"
+
+[doggo-x86_64-darwin]
+src.github = "mr-karan/doggo"
+fetch.url = "https://github.com/mr-karan/doggo/releases/download/$ver/doggo-darwin-x86_64.tar.gz"
+
+[ovhcloud-cli-x86_64-darwin]
+src.github = "ovh/ovhcloud-cli"
+fetch.url = "https://github.com/ovh/ovhcloud-cli/releases/download/$ver/ovhcloud-cli_Darwin_x86_64.tar.gz"
+
+[starship-x86_64-darwin]
+src.github = "starship/starship"
+fetch.url = "https://github.com/starship/starship/releases/download/$ver/starship-x86_64-apple-darwin.tar.gz"
+
+[fzf-x86_64-darwin]
+src.github = "junegunn/fzf"
+src.prefix = "v"
+fetch.url = "https://github.com/junegunn/fzf/releases/download/v$ver/fzf-$ver-darwin_amd64.tar.gz"
+
+[zoxide-x86_64-darwin]
+src.github = "ajeetdsouza/zoxide"
+src.prefix = "v"
+fetch.url = "https://github.com/ajeetdsouza/zoxide/releases/download/v$ver/zoxide-$ver-x86_64-apple-darwin.tar.gz"
+
+[carapace-x86_64-darwin]
+src.github = "carapace-sh/carapace-bin"
+src.prefix = "v"
+fetch.url = "https://github.com/carapace-sh/carapace-bin/releases/download/v$ver/carapace-bin_$ver_darwin_amd64.tar.gz"
+
+[lazyworktree-x86_64-darwin]
+src.github = "chmouel/lazyworktree"
+fetch.url = "https://github.com/chmouel/lazyworktree/releases/download/$ver/lazyworktree_Darwin_all.tar.gz"
+
+[ov-x86_64-darwin]
+src.github = "noborus/ov"
+src.prefix = "v"
+fetch.url = "https://github.com/noborus/ov/releases/download/v$ver/ov_$ver_darwin_amd64.zip"
+
+[cyme-x86_64-darwin]
+src.github = "tuna-f1sh/cyme"
+fetch.url = "https://github.com/tuna-f1sh/cyme/releases/download/$ver/cyme-$ver-universal-apple-darwin.tar.gz"
+
+[scrcpy-x86_64-darwin]
+src.github = "Genymobile/scrcpy"
+fetch.url = "https://github.com/Genymobile/scrcpy/releases/download/$ver/scrcpy-macos-x86_64-$ver.tar.gz"
 
 # ============================================================
 # npm-registry packages (no public GitHub releases)

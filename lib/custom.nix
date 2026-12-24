@@ -19,6 +19,13 @@
       exec nix run ${lib.escapeShellArg installable} -- "$@"
     '';
 
+  # Packages a pinned release binary from an Aqua-generated manifest (see lib/README.md).
+  mkAquaBin = pkgs: manifest: (import ./aqua.nix {inherit pkgs;}).mkAquaBin manifest;
+
+  # Creates a lightweight macOS .app stub (plus optional CLI shims) that realizes
+  # a pinned Nix package on first launch without retaining its closure.
+  mkDeferredDarwinApp = pkgs: args: (import ./deferred-darwin-app.nix {inherit pkgs;}).mkDeferredDarwinApp args;
+
   # Creates a $out/bin/<formula> that runs a Homebrew formula ephemerally via zerobrew.
   # Darwin-only: pkgs.customDarwin must be present.
   mkZbxBin = pkgs: formula:

@@ -228,13 +228,9 @@ This retains the APKs and app data and does not change other users' package
 state. `plan` is read-only and exits with status 3 if either the shared
 keyboard configuration or the stock package state needs changes.
 
-The shared layout is a close relative of
-`hosts/droid/M1/keyboard/layout.xml` (Termux Launcher's embedded keyboard on
-M1), not the same file: the M1 variant's space-key diagonal swipes call
-Termux Launcher's own window/session-switching commands (`tool:...`), which
-the standalone Unexpected Keyboard app would type as literal text instead of
-running. This copy drops those five swipes and keeps everything else
-identical. Update both files together when the shared TLTR design changes.
+B1 still uses the ten-finger port of TLTR from nix-android-extensions. M1's keyboards use the
+newer two-thumb layouts in
+[TLTR](https://github.com/DivitMittal/TLTR/tree/master/unexpected-keyboard).
 
 To recover a bundled keyboard, re-enable the package that exists on your
 firmware, then find its component ID and enable/select it for user 0:

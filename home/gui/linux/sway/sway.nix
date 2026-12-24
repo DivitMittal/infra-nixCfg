@@ -12,8 +12,8 @@
 {pkgs, ...}: let
   mod = "Mod4"; # Super
   terminal = "wezterm";
-  # TUI launcher floated in a wezterm window (see launcher.nix for the float rule + package).
-  launcher = "wezterm start --class launcher -- sway-launcher-desktop";
+  # Vicinae handles app launching (daemon started by home/gui/vicinae/setup.nix).
+  launcher = "vicinae toggle";
 in {
   wayland.windowManager.sway = {
     enable = true;
@@ -45,10 +45,8 @@ in {
 
       startup = [
         # PolicyKit agent for GUI privilege prompts.
+        # Clipboard history is monitored natively by Vicinae's systemd daemon.
         {command = "${pkgs.lxqt.lxqt-policykit}/bin/lxqt-policykit-agent";}
-        # Clipboard history watchers (picker lives in tools.nix).
-        {command = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store";}
-        {command = "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store";}
       ];
     };
   };

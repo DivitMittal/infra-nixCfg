@@ -5,6 +5,7 @@
   ...
 }: let
   secretsPath = inputs.infra-nixCfg-secrets + "/secrets";
+  vps2 = inputs.infra-nixCfg-secrets.network.vps.VPS2;
   # Single authorized identity (== the agenix recipient pubkey in infra-nixCfg-secrets/secrets/secrets.nix).
   sshPubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHiaeSJP9C/rfe4nldhwrXjCJ3qP4qTWreR4lHMr/1BI";
 in {
@@ -16,14 +17,14 @@ in {
   boot.initrd.kernelModules = ["virtio_pci" "virtio_scsi" "virtio_blk" "virtio_net" "virtio_balloon"];
 
   # --- Networking: IPv6-only direct public address ---
-  # Germany KVM VPS for server/background workloads (~200ms RTT): 2a0e:97c0:3e3:34d::1/64, iface eth0.
+  # Germany KVM VPS for server/background workloads (~200ms RTT): public /64 from infra-nixCfg-secrets, iface eth0.
   # The default gateway is link-local, so the interface must be specified.
   networking.networkmanager.enable = lib.mkForce false; # override common/hosts/nixos/networking.nix
   networking.useDHCP = false;
   networking.usePredictableInterfaceNames = false; # → "eth0", matches provider set-name
   networking.interfaces.eth0.ipv6.addresses = [
     {
-      address = "2a0e:97c0:3e3:34d::1";
+      inherit (vps2) address;
       prefixLength = 64;
     }
   ];
@@ -32,7 +33,7 @@ in {
     interface = "eth0";
   };
   networking.nameservers = ["2606:4700:4700::1111" "2606:4700:4700::1001"];
-  networking.search = ["v69412.datalix.de"];
+  networking.search = [vps2.searchDomain];
 
   networking.firewall.enable = lib.mkForce true; # override common layer (firewall off by default)
   networking.firewall.allowedTCPPorts = [22];

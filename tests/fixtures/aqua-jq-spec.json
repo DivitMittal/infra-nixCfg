@@ -1,0 +1,13 @@
+{
+  "package": "jqlang/jq",
+  "pname": "jq",
+  "registryRef": "v4.155.1",
+  "tag": "jq-1.8.1",
+  "version": "1.8.1",
+  "platforms": {
+    "aarch64-darwin": { "asset": "jq-macos-arm64", "format": "raw" },
+    "aarch64-linux": { "asset": "jq-linux-arm64", "format": "raw" },
+    "x86_64-darwin": { "asset": "jq-macos-amd64", "format": "raw" },
+    "x86_64-linux": { "asset": "jq-linux-amd64", "format": "raw" }
+  }
+}

@@ -7,7 +7,7 @@
 ## existed despite the Ansible task having no feature gate — a pre-existing
 ## gap, not something this migration introduced). Add files under ./files/
 ## and wire them into win.files here once vanee's dotfiles exist.
-{inputs, ...}: {
+_: {
   win.user.name = "vanee";
 
   # vanee's Windows-side apps, from what was installed on 2026-11-19. CLI
@@ -15,9 +15,8 @@
   # ripgrep, lazygit, yazi, croc, ouch, ffmpeg, claude-code, codex) are
   # declared in WSL instead: hosts/nixos/L2W. Not declared, and left as is:
   # apm and warp (purpose unclear; scoop `warp` is dgiagio's single-binary
-  # packer, not Cloudflare WARP), firefox and
-  # epic-games-launcher (their scoop installs had failed). OpenSSH is
-  # declared in ./sshd.nix. Cloudflare WARP
+  # packer, not Cloudflare WARP), and firefox (managed by firefox-nixCfg).
+  # OpenSSH is declared in ./sshd.nix. Cloudflare WARP
   # was the WireGuard.WireGuard winget package + a wgcf profile
   # (utils/provision_l2_warp.sh), no WARP app; both are commented out below.
   win.scoop.buckets = {
@@ -29,7 +28,6 @@
     clink.bucket = "main";
     atuin.bucket = "main";
     zoxide.bucket = "main";
-    neovim.bucket = "main"; # git's core.editor on Windows
     gh.bucket = "main"; # Windows-side git auth
     winfetch.bucket = "main";
 
@@ -42,11 +40,13 @@
     trafficmonitor.bucket = "extras";
     files-np.bucket = "nonportable";
     hwinfo.bucket = "extras";
+    mpv.bucket = "extras"; # also the viewer for the USB HDMI capture card
 
     # Apps
     kicad.bucket = "extras";
     zoom.bucket = "extras";
     steam.bucket = "games";
+    epic-games-launcher.bucket = "games";
 
     # Networking and sync
     # Tailscale moved to a headless tailscaled inside L2W
@@ -67,8 +67,6 @@
   # win.winget.packages."WireGuard.WireGuard" = {};
 
   windot = {
-    gitFullName = inputs.infra-nixCfg-secrets.user.userFullName;
-    gitEmail = inputs.infra-nixCfg-secrets.user.email.dev;
     gitSigningKey = null;
 
     isLaptop = true;

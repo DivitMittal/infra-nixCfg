@@ -81,10 +81,10 @@ in {
     # "org.fdroid.fdroid"
     # Unexpected Keyboard: system default IME; layout + default set by `m1-keyboard apply`.
     "juloo.keyboard2"
-    # RootlessJamesDSP: system-wide audio DSP. Its GitHub releases (timschneeb/RootlessJamesDSP)
-    # ship no APKs, so F-Droid is the open-source source. Settings: Nord backup in
-    # Sync/Bak/JamesDSP, restore from the app's Settings > Backup.
-    "me.timschneeberger.rootlessjamesdsp"
+    # RootlessJamesDSP: system-wide audio DSP for non-rooted devices. Kept commented out here
+    # so non-rooted hosts can inherit it; M1 uses rootful LightningDSP (ainur_lightningdsp in
+    # kernelsu/modules.nix) instead.
+    # "me.timschneeberger.rootlessjamesdsp"
     # EnforceDoze: belt-and-braces deep Doze on screen-off. ColorOS already dozes after
     # ~1 min, so this is insurance. Allowlist and switches: extensions.enforcedoze.
     # Root is granted in kernelsu/root.nix (it writes deviceidle state via su).
@@ -121,15 +121,28 @@ in {
 
   # Migrated from the Nord's Obtainium list (GitHub releases preferred over F-Droid).
   # Network and sync.
-  apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  # Disabled: replaced by the shellscaled KernelSU module (extensions.nix).
+  # apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
-  # KeePassDX (Libre): Android Credential Manager / passkey provider backed by
-  # /storage/emulated/0/Sync/passkeys.kdbx (synced with L1 via Syncthing-Fork).
-  # Pinned by URL because the release publishes both -free and -libre APKs.
-  apps.release."com.kunzisoft.keepass.libre".url = "https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk";
+  # Keepass2Android (online build): Android Credential Manager / passkey provider
+  # backed by /storage/emulated/0/Sync/passkeys.kdbx (synced with L1 via Syncthing-Fork).
+  # Pinned by URL because releases publish both online/nonet and multi-ABI APKs.
+  apps.release."keepass2android.keepass2android".url = "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk";
   apps.release."com.github.howeyc.crocgui".github = "howeyc/crocgui";
+  # Home Assistant companion, for T1's instance (http://192.168.2.3:8123). The full build
+  # has Google location and push. Pinned by URL: releases also ship minimal, car and Wear APKs.
+  apps.release."io.homeassistant.companion.android".url = "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk";
+  # Background location feeds the Home Assistant map. The battery exemption keeps updates coming.
+  android.permissions."io.homeassistant.companion.android".grant = [
+    "android.permission.ACCESS_FINE_LOCATION"
+    "android.permission.ACCESS_COARSE_LOCATION"
+    "android.permission.ACCESS_BACKGROUND_LOCATION"
+    "android.permission.ACCESS_LOCAL_NETWORK"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
@@ -201,10 +214,7 @@ in {
   # XGesture (full build, matches the installed APK hash).
   apps.release."com.slideindex.app".url = "https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk";
   apps.release."ymg.pwcca.facebookgoodies".url = "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk";
-  apps.release."com.fuck.iab".url = "https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk";
   apps.release."eu.hxreborn.amznkiller".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.amznkiller/releases/download/260402-2.6.1/amznkiller-v2.6.1-release.apk";
-  # Punch-hole download progress ring around the camera cutout.
-  apps.release."eu.hxreborn.phdp".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk";
   apps.release."io.github.kvmy666.duostatusbar".url = "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/download/160-2.2.5/DuoStatusBar-2.2.5.apk";
   # LSP Store: Xposed module repository browser.
   apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk";
@@ -231,7 +241,6 @@ in {
     "gr.nikolasspyr.integritycheck"
     # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
     "com.arlosoft.macrodroid"
-    "com.microsoft.skydrive" # OneDrive
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
@@ -243,8 +252,16 @@ in {
     "com.google.android.apps.adm" # Google Find Hub
     # Aven (aventasks.dev) phone companion: Play is its only official Android source.
     "fi.zendit.aven"
+    # Mi Home: Xiaomi cameras and the air purifier. Xiaomi publishes no stable APK URL.
+    "com.xiaomi.smarthome"
     # LSPosed Start: tile/shortcut that opens the Vector (LSPosed) manager. Root in kernelsu/root.nix.
     "merbah3266.lsposed.start"
+    # AI chat / voice clients (RikkaHub and Eta are declared under apps.release above).
+    "ai.x.grok" # Grok
+    "ai.x.grok.bot" # Grokbot
+    "com.anthropic.claude" # Claude
+    "com.anthropic.aibo" # Claude Duet
+    "com.openai.chatgpt" # ChatGPT
   ];
 
   # Termux Launcher, Nix edition: the home for hosts/droid/M1's nix-on-droid.

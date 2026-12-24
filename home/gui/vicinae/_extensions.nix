@@ -38,10 +38,10 @@
       name = "restart-system-processes";
       hash = "sha256-mcgBHhXZrCIkOAX295UJE49h2zpD7KPNMWoM5El0dWo=";
     }
-    {
-      name = "onenote";
-      hash = "sha256-6fSeX2Yb5QIksVMM8RvgKZGhjjdafVZ525qsVj89BGc=";
-    }
+    # {
+    #   name = "onenote";
+    #   hash = "sha256-6fSeX2Yb5QIksVMM8RvgKZGhjjdafVZ525qsVj89BGc=";
+    # }
     {
       name = "port-manager";
       hash = "sha256-JEFRI6228dyuW37OFSeQOe0VU6VhPN/NKgiD5PkXj2k=";
@@ -63,10 +63,6 @@
       name = "translate";
       folder = "google-translate";
       hash = "sha256-YD06Eu7NpPx26EOOz5LXxCgpzOoMXjpAQ8rCrEXvJo8=";
-    }
-    {
-      name = "installed-extensions";
-      hash = "sha256-gi0r5BYtJv4hnOHTdVQH5+v26QbhFoW+LtOJgS2gPxM=";
     }
     {
       name = "password-generator";
@@ -93,12 +89,13 @@
       hash = "sha256-b3XxoEU+rxUU1khQj47a4fBgYbGpQ2TaWLTaRaN3hAs=";
     }
     {
-      name = "music";
-      hash = "sha256-d9MsjMlKPP7h3CdUeUv/t7Z5j2HeV3SoGxDDaBXbQ5w=";
-    }
-    {
+      # Vicinae-adapted fork of Raycast's spotify-player (uses your own Spotify
+      # Developer App credentials instead of Raycast's OAuth proxy).
       name = "spotify-player";
-      hash = "sha256-5kghDipXrtmelkCE1EAKWt/PSr9apxPWtOkqNt6kX4U=";
+      owner = "JoaquimCassano";
+      repo = "vicinae-spotify-extension";
+      rev = "8a84835c0ce2d49155a36664fc465da451aac689";
+      hash = "sha256-newej3b9Hpg9Zabdz6Vw4CLBkoeni2Oa2o6yCGZB9Yg=";
     }
     {
       name = "audio-device";
@@ -108,14 +105,10 @@
       name = "qr-code-scanner";
       hash = "sha256-wiMlX4XAtnfLqlnG4g7v3T+Wy0YLfWIpVvssZmOR8cM=";
     }
-    {
-      name = "snake";
-      hash = "sha256-P7DFuv3sKX3GViLNDyrpc9+x6+uP6YiSv3tp52a3O8U=";
-    }
-    {
-      name = "obsidian";
-      hash = "sha256-BaKzu1vvwXmqvWpTJqb3sxTgs4XUkZj7tiQOZUW8Ew4=";
-    }
+    # {
+    #   name = "obsidian";
+    #   hash = "sha256-BaKzu1vvwXmqvWpTJqb3sxTgs4XUkZj7tiQOZUW8Ew4=";
+    # }
     {
       name = "kill-process";
       hash = "sha256-PPnN5JhaGXSFsjZFwUDgV0eECHM9ygHIfsfte9Yk32Y=";

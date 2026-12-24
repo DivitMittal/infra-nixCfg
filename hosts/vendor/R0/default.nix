@@ -56,6 +56,7 @@
     APOn = "1";
     Country = "INDIA";
     Channel = "0"; # auto
+    HT_BW = "0"; # 20 MHz: distant cameras lose far fewer packets than at 40
   };
   WLan_Entry0 = {
     SSID = "Airtel_anku_8585";

@@ -111,6 +111,12 @@ jobs:
         echo "overrides: $overrides"
     - name: Run nix flake check
       run: nix -vL flake check $LOCAL_OVERRIDES
+    - if: '!cancelled()'
+      name: Run nix-unit tests
+      run: |-
+        rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)
+        nix shell "github:NixOS/nixpkgs/$rev#nix-unit" --command \
+          nix-unit --flake .#tests.systems.x86_64-linux $LOCAL_OVERRIDES
     timeout-minutes: 90
 'on':
   pull_request:

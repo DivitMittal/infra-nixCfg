@@ -30,7 +30,7 @@
   user = config.hostSpec.username;
   agenixDir = "${config.users.users.${user}.home}/.ssh/agenix";
 in {
-  imports = [inputs.agenix.darwinModules.default];
+  imports = [inputs.ragenix.darwinModules.default];
 
   config = lib.mkIf (config.hostSpec.hostName == "L1" && config.exitVpn.provider == "warp") {
     # Secrets are PQ (mlkem768x25519) encrypted, which needs age >= 1.3; the

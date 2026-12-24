@@ -10,8 +10,8 @@ toolkits: {
   wantBuild = toolkits.build || toolkits.editor;
 
   # Shared tty modules from the rest of the flake. Only ones that need nothing
-  # beyond pkgs/config are pulled in: the droid class doesn't load common/home or
-  # pass `self`/`inputs` into home-manager.
+  # beyond pkgs/config are pulled in: the droid class doesn't load common/home, and
+  # launcher.nix hands home-manager only `self` and `hostPlatform`.
   homeTty = ../../../home/tty;
   sharedShellModules = [
     (homeTty + "/shells/fish.nix")
@@ -19,6 +19,8 @@ toolkits: {
     (homeTty + "/find/fzf.nix")
     (homeTty + "/atuin.nix")
   ];
+  # Animated ASCII logo beside whatever the fastfetch config below prints.
+  sharedEyeCandyModules = [(homeTty + "/ascii/fetch.nix")];
 
   basePackages = with pkgs; [ncurses];
   shellPackages = with pkgs; [eza zoxide yazi fd ripgrep];
@@ -42,7 +44,9 @@ toolkits: {
   # phone-width wrap, and a colourscheme generated from the wallpaper palette.
   nvimTools = import "${launcherTemplate}/nvim-tools.nix" {inherit pkgs;};
 in {
-  imports = lib.optionals toolkits.shell sharedShellModules;
+  imports =
+    lib.optionals toolkits.shell sharedShellModules
+    ++ lib.optionals toolkits.eyeCandy sharedEyeCandyModules;
 
   home.packages =
     basePackages

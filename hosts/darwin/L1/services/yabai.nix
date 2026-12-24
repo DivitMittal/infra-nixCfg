@@ -72,7 +72,6 @@ in {
     extraConfig = ''
       ## Ignore
       yabai -m rule --add app="^System Settings$"             manage=off
-      # yabai -m rule --add app="^Raycast$"                     manage=off  # Raycast retired for Vicinae
       yabai -m rule --add app="^Vicinae$"                     manage=off
       yabai -m rule --add app="^JetBrains Toolbox$"           manage=off
       yabai -m rule --add app="^Karabiner-Elements$"          manage=off
@@ -80,13 +79,7 @@ in {
       yabai -m rule --add app="^Karabiner-NotificatonWindow$" manage=off
 
       ## Transparent apps
-      yabai -m rule --add app="^IntelliJ IDEA$" opacity=0.97
       yabai -m rule --add app="^Code$"        opacity=0.97
-      yabai -m rule --add app="^CLion$"       opacity=0.97
-      yabai -m rule --add app="^DataSpell$"   opacity=0.97
-      yabai -m rule --add app="^DataGrip$"    opacity=0.97
-      yabai -m rule --add app="^WebStorm$"    opacity=0.97
-      yabai -m rule --add app="^Notion$"      opacity=0.97
       yabai -m rule --add app="^Obsidian$"    opacity=0.97
       yabai -m rule --add app="^REAPER$"      opacity=0.97
       yabai -m rule --add app="^Finder$"      opacity=0.97

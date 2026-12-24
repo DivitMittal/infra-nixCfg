@@ -84,17 +84,12 @@ in {
     ## Office Documents - Word
     {
       url = "*.{docx,odt}";
-      use = ["doxx" "word" "libreoffice" "onlyoffice" "reveal"];
+      use = ["doxx" "libreoffice" "onlyoffice" "reveal"];
     }
     ## Office Documents - Presentations
     {
       url = "*.{pptx,ppt,odp}";
-      use = ["powerpoint" "libreoffice" "onlyoffice" "reveal"];
-    }
-    ## Ableton Live Files
-    {
-      url = "*.{als,alp,adg,adv,agr,amxd}";
-      use = ["ableton" "reveal"];
+      use = ["libreoffice" "onlyoffice" "reveal"];
     }
     ## Reaper Project Files
     {
@@ -104,7 +99,7 @@ in {
     ## MIDI Files
     {
       url = "*.{mid,midi}";
-      use = ["guitarpro" "musescore" "ableton" "reveal"];
+      use = ["musescore" "reveal"];
     }
     ## archives
     {
@@ -281,34 +276,6 @@ in {
           orphan = true;
         }
       ];
-      word = [
-        {
-          for = "macos";
-          desc = "Microsoft Word";
-          run = "open -a 'Microsoft Word' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Word";
-          run = "start \"\" \"winword.exe\" %s";
-          orphan = true;
-        }
-      ];
-      powerpoint = [
-        {
-          for = "macos";
-          desc = "Microsoft PowerPoint";
-          run = "open -a 'Microsoft PowerPoint' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft PowerPoint";
-          run = "start \"\" \"powerpnt.exe\" %s";
-          orphan = true;
-        }
-      ];
       doxx = [
         {
           for = "unix";
@@ -389,20 +356,6 @@ in {
           orphan = true;
         }
       ];
-      ableton = [
-        {
-          for = "macos";
-          desc = "Ableton Live";
-          run = "open -a 'Ableton Live 12 Suite' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Ableton Live";
-          run = "start \"\" \"Ableton Live 12 Suite.exe\" %s";
-          orphan = true;
-        }
-      ];
       reaper = [
         {
           for = "macos";
@@ -414,20 +367,6 @@ in {
           for = "windows";
           desc = "Reaper";
           run = "start \"\" \"reaper.exe\" %s";
-          orphan = true;
-        }
-      ];
-      guitarpro = [
-        {
-          for = "macos";
-          desc = "Guitar Pro 8";
-          run = "open -a 'Guitar Pro 8' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Guitar Pro 8";
-          run = "start \"\" \"GuitarPro8.exe\" %s";
           orphan = true;
         }
       ];

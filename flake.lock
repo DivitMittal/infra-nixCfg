@@ -2284,29 +2284,6 @@
         "type": "github"
       }
     },
-    "leetcode-tui": {
-      "inputs": {
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797579744,
-        "narHash": "sha256-b2TGo0lLrlTXI0KVCxl7q3Sl/4LK9rgmT2G28+sLtOI=",
-        "owner": "akarsh1995",
-        "repo": "leetcode-tui",
-        "rev": "eb3123ec093fb1f4f59c34f23a6694610324df51",
-        "type": "github"
-      },
-      "original": {
-        "owner": "akarsh1995",
-        "repo": "leetcode-tui",
-        "type": "github"
-      }
-    },
     "libpng": {
       "flake": false,
       "locked": {
@@ -3052,22 +3029,6 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-2505": {
-      "locked": {
-        "lastModified": 1767313136,
-        "narHash": "sha256-16KkgfdYqjaeRGBaYsNrhPRRENs0qzkQVUooNHtoy2w=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "ac62194c3917d5f474c1a844b6fd6da2db95077d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-25.05",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -4322,7 +4283,6 @@
         "infra-nixCfg-secrets": "infra-nixCfg-secrets",
         "kanata-tray": "kanata-tray_2",
         "lan-mouse": "lan-mouse",
-        "leetcode-tui": "leetcode-tui",
         "mac-app-util": "mac-app-util",
         "nix-android": "nix-android",
         "nix-android-extensions": "nix-android-extensions",
@@ -4339,7 +4299,6 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_11",
-        "nixpkgs-2505": "nixpkgs-2505",
         "nixpkgs-2605": "nixpkgs-2605_6",
         "nixpkgs-master": "nixpkgs-master",
         "nixvirt": "nixvirt",
@@ -4352,7 +4311,6 @@
         "quant-nixCfg": "quant-nixCfg",
         "ragenix": "ragenix",
         "rex": "rex",
-        "rust-overlay": "rust-overlay_4",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
         "systems": "systems_5",
@@ -4433,26 +4391,6 @@
     "rust-overlay_4": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797580610,
-        "narHash": "sha256-yTvztENzFoHl44aZNdsOdNxVQ5RQfOhcO7C7+hGAviA=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "7fa794cf6ea35b7d64455be9972fdd967d5748d5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_5": {
-      "inputs": {
-        "nixpkgs": [
           "term-nixCfg",
           "wezterm",
           "nixpkgs"
@@ -4472,7 +4410,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_6": {
+    "rust-overlay_5": {
       "inputs": {
         "nixpkgs": [
           "yazi",
@@ -5210,7 +5148,7 @@
         "harfbuzz": "harfbuzz",
         "libpng": "libpng",
         "nixpkgs": "nixpkgs_14",
-        "rust-overlay": "rust-overlay_5",
+        "rust-overlay": "rust-overlay_4",
         "zlib": "zlib"
       },
       "locked": {
@@ -5237,7 +5175,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_6"
+        "rust-overlay": "rust-overlay_5"
       },
       "locked": {
         "lastModified": 1797429606,

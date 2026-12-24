@@ -123,6 +123,7 @@ in {
   # Network and sync.
   # Disabled: replaced by the shellscaled KernelSU module (extensions.nix).
   # apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  apps.release."ren.onekb.openuu".url = "https://github.com/onekb/OpenUU/releases/download/v0.11.0/OpenUU-v0.11.0-Android-arm64.apk";
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
   apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";

@@ -19,6 +19,7 @@ in {
   apps.release."com.aurora.store".url = "https://gitlab.com/api/v4/projects/6922885/uploads/245eec8867a47057cbc54535f73b32ee/AuroraStore-4.8.4.apk";
   apps.release."dev.imranr.obtainium".url = "https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-arm64-v8a-release.apk";
 
+  apps.release."ren.onekb.openuu".url = "https://github.com/onekb/OpenUU/releases/download/v0.11.0/OpenUU-v0.11.0-Android-arm64.apk";
   apps.release."app.inkos".url = "https://github.com/gezimos/inkOS/releases/download/v0.6/app.inkos_v0.6-Signed.apk";
 
   # Syncthing-Fork, configured without its wizard by `b1-syncthing` (extensions.nix).

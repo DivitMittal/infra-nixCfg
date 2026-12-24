@@ -2,6 +2,16 @@
   "abi": "arm64-v8a",
   "lockedAt": 1796650760,
   "packages": {
+    "ren.onekb.openuu": {
+      "versionCode": 1100,
+      "versionName": "0.11.0",
+      "url": "https://github.com/onekb/OpenUU/releases/download/v0.11.0/OpenUU-v0.11.0-Android-arm64.apk",
+      "sha256": "f41bf4fd77de9e8f6d793f845044988390151ff016dacb5f41a5f15eb6a07886",
+      "signerSha256": [
+        "14b45c6a3232d7ecf63cb60b33b1198b01cea2f486621e5b37efc9bbb7e83364"
+      ],
+      "source": "url:https://github.com/onekb/OpenUU/releases/download/v0.11.0/OpenUU-v0.11.0-Android-arm64.apk"
+    },
     "info.plateaukao.einkbro": {
       "versionCode": 160701,
       "versionName": "16.7.1",

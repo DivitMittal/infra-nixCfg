@@ -60,14 +60,15 @@ in {
           excludesfile = "${config.xdg.configHome}/git/ignore";
         };
         http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
-
-        # SSH commit signing (key registered on GitHub as a signing key).
-        # Scoped to this host: other hosts lack this key path and stay unsigned.
+      }
+      # SSH commit signing. This module is shared by every host, so gate it on
+      # the one that has the key: elsewhere a missing key would fail each commit.
+      (mkIf (config.hostSpec.hostName == "L1") {
         gpg.format = "ssh";
         gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
         user.signingkey = "${config.home.homeDirectory}/.ssh/github/id_ed25519.pub";
         commit.gpgsign = true;
-      }
+      })
     ];
 
     inherit (config.shared.git) attributes ignores;

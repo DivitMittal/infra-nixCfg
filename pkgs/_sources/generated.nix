@@ -3,14 +3,6 @@
   fetchurl,
   fetchFromGitHub,
 }: {
-  BattOpt = {
-    pname = "BattOpt";
-    version = "2.0.4";
-    src = fetchurl {
-      url = "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.4/BattOpt_v2.0.4.dmg";
-      sha256 = "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=";
-    };
-  };
   Iris = {
     pname = "Iris";
     version = "v0.3.1";

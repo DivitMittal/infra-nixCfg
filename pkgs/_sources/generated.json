@@ -1,19 +1,4 @@
 {
-  "BattOpt": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "BattOpt",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=",
-      "type": "url",
-      "url": "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.4/BattOpt_v2.0.4.dmg"
-    },
-    "version": "2.0.4"
-  },
   "Iris": {
     "cargoLock": null,
     "date": null,

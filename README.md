@@ -130,6 +130,14 @@ flowchart LR
 - **Home Manager is never nested.** System and user closures have separate generations, rollbacks and deploy profiles.
 - **Theming is a data dependency.** One base16 palette drives Stylix at the NixOS, nix-darwin and Home Manager layers, and the Termux and terminal themes outside its reach.
 
+### Home Manager closure
+
+The dependency graph of the Intel MacBook's Home Manager generation, drawn by
+[nix-visualize](https://github.com/craigmbooth/nix-visualize) from the built
+closure. Snapshot from March 2026.
+
+![Home Manager closure dependency graph](./assets/home_graph.png)
+
 ## Reconciliation classes
 
 Targets differ in what they allow, so each gets the strongest semantics

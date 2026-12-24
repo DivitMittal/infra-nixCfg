@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # @raycast.title Largest RAM Process
 # @raycast.author Caleb Stauffer
@@ -11,27 +11,20 @@
 # @raycast.refreshTime 3m
 # @raycast.schemaVersion 1
 
-output=$(ps -exco rss,comm | sort -k 1 -n -r | head -n 1)
-kbytes=$(echo "$output" | awk -F " " '{ st = index($0," ");print $1}')
-cmd=$(echo "$output" | awk -F " " '{ st = index($0," ");print substr($0,st+1)}')
+set -euo pipefail
 
-## Kilobytes (no decimal places)
-print_as_kb=$(echo "$kbytes < 1024" | bc -l)
-
-if ((print_as_kb)); then
-  echo "${cmd} - ${kbytes} KB"
-  exit 0
-fi
-
-## Megabytes (one decimal place)
-mbytes=$(echo "scale=1; $kbytes / 1024" | bc -l)
-print_as_mb=$(echo "$mbytes < 1024" | bc -l)
-
-if ((print_as_mb)); then
-  echo "${cmd} - ${mbytes} MB"
-  exit 0
-fi
-
-## Gigabytes (two decimal places)
-gbytes=$(echo "scale=2; $kbytes / 1024 / 1024" | bc -l)
-echo "${cmd} - ${gbytes} GB"
+ps -exco rss,comm | awk '
+  BEGIN { max = -1 }
+  NR > 1 && $1 + 0 > max {
+    max = $1 + 0
+    kb = $1 + 0
+    sub(/^[[:space:]]*[^[:space:]]+[[:space:]]+/, "")
+    cmd = $0
+  }
+  END {
+    if (max < 0) exit
+    if (kb < 1024) printf "%s - %d KB\n", cmd, kb
+    else if (kb < 1048576) printf "%s - %.1f MB\n", cmd, kb / 1024
+    else printf "%s - %.2f GB\n", cmd, kb / 1048576
+  }
+'

@@ -2,8 +2,6 @@
   pkgs,
   lib,
   config,
-  inputs,
-  hostPlatform,
   ...
 }: {
   home.packages = lib.attrsets.attrValues {
@@ -16,7 +14,7 @@
         wrapProgram $out/bin/ipfetch --prefix PATH : ${lib.makeBinPath [pkgs.gnused]}
       '';
     };
-    inherit (inputs.nixpkgs-2505.legacyPackages.${hostPlatform.system}) cpufetch;
+    inherit (pkgs) cpufetch;
     ghfetch = pkgs.writeShellScriptBin "ghfetch" ''
       ${pkgs.ghfetch}/bin/ghfetch --color magenta --access-token=$(cat ${config.age.secrets."github/general.txt".path}) --user ${config.hostSpec.handle}
     '';

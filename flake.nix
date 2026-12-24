@@ -45,12 +45,10 @@
               # re-emitted by the freeformType merge on every evaluation where
               # any undeclared option exists.
               #
-              # libolm (used by gomuks Matrix TUI client) is deprecated upstream
-              #
               # openclaw is marked insecure as a whole (LLM-driven, full system
               # access by default); used deliberately via ai-nixCfg on ASL1.
               # Pinned to the exact version so a new one needs re-approval.
-              permittedInsecurePackages = mkDefault ["olm-3.2.16" "openclaw-2026.6.5"];
+              permittedInsecurePackages = mkDefault ["openclaw-2026.6.5"];
             };
             overlays = lib.attrsets.attrValues {
               inherit (self.outputs.overlays) default;
@@ -78,13 +76,7 @@
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     "nixpkgs-2605".url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    nixpkgs-2505.url = "github:nixos/nixpkgs/nixos-25.05";
     #nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-25.11-darwin";
-    ## Newer Rust toolchains for Intel Darwin, whose 26.05 pin ships an older rustc
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     ## Nix User Repository (NUR)
     nur = {
       url = "github:nix-community/NUR";
@@ -590,13 +582,6 @@
     yazi-plugins = {
       url = "github:yazi-rs/plugins";
       flake = false;
-    };
-    leetcode-tui = {
-      url = "github:akarsh1995/leetcode-tui";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-      };
     };
     tgt = {
       ## Don't follow nixpkgs - tgt uses apple-sdk_12 which was removed in newer nixpkgs

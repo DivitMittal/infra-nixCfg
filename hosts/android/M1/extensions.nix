@@ -405,7 +405,7 @@ in {
         name = "m1-exit-provision";
         runtimeInputs = [pkgs.android-tools pkgs.python3 pkgs.age];
         text = ''
-          export PYTHONPATH=${flake + "/common/egress"}
+          export PYTHONPATH=${../../../common/egress}
           exec python3 -B ${kernelsu + /exit/provision.py} --secrets ${flake.inputs.infra-nixCfg-secrets}/secrets/network "$@"
         '';
       };
@@ -435,7 +435,7 @@ in {
         pkgs.runCommand "m1-exit-tests" {
           nativeBuildInputs = [pkgs.python3 pkgs.shellcheck];
         } ''
-          export PYTHONPATH=${flake + "/common/egress"}
+          export PYTHONPATH=${../../../common/egress}
           python3 -B -m unittest discover -s ${kernelsu + /exit} -p test_provision.py
           shellcheck --shell=busybox --severity=warning ${(import (kernelsu + /exit) {inherit pkgs;}).egress}
           touch "$out"

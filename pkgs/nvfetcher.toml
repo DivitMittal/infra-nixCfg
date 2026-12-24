@@ -24,6 +24,11 @@ src.git = "https://github.com/hholtmann/smcFanControl.git"
 src.branch = "master"
 fetch.github = "hholtmann/smcFanControl"
 
+[ddcctl]
+src.git = "https://github.com/kfix/ddcctl.git"
+src.branch = "main"
+fetch.github = "kfix/ddcctl"
+
 [MacKernelSDK]
 src.git = "https://github.com/acidanthera/MacKernelSDK.git"
 src.branch = "master"

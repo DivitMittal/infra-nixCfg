@@ -138,6 +138,18 @@
       sha256 = "sha256-VJKEyc5S0NhNeMbAJYAcVJBJaQ/5zONm8iMrOHC5+zQ=";
     };
   };
+  ddcctl = {
+    pname = "ddcctl";
+    version = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+    src = fetchFromGitHub {
+      owner = "kfix";
+      repo = "ddcctl";
+      rev = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+      fetchSubmodules = false;
+      sha256 = "sha256-ICi7bZoDig8NVBZmcFlprnwSTQnnD+e+/wHak3vvnsk=";
+    };
+    date = "2022-11-29";
+  };
   diskwatch-aarch64-darwin = {
     pname = "diskwatch-aarch64-darwin";
     version = "0.7.3";

@@ -30,6 +30,7 @@
         BattOpt-bin # battery charge limiter (GUI + `battopt` CLI)
         displayplacer # display layout CLI: resolution, HiDPI scaling, rotation, arrangement
         edid-decode # monitor EDID decoder (pipe in `ioreg -lw0` IODisplayEDID hex)
+        hidpi-override # add HiDPI sizes to displays lacking them (one-key-hidpi replacement)
         iSMC # Apple SMC CLI (temperature, fans, battery, power, voltage, current; Intel + Apple Silicon)
         #MultiSoundChanger-bin # aggregate-output volume control in menubar
         #Iris-bin # Webcam mirror
@@ -39,6 +40,10 @@
     // lib.optionalAttrs hostPlatform.isx86_64 {
       VoltageShift = pkgs.customDarwin.VoltageShift; # Intel-only undervolting CLI
       smc = pkgs.customDarwin.smc; # Intel-only SMC fan/temp reading CLI
+      ddcctl = pkgs.customDarwin.ddcctl; # external monitor brightness/volume/input over DDC (Intel)
+    }
+    // lib.optionalAttrs hostPlatform.isAarch64 {
+      inherit (pkgs) m1ddc; # external monitor brightness/volume/input over DDC (Apple Silicon)
     }
   );
 

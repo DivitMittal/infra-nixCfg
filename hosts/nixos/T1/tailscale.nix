@@ -25,6 +25,7 @@ in {
 
   services.tailscale = {
     enable = true;
+    openFirewall = true;
     # Enables IP forwarding and loose reverse-path filtering for the subnet
     # route. Tailscale SNATs routed traffic by default, so LAN hosts reply to
     # T1 rather than to their default gateway (the router VM); keep that.

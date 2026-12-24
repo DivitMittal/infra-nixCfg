@@ -18,10 +18,10 @@
     ]
     ++ lib.optionals hostPlatform.isLinux [pkgs.tailscale];
 
-  # Replaced by wgcf + wg-quick on L1; uncomment to go back to the GUI app.
+  # Replaced by wgcf + sing-box on L1; uncomment to go back to the GUI app.
   # homebrew.casks = lib.optionals hostPlatform.isDarwin ["cloudflare-warp"];
 
-  # Cloudflare WARP on L1 is wgcf + wg-quick (hosts/darwin/L1/services/warp.nix),
+  # Cloudflare WARP on L1 is wgcf + sing-box (hosts/darwin/L1/services/warp.nix),
   # not the cloudflare-warp cask. Its key is a root-owned system agenix secret
   # there, so same-user processes can't read it.
 }

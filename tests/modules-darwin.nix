@@ -53,7 +53,7 @@
     };
   };
 
-  egress = tunnels: evalDarwin {networking.egress = {inherit tunnels;};};
+  egress = cfg: evalDarwin {networking.egress = cfg;};
   egressPackages = c: lib.filter (p: lib.getName p == "egress") c.environment.systemPackages;
 
   buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.daemonBuster.text;
@@ -72,16 +72,26 @@ in {
 
   testEgressPassesTunnelsToTheScript = {
     expr =
-      contains "EGRESS_TUNNELS='proton=/run/agenix/proton.conf warp=/etc/wireguard/warp.conf'"
+      contains "EGRESS_TUNNELS='proton=/run/agenix/proton.conf warp=/w.conf:/w.key'"
       (lib.head (egressPackages (egress {
-        warp = "/etc/wireguard/warp.conf";
-        proton = "/run/agenix/proton.conf";
+        tunnels = {
+          proton.profile = "/run/agenix/proton.conf";
+          warp = {
+            profile = "/w.conf";
+            privateKeyFile = "/w.key";
+          };
+        };
       }))).text;
     expected = true;
   };
 
-  testEgressRejectsMismatchedFileName = {
-    expr = lib.any (a: !a.assertion && lib.hasInfix "networking.egress" a.message) (egress {proton = "/run/agenix/p.conf";}).assertions;
+  testEgressJobRunsOnlyWhileAConfigIsChosen = {
+    expr = (egress {tunnels.warp.profile = "/w.conf";}).launchd.daemons.egress.serviceConfig.KeepAlive.PathState;
+    expected = {"/var/run/egress/config" = true;};
+  };
+
+  testEgressRejectsUnknownProvider = {
+    expr = lib.any (a: !a.assertion && lib.hasInfix "networking.egress" a.message) (egress {tunnels.nord.profile = "/n.conf";}).assertions;
     expected = true;
   };
 

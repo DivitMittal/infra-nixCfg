@@ -6,8 +6,8 @@
 #     --device-name L1 --output ./proton.conf
 # Proton has no API key. The first run is SRP plus TOTP and caches
 # .protonvpn-session.json in the tool's config directory. Certificates last at
-# most 365 days; `--renew-serial` extends one without changing its key. --ipv6
-# also puts ::/0 in AllowedIPs, which `egress` insists on. Age-encrypt each
+# most 365 days; `--renew-serial` extends one without changing its key. Without
+# --ipv6 the tunnel has no IPv6 address and IPv6-only sites fail. Age-encrypt each
 # profile into the secrets repo as network/<HOST>-<provider>-profile.age.
 {lib, ...}: {
   perSystem = {

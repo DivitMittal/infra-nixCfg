@@ -4,27 +4,37 @@
 setup() {
   load helpers
   setup_sandbox
-  export EGRESS_RUN_DIR="$BATS_TEST_TMPDIR/run" CONF="$BATS_TEST_TMPDIR/conf"
-  mkdir -p "$EGRESS_RUN_DIR" "$CONF"
-  local name
-  for name in proton warp; do
-    printf 'DNS = 10.2.0.1\nAllowedIPs = 0.0.0.0/0, ::/0\n' >"$CONF/$name.conf"
+  export EGRESS_RUN_DIR="$BATS_TEST_TMPDIR/run" EGRESS_DB_DIR="$BATS_TEST_TMPDIR/db"
+  export EGRESS_CONFIG="$BATS_TEST_TMPDIR/fragments" EGRESS_JOB=org.nixos.egress EGRESS_TUN=utun90
+  export EGRESS_TUNNELS="proton=/p.conf warp=/w.conf:/w.key" EGRESS_ROUTED=
+  export UP="$BATS_TEST_TMPDIR/up" DNS="$BATS_TEST_TMPDIR/dns"
+  mkdir -p "$EGRESS_CONFIG" "$DNS"
+  local f
+  for f in base mode-proton mode-warp provider-proton provider-warp route-1-sites-direct route-1-sites-warp; do
+    echo '{}' >"$EGRESS_CONFIG/$f.json"
   done
-  export EGRESS_TUNNELS="proton=$CONF/proton.conf warp=$CONF/warp.conf"
+  echo 192.168.2.1 >"$DNS/Wi-Fi"
+  : >"$DNS/Thunderbolt Bridge"
 
   stub id 'echo 0'
   stub sleep
-  stub pgrep 'exit 1'
-  # wg-quick keeps NAME.name and a control socket while the tunnel is up.
-  stub wg-quick 'name=${2##*/}; name=${name%.conf}
-    case "$1" in
-    up) [ -z "${WG_UP_FAILS:-}" ] || exit 1
-      echo "utun-$name" >"$EGRESS_RUN_DIR/$name.name"; touch "$EGRESS_RUN_DIR/utun-$name.sock" ;;
-    down) rm "$EGRESS_RUN_DIR/$name.name" "$EGRESS_RUN_DIR/utun-$name.sock" ;;
+  stub sing-box '[ -z "${CHECK_FAILS:-}" ]'
+  stub egress-endpoint 'echo "{\"key\": \"$*\"}"'
+  # The interface is there while the launchd job runs.
+  stub ifconfig '[ -e "$UP" ]'
+  stub launchctl 'case "$1" in
+    kill) rm -f "$UP" ;;
+    kickstart) [ -n "${START_FAILS:-}" ] || touch "$UP" ;;
+    esac'
+  stub networksetup 'case "$1" in
+    -listallnetworkservices) printf "%s\n" "An asterisk (*) denotes a disabled service." Wi-Fi "*Thunderbolt Bridge" ;;
+    -getdnsservers) if [ -s "$DNS/$2" ]; then cat "$DNS/$2"; else echo "There are no DNS Servers set on $2."; fi ;;
+    -setdnsservers) s=$2; shift 2; printf "%s\n" "$@" >"$DNS/$s" ;;
     esac'
 }
 
 egress() { run bash "$UTILS/egress.sh" "$@"; }
+dns() { paste -sd ' ' "$DNS/$1"; }
 
 @test "status is off with no tunnel, and needs no root" {
   stub id 'echo 501'
@@ -33,84 +43,101 @@ egress() { run bash "$UTILS/egress.sh" "$@"; }
   [ "$output" = off ]
 }
 
-@test "brings a tunnel up and reports it" {
+@test "starts sing-box with the chosen exit and the direct rules only" {
   egress proton
   [ "$status" -eq 0 ]
   [ "$output" = proton ]
+  run ls "$EGRESS_RUN_DIR/config"
+  [ "$(paste -sd ' ' <<<"$output")" = "base.json endpoint-proton.json mode-proton.json provider-proton.json route-1-sites-direct.json" ]
 }
 
-@test "takes the old tunnel down before the new one comes up" {
+@test "loads another provider's endpoint when something is pinned to it" {
+  EGRESS_ROUTED="mullvad warp" egress proton
+  run ls "$EGRESS_RUN_DIR/config"
+  assert_output_contains endpoint-warp.json
+  assert_output_contains route-1-sites-warp.json
+  [[ "$output" != *mode-warp* && "$output" != *mullvad* ]]
+  grep -q 'warp /w.conf /w.key' "$EGRESS_RUN_DIR/config/endpoint-warp.json"
+}
+
+@test "keeps the keys private and the choice readable" {
   egress proton
+  [ "$(stat -c %a "$EGRESS_RUN_DIR/config")" = 700 ]
+  [ "$(stat -c %a "$EGRESS_RUN_DIR/config/endpoint-proton.json")" = 600 ]
+  [ "$(stat -c %a "$EGRESS_RUN_DIR/choice")" = 644 ]
+}
+
+@test "replaces every service's DNS servers, and off puts them back" {
+  egress proton
+  [ "$(dns Wi-Fi)" = "1.1.1.1 2606:4700:4700::1111" ]
+  [ "$(dns "Thunderbolt Bridge")" = "1.1.1.1 2606:4700:4700::1111" ]
+  # A second switch must not take our own servers for the original ones.
   egress warp
   [ "$output" = warp ]
-  run grep '^wg-quick' "$STUB_LOG"
-  [ "${lines[1]}" = "wg-quick down $CONF/proton.conf" ]
-  [ "${lines[2]}" = "wg-quick up $CONF/warp.conf" ]
+  egress off
+  [ "$output" = off ]
+  [ "$(dns Wi-Fi)" = 192.168.2.1 ]
+  [ "$(dns "Thunderbolt Bridge")" = Empty ]
+  [ ! -e "$EGRESS_RUN_DIR/config" ]
 }
 
-@test "waits for the old route monitor before the next tunnel" {
-  egress proton
-  # Still running for the first two looks.
-  stub pgrep 'n=$(cat "$EGRESS_RUN_DIR/n" 2>/dev/null || echo 0); echo $((n + 1)) >"$EGRESS_RUN_DIR/n"; [ "$n" -lt 2 ]'
-  egress warp
-  [ "$output" = warp ]
-  run grep -c '^sleep' "$STUB_LOG"
-  [ "$output" = 2 ]
-}
-
-@test "stops instead of saving the wrong DNS when the monitor never exits" {
-  egress proton
-  stub pgrep
-  egress warp
-  [ "$status" -eq 1 ]
-  assert_output_contains "DNS servers were not put back"
-  run grep -c "up $CONF/warp.conf" "$STUB_LOG"
-  [ "$output" = 0 ]
-}
-
-@test "off takes the active tunnel down" {
+@test "puts back several DNS servers as separate arguments" {
+  printf '10.0.0.1\n10.0.0.2\n' >"$DNS/Wi-Fi"
   egress proton
   egress off
-  [ "$status" -eq 0 ]
-  [ "$output" = off ]
+  [ "$(wc -l <"$DNS/Wi-Fi")" -eq 2 ]
 }
 
-@test "asking for the active tunnel changes nothing" {
+@test "a rejected config leaves the current tunnel alone" {
   egress proton
-  egress proton
-  run grep -c '^wg-quick' "$STUB_LOG"
-  [ "$output" = 1 ]
-}
-
-@test "a name file left by a killed wireguard-go does not count as up" {
-  echo utun9 >"$EGRESS_RUN_DIR/proton.name"
+  CHECK_FAILS=1 egress warp
+  [ "$status" -eq 1 ]
+  assert_output_contains "nothing changed"
   egress
-  [ "$output" = off ]
+  [ "$output" = proton ]
+  [ -z "$(find "$EGRESS_RUN_DIR" -name 'new.*')" ]
 }
 
-@test "refuses a profile that would leak, and leaves the active tunnel up" {
+@test "an unreadable profile leaves the current tunnel alone" {
+  egress proton
+  stub egress-endpoint 'exit 1'
   egress warp
-  echo 'AllowedIPs = 0.0.0.0/0' >"$CONF/proton.conf"
-  egress proton
   [ "$status" -eq 1 ]
-  assert_output_contains "does not route ::/0"
-  printf 'AllowedIPs = 0.0.0.0/0, ::/0\n' >"$CONF/proton.conf"
-  egress proton
-  [ "$status" -eq 1 ]
-  assert_output_contains "has no DNS line"
   egress
-  [ "$output" = warp ]
+  [ "$output" = proton ]
+}
+
+@test "says so when sing-box does not start" {
+  START_FAILS=1 egress proton
+  [ "$status" -eq 1 ]
+  assert_output_contains "sing-box did not start"
+  [ "$(dns Wi-Fi)" = 192.168.2.1 ]
+}
+
+@test "status fails while the chosen tunnel is down" {
+  egress proton
+  rm "$UP"
+  egress
+  [ "$status" -eq 1 ]
+  assert_output_contains "not tunneled"
+}
+
+@test "the job puts back DNS servers left by a power cut" {
+  egress proton
+  rm -r "$EGRESS_RUN_DIR" "$UP"
+  egress run
+  [ "$status" -eq 0 ]
+  [ "$(dns Wi-Fi)" = 192.168.2.1 ]
+}
+
+@test "the job runs sing-box on the chosen config" {
+  egress proton
+  egress run
+  grep -qx "sing-box run -C $EGRESS_RUN_DIR/config" "$STUB_LOG"
 }
 
 @test "rejects a tunnel this host does not declare" {
   egress mullvad
   [ "$status" -eq 1 ]
   assert_output_contains "no tunnel named mullvad"
-}
-
-@test "says so when the new tunnel fails" {
-  egress proton
-  WG_UP_FAILS=1 egress warp
-  [ "$status" -eq 1 ]
-  assert_output_contains "egress is off"
 }

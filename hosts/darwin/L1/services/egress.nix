@@ -1,4 +1,5 @@
-# Tunnels for `egress proton|mullvad|warp|off`. All stay down at boot.
+# Tunnels for `egress proton|mullvad|warp|off`. All stay down at boot. Sites and apps
+# that should not follow the chosen one are in common/egress/split.nix.
 #
 # Proton and Mullvad appear once their wg-quick profile is in infra-nixCfg-secrets
 # as secrets/network/<HOST>-<provider>-profile.age (PQ recipient). Each device
@@ -34,7 +35,5 @@ in {
     })
   minted);
 
-  networking.egress.tunnels =
-    lib.genAttrs minted (name: config.age.secrets."${name}.conf".path)
-    // lib.mapAttrs (name: _: "/etc/wireguard/${name}.conf") config.networking.wg-quick.interfaces;
+  networking.egress.tunnels = lib.genAttrs minted (name: {profile = config.age.secrets."${name}.conf".path;});
 }

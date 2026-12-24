@@ -53,6 +53,9 @@
     };
   };
 
+  egress = tunnels: evalDarwin {networking.egress = {inherit tunnels;};};
+  egressPackages = c: lib.filter (p: lib.getName p == "egress") c.environment.systemPackages;
+
   buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.daemonBuster.text;
   disables = domain: svc: script: contains "launchctl disable ${domain}/\"${svc}\"" script;
   enables = domain: svc: script: contains "launchctl enable ${domain}/\"${svc}\"" script;
@@ -61,6 +64,27 @@
   contains = needle: haystack: lib.hasInfix (plain needle) (plain haystack);
   matches = regex: s: builtins.match (plain regex) (plain s) != null;
 in {
+  ## ── egress ────────────────────────────────────────────────────────────────
+  testEgressAbsentWithoutTunnels = {
+    expr = egressPackages defaults;
+    expected = [];
+  };
+
+  testEgressPassesTunnelsToTheScript = {
+    expr =
+      contains "EGRESS_TUNNELS='proton=/run/agenix/proton.conf warp=/etc/wireguard/warp.conf'"
+      (lib.head (egressPackages (egress {
+        warp = "/etc/wireguard/warp.conf";
+        proton = "/run/agenix/proton.conf";
+      }))).text;
+    expected = true;
+  };
+
+  testEgressRejectsMismatchedFileName = {
+    expr = lib.any (a: !a.assertion && lib.hasInfix "networking.egress" a.message) (egress {proton = "/run/agenix/p.conf";}).assertions;
+    expected = true;
+  };
+
   ## ── kanata ────────────────────────────────────────────────────────────────
   testKanataDisabledByDefault = {
     expr = defaults.launchd.daemons ? kanata;

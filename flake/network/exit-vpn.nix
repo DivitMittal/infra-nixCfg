@@ -1,12 +1,14 @@
-# Mint tools. They are not part of a host closure. Run them on L1:
-#   nix run .#mullvad-wg -- register --account-file ~/.config/agenix/exit/mullvad-account
-#   nix run .#mullvad-wg -- relay de-fra-wg-001
-#   nix run .#proton-mint -- --username USER --countries CH,NL --port-forwarding \
-#     --device-name L1 --output ./L1-proton.conf
+# Mint tools for the profiles that `egress` (L1) and m1_exit (M1) use, and for
+# exitVpn on NixOS. They are not part of a host closure. Run them on L1:
+#   nix run .#mullvad-wg -- register --account-file ~/.config/agenix/exit/mullvad-account \
+#     --relay se-got-wg-001 --out ./mullvad.conf
+#   nix run .#proton-mint -- --username USER --countries CH,NL --ipv6 \
+#     --device-name L1 --output ./proton.conf
 # Proton has no API key. The first run is SRP plus TOTP and caches
-# .protonvpn-session.json in the tool's config directory. Age-encrypt that
-# file and the WireGuard private key into the secrets repo, then point
-# exitVpn at the public peer fields.
+# .protonvpn-session.json in the tool's config directory. Certificates last at
+# most 365 days; `--renew-serial` extends one without changing its key. --ipv6
+# also puts ::/0 in AllowedIPs, which `egress` insists on. Age-encrypt each
+# profile into the secrets repo as network/<HOST>-<provider>-profile.age.
 {lib, ...}: {
   perSystem = {
     pkgs,

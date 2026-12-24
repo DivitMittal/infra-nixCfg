@@ -2,8 +2,8 @@
 # cloudflare-warp GUI cask. Free account registered with wgcf
 # (https://github.com/ViRb3/wgcf), no Zero Trust org, no daemon/menubar app.
 #
-#   sudo wg-quick up warp     # all traffic via WARP
-#   sudo wg-quick down warp   # back to the normal route
+#   egress warp   # all traffic via WARP (./egress.nix)
+#   egress off    # back to the normal route
 #   curl -s https://www.cloudflare.com/cdn-cgi/trace | grep warp   # warp=on
 #
 # On demand (autostart = false), matching R1's `ifup warp`: no launchd
@@ -26,17 +26,8 @@
   lib,
   inputs,
   ...
-}: let
-  user = config.hostSpec.username;
-  agenixDir = "${config.users.users.${user}.home}/.ssh/agenix";
-in {
-  imports = [inputs.ragenix.darwinModules.default];
-
-  config = lib.mkIf (config.hostSpec.hostName == "L1" && config.exitVpn.provider == "warp") {
-    # Secrets are PQ (mlkem768x25519) encrypted, which needs age >= 1.3; the
-    # module default pkgs.age is 1.3.2 here. Root reads the user's identity
-    # (only root and the user can), avoiding a second recipient to rekey.
-    age.identityPaths = ["${agenixDir}/id_mlkem" "${agenixDir}/id_ed25519"];
+}: {
+  config = lib.mkIf (config.hostSpec.hostName == "L1") {
     age.secrets."warp-L1.wg-private" = {
       file = inputs.infra-nixCfg-secrets + "/secrets/network/L1-warp.wg-private.age";
       owner = "root";

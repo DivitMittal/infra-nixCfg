@@ -27,7 +27,6 @@
         Spaceman-bin # spaces in menubar for macOS (ruittenb fork)
         menubar-dock-bin # macOS dock in menubar
         LiveWallpaperMacOS-bin # Live wallpaper for macOS
-        BattOpt-bin # battery charge limiter (GUI + `battopt` CLI)
         displayplacer # display layout CLI: resolution, HiDPI scaling, rotation, arrangement
         edid-decode # monitor EDID decoder (pipe in `ioreg -lw0` IODisplayEDID hex)
         hidpi-override # add HiDPI sizes to displays lacking them (one-key-hidpi replacement)

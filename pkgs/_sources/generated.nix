@@ -11,17 +11,6 @@
       sha256 = "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=";
     };
   };
-  Crisp = {
-    pname = "Crisp";
-    version = "v1.8.2";
-    src = fetchFromGitHub {
-      owner = "didriksg";
-      repo = "Crisp";
-      rev = "v1.8.2";
-      fetchSubmodules = false;
-      sha256 = "sha256-P9Kjs4yPxnBcZO44r1V2/tjoOe9m0r73a6aedUSfbhw=";
-    };
-  };
   Iris = {
     pname = "Iris";
     version = "v0.3.1";
@@ -179,6 +168,17 @@
     src = fetchurl {
       url = "https://github.com/matthart1983/diskwatch/releases/download/v0.7.3/diskwatch-linux-x86_64-static.tar.gz";
       sha256 = "sha256-nOhoi7IcwyrSvSbAnl6UqBpKPWNME5Fhk4RixF/bctI=";
+    };
+  };
+  displayplacer = {
+    pname = "displayplacer";
+    version = "v1.4.0";
+    src = fetchFromGitHub {
+      owner = "jakehilborn";
+      repo = "displayplacer";
+      rev = "v1.4.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-BYq8lrS8yE9ARCdAvZxiuC/2vRv6uha++WwKfM37gC0=";
     };
   };
   dmgwiz = {

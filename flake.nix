@@ -324,6 +324,11 @@
       };
     };
     ## NixOS
+    ## microvm.nix: lightweight NixOS guests (modules/hosts/nixos/sandboxes.nix)
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

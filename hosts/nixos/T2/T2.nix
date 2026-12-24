@@ -11,4 +11,14 @@ _: {
   # Lan Mouse's wlroots backend needs a keyboard keymap even when the desk
   # has no physical input devices attached to this box.
   programs.ydotool.enable = true;
+
+  # Arch/Debian userlands for tools nixpkgs lacks (modules/hosts/nixos/boxes.nix).
+  boxes.enable = true;
+
+  # Disposable microVM for untrusted builds and agents
+  # (modules/hosts/nixos/sandboxes.nix):  systemctl start microvm@scratch
+  sandboxes = {
+    enable = true;
+    vms.scratch.sshPort = 2201;
+  };
 }

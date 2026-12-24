@@ -1,7 +1,7 @@
 {
   pkgs,
   hostPlatform,
-  inputs,
+  # inputs,
   lib,
   ...
 }: let
@@ -23,8 +23,8 @@
       '';
   });
 in {
-  # Obsidian comes from the PKMS repo; the package choice stays here.
-  imports = [inputs.PKMS.homeManagerModules.gui];
+  # Disabled: Obsidian is no longer used (PKMS.homeManagerModules.gui only configures Obsidian).
+  # imports = [inputs.PKMS.homeManagerModules.gui];
 
   home.packages = lib.attrsets.attrValues (
     {
@@ -41,8 +41,8 @@ in {
     }
   );
 
-  programs.obsidian.package =
-    if hostPlatform.isDarwin
-    then pkgs.brewCasks.obsidian
-    else pkgs.obsidian;
+  # programs.obsidian.package =
+  #   if hostPlatform.isDarwin
+  #   then pkgs.brewCasks.obsidian
+  #   else pkgs.obsidian;
 }

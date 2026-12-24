@@ -4,7 +4,7 @@
   ...
 }: let
   homeApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
-  vscodePath = "${homeApps}/Visual Studio Code.app";
+  # vscodePath = "${homeApps}/Visual Studio Code.app";
   nomacsPath = "${homeApps}/nomacs.app";
   mpvPath = "${homeApps}/mpv.app";
 in {
@@ -21,12 +21,13 @@ in {
 
       types = {
         plain-text = "TextEdit";
-        sourcecode = vscodePath;
-        "c-source" = vscodePath;
-        "cpp-source" = vscodePath;
-        "objc-source" = vscodePath;
-        shell = vscodePath;
-        makefile = vscodePath;
+        # Disabled along with VS Code:
+        # sourcecode = vscodePath;
+        # "c-source" = vscodePath;
+        # "cpp-source" = vscodePath;
+        # "objc-source" = vscodePath;
+        # shell = vscodePath;
+        # makefile = vscodePath;
 
         # Image types
         image = nomacsPath;

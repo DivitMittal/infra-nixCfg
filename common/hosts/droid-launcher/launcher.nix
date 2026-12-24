@@ -5,6 +5,7 @@
   config,
   lib,
   inputs,
+  pkgs,
   ...
 }: let
   toolkit = description: lib.mkEnableOption description;
@@ -50,7 +51,11 @@ in {
     # depend on the config they produce.
     home-manager.config = {
       imports = [(import ./_home.nix config.launcher.toolkits)];
-      _module.args = {inherit launcherTemplate;};
+      _module.args = {
+        inherit launcherTemplate;
+        # home/tty/shells/fish.nix takes it; HM on nix-on-droid doesn't provide it.
+        inherit (pkgs.stdenv) hostPlatform;
+      };
     };
   };
 }

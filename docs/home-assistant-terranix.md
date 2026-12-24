@@ -9,7 +9,7 @@ The stack uses OpenTofu (`>= 1.10.0`) with the pinned `toelke/homeassistant`
 saved plans. Local state lives outside the repository at:
 
 ```
-${XDG_STATE_HOME:-$HOME/.local/state}/infra-nixCfg/home-assistant
+${XDG_STATE_HOME:-$HOME/.local/state}/infra-nixCfg/tofu/home-assistant
 ```
 
 ## 1. One-time Home Assistant onboarding

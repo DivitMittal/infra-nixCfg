@@ -64,6 +64,7 @@ in {
         # SSH commit signing (key registered on GitHub as a signing key).
         # Scoped to this host: other hosts lack this key path and stay unsigned.
         gpg.format = "ssh";
+        gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
         user.signingkey = "${config.home.homeDirectory}/.ssh/github/id_ed25519.pub";
         commit.gpgsign = true;
       }

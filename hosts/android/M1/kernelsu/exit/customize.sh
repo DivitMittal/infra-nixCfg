@@ -1,3 +1,4 @@
 SKIPMOUNT=true
-set_perm "$MODPATH/service.sh" 0 0 0755
-set_perm "$MODPATH/sing-box" 0 0 0755
+for file in egress service.sh uninstall.sh sing-box; do
+  set_perm "$MODPATH/$file" 0 0 0755
+done

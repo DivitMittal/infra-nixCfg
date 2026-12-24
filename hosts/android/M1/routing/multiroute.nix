@@ -1,12 +1,12 @@
 let
   module = "io.github.linoleic.multiroute";
   packages = ["tv.danmaku.bili" "com.sina.weibo" "com.tencent.mm"];
-  exits = import ../kernelsu/exit/apps.nix;
-  redirected = builtins.concatLists (builtins.attrValues exits);
+  # Anything else enters the m1_exit tunnel before MultiRoute's rules apply.
+  inherit (import ../kernelsu/exit/apps.nix) direct;
   interface = "wlan1";
 in
   assert builtins.elem module (import ../kernelsu/root.nix);
-  assert builtins.all (pkg: !(builtins.elem pkg redirected)) packages; {
+  assert builtins.all (pkg: builtins.elem pkg direct) packages; {
     inherit module interface;
     scopes = (import ../vector/scopes.nix).${module};
     kernelModules = ["zygisksu" "zygisk_vector" "m1_exit"];

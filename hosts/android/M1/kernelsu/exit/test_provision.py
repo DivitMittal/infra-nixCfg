@@ -45,7 +45,7 @@ class FragmentTests(unittest.TestCase):
     def test_writes_provider_fragment(self, stat, _read, run):
         stat.return_value.st_mode = 0o600
         for provider in ("warp", "proton", "mullvad"):
-            argv = ["provision.py", "--serial", "M1", "--provider", provider, "wg.conf"]
+            argv = ["provision.py", "--serial", "M1", "--provider", provider, "--secrets", "s", "wg.conf"]
             with self.subTest(provider=provider), patch("sys.argv", argv), patch("builtins.print"):
                 main()
                 script = run.call_args.args[0][-1]
@@ -53,9 +53,24 @@ class FragmentTests(unittest.TestCase):
                 self.assertIn("state=/data/adb/m1-exit", script)
                 self.assertEqual(json.loads(run.call_args.kwargs["input"])["endpoints"][0]["tag"], provider)
 
+    @patch("provision.subprocess.run")
+    @patch("provision.Path.exists", return_value=True)
+    def test_decrypts_the_agenix_profile_by_default(self, _exists, run):
+        run.return_value.stdout = PROFILE
+        argv = ["p", "--serial", "M1", "--provider", "proton", "--secrets", "/s", "--identity", "/id"]
+        with patch("sys.argv", argv), patch("builtins.print"):
+            main()
+        self.assertEqual(run.call_args_list[0].args[0], ["age", "-d", "-i", "/id", "/s/M1-proton-profile.age"])
+        self.assertEqual(json.loads(run.call_args_list[1].kwargs["input"])["endpoints"][0]["tag"], "proton")
+
+    def test_reports_a_profile_that_was_never_minted(self):
+        argv = ["p", "--serial", "M1", "--provider", "proton", "--secrets", "/nonexistent"]
+        with patch("sys.argv", argv), patch("sys.stderr"), self.assertRaises(SystemExit):
+            main()
+
     @patch("provision.Path.stat")
     def test_refuses_readable_profile(self, stat):
         stat.return_value.st_mode = 0o644
-        with patch("sys.argv", ["p", "--serial", "M1", "--provider", "proton", "wg.conf"]), \
+        with patch("sys.argv", ["p", "--serial", "M1", "--provider", "proton", "--secrets", "s", "wg.conf"]), \
                 patch("sys.stderr"), self.assertRaises(SystemExit):
             main()

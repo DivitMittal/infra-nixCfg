@@ -396,11 +396,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797884911,
-        "narHash": "sha256-Fzr2CO1fGNRSlpXwAB9dW0kR4UcS6nHeFG9br+VA3e0=",
+        "lastModified": 1798076302,
+        "narHash": "sha256-LOM3dUgNTkQQECgGY/GDz2yqh0N1HzV/TgejA1JeFPg=",
         "owner": "DivitMittal",
         "repo": "AudioResSwitcher-Launcher",
-        "rev": "9a106e3f154796e0a99a3eb7fde63edd89138926",
+        "rev": "763684fae7fcb8ce3c4ac9880fcb13134cd0fc00",
         "type": "github"
       },
       "original": {

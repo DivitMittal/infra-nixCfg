@@ -44,7 +44,7 @@ in {
     extra-trusted-public-keys = ["infra:D0to97aI1ZMSTtxcsl5VxSga2caAi20bWFrBaGJZ3VM="];
   };
 
-  imports = [inputs.agenix.nixosModules.default];
+  imports = [inputs.ragenix.nixosModules.default];
   # Hybrid ML-KEM (post-quantum) identity first; ed25519 kept for not-yet-rekeyed files.
   age.identityPaths = ["/var/lib/agenix/id_mlkem" "/var/lib/agenix/id_ed25519"];
   age.secrets."users/div".file = inputs.infra-nixCfg-secrets + "/secrets/users/div.age";

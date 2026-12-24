@@ -12,10 +12,11 @@ in {
   home.packages = lib.attrsets.attrValues {
     inherit syncthing;
 
-    localsend =
-      if hostPlatform.isDarwin
-      then pkgs.brewCasks.localsend
-      else pkgs.localsend;
+    # Replaced by croc (home/tty/network/misc.nix).
+    # localsend =
+    #   if hostPlatform.isDarwin
+    #   then pkgs.brewCasks.localsend
+    #   else pkgs.localsend;
   };
 
   # ~/Sync carries passkeys.kdbx to the other devices, so start Syncthing at

@@ -1033,10 +1033,6 @@
           "activityName": "org.golang.app.GoNativeActivity"
         },
         {
-          "packageName": "org.localsend.localsend_app",
-          "activityName": "org.localsend.localsend_app.MainActivity"
-        },
-        {
           "packageName": "io.heckel.ntfy",
           "activityName": "io.heckel.ntfy.ui.MainActivity"
         },

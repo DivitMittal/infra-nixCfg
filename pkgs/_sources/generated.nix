@@ -55,18 +55,6 @@
       sha256 = "sha256-A7v2jswErZ/epD1SST5vPnv0WAlk21OURvh1rxUFwAQ=";
     };
   };
-  VoltageShift = {
-    pname = "VoltageShift";
-    version = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-    src = fetchFromGitHub {
-      owner = "asepms92";
-      repo = "VoltageShift";
-      rev = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-      fetchSubmodules = false;
-      sha256 = "sha256-GKWBEuuq/vPquGx4vYUI2uEf3uXEo+6uJrDVYnfYg3Q=";
-    };
-    date = "2025-09-19";
-  };
   agevault = {
     pname = "agevault";
     version = "v1.2.0";

@@ -95,27 +95,6 @@
     },
     "version": "1.30.4"
   },
-  "VoltageShift": {
-    "cargoLock": null,
-    "date": "2025-09-19",
-    "extract": null,
-    "name": "VoltageShift",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "deepClone": false,
-      "fetchSubmodules": false,
-      "leaveDotGit": false,
-      "name": null,
-      "owner": "asepms92",
-      "repo": "VoltageShift",
-      "rev": "4fef84ffe10b7e79c4d6efa043e7873820590bd0",
-      "sha256": "sha256-GKWBEuuq/vPquGx4vYUI2uEf3uXEo+6uJrDVYnfYg3Q=",
-      "sparseCheckout": [],
-      "type": "github"
-    },
-    "version": "4fef84ffe10b7e79c4d6efa043e7873820590bd0"
-  },
   "agevault": {
     "cargoLock": null,
     "date": null,

@@ -1,17 +1,32 @@
-{config, ...}: {
-  # Declarative Remote Login, mirroring the key-only pattern every other
-  # home-lab box already uses (hosts/nixos/_homelab/base.nix). Trusting the
-  # same shared pubkey here is what lets T2/T3/L2 (which already hold the
-  # private half via common/home/age.nix's agenix identity) SSH into L1.
+# Declarative Remote Login, mirroring the key-only pattern every other
+# home-lab box already uses (hosts/nixos/_homelab/base.nix). nix-darwin's
+# openssh module enables Apple's sshd without calling
+# `systemsetup -setremotelogin` (which needs Full Disk Access).
+#
+# The authorized identity is the shared agenix recipient key from
+# infra-nixCfg-secrets (`user.sshPublicKey`, the same key secrets/secrets.nix
+# publishes to), letting T2/T3/L2 SSH into L1/ASL1 without hardcoding the
+# pubkey here. Keys already in ~/.ssh/authorized_keys still work. Password and
+# root login stay off.
+{
+  config,
+  inputs,
+  ...
+}: {
   services.openssh = {
     enable = true;
     extraConfig = ''
       PasswordAuthentication no
       KbdInteractiveAuthentication no
+      ChallengeResponseAuthentication no
+      PermitRootLogin no
     '';
   };
 
+  # nix-darwin serves these from /etc/ssh/nix_authorized_keys.d via
+  # AuthorizedKeysCommand. Writing /etc/ssh/authorized_keys.d directly now
+  # aborts activation (nix-darwin's stale-key security check).
   users.users.${config.hostSpec.username}.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHiaeSJP9C/rfe4nldhwrXjCJ3qP4qTWreR4lHMr/1BI"
+    inputs.infra-nixCfg-secrets.user.sshPublicKey
   ];
 }

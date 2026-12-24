@@ -29,7 +29,8 @@ in {
   boot.kernelModules = [];
   boot.extraModulePackages = [];
 
-  networking.useDHCP = lib.mkDefault true;
+  networking.useDHCP = false;
+  networking.dhcpcd.enable = false;
 
   # EFI partition created by the Asahi Linux installer (contains U-Boot — do not reformat).
   # Identify the correct partition number with: lsblk -f /dev/nvme0n1

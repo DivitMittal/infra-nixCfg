@@ -224,7 +224,6 @@ in {
         "com.termux.launcher.nix"
         "org.telegram.messenger.web"
         "chat.simplex.app"
-        "com.google.android.apps.messaging"
         "com.github.catfriend1.syncthingfork"
         "io.heckel.ntfy" # instant delivery holds a connection open; Doze would cut it
         "app.uniclipboard.android"

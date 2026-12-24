@@ -1,12 +1,14 @@
 # Credential CLIs. bws is wrapped so BWS_ACCESS_TOKEN (from agenix) is only
 # exposed to bws itself, not every shell child process; op uses interactive
 # `op signin` so all vaults (including Private/Personal) are accessible;
-# `ente-andcli-sync` + wrapped `andcli` connect Ente Auth exports to andcli.
+# `ente-andcli-sync` + declarative `andcli/config.yaml` + wrapped `andcli`
+# connect encrypted Ente Auth exports to andcli.
 {
   inputs,
   config,
   lib,
   pkgs,
+  hostPlatform,
   ...
 }: let
   deferCli = config.infra.lazyPackages.cli;
@@ -40,21 +42,60 @@
     inherit (pkgs.custom.bws-bin) meta;
   };
   ## Ente Auth <-> andcli wiring:
-  ## `andcli -t ente` reads an encrypted Ente Auth export (plaintext vaults are
-  ## rejected by andcli). `ente-andcli-sync` refreshes the local encrypted export
-  ## via `ente auth export` (atomic replace, 0700 dir / 0600 file; uses
-  ## ENTE_CLI_PASSWORD if set or prompts interactively — no credentials stored).
-  ## Running `andcli` without an explicit vault path or `-f`/`-t` opens that
-  ## synced Ente vault automatically (override path via ANDCLI_ENTE_VAULT).
+  ## `ente auth export` writes an encrypted Ente Auth JSON backup by default
+  ## (Argon2id13 sensitive KDF + libsodium secretstream_xchacha20poly1305),
+  ## which matches `andcli -t ente` (plaintext vaults are rejected by andcli).
+  ## Declarative `andcli/config.yaml` sets the default vault path/type,
+  ## platform clipboard command, session timeout, and Stylix theme.
+  ## `ente-andcli-sync` refreshes the local encrypted export atomically
+  ## (0700 dir / 0600 file; uses ENTE_CLI_PASSWORD if set or prompts).
+  ## The `andcli` wrapper ensures XDG_CONFIG_HOME is set on macOS, raises
+  ## `--timeout` to 30s (Ente's 4 GiB·ops Argon2id takes ~5s in Go, right at
+  ## andcli's 5s CLI-only default), prints a hint before first sync, and runs
+  ## ad-hoc flag overrides against a writable ephemeral config copy so
+  ## `andcli`'s `cfg.Persist()` never fails on the read-only Nix store symlink.
   enteVault = "${config.xdg.dataHome}/andcli/ente-auth.json";
+
+  andcliClipboardCmd =
+    if hostPlatform.isDarwin
+    then "pbcopy"
+    else if hostPlatform.isLinux
+    then "${pkgs.wl-clipboard}/bin/wl-copy"
+    else "";
+
+  andcliConfig = (pkgs.formats.yaml {}).generate "andcli-config.yaml" ({
+      file = enteVault;
+      type = "ente";
+      clipboard_cmd = andcliClipboardCmd;
+      session_timeout = 300;
+      options = {
+        show_usernames = true;
+        show_tokens = false;
+      };
+    }
+    // lib.optionalAttrs (config.lib ? stylix) {
+      theme = let
+        c = config.lib.stylix.colors.withHashtag;
+      in {
+        base = c.base0D;
+        green = c.base0B;
+        yellow = c.base0A;
+        red = c.base08;
+        grey = c.base03;
+        black = c.base00;
+        white = c.base05;
+      };
+    });
 
   enteAndcliSync = pkgs.writeShellScriptBin "ente-andcli-sync" ''
     set -euo pipefail
 
     vault="''${ANDCLI_ENTE_VAULT:-${enteVault}}"
 
-    if [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
-      cat <<'EOF'
+    for arg in "$@"; do
+      case "$arg" in
+        -h|--help)
+          cat <<'EOF'
     Usage: ente-andcli-sync [ente auth export options...]
 
     Exports an encrypted Ente Auth backup via `ente auth export` and atomically
@@ -65,8 +106,14 @@
     `ente auth export`. Set ENTE_CLI_PASSWORD for non-interactive export, or
     enter the export password when prompted.
     EOF
-      exit 0
-    fi
+          exit 0
+          ;;
+        --plaintext)
+          printf 'ente-andcli-sync: refusing --plaintext (andcli only accepts encrypted Ente exports).\n' >&2
+          exit 1
+          ;;
+      esac
+    done
 
     vault_dir="$(dirname "$vault")"
     umask 077
@@ -89,10 +136,15 @@
     set -euo pipefail
 
     bin=${lib.escapeShellArg (lib.getExe pkgs.andcli)}
-    vault="''${ANDCLI_ENTE_VAULT:-${enteVault}}"
-    cfg="''${XDG_CONFIG_HOME:-${config.xdg.configHome}}/andcli/config.yaml"
+    default_vault=${lib.escapeShellArg enteVault}
+    vault="''${ANDCLI_ENTE_VAULT:-$default_vault}"
+    export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-${config.xdg.configHome}}"
+    cfg="$XDG_CONFIG_HOME/andcli/config.yaml"
 
-    passthrough=0
+    info_only=0
+    has_timeout=0
+    explicit_vault=0
+    dirty=0
     expect_val=0
     end_opts=0
     for arg in "$@"; do
@@ -101,41 +153,101 @@
         continue
       fi
       if [ "$end_opts" -eq 1 ]; then
-        passthrough=1
+        explicit_vault=1
+        dirty=1
         break
       fi
       case "$arg" in
         --)
           end_opts=1
           ;;
-        -h|--help|-v|--version|-t|--type|--type=*|-f|--file|--file=*)
-          passthrough=1
+        -h|--help|-v|--version)
+          info_only=1
           break
           ;;
-        -c|--clipboard-cmd|-q|--query|--session-timeout|--timeout)
+        --timeout)
+          has_timeout=1
+          expect_val=1
+          ;;
+        --timeout=*)
+          has_timeout=1
+          ;;
+        -f|--file|-t|--type|-c|--clipboard-cmd|--session-timeout)
+          dirty=1
+          expect_val=1
+          case "$arg" in
+            -f|--file) explicit_vault=1 ;;
+          esac
+          ;;
+        -f=*|--file=*|-t=*|--type=*|-c=*|--clipboard-cmd=*|--session-timeout=*)
+          dirty=1
+          case "$arg" in
+            -f=*|--file=*) explicit_vault=1 ;;
+          esac
+          ;;
+        -q|--query)
           expect_val=1
           ;;
         -*)
           ;;
         *)
-          passthrough=1
+          explicit_vault=1
+          dirty=1
           break
           ;;
       esac
     done
 
-    if [ "$passthrough" -eq 1 ]; then
+    if [ "$info_only" -eq 1 ]; then
       exec "$bin" "$@"
-    elif [ -r "$vault" ]; then
-      exec "$bin" -t ente "$@" "$vault"
-    elif [ -r "$cfg" ]; then
-      exec "$bin" "$@"
-    else
+    fi
+
+    extra_args=()
+    if [ "$has_timeout" -eq 0 ]; then
+      extra_args+=(--timeout 30)
+    fi
+
+    vault_override=0
+    if [ "$explicit_vault" -eq 0 ] && [ "$vault" != "$default_vault" ]; then
+      vault_override=1
+      dirty=1
+    fi
+
+    if [ "$explicit_vault" -eq 0 ] && [ ! -r "$vault" ]; then
       printf "andcli: no Ente vault at %s — run 'ente-andcli-sync' first (or pass an explicit vault file).\n" "$vault" >&2
       exit 1
     fi
+
+    if [ "$vault_override" -eq 1 ]; then
+      extra_args+=(-t ente)
+    fi
+
+    # `andcli` persists CLI overrides back into `config.yaml` on TUI exit.
+    # When declarative `config.yaml` is a read-only Nix store symlink and
+    # dirty flags were passed, stage a writable ephemeral copy so TUI exit
+    # succeeds without failing on EACCES/EROFS.
+    if [ "$dirty" -eq 1 ] && [ -r "$cfg" ] && [ ! -w "$cfg" ]; then
+      umask 077
+      tmpdir="$(mktemp -d)"
+      trap 'rm -rf "$tmpdir"' EXIT
+      mkdir -p "$tmpdir/andcli"
+      cp -L "$cfg" "$tmpdir/andcli/config.yaml"
+      chmod 600 "$tmpdir/andcli/config.yaml"
+      export XDG_CONFIG_HOME="$tmpdir"
+      if [ "$vault_override" -eq 1 ]; then
+        "$bin" "''${extra_args[@]}" "$@" "$vault"
+      else
+        "$bin" "''${extra_args[@]}" "$@"
+      fi
+    elif [ "$vault_override" -eq 1 ]; then
+      exec "$bin" "''${extra_args[@]}" "$@" "$vault"
+    else
+      exec "$bin" "''${extra_args[@]}" "$@"
+    fi
   '';
 in {
+  xdg.configFile."andcli/config.yaml".source = andcliConfig;
+
   home.packages =
     [
       bws

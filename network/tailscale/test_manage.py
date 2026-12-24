@@ -27,8 +27,8 @@ class TailnetOperations(unittest.TestCase):
             "TAILSCALE_TAILNET": "test.invalid",
             "TF_VAR_state_passphrase": "test-passphrase-is-at-least-32-characters",
             "XDG_STATE_HOME": str(self.root),
-            "TAILSCALE_TF_CONFIG": str(self.configuration),
-            "TAILSCALE_TF_LOCK": str(self.configuration),
+            "TOFU_TF_CONFIG": str(self.configuration),
+            "TOFU_TF_LOCK": str(self.configuration),
         }, clear=True)
         self.environment.start()
         self.addCleanup(self.environment.stop)

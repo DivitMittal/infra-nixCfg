@@ -33,8 +33,8 @@ class HomeAssistantOperations(unittest.TestCase):
                 "TF_VAR_state_passphrase": "test-passphrase-is-at-least-32-characters",
                 "HA_TOKEN": "test-long-lived-access-token",
                 "XDG_STATE_HOME": str(self.root / "state"),
-                "HA_TF_CONFIG": str(self.configuration),
-                "HA_TF_LOCK": str(self.lockfile),
+                "TOFU_TF_CONFIG": str(self.configuration),
+                "TOFU_TF_LOCK": str(self.lockfile),
                 "HA_AGE_IDENTITY": str(self.identity),
             },
             clear=True,
@@ -43,7 +43,7 @@ class HomeAssistantOperations(unittest.TestCase):
         self.addCleanup(self.environment.stop)
 
     def state_dir(self):
-        return self.root / "state/infra-nixCfg/home-assistant"
+        return self.root / "state/infra-nixCfg/tofu/home-assistant"
 
     def test_init_renders_config_and_lock_in_private_state_dir(self):
         calls = []
@@ -154,13 +154,13 @@ class HomeAssistantOperations(unittest.TestCase):
         pass_age = secrets_root / "homelab/home-assistant-state-passphrase.age"
         token_age.write_text("ciphertext-token")
         pass_age.write_text("ciphertext-passphrase")
-        os.environ["HA_SECRETS_ROOT"] = str(secrets_root)
+        os.environ["TOFU_SECRETS_ROOT"] = str(secrets_root)
 
         calls = []
 
         def fake_run(cmd, **kwargs):
             calls.append((cmd, kwargs))
-            if cmd[0] == "rage":
+            if cmd[0] == "age":
                 if cmd[-1].endswith("token.age"):
                     return subprocess.CompletedProcess(cmd, 0, b"super-secret-ha-token\n", b"")
                 return subprocess.CompletedProcess(
@@ -186,7 +186,7 @@ class HomeAssistantOperations(unittest.TestCase):
             "super-secret-passphrase-at-least-32-chars",
         )
 
-    def test_failed_rage_decryption_withholds_stderr(self):
+    def test_failed_age_decryption_withholds_stderr(self):
         del os.environ["HA_TOKEN"]
         token_age = self.root / "token.age"
         token_age.write_text("ciphertext")

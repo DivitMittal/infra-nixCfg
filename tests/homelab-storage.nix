@@ -127,4 +127,10 @@
       passes c && lib.hasInfix "homelab_storage_smart_healthy" c.systemd.services.homelab-storage-health.script;
   };
 in
-  assert lib.assertMsg (lib.all (x: x) (lib.attrValues checks)) (builtins.toJSON checks); checks
+  ## One nix-unit test per check, so each failure is reported by name.
+  lib.mapAttrs' (name: value:
+    lib.nameValuePair "test${lib.toUpper (lib.substring 0 1 name)}${lib.substring 1 (-1) name}" {
+      expr = value;
+      expected = true;
+    })
+  checks

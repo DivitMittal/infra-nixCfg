@@ -182,6 +182,14 @@ and disabled Firefox add-ons are intentionally omitted. Aria2 Integration is
 also omitted because M1 has no configured aria2 RPC endpoint. No unrelated
 similarly named replacement is installed.
 
+## Smart home apps
+
+`device.nix` installs the Home Assistant companion from its GitHub release and
+expects Mi Home from Google Play. After `android-rebuild switch`, run
+`android-rebuild assist` to open the Mi Home listing. Then sign in to Home
+Assistant at `http://192.168.2.3:8123` (LAN, or away from home through T1's
+tailnet subnet route) and allow location to appear on its map.
+
 ## Release source updates
 
 Run `android-sources-update` in the repo devshell and review the diff under
@@ -341,11 +349,16 @@ nix run .#m1-keyboard -- --serial SERIAL apply
 ```
 
 `plan` is read-only and returns exit code 3 if changes are pending. `apply`
-manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
-as B1 and makes it the default input method for Android's owner user. It
+manages the standalone app's layout and makes it the default input method for Android's owner user. It
 updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
+
+The layout itself lives in
+[TLTR](https://github.com/DivitMittal/TLTR/tree/master/unexpected-keyboard): `tltr.xml` for this
+app and `termux-launcher.xml` for the launcher's keyboard. To change one, push it to TLTR, run
+`nix flake update TLTR` here, then apply. The app splits the layout itself in landscape.
+`STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
 
 ## Recovery (`recovery/`)
 
@@ -404,6 +417,21 @@ MacroDroid.
 ```sh
 nix run .#m1-accessibility -- --serial SERIAL plan
 nix run .#m1-accessibility -- --serial SERIAL apply
+```
+
+### Termux Launcher settings
+
+[launcher/settings.nix](launcher/settings.nix) declares the launcher's UI settings (look, Dock,
+drawer, terminal, X11), one attrset per SharedPreferences store. The app's only restore path is
+the Import settings file picker, so `m1-launcher` merges the declared keys into the stores as
+root, with the launcher disabled while it writes, then starts it again. Undeclared keys are left
+alone. Applying closes open terminal sessions. Key names are internal to the app: after a
+launcher upgrade, run `plan`, and re-seed from `dump` if settings moved.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL plan
+nix run .#m1-launcher -- --serial SERIAL apply
+nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
 ```
 
 ### NFC host cards (MacroDroid + nix-on-droid)

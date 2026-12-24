@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   hostPlatform,
@@ -47,8 +48,8 @@
         playback_format = "          {status} {track} • {artists}\n          {album}\n          {metadata}";
 
         device = {
-          name = "spotify_player";
-          device_type = "L1";
+          name = config.hostSpec.hostName;
+          device_type = "computer";
           volume = 100;
           bitrate = 320;
           audio_cache = true;

@@ -49,59 +49,21 @@ in {
     package = pkgs.gitFull;
     lfs.enable = true;
 
-    settings = {
-      user = {
-        name = config.hostSpec.userFullName;
-        email = config.hostSpec.email.dev;
-      };
-      aliases = {
-        last = "log -1 HEAD";
-        graph = "log --graph --all --full-history --pretty=format:'%Cred%h%Creset %ad %s %C(yellow)%d%Creset %C(bold blue)<%an>%Creset' --date=short";
-        unstage = "restore --staged";
-        clean-U-dr = "clean -d -x f -n";
-        clean-U = "clean -d -x -f";
-      };
-      core = {
-        autocrlf = "false";
-        eol = "lf";
-        ignorecase = true;
-        filemode = false;
-        editor = "${config.home.sessionVariables.VISUAL}";
-        excludesfile = "${config.xdg.configHome}/git/ignore";
-        symlinks = true;
-      };
-      push = {
-        default = "simple";
-        followTags = true;
-      };
-      init = {
-        defaultBranch = "main";
-      };
-      fetch = {
-        prune = true;
-      };
-      pull = {
-        rebase = true;
-      };
-      grep = {
-        lineNumber = true;
-      };
-      help = {
-        autocorrect = "1";
-      };
-      merge = {
-        conflictstyle = "diff3";
-      };
-      color = {
-        ui = "auto";
-      };
-      http = {
-        sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
-      };
-    };
+    # Shared with Windows hosts via common/shared/git.nix.
+    settings = lib.mkMerge [
+      config.shared.git.settings
+      {
+        core = {
+          ignorecase = true;
+          filemode = false;
+          editor = "${config.home.sessionVariables.VISUAL}";
+          excludesfile = "${config.xdg.configHome}/git/ignore";
+        };
+        http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
+      }
+    ];
 
-    attributes = import ./_attributes.nix;
-    ignores = import ../_ignore.nix;
+    inherit (config.shared.git) attributes ignores;
   };
 
   programs.delta = {

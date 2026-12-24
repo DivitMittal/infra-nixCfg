@@ -39,4 +39,13 @@ lib.mkIf (lib.elem config.hostSpec.hostName ["L2" "L1N" "T2" "ASL1N"]) {
 
   # GTK application settings backend.
   programs.dconf.enable = true;
+
+  # PassKeeZ virtual FIDO2/Passkey authenticator (/dev/uhid).
+  # The user daemon and ~/.passkeez/config.json live in home/gui/linux/passkeez.nix.
+  boot.kernelModules = ["uhid"];
+  users.groups.fido = {};
+  users.users.${config.hostSpec.username}.extraGroups = ["fido"];
+  services.udev.extraRules = ''
+    SUBSYSTEM=="misc", KERNEL=="uhid", GROUP="fido", MODE="0660"
+  '';
 }

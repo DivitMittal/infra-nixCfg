@@ -42,6 +42,18 @@ The root filesystem is read-only and `/tmp` is RAM, so **rerun `hook` after
 every reboot**. Booting the stock main bank (flag `0x30`) instead makes the
 hook unnecessary, since that build does +2 itself.
 
+## DHCP reservations
+
+The hook also keeps the reservations for the smart home devices in place.
+They live in `_dhcp` in `R0-vendor.age` as `{ "<mac>": "<ip>" }`, with
+lower-case MACs. When `udhcpd.conf` does not match, the hook rewrites it,
+restarts `udhcpd`, and turns the Wi-Fi off for 20 s so clients ask for an
+address again. It gives up after five tries.
+
+Do not use `Dhcpd_Entry*` nodes for this. The firmware loses most of them on
+commit. Its vendor-class pools (`Dhcpd_Option60`) also give cameras a dynamic
+address even when one is reserved, so the hook disables those pools.
+
 ## How it works
 
 Root comes from the Samba `magic script` option. The tool adds that line
@@ -56,6 +68,13 @@ prints nothing.
 
 ## Rules
 
+- **Do not search or copy the root filesystem on the live box** (`/lib`,
+  `/userfs`). Doing so froze R0 twice on 2026-12-23, and each time it needed a
+  power cycle. Unpack the saved image instead: the squashfs starts at the
+  `hsqs` magic in `tclinux-T2122-V1.33EXU-unlocked.bin`.
+- If Samba logins fail and `smb.conf` is empty, run
+  `tcapi commit Samba_Entry0` over telnet. Then check that the hook and `pppd`
+  still run, and rerun `hook` if they do not.
 - The `romfile` is shared by both banks. An apply here also changes what
   the stock main bank boots with.
 - `Samba_Entry0.Active` must stay `Yes`. The tool refuses otherwise, since

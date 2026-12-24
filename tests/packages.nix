@@ -81,3 +81,44 @@ in
       expected = "-framework AppKit";
     };
   }
+  // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-darwin") (let
+    prebuiltNames = [
+      "atuin"
+      "beads"
+      "bun"
+      "carapace"
+      "cyme"
+      "doggo"
+      "dolt"
+      "fabric-ai"
+      "fzf"
+      "glow"
+      "jujutsu"
+      "k9s"
+      "lazyworktree"
+      "ov"
+      "ovhcloud-cli"
+      "ripgrep"
+      "rtk"
+      "scrcpy"
+      "starship"
+      "uv"
+      "zoxide"
+    ];
+    prebuiltPkgs = lib.genAttrs prebuiltNames (name: pkgs.${name});
+  in {
+    testIntelDarwinPrebuiltBinsHaveCleanVersions = {
+      expr = lib.attrNames (lib.filterAttrs (_: p: (p.version or "") == "" || lib.hasPrefix "v" p.version || lib.hasPrefix "bun-v" p.version) prebuiltPkgs);
+      expected = [];
+    };
+
+    testIntelDarwinPrebuiltBinsHaveMainProgram = {
+      expr = lib.attrNames (lib.filterAttrs (_: p: (p.meta.mainProgram or "") == "") prebuiltPkgs);
+      expected = [];
+    };
+
+    testIntelDarwinPrebuiltBinsAreBinaryNativeCode = {
+      expr = lib.attrNames (lib.filterAttrs (_: p: !(lib.elem lib.sourceTypes.binaryNativeCode (p.meta.sourceProvenance or []))) prebuiltPkgs);
+      expected = [];
+    };
+  })

@@ -3,7 +3,8 @@
 
 [termux-launcher-nix]
 src.github_tag = "PickleHik3/termux-launcher"
-src.include_regex = '^nix-v[0-9]+\.[0-9]+\.[0-9]+$'
+# Track pre-releases too (e.g. nix-v2.0.0-pre.10); skip experimental suffixes like .dns.
+src.include_regex = '^nix-v[0-9]+\.[0-9]+\.[0-9]+(-pre\.[0-9]+)?$'
 src.prefix = "nix-v"
 fetch.url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v$ver/termux-app_v$ver_nix_nix_arm64-v8a.apk"
 
@@ -45,7 +46,8 @@ fetch.url = "https://github.com/chisewaguri/systemapp_nuker/releases/download/$v
 # ShizukuPlus only ships pre-releases (GitHub's releases/latest skips them) and three
 # APKs per tag, so nix-android's github lane cannot pick it. Track the tag here and
 # feed the Drop-In asset (package moe.shizuku.privileged.api) to apps.release.url.
+# Exclude v-prefixed tags (e.g. v14.0.0.r2668), which have no GitHub release assets.
 [shizukuplus-dropin]
 src.github_tag = "thejaustin/ShizukuPlus"
-src.include_regex = '^v?[0-9]+\.[0-9]+\.[0-9]+\.r[0-9]+$'
+src.include_regex = '^[0-9]+\.[0-9]+\.[0-9]+\.r[0-9]+$'
 fetch.url = "https://github.com/thejaustin/ShizukuPlus/releases/download/$ver/Shizuku+-Drop-In-$ver.apk"

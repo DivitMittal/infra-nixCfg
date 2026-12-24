@@ -1,64 +1,75 @@
-# Test suites exposed as flake checks.
+# Test suites.
 #
-# Nix suites (tests/*.nix) are `lib.debug.runTests` attrsets; failures throw at
-# evaluation time with the expected/got values. Shell suites (tests/shell/*.bats)
-# and shellcheck are builds. CI's flake-check job runs `nix flake check` on
-# x86_64-linux, which covers all of them. One at a time:
+# Nix suites (tests/*.nix) run under nix-unit from `tests.systems.<system>`,
+# one group per file. nix-unit evaluates every test on its own, so a failing or
+# throwing test is reported by name next to the rest instead of aborting the
+# run. It is its own evaluator and can't run inside a check derivation without
+# refetching all of this flake's inputs, so it isn't a `checks` entry: CI's
+# flake-check job runs it as a separate step on x86_64-linux, and the devshell's
+# `unit-tests` runs it for the current system:
+#   nix-unit --flake .#tests.systems.x86_64-linux
+#
+# Shell suites (tests/shell/*.bats) and shellcheck stay builds under `checks`,
+# so `nix flake check` covers them. One at a time:
 #   nix build .#checks.<system>.shell-tests
 {
+  config,
   inputs,
   lib,
   self,
   withSystem,
   ...
-}: {
+}: let
+  suitesFor = system:
+    withSystem system ({pkgs, ...}: let
+      args = {inherit lib pkgs inputs self;};
+      suite = file: import file (builtins.intersectAttrs (lib.functionArgs (import file)) args);
+    in {
+      lib = suite ../../tests/lib.nix;
+      hosts = suite ../../tests/hosts.nix;
+      packages = suite ../../tests/packages.nix;
+      modules-home = suite ../../tests/modules-home.nix;
+      homelab-storage = suite ../../tests/homelab-storage.nix;
+      k3s-apps = suite ../../tests/k3s-apps.nix;
+      ## Eval-only, so Linux evaluates it against aarch64-darwin pkgs: CI runs
+      ## nix-unit on a Linux runner, so a darwin-only suite would never run there.
+      modules-darwin =
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then suite ../../tests/modules-darwin.nix
+        else withSystem "aarch64-darwin" ({pkgs, ...}: import ../../tests/modules-darwin.nix (args // {inherit pkgs;}));
+    });
+in {
+  flake.tests.systems = lib.genAttrs config.systems suitesFor;
+
   perSystem = {pkgs, ...}: let
-    inherit (pkgs.stdenv.hostPlatform) isDarwin;
-
-    mkEvalCheck = name: tests: let
-      failures = lib.debug.runTests tests;
-      report = lib.concatMapStringsSep "\n" (f: "  ${f.name}\n    expected: ${lib.generators.toPretty {} f.expected}\n    got:      ${lib.generators.toPretty {} f.result}") failures;
-    in
-      if failures == []
-      then pkgs.runCommandLocal "tests-${name}" {} "echo ${toString (lib.length (lib.attrNames tests))} passed > $out"
-      else throw "tests-${name}: ${toString (lib.length failures)} failing:\n${report}";
-
-    args = {inherit lib pkgs inputs self;};
-    suite = file: import file (builtins.intersectAttrs (lib.functionArgs (import file)) args);
-
     scripts = lib.fileset.toSource {
       root = ../../.;
       fileset = lib.fileset.unions [../../utils ../../tests/shell];
     };
   in {
-    checks =
-      {
-        tests-lib = mkEvalCheck "lib" (suite ../../tests/lib.nix);
-        tests-hosts = mkEvalCheck "hosts" (suite ../../tests/hosts.nix);
-        tests-packages = mkEvalCheck "packages" (suite ../../tests/packages.nix);
-        tests-modules-home = mkEvalCheck "modules-home" (suite ../../tests/modules-home.nix);
+    checks = {
+      shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
+        cd ${scripts}
+        shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh tests/shell/*.bash
+        touch $out
+      '';
 
-        shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
-          cd ${scripts}
-          shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh tests/shell/*.bash
-          touch $out
-        '';
+      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
+        export HOME=$TMPDIR
+        bats --print-output-on-failure ${scripts}/tests/shell
+        touch $out
+      '';
 
-        shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
-          export HOME=$TMPDIR
-          bats --print-output-on-failure ${scripts}/tests/shell
-          touch $out
-        '';
-      }
-      // {
-        ## Eval-only, so Linux evaluates it against aarch64-darwin pkgs: CI's
-        ## `nix flake check` runs on a Linux runner, and eval.yml never runs
-        ## checks, so a darwin-only check would never run in CI.
-        tests-modules-darwin = mkEvalCheck "modules-darwin" (
-          if isDarwin
-          then suite ../../tests/modules-darwin.nix
-          else withSystem "aarch64-darwin" ({pkgs, ...}: import ../../tests/modules-darwin.nix (args // {inherit pkgs;}))
-        );
-      };
+      tests-aqua = import ../../tests/aqua.nix {inherit pkgs;};
+      tests-aqua-updater = pkgs.runCommandLocal "tests-aqua-updater" {nativeBuildInputs = [pkgs.python3];} ''
+        cd ${lib.fileset.toSource {
+          root = ../../.;
+          fileset = lib.fileset.unions [../../utils/update-aqua-manifest.py ../../tests/test_aqua_manifest.py ../../tests/fixtures];
+        }}
+        python3 -B tests/test_aqua_manifest.py
+        touch $out
+      '';
+      tests-deferred-apps = import ../../tests/deferred-apps.nix {inherit inputs pkgs;};
+    };
   };
 }

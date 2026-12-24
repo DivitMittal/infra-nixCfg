@@ -29,6 +29,7 @@
         LiveWallpaperMacOS-bin # Live wallpaper for macOS
         BattOpt-bin # battery charge limiter (GUI + `battopt` CLI)
         Crisp # display manager: HiDPI scaling, DDC brightness/volume, presets (from source; ships `crispctl`)
+        iSMC # Apple SMC CLI (temperature, fans, battery, power, voltage, current; Intel + Apple Silicon)
         #MultiSoundChanger-bin # aggregate-output volume control in menubar
         #Iris-bin # Webcam mirror
         #LosslessSwitcher-bin # Lossless audio toggle in menubar

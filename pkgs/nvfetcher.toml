@@ -14,11 +14,6 @@
 # ============================================================
 
 # Branch-tracked (no release tags): src.git + src.branch → version = latest commit SHA
-[VoltageShift]
-src.git = "https://github.com/asepms92/VoltageShift.git"
-src.branch = "master"
-fetch.github = "asepms92/VoltageShift"
-
 [smcFanControl]
 src.git = "https://github.com/hholtmann/smcFanControl.git"
 src.branch = "master"

@@ -54,7 +54,20 @@
   ## andcli's 5s CLI-only default), prints a hint before first sync, and runs
   ## ad-hoc flag overrides against a writable ephemeral config copy so
   ## `andcli`'s `cfg.Persist()` never fails on the read-only Nix store symlink.
+  ## `andcliPkg` patches out `SanitizeAndValidate`'s default-parameter log spam
+  ## (`missing period/algorithm/digits`) while preserving interactive TTY I/O.
   enteVault = "${config.xdg.dataHome}/andcli/ente-auth.json";
+
+  andcliPkg = pkgs.andcli.overrideAttrs (old: {
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        substituteInPlace internal/vaults/entry.go \
+          --replace-fail 'log.Printf("%q: missing period, using default (30)", e.Issuer)' "" \
+          --replace-fail 'log.Printf("%q: missing algorithm: using default (SHA1)", e.Issuer)' "" \
+          --replace-fail 'log.Printf("%q: missing digits: using default (6)", e.Issuer)' ""
+      '';
+  });
 
   andcliClipboardCmd =
     if hostPlatform.isDarwin
@@ -135,7 +148,7 @@
   andcli = pkgs.writeShellScriptBin "andcli" ''
     set -euo pipefail
 
-    bin=${lib.escapeShellArg (lib.getExe pkgs.andcli)}
+    bin=${lib.escapeShellArg (lib.getExe andcliPkg)}
     default_vault=${lib.escapeShellArg enteVault}
     vault="''${ANDCLI_ENTE_VAULT:-$default_vault}"
     export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-${config.xdg.configHome}}"

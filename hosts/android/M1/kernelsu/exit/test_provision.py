@@ -1,12 +1,16 @@
 import base64
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from provision import fragment, main
+from provision import main
+from wireguard import fragment, main as convert
 
 
 KEY = base64.b64encode(bytes(32)).decode()
+OTHER_KEY = base64.b64encode(bytes([1] * 32)).decode()
 PROFILE = f"""[Interface]
 PrivateKey = {KEY}
 Address = 10.2.0.2/32, 2a07:b944::2:2/128
@@ -38,6 +42,16 @@ class FragmentTests(unittest.TestCase):
     def test_rejects_short_key(self):
         with self.assertRaises(ValueError):
             fragment("warp", PROFILE.replace(KEY, "aaaa"))
+
+    def test_takes_the_private_key_from_its_own_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile, key = Path(directory, "warp.conf"), Path(directory, "key")
+            profile.write_text(PROFILE.replace(f"PrivateKey = {KEY}\n", ""))
+            key.write_text(OTHER_KEY + "\n")
+            endpoint, = json.loads(convert("warp", profile, key))["endpoints"]
+            self.assertEqual(endpoint["private_key"], OTHER_KEY)
+            with self.assertRaisesRegex(SystemExit, r"warp: .*\(KeyError\)$"):
+                convert("warp", profile)
 
     @patch("provision.subprocess.run")
     @patch("provision.Path.read_text", return_value=PROFILE)

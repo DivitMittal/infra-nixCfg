@@ -5,20 +5,23 @@
 #   sing-box  capture by UID, WireGuard, DNS over TLS inside the tunnel
 #   egress    policy rules around it: DNS sent to a LAN resolver still enters the
 #             TUN, and app traffic is refused while no tunnel carries it
-{pkgs}: let
+{
+  pkgs,
+  split ? import ../../../../../common/egress/split.nix,
+}: let
   inherit (pkgs) lib;
-  apps = import ./apps.nix;
-  providers = ["mullvad" "proton" "warp"];
-  pinned = lib.concatMap (p: apps.${p}) providers;
-  packages = apps.direct ++ pinned;
+  shared = import ../../../../../common/egress {
+    inherit lib split;
+    platform = "android";
+  };
+  inherit (shared) providers local4 local6;
+  direct = shared.split.direct.android;
+  pinnedApps = lib.concatMap (p: shared.split.${p}.android) providers;
   singBox = pkgs.fetchurl {
     url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-android-arm64.tar.gz";
     sha256 = "47d84ce9f844539fba50d7a7c2560dc3dd32b6ef917aff11e03e62a82f31ffeb";
   };
 
-  # Stay on Android's, Shellscaled's and the LAN's own routes.
-  local4 = ["10.0.0.0/8" "100.64.0.0/10" "169.254.0.0/16" "172.16.0.0/12" "192.168.0.0/16" "224.0.0.0/3"];
-  local6 = ["fc00::/7" "fe80::/10" "ff00::/8"];
   # App UIDs of user 0, SDK sandboxes and isolated processes included. System UIDs
   # stay out: carrier services (Wi-Fi calling, MMS) must reach the carrier directly.
   # tailscaled, netd and sing-box itself are root. netd sends DNS as UID 1051.
@@ -30,110 +33,62 @@
         type = "tun";
         tag = "tun-in";
         interface_name = "m1exit";
-        address = ["172.19.0.1/30" "fdfe:dcba:9876::1/126"];
+        address = shared.tunAddress;
         auto_route = true;
         strict_route = false;
+        # The default stack answers TCP through the kernel. Those replies belong to
+        # root, which the UID filter keeps out of the TUN, so they would be lost.
+        stack = "gvisor";
         route_exclude_address = local4 ++ local6;
       }
       // capture)
   ];
 
-  # sing-box merges its -c files: objects by key, lists by appending.
-  configs = lib.mapAttrs (name: value: pkgs.writeText "m1-exit-${name}.json" (builtins.toJSON value)) ({
-      base = {
-        log.level = "warn";
-        dns = {
-          servers = [
-            # Only looks up a provider's endpoint when its profile names a host.
-            {
-              type = "udp";
-              tag = "bootstrap";
-              server = "1.1.1.1";
-            }
-            # The home router, through T1's subnet route, so .lan works away too.
-            {
-              type = "udp";
-              tag = "home";
-              server = "192.168.2.1";
-              detour = "tailnet";
-            }
-          ];
-          rules = [
-            {
-              domain_suffix = ["lan" "lab.qezta.com"];
-              server = "home";
-            }
-          ];
+  # The home router, through T1's subnet route, so .lan works away too.
+  base = shared.base {detour = "tailnet";};
+
+  configs = lib.mapAttrs (name: value: pkgs.writeText "m1-exit-${name}.json" (builtins.toJSON value)) (shared.fragments
+    // lib.genAttrs (map (p: "mode-${p}") providers) (mode:
+      shared.fragments.${mode}
+      // {
+        inbounds = tun {
+          include_uid = [(lib.toInt dnsUid)];
+          include_uid_range = [(lib.replaceStrings ["-"] [":"] appUids)];
         };
-        outbounds = [
-          {
-            type = "direct";
-            tag = "direct";
-          }
-          {
-            type = "direct";
-            tag = "tailnet";
-            bind_interface = "tailscale0";
-          }
-        ];
-        route = {
-          auto_detect_interface = true;
-          default_domain_resolver = "bootstrap";
-          rules = [
-            {
-              port = 53;
-              action = "hijack-dns";
-            }
-          ];
+      })
+    // {
+      base =
+        base
+        // {
+          outbounds =
+            base.outbounds
+            ++ [
+              {
+                type = "direct";
+                tag = "tailnet";
+                bind_interface = "tailscale0";
+              }
+            ];
         };
-      };
       # Only pinned apps enter the TUN. The rest of the phone is untouched.
       mode-off = {
-        inbounds = tun {include_package = pinned;};
+        inbounds = tun {include_package = pinnedApps;};
         dns.final = "bootstrap";
         route.final = "direct";
       };
-    }
-    // lib.listToAttrs (lib.concatMap (p: [
-        (lib.nameValuePair "mode-${p}" {
-          inbounds = tun {
-            include_uid = [(lib.toInt dnsUid)];
-            include_uid_range = [(lib.replaceStrings ["-"] [":"] appUids)];
-          };
-          dns = {
-            servers = [
-              {
-                type = "tls";
-                tag = "tunnel";
-                server = "1.1.1.1";
-                detour = p;
-              }
-            ];
-            final = "tunnel";
-          };
-          route.final = p;
-        })
-        (lib.nameValuePair "pin-${p}" {
-          route.rules = lib.optional (apps.${p} != []) {
-            package_name = apps.${p};
-            outbound = p;
-          };
-        })
-      ])
-      providers));
+    });
 
   egress = pkgs.replaceVars ./egress.sh {
     inherit appUids dnsUid;
     providers = lib.concatStringsSep " " providers;
-    pinned = lib.concatStringsSep " " (lib.filter (p: apps.${p} != []) providers);
-    direct = lib.concatStringsSep " " apps.direct;
+    pinned = lib.concatStringsSep " " shared.pinned;
+    routed = lib.concatStringsSep " " shared.routed;
+    direct = lib.concatStringsSep " " direct;
     local4 = lib.concatStringsSep " " local4;
     local6 = lib.concatStringsSep " " local6;
   };
 in
-  assert lib.attrNames apps == lib.sort lib.lessThan (["direct"] ++ providers);
-  assert builtins.length packages == builtins.length (lib.unique packages);
-  assert builtins.all (p: builtins.match "[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+" p != null) packages;
+  assert builtins.all (p: builtins.match "[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+" p != null) (direct ++ pinnedApps);
     pkgs.runCommand "m1-exit.zip" {
       nativeBuildInputs = [pkgs.gnutar pkgs.zip];
       passthru = {inherit configs egress;};

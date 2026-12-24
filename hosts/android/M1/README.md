@@ -286,7 +286,7 @@ On the phone, as root (`su -c '...'`, or over adb):
 
 ```sh
 egress proton    # every app through Proton; also mullvad, warp
-egress off       # only the pinned apps use a tunnel
+egress off       # only apps pinned to a provider use a tunnel
 egress           # what is active; exits 1 if a chosen tunnel is down
 ```
 
@@ -303,10 +303,12 @@ Android VPN slot is used.
 - **DNS:** TLS to 1.1.1.1 inside the tunnel. `.lan` and `.lab.qezta.com` go to the
   home router over the tailnet, and Shellscaled answers MagicDNS names. That needs
   Private DNS off (`device.nix`).
-- **Exceptions:** [apps.nix](kernelsu/exit/apps.nix) lists apps that always use one
-  provider and apps that never enter a tunnel (`direct`). Banking and UPI apps that
-  reject foreign addresses belong in `direct`. MultiRoute's apps must be there too. Run `egress PROVIDER`
-  again after installing a listed app.
+- **Split routing:** [split.nix](../../../common/egress/split.nix) is shared with L1.
+  It lists sites and apps that always use one provider, and ones that go `direct`.
+  A site wins over the app that opens it. `direct` apps skip sing-box altogether,
+  so MultiRoute's apps must be there. Banking and UPI apps that reject foreign
+  addresses belong there too. After installing a listed app, run `egress PROVIDER`
+  again.
 
 One-time setup for each provider, from L1. Every device needs its own key:
 

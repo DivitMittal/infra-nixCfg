@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # egress [status|off|PROVIDER]: pick the phone's exit. The choice survives a reboot.
-#   PROVIDER  every app leaves through it, except the lists in apps.nix. If the
+#   PROVIDER  every app leaves through it, except as listed in common/egress/split.nix. If the
 #             tunnel stops, app traffic is refused rather than sent in the clear.
 #   off       only pinned apps use a tunnel. Nothing is refused.
 # Tailnet, LAN, system services and root daemons never enter the tunnel.
@@ -36,14 +36,23 @@ running() {
   grep -q m1_exit "/proc/$pid/cmdline" 2>/dev/null
 }
 
-# sing-box arguments for mode $1, in $@ of the caller through `eval set --`.
+# sing-box arguments for mode $1. A provider's fragments need its endpoint.
 args() {
-  printf '%s' "-c $MODDIR/config/base.json -c $MODDIR/config/mode-$1.json"
+  exits=direct
   for p in @providers@; do
     provisioned "$p" || continue
-    case " $1 @pinned@ " in
-    *" $p "*) printf '%s' " -c $STATE/$p.json -c $MODDIR/config/pin-$p.json" ;;
+    case " $1 @routed@ " in
+    *" $p "*)
+      exits="$exits $p"
+      printf '%s' " -c $STATE/$p.json -c $MODDIR/config/provider-$p.json"
+      ;;
     esac
+  done
+  for file in base "mode-$1"; do printf '%s' " -c $MODDIR/config/$file.json"; done
+  for p in $exits; do
+    for file in "$MODDIR"/config/route-*-"$p".json; do
+      [ ! -f "$file" ] || printf '%s' " -c $file"
+    done
   done
 }
 

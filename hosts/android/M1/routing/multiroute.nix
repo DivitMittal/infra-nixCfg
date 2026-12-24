@@ -2,7 +2,7 @@ let
   module = "io.github.linoleic.multiroute";
   packages = ["tv.danmaku.bili" "com.sina.weibo" "com.tencent.mm"];
   # Anything else enters the m1_exit tunnel before MultiRoute's rules apply.
-  inherit (import ../kernelsu/exit/apps.nix) direct;
+  direct = (import ../../../../common/egress/split.nix).direct.android;
   interface = "wlan1";
 in
   assert builtins.elem module (import ../kernelsu/root.nix);

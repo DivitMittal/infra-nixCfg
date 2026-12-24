@@ -8,6 +8,7 @@ Shared configuration layers applied uniformly across the fleet — the common ba
 common/
 ├── all/          # Universal configs for all platforms
 ├── shared/       # Cross-evaluator option modules (shared.* for HM, nix-win, hosts, flake)
+├── egress/       # VPN split-routing list and sing-box config for L1 and M1
 ├── home/         # Common home-manager configs
 └── hosts/        # Common host/system configs
     ├── all/      # Universal host configs

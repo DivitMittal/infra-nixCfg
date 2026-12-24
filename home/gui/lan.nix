@@ -3,29 +3,19 @@
   hostPlatform,
   pkgs,
   ...
-}: let
-  syncthing =
-    if hostPlatform.isDarwin
-    then pkgs.brewCasks.syncthing-app
-    else pkgs.syncthing;
-in {
-  home.packages = lib.attrsets.attrValues {
-    inherit syncthing;
+}: {
+  home.packages =
+    [pkgs.stc-cli] # Syncthing status in the terminal
+    ++ lib.optionals hostPlatform.isLinux [pkgs.syncthing];
 
-    # Replaced by croc (home/tty/network/misc.nix).
-    # localsend =
-    #   if hostPlatform.isDarwin
-    #   then pkgs.brewCasks.localsend
-    #   else pkgs.localsend;
-  };
+  # Replaced by croc (home/tty/network/misc.nix).
+  # localsend =
+  #   if hostPlatform.isDarwin
+  #   then pkgs.brewCasks.localsend
+  #   else pkgs.localsend;
 
-  # ~/Sync carries passkeys.kdbx to the other devices, so start Syncthing at
-  # login. It opens once per login: quitting it from the menu bar still works.
-  launchd.agents.syncthing-app = lib.mkIf hostPlatform.isDarwin {
-    enable = true;
-    config = {
-      ProgramArguments = ["/usr/bin/open" "-g" "${syncthing}/Applications/Syncthing.app"];
-      RunAtLoad = true;
-    };
-  };
+  # ~/Sync carries passkeys.kdbx to the other devices, so Syncthing runs headless
+  # from login on macOS. Devices and folders are managed in the web UI
+  # (http://127.0.0.1:8384) and kept in ~/Library/Application Support/Syncthing.
+  services.syncthing.enable = hostPlatform.isDarwin;
 }

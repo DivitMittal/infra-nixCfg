@@ -39,8 +39,9 @@
     '';
   };
 
-  # ASCII rendition of assets/qezta.png (fastfetch's logo), generated via:
-  #   chafa --size 45x24 --symbols ascii --colors 16 --color-space rgb \
-  #     --format symbols --fg-only -O 0 assets/qezta.png
+  # ASCII rendition of assets/qezta.png (fastfetch's logo). Glyphs follow
+  # fetch's own relief weights so the torus spins with real depth; regenerate:
+  #   nix shell nixpkgs#python3Packages.pillow -c \
+  #     python3 utils/qezta_fetch_logo.py assets/qezta.png > assets/qezta-fetch-logo.txt
   xdg.configFile."fetch/logo.txt".source = self + "/assets/qezta-fetch-logo.txt";
 }

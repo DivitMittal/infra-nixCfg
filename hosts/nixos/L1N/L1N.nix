@@ -4,6 +4,8 @@ _: {
     efi.canTouchEfiVariables = true;
   };
 
+  networking.networkmanager.enable = true;
+
   # T2-chip (apple-t2) caches for kernel patches and firmware
   nix.settings = {
     trusted-substituters = [

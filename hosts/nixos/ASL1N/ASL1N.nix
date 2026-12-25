@@ -8,6 +8,8 @@ _: {
     };
   };
 
+  networking.networkmanager.enable = true;
+
   # Asahi Linux binary cache — avoids rebuilding the custom kernel from source
   nix.settings = {
     trusted-substituters = [

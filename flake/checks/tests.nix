@@ -55,7 +55,7 @@ in {
         touch $out
       '';
 
-      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
+      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git pkgs.jq];} ''
         export HOME=$TMPDIR
         bats --print-output-on-failure ${scripts}/tests/shell
         touch $out

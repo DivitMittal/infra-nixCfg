@@ -206,6 +206,13 @@
             ];
           };
       });
+      # areofyl/fetch, plus a `fastfetch=<seconds>` config key: its info lines come
+      # from fastfetch's own output (the user's fastfetch config, minus the logo)
+      # instead of fetch's built-in fields, so the two can't drift apart.
+      # Used by home/tty/ascii/fetch.nix.
+      areofyl-fetch = (self.callPackage "${inputs.areofyl-fetch}/nix/package.nix" {}).overrideAttrs (old: {
+        patches = (old.patches or []) ++ [./areofyl-fetch-info.patch];
+      });
       # nixpkgs' vicinae is Linux-only (meta.platforms has no darwin).
       # aarch64-darwin: vicinae's own flake package (cached at vicinae.cachix.org).
       # x86_64-darwin: vicinae's pinned nixpkgs has dropped that system and throws,

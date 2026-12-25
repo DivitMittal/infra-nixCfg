@@ -2,15 +2,10 @@
   self,
   pkgs,
   config,
-  lib,
   ...
-}: let
-  inherit (lib) mkIf mkAfter;
-in {
-  programs.fish.loginShellInit = mkIf (config.programs.fastfetch.enable && config.programs.fish.enable) (mkAfter ''
-    test "$TERM_PROGRAM" = "WezTerm"; and fastfetch
-  '');
-
+}: {
+  # The login greeting is areofyl/fetch (./fetch.nix), which shows these same info
+  # lines beside an animated ASCII logo. This one keeps the image.
   shared.fastfetch.logo = {
     type = "iterm";
     source = self + "/assets/qezta.png";

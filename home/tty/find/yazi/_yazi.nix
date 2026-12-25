@@ -35,20 +35,20 @@ in {
     ## HTML Documents
     {
       url = "*.{html,htm}";
-      use = ["firefox" "chrome" "open" "edit" "editVS" "reveal"];
+      use = ["firefox" "chrome" "open" "edit" "reveal"];
     }
     ## Code
     {
       mime = "text/*";
-      use = ["edit" "editVS" "open" "reveal"];
+      use = ["edit" "open" "reveal"];
     }
     {
       mime = "application/json";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     {
       mime = "*/javascript";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     ## Media
     {
@@ -79,7 +79,12 @@ in {
     ## Office Documents - Spreadsheets
     {
       url = "*.{xlsx,xls,ods}";
-      use = ["onlyoffice" "libreoffice" "excel" "reveal"];
+      use = [
+        "onlyoffice"
+        "libreoffice"
+        # "excel"
+        "reveal"
+      ];
     }
     ## Office Documents - Word
     {
@@ -158,20 +163,21 @@ in {
           block = true;
         }
       ];
-      editVS = [
-        {
-          for = "unix";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          block = true;
-        }
-        {
-          for = "windows";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          orphan = true;
-        }
-      ];
+      # Disabled along with VS Code:
+      # editVS = [
+      #   {
+      #     for = "unix";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     block = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     orphan = true;
+      #   }
+      # ];
       open = [
         {
           for = "linux";
@@ -262,20 +268,20 @@ in {
           orphan = true;
         }
       ];
-      excel = [
-        {
-          for = "macos";
-          desc = "Microsoft Excel";
-          run = "open -a 'Microsoft Excel' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Excel";
-          run = "start \"\" \"excel.exe\" %s";
-          orphan = true;
-        }
-      ];
+      # excel = [
+      #   {
+      #     for = "macos";
+      #     desc = "Microsoft Excel";
+      #     run = "open -a 'Microsoft Excel' %s";
+      #     orphan = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Microsoft Excel";
+      #     run = "start \"\" \"excel.exe\" %s";
+      #     orphan = true;
+      #   }
+      # ];
       doxx = [
         {
           for = "unix";

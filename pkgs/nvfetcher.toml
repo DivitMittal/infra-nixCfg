@@ -14,15 +14,15 @@
 # ============================================================
 
 # Branch-tracked (no release tags): src.git + src.branch → version = latest commit SHA
-[VoltageShift]
-src.git = "https://github.com/asepms92/VoltageShift.git"
-src.branch = "master"
-fetch.github = "asepms92/VoltageShift"
-
 [smcFanControl]
 src.git = "https://github.com/hholtmann/smcFanControl.git"
 src.branch = "master"
 fetch.github = "hholtmann/smcFanControl"
+
+[ddcctl]
+src.git = "https://github.com/kfix/ddcctl.git"
+src.branch = "main"
+fetch.github = "kfix/ddcctl"
 
 [MacKernelSDK]
 src.git = "https://github.com/acidanthera/MacKernelSDK.git"
@@ -75,18 +75,14 @@ fetch.github = "jacobsalmela/tccutil"
 src.github = "atuan26/warpd"
 fetch.github = "atuan26/warpd"
 
-[Crisp]
-src.github = "didriksg/Crisp"
-fetch.github = "didriksg/Crisp"
+[displayplacer]
+src.github = "jakehilborn/displayplacer"
+fetch.github = "jakehilborn/displayplacer"
 
 # ============================================================
 # Binary download packages (fetchurl) – fully managed by nvfetcher
 # $ver = raw tag string (may include leading v/V)
 # ============================================================
-
-[LiveWallpaperMacOS]
-src.github = "thusvill/LiveWallpaperMacOS"
-fetch.url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/$ver/LiveWallpaper.dmg"
 
 [Iris]
 src.github = "ahmetb/Iris"
@@ -97,12 +93,6 @@ src.github = "ruittenb/Spaceman"
 src.prefix = "v"
 # Tag "v1.23.4" → version "1.23.4"; asset filename uses bare version (no v prefix)
 fetch.url = "https://github.com/ruittenb/Spaceman/releases/download/v$ver/Spaceman-$ver.dmg"
-
-[BattOpt]
-src.github = "js4jiang5/BattOpt"
-src.prefix = "v"
-# Tag "v1.2.9" → version "1.2.9"; asset filename uses "v" + bare version
-fetch.url = "https://github.com/js4jiang5/BattOpt/releases/download/v$ver/BattOpt_v$ver.dmg"
 
 [LosslessSwitcher]
 src.github = "vincentneo/LosslessSwitcher"
@@ -226,6 +216,12 @@ src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
 src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
+
+# Live wallpaper on Windows hosts (common/hosts/win/wallpaper.nix).
+[veil-windows-x86_64]
+src.github = "mikehathsin/veil"
+src.prefix = "v"
+fetch.url = "https://github.com/mikehathsin/veil/releases/download/v$ver/veil.exe"
 
 # Rex Desktop (superlogical) preview channel for Windows (common/hosts/win/rex-desktop.nix).
 # Version tracks the Sparkle appcast build ("0.1.1-912"); the versioned EXE is

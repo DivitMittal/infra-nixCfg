@@ -94,6 +94,11 @@ in {
     # build has no Firebase, so it keeps its own connection open (instant delivery);
     # Doze allowlisted in extensions.enforcedoze. Topics and any token are added in the app.
     "io.heckel.ntfy"
+    # Video Live Wallpaper: loops the spinning Qezta logo (pkgs.custom.qezta-spin.phone).
+    # Pick the file once in the app.
+    "io.github.codeg0blin.videowallpaper"
+    # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
+    # "de.markusfisch.android.shadereditor"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -124,8 +129,9 @@ in {
   # Network and sync.
   # Disabled: replaced by the shellscaled KernelSU module (extensions.nix).
   # apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  # Disabled: replaced by croc (crocgui, below).
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
-  apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
+  # apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
   # Keepass2Android (online build): Android Credential Manager / passkey provider
   # backed by /storage/emulated/0/Sync/passkeys.kdbx (synced with L1 via Syncthing-Fork).

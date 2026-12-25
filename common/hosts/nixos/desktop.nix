@@ -40,11 +40,16 @@ lib.mkIf (lib.elem config.hostSpec.hostName ["L2" "L1N" "T2" "ASL1N"]) {
   # GTK application settings backend.
   programs.dconf.enable = true;
 
+  # External monitor brightness/volume/input over DDC. Loads i2c-dev and gives the
+  # i2c group access to /dev/i2c-*, so ddcutil runs without sudo.
+  hardware.i2c.enable = true;
+  environment.systemPackages = [pkgs.ddcutil];
+
   # PassKeeZ virtual FIDO2/Passkey authenticator (/dev/uhid).
   # The user daemon and ~/.passkeez/config.json live in home/gui/linux/passkeez.nix.
   boot.kernelModules = ["uhid"];
   users.groups.fido = {};
-  users.users.${config.hostSpec.username}.extraGroups = ["fido"];
+  users.users.${config.hostSpec.username}.extraGroups = ["fido" "i2c"];
   services.udev.extraRules = ''
     SUBSYSTEM=="misc", KERNEL=="uhid", GROUP="fido", MODE="0660"
   '';

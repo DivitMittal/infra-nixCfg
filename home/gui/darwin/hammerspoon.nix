@@ -1,9 +1,12 @@
 {
   pkgs,
+  lib,
+  hostPlatform,
   inputs,
   ...
 }: let
   inherit (inputs) hammerspoon-nix;
+  smcBin = lib.getExe pkgs.customDarwin.smc;
 in {
   imports = [hammerspoon-nix.homeManagerModules.default];
 
@@ -11,6 +14,23 @@ in {
     enable = true;
     package = pkgs.brewCasks.hammerspoon;
 
-    configPath = hammerspoon-nix + "/myCfg";
+    # Upstream prefs.lua shows the menu bar icon on every reload; hide it.
+    # Also bundle local Lua replacements for Spaceman (all Macs) and Hot (Intel,
+    # via the fast C `smc` CLI rather than Go `iSMC`).
+    configPath = pkgs.runCommand "hammerspoon-cfg" {} ''
+      cp -r ${hammerspoon-nix + "/myCfg"} $out
+      chmod -R u+w $out
+      substituteInPlace $out/prefs.lua \
+        --replace-fail 'hs.menuIcon(true)' 'hs.menuIcon(false)'
+
+      cp ${./hammerspoon/spaceman.lua} $out/spaceman.lua
+      printf '\nrequire "spaceman"\n' >> $out/init.lua
+
+      ${lib.optionalString hostPlatform.isx86_64 ''
+        substitute ${./hammerspoon/thermals.lua} $out/thermals.lua \
+          --replace-fail '@smcBin@' '${smcBin}'
+        printf 'require "thermals"\n' >> $out/init.lua
+      ''}
+    '';
   };
 }

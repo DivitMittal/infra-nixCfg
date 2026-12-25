@@ -3,39 +3,12 @@
   fetchurl,
   fetchFromGitHub,
 }: {
-  BattOpt = {
-    pname = "BattOpt";
-    version = "2.0.4";
-    src = fetchurl {
-      url = "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.4/BattOpt_v2.0.4.dmg";
-      sha256 = "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=";
-    };
-  };
-  Crisp = {
-    pname = "Crisp";
-    version = "v1.8.2";
-    src = fetchFromGitHub {
-      owner = "didriksg";
-      repo = "Crisp";
-      rev = "v1.8.2";
-      fetchSubmodules = false;
-      sha256 = "sha256-P9Kjs4yPxnBcZO44r1V2/tjoOe9m0r73a6aedUSfbhw=";
-    };
-  };
   Iris = {
     pname = "Iris";
     version = "v0.3.1";
     src = fetchurl {
       url = "https://github.com/ahmetb/Iris/releases/download/v0.3.1/Iris-v0.3.1.zip";
       sha256 = "sha256-QEEN9mEXXO0ONitiT6SH86nd28iRbZ3yctTKDZIlKNg=";
-    };
-  };
-  LiveWallpaperMacOS = {
-    pname = "LiveWallpaperMacOS";
-    version = "V2.3";
-    src = fetchurl {
-      url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/V2.3/LiveWallpaper.dmg";
-      sha256 = "sha256-GW6tSVCrRo8Dx/s6gyRjsWC0dxFIw8J28GBSqrnfaIo=";
     };
   };
   LosslessSwitcher = {
@@ -73,18 +46,6 @@
       url = "https://github.com/ruittenb/Spaceman/releases/download/v1.30.4/Spaceman-1.30.4.dmg";
       sha256 = "sha256-A7v2jswErZ/epD1SST5vPnv0WAlk21OURvh1rxUFwAQ=";
     };
-  };
-  VoltageShift = {
-    pname = "VoltageShift";
-    version = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-    src = fetchFromGitHub {
-      owner = "asepms92";
-      repo = "VoltageShift";
-      rev = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-      fetchSubmodules = false;
-      sha256 = "sha256-GKWBEuuq/vPquGx4vYUI2uEf3uXEo+6uJrDVYnfYg3Q=";
-    };
-    date = "2025-09-19";
   };
   agevault = {
     pname = "agevault";
@@ -149,6 +110,18 @@
       sha256 = "sha256-VJKEyc5S0NhNeMbAJYAcVJBJaQ/5zONm8iMrOHC5+zQ=";
     };
   };
+  ddcctl = {
+    pname = "ddcctl";
+    version = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+    src = fetchFromGitHub {
+      owner = "kfix";
+      repo = "ddcctl";
+      rev = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+      fetchSubmodules = false;
+      sha256 = "sha256-ICi7bZoDig8NVBZmcFlprnwSTQnnD+e+/wHak3vvnsk=";
+    };
+    date = "2022-11-29";
+  };
   diskwatch-aarch64-darwin = {
     pname = "diskwatch-aarch64-darwin";
     version = "0.7.3";
@@ -179,6 +152,17 @@
     src = fetchurl {
       url = "https://github.com/matthart1983/diskwatch/releases/download/v0.7.3/diskwatch-linux-x86_64-static.tar.gz";
       sha256 = "sha256-nOhoi7IcwyrSvSbAnl6UqBpKPWNME5Fhk4RixF/bctI=";
+    };
+  };
+  displayplacer = {
+    pname = "displayplacer";
+    version = "v1.4.0";
+    src = fetchFromGitHub {
+      owner = "jakehilborn";
+      repo = "displayplacer";
+      rev = "v1.4.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-BYq8lrS8yE9ARCdAvZxiuC/2vRv6uha++WwKfM37gC0=";
     };
   };
   dmgwiz = {
@@ -657,6 +641,14 @@
     src = fetchurl {
       url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz";
       sha256 = "sha256-B/257ixH91ppCqESSZpHeV0W9NTGAD4fsDnRKaf3X0U=";
+    };
+  };
+  veil-windows-x86_64 = {
+    pname = "veil-windows-x86_64";
+    version = "0.1.2";
+    src = fetchurl {
+      url = "https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe";
+      sha256 = "sha256-OMai6vvL8Aicuc1Mh/OIzOLY2nM5vdIsacmoB7Dge8U=";
     };
   };
   wacli-aarch64-darwin = {

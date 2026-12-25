@@ -7,16 +7,27 @@
 {
   pkgs,
   flake,
+  # Checks run on CI, which can't have the FLACs below: build the same packs
+  # from a generated tone instead (see checks.m1-cucuto in ../enum.nix).
+  placeholderAudio ? false,
 }: let
+  requireAudio = args:
+    if placeholderAudio
+    then
+      pkgs.runCommand "placeholder-${args.name}" {nativeBuildInputs = [pkgs.ffmpeg-headless];} ''
+        ffmpeg -v error -f lavfi -i "sine=frequency=440:duration=30" -c:a flac -f flac "$out"
+      ''
+    else pkgs.requireFile args;
+
   # Non-redistributable FLACs pinned by hash only:
   # `nix-store --add-fixed sha256 <name>` once per controller.
-  polyphiaGoat = pkgs.requireFile {
+  polyphiaGoat = requireAudio {
     name = "polyphia-goat.flac";
     hash = "sha256-BnlckJkpDkpxBwlW7IINfhIvQsheC74Cbnku4wVoOGk=";
     message = "Add Polyphia - G.O.A.T. (FLAC) with: nix-store --add-fixed sha256 polyphia-goat.flac";
   };
 
-  polyphiaGoose = pkgs.requireFile {
+  polyphiaGoose = requireAudio {
     name = "polyphia-goose.flac";
     hash = "sha256-1fJ5+hLpidSZ4OBvpu1Qt1SiUva20tNSa2x0UQjfurc=";
     message = "Add Polyphia - Goose (FLAC) with: nix-store --add-fixed sha256 polyphia-goose.flac";

@@ -369,7 +369,7 @@
       ];
       system = [
         "com.apple.remotemanagementd" # System Remote Management / ARD daemon.
-        "com.apple.remoted" # Remote control protocol daemon.
+        "com.apple.remoted" # RemoteXPC transport; T2 Macs need it to reach bridgeOS, so carve it out there.
       ];
     };
 
@@ -503,17 +503,23 @@
     nEnable = toString (builtins.length enableSvcs);
   in ''
     echo "  [${domain}] disabling ${nDisable}, re-enabling ${nEnable}"
-    ${lib.concatMapStrings (svc: ''
-        echo "    - ${svc}"
-        launchctl bootout ${domain}/"${svc}" 2>/dev/null || true
-        launchctl disable ${domain}/"${svc}" || true
-      '')
-      disableSvcs}
-    ${lib.concatMapStrings (svc: ''
-        echo "    + ${svc}"
-        launchctl enable ${domain}/"${svc}" 2>/dev/null || true
-      '')
-      enableSvcs}
+    ${lib.optionalString (disableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
+      for daemon_buster_svc in ${lib.escapeShellArgs disableSvcs}; do
+        daemon_buster_target="${domain}/$daemon_buster_svc"
+        /bin/launchctl bootout "$daemon_buster_target" >/dev/null 2>&1 || true
+        if ! daemon_buster_err=$(/bin/launchctl disable "$daemon_buster_target" 2>&1); then
+          echo "    warning: failed to disable $daemon_buster_target''${daemon_buster_err:+: $daemon_buster_err}" >&2
+        fi
+      done
+    ''}
+    ${lib.optionalString (enableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
+      for daemon_buster_svc in ${lib.escapeShellArgs enableSvcs}; do
+        daemon_buster_target="${domain}/$daemon_buster_svc"
+        /bin/launchctl enable "$daemon_buster_target" >/dev/null 2>&1 || true
+      done
+    ''}
   '';
 in {
   # ── Options ───────────────────────────────────────────────────────────────────
@@ -564,13 +570,17 @@ in {
   };
 
   # ── Activation ────────────────────────────────────────────────────────────────
+  # Hook the built-in `postActivation` slot: nix-darwin silently ignores custom
+  # activation script names. `lib.mkAfter` orders this after default-priority
+  # hooks (e.g. TCC grants, service restarts), and every launchctl call is
+  # guarded because `postActivation` runs under `set -e -o pipefail`.
   config = mkIf cfg.enable {
-    system.activationScripts.daemonBuster.text = ''
-      echo "daemon-buster: configuring launchd service state…"
+    system.activationScripts.postActivation.text = lib.mkAfter ''
+      echo ">> daemon-buster: configuring launchd service state…"
       ${mkDomainScript "system"}
       ${mkDomainScript "user"}
       ${mkDomainScript "user205"}
-      echo "daemon-buster: done"
+      echo ">> daemon-buster: done"
     '';
   };
 }

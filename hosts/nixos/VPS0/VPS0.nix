@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   inputs,
   ...
 }: let
@@ -31,7 +30,6 @@ in {
   systemd.services."serial-getty@ttyS0".enable = true;
 
   # --- Networking: OCI DHCPv4 on the primary VNIC; match by MAC so interface renames do not matter. ---
-  networking.networkmanager.enable = lib.mkForce false; # override common/hosts/nixos/networking.nix
   networking.useDHCP = false;
   systemd.network = {
     enable = true;
@@ -49,7 +47,6 @@ in {
     };
   };
 
-  networking.firewall.enable = lib.mkForce true; # override common layer (firewall off by default)
   networking.firewall.allowedTCPPorts = [22];
 
   # --- SSH: key-only; root key-login permitted (deploy-rs + recovery path + nixos-anywhere verify) ---

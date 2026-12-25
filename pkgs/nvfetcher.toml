@@ -14,15 +14,15 @@
 # ============================================================
 
 # Branch-tracked (no release tags): src.git + src.branch → version = latest commit SHA
-[VoltageShift]
-src.git = "https://github.com/asepms92/VoltageShift.git"
-src.branch = "master"
-fetch.github = "asepms92/VoltageShift"
-
 [smcFanControl]
 src.git = "https://github.com/hholtmann/smcFanControl.git"
 src.branch = "master"
 fetch.github = "hholtmann/smcFanControl"
+
+[ddcctl]
+src.git = "https://github.com/kfix/ddcctl.git"
+src.branch = "main"
+fetch.github = "kfix/ddcctl"
 
 [MacKernelSDK]
 src.git = "https://github.com/acidanthera/MacKernelSDK.git"
@@ -75,9 +75,9 @@ fetch.github = "jacobsalmela/tccutil"
 src.github = "atuan26/warpd"
 fetch.github = "atuan26/warpd"
 
-[Crisp]
-src.github = "didriksg/Crisp"
-fetch.github = "didriksg/Crisp"
+[displayplacer]
+src.github = "jakehilborn/displayplacer"
+fetch.github = "jakehilborn/displayplacer"
 
 # ============================================================
 # Binary download packages (fetchurl) – fully managed by nvfetcher
@@ -93,12 +93,6 @@ src.github = "ruittenb/Spaceman"
 src.prefix = "v"
 # Tag "v1.23.4" → version "1.23.4"; asset filename uses bare version (no v prefix)
 fetch.url = "https://github.com/ruittenb/Spaceman/releases/download/v$ver/Spaceman-$ver.dmg"
-
-[BattOpt]
-src.github = "js4jiang5/BattOpt"
-src.prefix = "v"
-# Tag "v1.2.9" → version "1.2.9"; asset filename uses "v" + bare version
-fetch.url = "https://github.com/js4jiang5/BattOpt/releases/download/v$ver/BattOpt_v$ver.dmg"
 
 [LosslessSwitcher]
 src.github = "vincentneo/LosslessSwitcher"

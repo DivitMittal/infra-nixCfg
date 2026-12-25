@@ -1,8 +1,38 @@
 {
   pkgs,
   config,
+  lib,
   ...
-}: {
+}: let
+  # Home Manager's programs.atuin.daemon module asserts systemd or launchd;
+  # fall back to Atuin's built-in daemon autostart on hosts without either (e.g. droid).
+  hasServiceManager = (config.systemd.user.enable or false) || (config.launchd.enable or false);
+
+  # Propagate XDG and coding-agent config directories into the background daemon
+  # (launchd/systemd user services do not inherit interactive shell sessionVariables),
+  # so live thread capture finds XDG-relocated Claude Code, Codex, and Pi transcripts.
+  daemonEnv =
+    {
+      XDG_CONFIG_HOME = config.xdg.configHome;
+      XDG_DATA_HOME = config.xdg.dataHome;
+      XDG_STATE_HOME = config.xdg.stateHome;
+    }
+    // lib.optionalAttrs (config.home.sessionVariables ? CLAUDE_CONFIG_DIR) {
+      CLAUDE_CONFIG_DIR = toString config.home.sessionVariables.CLAUDE_CONFIG_DIR;
+    }
+    // lib.optionalAttrs (config.home.preferXdgDirectories && !(config.home.sessionVariables ? CLAUDE_CONFIG_DIR)) {
+      CLAUDE_CONFIG_DIR = "${config.xdg.configHome}/claude";
+    }
+    // lib.optionalAttrs (config.home.sessionVariables ? CODEX_HOME) {
+      CODEX_HOME = toString config.home.sessionVariables.CODEX_HOME;
+    }
+    // lib.optionalAttrs (config.home.preferXdgDirectories && !(config.home.sessionVariables ? CODEX_HOME)) {
+      CODEX_HOME = "${config.xdg.configHome}/codex";
+    }
+    // lib.optionalAttrs (config.home.sessionVariables ? PI_CODING_AGENT_DIR) {
+      PI_CODING_AGENT_DIR = toString config.home.sessionVariables.PI_CODING_AGENT_DIR;
+    };
+in {
   programs.atuin = {
     enable = true;
     package = pkgs.atuin;
@@ -11,6 +41,8 @@
     enableZshIntegration = config.programs.zsh.enable;
     enableBashIntegration = false;
     enableNushellIntegration = false;
+
+    daemon.enable = hasServiceManager;
 
     settings = {
       ## where to store your database, default is your system data directory
@@ -37,8 +69,12 @@
       # timezone = "local"
 
       ## which search mode to use
-      ## possible values: prefix, fulltext, fuzzy, skim
-      search_mode = "fulltext";
+      ## possible values: prefix, fulltext, fuzzy, daemon-fuzzy
+      search_mode = "daemon-fuzzy";
+
+      ## bind ctrl-t to `atuin resume` when threads.enabled is true
+      ## (fzf shell integration is disabled in favor of fzf.fish Alt-* bindings)
+      bind_ai_resume = true;
 
       ## which filter mode to use
       ## possible values: global, host, session, directory
@@ -176,19 +212,76 @@
       # Set commands that should be totally stripped and ignored from stats
       #common_prefix = ["sudo"]
 
-      ## enable or disable automatic sync
-      # auto_sync = true
+      ## Atuin Cloud / Hub E2EE record sync (private across your own devices;
+      ## Hub team sharing stays opt-in via `atuin hub share` or per-repo `.atuin.lua`).
+      auto_sync = true;
+      sync_address = "https://api.atuin.sh";
+      sync_frequency = "5m";
+      sync.mode = "full";
 
-      ## enable or disable automatic update checks
-      # update_check = true
+      ## Daemon fallback for hosts without systemd/launchd (HM sets daemon.enabled when daemon.enable = true)
+      daemon = lib.mkIf (!hasServiceManager) {
+        enabled = true;
+        autostart = true;
+      };
 
-      ## address of the sync server
-      # sync_address = "https://api.atuin.sh"
+      ## Atuin Threads: capture, index, sync, and resume coding agent sessions
+      threads = {
+        enabled = true;
+        capture_tools = true;
+        resume_chooser = true;
+      };
 
-      ## how often to sync history. note that this is only triggered when a command
-      ## is ran, so sync intervals may well be longer
-      ## set it to 0 to sync after every command
-      # sync_frequency = "10m"
+      ## Keep MCP tool results free of feedback submission prompts
+      mcp.feedback = false;
     };
   };
+
+  ## Expose Atuin's local MCP server (cross-agent threads + shell history) to all
+  ## harnesses wired through Home Manager's programs.mcp.
+  programs.mcp.servers.atuin = lib.mkIf config.programs.mcp.enable {
+    type = "stdio";
+    command = lib.getExe config.programs.atuin.package;
+    args = ["mcp"];
+  };
+
+  ## Jcode reads MCP servers from $JCODE_HOME/mcp.json (default ~/.jcode/mcp.json)
+  ## rather than Home Manager's programs.mcp; merge `atuin` non-destructively so
+  ## manually added servers in mcp.json are preserved.
+  home.activation.jcodeAtuinMcp = lib.mkIf ((config.programs.jcode.enable or false) && config.programs.mcp.enable) (
+    let
+      jcodeHome = config.home.sessionVariables.JCODE_HOME or "${config.home.homeDirectory}/.jcode";
+      mcpFile = "${jcodeHome}/mcp.json";
+      atuinBin = lib.getExe config.programs.atuin.package;
+    in
+      lib.hm.dag.entryAfter ["writeBoundary"] ''
+        if [[ ! -v DRY_RUN ]]; then
+          ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg jcodeHome}
+          tmp=$(${pkgs.coreutils}/bin/mktemp)
+          if [ -s ${lib.escapeShellArg mcpFile} ]; then
+            src=${lib.escapeShellArg mcpFile}
+          else
+            src=/dev/null
+          fi
+          if ${pkgs.jq}/bin/jq -n \
+            --slurpfile cur "$src" \
+            --arg cmd ${lib.escapeShellArg atuinBin} \
+            '(($cur[0] // {}) | if type == "object" then . else {} end)
+              | .mcpServers = ((.mcpServers // {}) + { atuin: { command: $cmd, args: ["mcp"] } })' \
+            > "$tmp"; then
+            ${pkgs.coreutils}/bin/mv "$tmp" ${lib.escapeShellArg mcpFile}
+          else
+            ${pkgs.coreutils}/bin/rm -f "$tmp"
+            exit 1
+          fi
+        fi
+      ''
+  );
+
+  launchd.agents.atuin-daemon.config.EnvironmentVariables =
+    lib.mkIf (config.launchd.enable or false) daemonEnv;
+
+  systemd.user.services.atuin-daemon.Service.Environment =
+    lib.mkIf (config.systemd.user.enable or false)
+    (lib.mapAttrsToList (k: v: "${k}=${v}") daemonEnv);
 }

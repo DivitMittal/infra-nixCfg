@@ -169,6 +169,8 @@ in {
       # and OAuth for the Google Calendar and Notion extensions.
       settings = lib.mkMerge [
         (builtins.removeAttrs config.shared.vicinae.settings ["font"])
+        # No menu bar icon on macOS; Hyper+Space opens it.
+        (lib.optionalAttrs hostPlatform.isDarwin {tray.enabled = false;})
         {
           # stylix sets sansSerif ("DejaVu Sans") and popups size (11); win over both.
           font.normal = {

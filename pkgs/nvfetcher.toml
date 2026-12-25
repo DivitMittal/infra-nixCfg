@@ -227,6 +227,12 @@ src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
 
+# Live wallpaper on Windows hosts (common/hosts/win/wallpaper.nix).
+[veil-windows-x86_64]
+src.github = "mikehathsin/veil"
+src.prefix = "v"
+fetch.url = "https://github.com/mikehathsin/veil/releases/download/v$ver/veil.exe"
+
 # Rex Desktop (superlogical) preview channel for Windows (common/hosts/win/rex-desktop.nix).
 # Version tracks the Sparkle appcast build ("0.1.1-912"); the versioned EXE is
 # the immutable twin of .../download/rex-win32/preview/latest.exe.

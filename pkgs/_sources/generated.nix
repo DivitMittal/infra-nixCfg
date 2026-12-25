@@ -659,6 +659,14 @@
       sha256 = "sha256-B/257ixH91ppCqESSZpHeV0W9NTGAD4fsDnRKaf3X0U=";
     };
   };
+  veil-windows-x86_64 = {
+    pname = "veil-windows-x86_64";
+    version = "0.1.2";
+    src = fetchurl {
+      url = "https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe";
+      sha256 = "sha256-OMai6vvL8Aicuc1Mh/OIzOLY2nM5vdIsacmoB7Dge8U=";
+    };
+  };
   wacli-aarch64-darwin = {
     pname = "wacli-aarch64-darwin";
     version = "0.28.0";

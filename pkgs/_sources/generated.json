@@ -1220,6 +1220,21 @@
     },
     "version": "0.14.0"
   },
+  "veil-windows-x86_64": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "veil-windows-x86_64",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-OMai6vvL8Aicuc1Mh/OIzOLY2nM5vdIsacmoB7Dge8U=",
+      "type": "url",
+      "url": "https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe"
+    },
+    "version": "0.1.2"
+  },
   "wacli-aarch64-darwin": {
     "cargoLock": null,
     "date": null,

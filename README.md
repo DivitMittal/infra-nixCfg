@@ -227,7 +227,7 @@ Typed extensions are factored out into
 | [nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions) | Root, hook-framework and shared-storage state for nix-android              |
 | [forge-tofu](https://github.com/DivitMittal/forge-tofu)                         | Multi-forge repository and environment governance, OpenTofu and Terragrunt |
 | [ai-nixCfg](https://github.com/DivitMittal/ai-nixCfg)                           | Agent CLIs, MCP servers, model gateways                                    |
-| [quant-nixCfg](https://github.com/DivitMittal/quant-nixCfg)                     | Quantitative and algorithmic-trading environments                          |
+| `quant-nixCfg` (private) | Quantitative and algorithmic-trading environments                          |
 | [firefox-nixCfg](https://github.com/DivitMittal/firefox-nixCfg)                 | Browser policy across Home Manager and nix-win                             |
 | [term-nixCfg](https://github.com/DivitMittal/term-nixCfg)                       | Terminal emulators                                                         |
 | [Vim-Cfg](https://github.com/DivitMittal/Vim-Cfg)                               | Neovim, through nix4nvchad                                                 |
@@ -235,6 +235,7 @@ Typed extensions are factored out into
 | [hammerspoon-nix](https://github.com/DivitMittal/hammerspoon-nix)               | macOS automation module                                                    |
 | [TLTR](https://github.com/DivitMittal/TLTR)                                     | Cross-platform multi-layer keyboard layout                                 |
 | [tidalcycles-nix](https://github.com/DivitMittal/tidalcycles-nix)               | Live-coding toolchain                                                      |
+| [PKMS](https://github.com/DivitMittal/PKMS) | Notes, agenda, task and time-tracking tooling |
 
 ## License
 

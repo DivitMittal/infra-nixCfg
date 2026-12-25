@@ -50,6 +50,8 @@
     "regsvr32"
   ];
 in {
+  home.sessionVariables.WINEPREFIX = lib.mkIf hostPlatform.isDarwin "${config.xdg.dataHome}/wineprefixes/default";
+
   home.packages = lib.optionals hostPlatform.isDarwin [
     (
       if deferWine

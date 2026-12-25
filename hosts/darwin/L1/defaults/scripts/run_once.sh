@@ -4,20 +4,16 @@
 mdutil -a -i off
 mdutil -E
 
-## Nvram settings
-nvram AutoBoot=%00 # Reset nvram or run this command (  nvram AutoBoot=%03 ) to revert changes made by above command
-nvram auto-boot=false
+## Nvram settings (now enforced declaratively in services/power-and-drift.nix)
+nvram AutoBoot=%00 # Reset nvram or run ( nvram AutoBoot=%03 ) to revert
+nvram auto-boot=true
 nvram boot-args='-v'
 
 ## Unhide
 chflags nohidden /Volumes
 chflags nohidden ~/Library
 
-## power management
-pmset -a displaysleep 10  # Display sleep (in minutes)
-pmset -b sleep 15         # Machine sleep (battery) (in minutes)
-pmset -c sleep 30         # Machine sleep (charging) (in minutes)
-pmset -a lidwake 0        # Wake from sleep when opening lid
-pmset -a proximitywake 0  # Wake from sleep when detecting proximity of iCloud devices
-pmset -a sms 0            # Disable Sudden Motion Sensors
-pmset -a hibernatemode 25 # copy contents of RAM to EEPROM & cut the RAM power
+## power management (now enforced declaratively in services/power-and-drift.nix)
+pmset -a lowpowermode 0 displaysleep 10 lidwake 0 proximitywake 0 sms 0
+pmset -b sleep 15 hibernatemode 3  # fast safe sleep on battery
+pmset -c sleep 30 hibernatemode 0 powernap 0 tcpkeepalive 0 womp 0 # instant wake on AC

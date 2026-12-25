@@ -57,6 +57,9 @@ _: {
 
     # extra.disable.user   = ["com.apple.foo"];
     # extra.disable.system = ["com.apple.bar"];
-    # extra.enable         = ["com.apple.CoreLocationAgent"];
+
+    # RemoteXPC transport, not just remote control: on T2 Macs like L1 it is
+    # how macOS talks to the T2 chip (bridgeOS). Never boot it out.
+    extra.enable = ["com.apple.remoted"];
   };
 }

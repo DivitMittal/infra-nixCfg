@@ -35,13 +35,21 @@
     logo_inner=white
   '';
 
-  # Any key ends it and reaches the prompt; --duration stops an unattended one.
+  # Spins until a key is pressed; the key itself lands in the prompt. fish calls
+  # its greeting after config.fish, so the shell behind is ready by then, and
+  # direnv is loaded meanwhile (the prompt's own hook then finds it cached).
   # The checks keep it out of scripts, editors probing a login shell, and panes.
-  programs.fish.loginShellInit = lib.mkAfter ''
-    if status is-interactive; and isatty stdin; and isatty stdout
-        and test "$TERM" != dumb; and not set -q TMUX; and not set -q ZELLIJ
-        fetch --duration 15
+  programs.fish.functions.fish_greeting = ''
+    status is-login; and isatty stdin; and isatty stdout
+    and test "$TERM" != dumb; and test "$TERM_PROGRAM" != vscode
+    and not set -q TMUX; and not set -q ZELLIJ
+    or return
+
+    if type -q direnv
+        direnv export fish </dev/null &>/dev/null &
+        disown
     end
+    fetch
   '';
 
   # ASCII rendition of assets/qezta.png (fastfetch's logo). Glyphs follow

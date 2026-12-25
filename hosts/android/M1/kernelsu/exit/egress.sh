@@ -1,7 +1,9 @@
 #!/system/bin/sh
-# egress [status|off|PROVIDER]: pick the phone's exit. The choice survives a reboot.
+# egress [status [--json]|check|off|PROVIDER]: pick the phone's exit. The choice survives
+# a reboot. The module's WebUI (webui.html) runs these same commands.
 #   PROVIDER  every app leaves through it, except as listed in common/egress/split.nix. If the
 #             tunnel stops, app traffic is refused rather than sent in the clear.
+#   check     the address and country that websites see, asked through the exit.
 #   off       only pinned apps use a tunnel. Nothing is refused.
 # Tailnet, LAN, system services and root daemons never enter the tunnel.
 #
@@ -185,14 +187,33 @@ status() {
   fi
 }
 
+json() {
+  if text=$(status); then ok=true; else ok=false; fi
+  profiles=
+  for p in @providers@; do
+    ! provisioned "$p" || profiles="$profiles${profiles:+,}\"$p\""
+  done
+  printf '{"choice":"%s","ok":%s,"status":"%s","profiles":[%s]}\n' "$(choice)" $ok "$text" "$profiles"
+}
+
+# Root stays out of the tunnel by default, so name the TUN.
+check() {
+  via=
+  [ "$(choice)" = off ] || via="--interface $DEV"
+  # shellcheck disable=SC2086
+  trace=$(curl -sSf -m 8 $via https://1.1.1.1/cdn-cgi/trace) || return 1
+  echo "$(echo "$trace" | sed -n 's/^ip=//p') $(echo "$trace" | sed -n 's/^loc=//p')"
+}
+
 [ "$(id -u)" = 0 ] || die "needs root"
 mkdir -p "$STATE"
 cd "$STATE" || exit 1
 
 case ${1:-status} in
-status) status ;;
+status) if [ "$2" = --json ]; then json; else status; fi ;;
+check) check ;;
 off) switch off ;;
--h | --help) echo "usage: egress [status|off|$(echo @providers@ | tr ' ' '|')]" ;;
+-h | --help) echo "usage: egress [status [--json]|check|off|$(echo @providers@ | tr ' ' '|')]" ;;
 boot)
   # Before Android finishes booting, so apps cannot get out first.
   if [ "$(choice)" != off ]; then guard_up; fi

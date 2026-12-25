@@ -287,8 +287,13 @@ On the phone, as root (`su -c '...'`, or over adb):
 ```sh
 egress proton    # every app through Proton; also mullvad, warp
 egress off       # only apps pinned to a provider use a tunnel
-egress           # what is active; exits 1 if a chosen tunnel is down
+egress           # what is active; exits 1 if a chosen tunnel is down (--json for scripts)
+egress check     # the address and country that websites see
 ```
+
+The same is on the module's page in the KernelSU-Next manager (3.2.0 or later): tap
+M1 egress under Modules. It runs `egress` through the manager, so nothing listens on a
+port. The split list there is read-only.
 
 The choice survives a reboot. Switching needs no rebuild and no reboot. No
 Android VPN slot is used.
@@ -322,8 +327,9 @@ One-time setup for each provider, from L1. Every device needs its own key:
 4. After a change to `kernelsu/exit`, run
    `nix run .#m1-ksu -- --serial SERIAL --only m1_exit apply` and reboot if staged.
 
-Check `https://www.cloudflare.com/cdn-cgi/trace` in an app (`warp=on` for WARP, or
-the provider's address), then a tailnet name.
+Run `egress check` for the provider's address, open
+`https://www.cloudflare.com/cdn-cgi/trace` in an app to see that it matches (`warp=on`
+for WARP), then try a tailnet name.
 
 ### OhMyKeymint health
 

@@ -78,6 +78,13 @@
       };
     });
 
+  # What the WebUI shows of split.nix.
+  splitList = pkgs.writeText "m1-exit-split.json" (builtins.toJSON (lib.mapAttrs (_: exit: {
+      inherit (exit) sites;
+      apps = exit.android;
+    })
+    (lib.filterAttrs (_: exit: exit.sites != [] || exit.android != []) shared.split)));
+
   egress = pkgs.replaceVars ./egress.sh {
     inherit appUids dnsUid;
     providers = lib.concatStringsSep " " providers;
@@ -91,20 +98,22 @@ in
   assert builtins.all (p: builtins.match "[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+" p != null) (direct ++ pinnedApps);
     pkgs.runCommand "m1-exit.zip" {
       nativeBuildInputs = [pkgs.gnutar pkgs.zip];
-      passthru = {inherit configs egress;};
+      passthru = {inherit configs egress splitList;};
     } ''
-      mkdir -p module/config
+      mkdir -p module/config module/webroot
       tar xzf ${singBox} --strip-components=1 --wildcards -C module '*/sing-box'
       cp ${egress} module/egress
       cp ${./service.sh} module/service.sh
       cp ${./uninstall.sh} module/uninstall.sh
       cp ${./module.prop} module/module.prop
       cp ${./customize.sh} module/customize.sh
+      cp ${./webui.html} module/webroot/index.html
+      cp ${splitList} module/webroot/split.json
       ${lib.concatStrings (lib.mapAttrsToList (name: file: "cp ${file} module/config/${name}.json\n") configs)}
       touch module/skip_mount
       chmod 0755 module/egress module/service.sh module/uninstall.sh module/sing-box
       cd module
       find . -exec touch -t 198001010000 {} +
-      zip -X -r "$TMPDIR/module.zip" module.prop customize.sh service.sh uninstall.sh egress sing-box skip_mount config
+      zip -X -r "$TMPDIR/module.zip" module.prop customize.sh service.sh uninstall.sh egress sing-box skip_mount config webroot
       cp "$TMPDIR/module.zip" "$out"
     ''

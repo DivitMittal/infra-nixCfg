@@ -74,11 +74,19 @@
     ## Fix SSL certificate verification (including for Homebrew)
     SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
     GIT_SSL_CAINFO = "/etc/ssl/certs/ca-certificates.crt";
+    ## Point nixpkgs lldb at Apple's signed CLT debugserver so debugging works on macOS
+    LLDB_DEBUGSERVER_PATH = "/Library/Developer/CommandLineTools/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/debugserver";
   };
 
   ## Create system-level gitconfig to fix SSL for all git instances (including Homebrew's)
   environment.etc."gitconfig".text = ''
     [http]
       sslCAInfo = /etc/ssl/certs/ca-certificates.crt
+  '';
+
+  ## Rotate nix-darwin daemon logs so /var/log/org.nixos.*.log doesn't grow unbounded
+  # logfilename              mode count size when flags
+  environment.etc."newsyslog.d/org.nixos.conf".text = ''
+    /var/log/org.nixos.*.log 640  5     1024 *    GJN
   '';
 }

@@ -74,6 +74,27 @@ class TofuRunnerTests(unittest.TestCase):
             self.root / "state/infra-nixCfg/tofu/switch-S1",
         )
 
+    def test_migrate_legacy_state_dir_moves_once_and_never_overwrites(self):
+        target = tofu_runner.state_directory("home-assistant")
+        legacy = self.root / "state/infra-nixCfg/home-assistant"
+        # Neither exists: no-op
+        self.assertFalse(tofu_runner.migrate_legacy_state_dir(target, "infra-nixCfg/home-assistant"))
+        self.assertFalse(target.exists())
+
+        # Legacy exists only: moves and tightens mode to 0700
+        legacy.mkdir(parents=True, mode=0o755)
+        (legacy / "state.tfstate").write_text("legacy-state")
+        self.assertTrue(tofu_runner.migrate_legacy_state_dir(target, "infra-nixCfg/home-assistant"))
+        self.assertFalse(legacy.exists())
+        self.assertEqual((target / "state.tfstate").read_text(), "legacy-state")
+        self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+
+        # Target already exists: never overwrites
+        legacy.mkdir(parents=True)
+        (legacy / "state.tfstate").write_text("stale-legacy")
+        self.assertFalse(tofu_runner.migrate_legacy_state_dir(target, "infra-nixCfg/home-assistant"))
+        self.assertEqual((target / "state.tfstate").read_text(), "legacy-state")
+
 
 if __name__ == "__main__":
     unittest.main()

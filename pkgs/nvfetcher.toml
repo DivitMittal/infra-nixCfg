@@ -84,10 +84,6 @@ fetch.github = "jakehilborn/displayplacer"
 # $ver = raw tag string (may include leading v/V)
 # ============================================================
 
-[LiveWallpaperMacOS]
-src.github = "thusvill/LiveWallpaperMacOS"
-fetch.url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/$ver/LiveWallpaper.dmg"
-
 [Iris]
 src.github = "ahmetb/Iris"
 fetch.url = "https://github.com/ahmetb/Iris/releases/download/$ver/Iris-$ver.zip"
@@ -220,6 +216,12 @@ src.include_regex = "^cli/v[0-9.]+-build\\.[0-9]+$"
 src.exclude_regex = "^cli/v2\\.6\\.0-build\\.2$" # published without its release assets (404)
 src.prefix = "cli/v"
 fetch.url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v$ver/uniclipboard-cli-win32-x64-$ver.tgz"
+
+# Live wallpaper on Windows hosts (common/hosts/win/wallpaper.nix).
+[veil-windows-x86_64]
+src.github = "mikehathsin/veil"
+src.prefix = "v"
+fetch.url = "https://github.com/mikehathsin/veil/releases/download/v$ver/veil.exe"
 
 # Rex Desktop (superlogical) preview channel for Windows (common/hosts/win/rex-desktop.nix).
 # Version tracks the Sparkle appcast build ("0.1.1-912"); the versioned EXE is

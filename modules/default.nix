@@ -11,6 +11,7 @@
     discordo = import ./home/discordo.nix;
     glow = import ./home/glow.nix;
     ov = import ./home/ov.nix;
+    qezta-wall = import ./home/qezta-wall.nix;
     soloist = import ./home/soloist.nix;
     spotatui = import ./home/spotatui.nix;
     spotifyd = import ./home/spotifyd.nix;

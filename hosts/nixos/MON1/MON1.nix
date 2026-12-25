@@ -12,10 +12,12 @@ _: {
     efiInstallAsRemovable = true;
   };
 
-  # NetworkManager (common layer) holds the lease; dhcpcd on top of it was a
-  # second client on the same port.
+  # NetworkManager holds the wired lease; dhcpcd on top of it was a second
+  # client on the same port.
+  networking.networkmanager.enable = true;
   networking.useDHCP = false;
   networking.dhcpcd.enable = false;
+  networking.firewall.interfaces.enp1s0.allowedTCPPorts = [9100]; # node_exporter
   networking.networkmanager.ensureProfiles.profiles.homelab-wired = {
     connection = {
       id = "homelab-wired";

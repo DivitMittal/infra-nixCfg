@@ -4,12 +4,31 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_common"))
+import tofu_runner  # noqa: E402
+
+
+APP_NAME = "tailscale-personal"
+ALLOWED_MODES = {
+    "snapshot",
+    "init",
+    "validate",
+    "plan",
+    "rotate-t1",
+    "import-lan-dns",
+    "apply",
+    "show",
+    "export-secrets",
+    "export-t1",
+    "export-operator",
+}
 
 
 def request(url, headers, data=None):
@@ -21,24 +40,23 @@ def request(url, headers, data=None):
         raise RuntimeError(f"Tailscale API returned HTTP {error.code}; response withheld") from None
 
 
-def credential(name):
-    value = os.environ.get(name, "")
-    return Path(value[5:]).read_text().strip() if value.startswith("file:") else value
-
-
 def api_headers():
-    key = credential("TAILSCALE_API_KEY")
+    key = tofu_runner.resolve_secret(("TAILSCALE_API_KEY",))
     if not key:
-        client = credential("TAILSCALE_OAUTH_CLIENT_ID")
-        secret = credential("TAILSCALE_OAUTH_CLIENT_SECRET")
+        client = tofu_runner.resolve_secret(("TAILSCALE_OAUTH_CLIENT_ID",))
+        secret = tofu_runner.resolve_secret(("TAILSCALE_OAUTH_CLIENT_SECRET",))
         if not client or not secret:
             raise RuntimeError("Supply a policy-reading Tailscale API key or OAuth credentials")
         payload = urllib.parse.urlencode({
-            "grant_type": "client_credentials", "client_id": client, "client_secret": secret,
+            "grant_type": "client_credentials",
+            "client_id": client,
+            "client_secret": secret,
         }).encode()
-        key = request("https://api.tailscale.com/api/v2/oauth/token", {
-            "Content-Type": "application/x-www-form-urlencoded",
-        }, payload)["access_token"]
+        key = request(
+            "https://api.tailscale.com/api/v2/oauth/token",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            payload,
+        )["access_token"]
     return {"Authorization": "Bearer " + key, "Accept": "application/json"}
 
 
@@ -62,7 +80,9 @@ def export_secrets(directory, router_only=False, operator=False):
     recipient = os.environ.get("TAILSCALE_AGE_RECIPIENT", "")
     destination = os.environ.get("TAILSCALE_SECRETS_DIR", "")
     if not recipient or not destination:
-        raise RuntimeError("Set TAILSCALE_AGE_RECIPIENT and TAILSCALE_SECRETS_DIR (the private repo's secrets directory)")
+        raise RuntimeError(
+            "Set TAILSCALE_AGE_RECIPIENT and TAILSCALE_SECRETS_DIR (the private repo's secrets directory)"
+        )
     result = subprocess.run(["tofu", "output", "-json"], cwd=directory, capture_output=True, check=False)
     if result.returncode:
         raise RuntimeError("Cannot read encrypted state outputs; command output withheld")
@@ -91,7 +111,9 @@ def export_secrets(directory, router_only=False, operator=False):
         # age, not rage: the repo recipient is a post-quantum age1pq1 key.
         encrypted = subprocess.run(
             ["age", "--encrypt", "--recipient", recipient],
-            input=outputs[name]["value"].encode(), capture_output=True, check=False,
+            input=outputs[name]["value"].encode(),
+            capture_output=True,
+            check=False,
         )
         if encrypted.returncode:
             raise RuntimeError("Encryption failed; command output withheld")
@@ -104,68 +126,59 @@ def export_secrets(directory, router_only=False, operator=False):
 def main():
     os.umask(0o077)
     mode = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    allowed = {"snapshot", "init", "validate", "plan", "rotate-t1", "import-lan-dns", "apply", "show", "export-secrets", "export-t1", "export-operator"}
-    if mode not in allowed or len(sys.argv) > 2:
-        raise RuntimeError("Usage: tailscale-personal [snapshot|init|validate|plan|rotate-t1|import-lan-dns|apply|show|export-secrets|export-t1|export-operator]")
+    if mode not in ALLOWED_MODES or len(sys.argv) > 2:
+        raise RuntimeError(
+            "Usage: tailscale-personal [snapshot|init|validate|plan|rotate-t1|import-lan-dns|apply|show|export-secrets|export-t1|export-operator]"
+        )
     tailnet = os.environ.get("TAILSCALE_TAILNET", "").strip()
     if not tailnet:
         raise RuntimeError("Set TAILSCALE_TAILNET explicitly to the personal tailnet ID")
     # A different account must never reuse this tailnet's state or policy baseline.
     account = hashlib.sha256(tailnet.encode()).hexdigest()[:20]
-    state_root = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state")))
-    directory = state_root / "infra-nixCfg/tofu/tailscale" / account
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    directory.chmod(0o700)
+    directory = tofu_runner.ensure_state_dir(tofu_runner.state_directory("tailscale", account))
     if mode == "snapshot":
         snapshot(directory, tailnet)
         return
-    passphrase = os.environ.get("TF_VAR_state_passphrase", "")
-    if len(passphrase) < 32:
-        raise RuntimeError("Supply TF_VAR_state_passphrase (at least 32 characters); retain it for state recovery")
-    shutil.copyfile(os.environ["TAILSCALE_TF_CONFIG"], directory / "config.tf.json")
+
+    tofu_runner.require_state_passphrase()
+    tofu_runner.stage_config(directory, mode, require_lock=True)
     if mode in {"init", "validate"}:
-        if mode == "init":
-            shutil.copyfile(os.environ["TAILSCALE_TF_LOCK"], directory / ".terraform.lock.hcl")
         subprocess.run(["tofu", mode], cwd=directory, check=True)
         return
+
     baseline = directory / "policy-baseline.json"
     if not baseline.is_file():
         raise RuntimeError("Run snapshot, then review policy-baseline.json before planning")
-    os.environ["TF_VAR_base_policy"] = baseline.read_text()
+    env = dict(os.environ)
+    env["TF_VAR_base_policy"] = baseline.read_text()
+
     if mode in {"export-secrets", "export-t1", "export-operator"}:
         export_secrets(directory, router_only=mode == "export-t1", operator=mode == "export-operator")
         return
     if mode == "import-lan-dns":
-        if os.environ.get("TF_VAR_enable_lan_dns") != "true":
+        if env.get("TF_VAR_enable_lan_dns") != "true":
             raise RuntimeError("Set TF_VAR_enable_lan_dns=true before importing the existing .lan resolver")
-        subprocess.run(["tofu", "import", "tailscale_dns_split_nameservers.lan[0]", "lan"], cwd=directory, check=True)
+        subprocess.run(
+            ["tofu", "import", "tailscale_dns_split_nameservers.lan[0]", "lan"],
+            cwd=directory,
+            env=env,
+            check=True,
+        )
         return
-    plan = directory / "reviewed.tfplan"
-    if mode in {"plan", "rotate-t1"}:
-        # Remove an older plan so a failed plan cannot leave an applicable artifact.
-        plan.unlink(missing_ok=True)
-        args = ["plan", "-out=" + str(plan)]
-        if mode == "rotate-t1":
-            if os.environ.get("TF_VAR_enable_t1_enrollment") != "true":
-                raise RuntimeError("Set TF_VAR_enable_t1_enrollment=true before planning T1 enrollment")
-            args.append("-replace=tailscale_tailnet_key.t1[0]")
-    elif mode == "apply":
-        if not plan.is_file():
-            raise RuntimeError("Run plan and review the saved plan before apply")
-        args = ["apply", str(plan)]
-    else:
-        args = ["show", str(plan)]
-    try:
-        subprocess.run(["tofu", *args], cwd=directory, check=True)
-    finally:
-        if mode == "apply":
-            plan.unlink(missing_ok=True)
+    if mode == "rotate-t1":
+        if env.get("TF_VAR_enable_t1_enrollment") != "true":
+            raise RuntimeError("Set TF_VAR_enable_t1_enrollment=true before planning T1 enrollment")
+        tofu_runner.run_tofu_lifecycle(
+            APP_NAME,
+            directory,
+            "plan",
+            ["-replace=tailscale_tailnet_key.t1[0]"],
+            env,
+        )
+        return
+    tofu_runner.run_tofu_lifecycle(APP_NAME, directory, mode, [], env)
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (RuntimeError, OSError, ValueError, KeyError, subprocess.CalledProcessError, urllib.error.URLError) as error:
-        # API errors and credential-export subprocess failures never include bodies.
-        print(f"tailscale-personal: {error}", file=sys.stderr)
-        raise SystemExit(1) from None
+    # API errors and credential-export subprocess failures never include bodies.
+    tofu_runner.run_cli(main, APP_NAME, caught_errors=(urllib.error.URLError,))

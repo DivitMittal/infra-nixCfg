@@ -285,6 +285,15 @@ in {
         after = ["network-online.target"];
         wants = ["network-online.target"];
       };
+
+      # Home Assistant (8123) is scraped by MON1 and used by LAN/E1 clients;
+      # Mosquitto (1883) receives WLED telemetry from r1ap0 and LAN clients.
+      # Trust podman0 so the bridged HA container can reach host-network go2rtc.
+      networking.firewall = {
+        interfaces.${"lan-host"}.allowedTCPPorts = [8123 1883];
+        interfaces.r1ap0.allowedTCPPorts = [8123 1883];
+        trustedInterfaces = ["podman0"];
+      };
     })
     (lib.mkIf enabled {
       # T1 announces .local names for devices that cannot do it themselves. The

@@ -504,6 +504,7 @@
   in ''
     echo "  [${domain}] disabling ${nDisable}, re-enabling ${nEnable}"
     ${lib.optionalString (disableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
       for daemon_buster_svc in ${lib.escapeShellArgs disableSvcs}; do
         daemon_buster_target="${domain}/$daemon_buster_svc"
         /bin/launchctl bootout "$daemon_buster_target" >/dev/null 2>&1 || true
@@ -513,6 +514,7 @@
       done
     ''}
     ${lib.optionalString (enableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
       for daemon_buster_svc in ${lib.escapeShellArgs enableSvcs}; do
         daemon_buster_target="${domain}/$daemon_buster_svc"
         /bin/launchctl enable "$daemon_buster_target" >/dev/null 2>&1 || true

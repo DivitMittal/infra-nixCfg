@@ -266,7 +266,7 @@ bootstrap-remote VPS2 --target root@<VPS2-address> --yes-destroy-disk
 | T1   | HP t640, lowest spec + USB 3 NIC | Edge router: ImmortalWrt VM (DMZ; PPPoE optional)    | host `192.168.2.3`, router `.1` |
 | T2   | HP t640, highest spec            | Sway GUI + API-backed AI agents + k3s worker         | DHCP, `T2.lan`                  |
 | T3   | HP t640, medium spec             | k3s server + RSSHub `:31200`, SSH portfolio `:30022` | DHCP, `T3.lan`                  |
-| MON1 | Lenovo S100 (Atom, 2 GiB)        | Prometheus `:9090`, Grafana `:3000`, blackbox probes | DHCP, `MON1.lan`                |
+| MON1 | Lenovo S100 (Atom, 2 GiB)        | Status page `:80`, Grafana `:3000`, blackbox probes  | DHCP, `MON1.lan`                |
 
 Household services live on T1. Lab applications live on T3 and can use T2 as a
 k3s worker. MON1 monitors the hosts independently. Keep home automation under
@@ -328,6 +328,10 @@ Bring them up in this order, because each step needs the one before it:
    `infra-nixCfg-secrets`; see "WAN modes" for later switching to PPPoE.
 2. **MON1** — so you can watch the rest come up. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
+   The status page is `http://mon1.lab.qezta.com` (LAN and tailnet; `/status.txt`
+   for terminals, `/status.json` for programs). For ntfy alerts and the dead
+   man's switch, put a topic's full URL (`https://ntfy.sh/<long random name>`) in
+   `secrets/homelab/MON1-ntfy.age` in infra-nixCfg-secrets, encrypted for MON1.
 3. **T3**, then **T2** — the k3s server must be available before its worker
    joins. See [the k3s runbook](../docs/homelab-k3s.md) for token provisioning,
    workload placement, storage, and backup requirements. T1 stays outside

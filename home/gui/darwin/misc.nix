@@ -10,8 +10,8 @@
         (pkgs.brewCasks)
         pearcleaner # macOS all-in-one cleaner
         hiddenbar # hide menubar items
-        hot # CPU temperature monitor for menubar
-        stats # macOS system monitor in menubar (CPU/GPU/mem/disk/sensors)
+        #hot # replaced on Intel by Hammerspoon thermals.lua (`smc`); kept on Apple Silicon below
+        #stats # replaced by Hammerspoon thermals.lua (temp, live clock, package power, RAM %)
         linearmouse # mouse/trackpad customization
         music-decoy # prevent macOS Music from auto-launching on media keys
         finetune # audio fine-tuning and volume control
@@ -24,10 +24,12 @@
         ;
       inherit
         (pkgs.customDarwin)
-        Spaceman-bin # spaces in menubar for macOS (ruittenb fork)
+        #Spaceman-bin # replaced by Hammerspoon spaceman.lua
         menubar-dock-bin # macOS dock in menubar
-        BattOpt-bin # battery charge limiter (GUI + `battopt` CLI)
-        Crisp # display manager: HiDPI scaling, DDC brightness/volume, presets (from source; ships `crispctl`)
+        LiveWallpaperMacOS-bin # Live wallpaper for macOS
+        displayplacer # display layout CLI: resolution, HiDPI scaling, rotation, arrangement
+        edid-decode # monitor EDID decoder (pipe in `ioreg -lw0` IODisplayEDID hex)
+        hidpi-override # add HiDPI sizes to displays lacking them (one-key-hidpi replacement)
         iSMC # Apple SMC CLI (temperature, fans, battery, power, voltage, current; Intel + Apple Silicon)
         #MultiSoundChanger-bin # aggregate-output volume control in menubar
         #Iris-bin # Webcam mirror
@@ -35,8 +37,12 @@
         ;
     }
     // lib.optionalAttrs hostPlatform.isx86_64 {
-      VoltageShift = pkgs.customDarwin.VoltageShift; # Intel-only undervolting CLI
       smc = pkgs.customDarwin.smc; # Intel-only SMC fan/temp reading CLI
+      ddcctl = pkgs.customDarwin.ddcctl; # external monitor brightness/volume/input over DDC (Intel)
+    }
+    // lib.optionalAttrs hostPlatform.isAarch64 {
+      inherit (pkgs) m1ddc; # external monitor brightness/volume/input over DDC (Apple Silicon)
+      inherit (pkgs.brewCasks) hot; # CPU temp monitor on Apple Silicon (no `smc` CLI)
     }
   );
 

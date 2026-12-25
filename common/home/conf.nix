@@ -21,18 +21,13 @@
       };
     nixPath = lib.attrsets.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry;
 
+    # Other substituters and trusted-public-keys are centralized and deduplicated
+    # in common/all/conf.nix (including cache.numtide.com and pre-commit-hooks).
+    # Keep only cache.nixos.org here because HM does not append it automatically
+    # (unlike nix-darwin / NixOS). Don't re-declare legacy duplicates (numtide.cachix.org).
     settings = {
-      substituters = [
-        "https://cache.nixos.org"
-        "https://pre-commit-hooks.cachix.org"
-        "https://numtide.cachix.org"
-      ];
-
-      trusted-public-keys = [
-        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "pre-commit-hooks.cachix.org-1:Pkk3Panw5AW24TOv6kz3PvLhlH8puAsJTBbOPmBo7Rc="
-        "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
-      ];
+      substituters = ["https://cache.nixos.org/"];
+      trusted-public-keys = ["cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="];
     };
 
     gc = {

@@ -10,8 +10,8 @@
         (pkgs.brewCasks)
         pearcleaner # macOS all-in-one cleaner
         hiddenbar # hide menubar items
-        hot # CPU temperature monitor for menubar
-        stats # macOS system monitor in menubar (CPU/GPU/mem/disk/sensors)
+        #hot # replaced on Intel by Hammerspoon thermals.lua (`smc`); kept on Apple Silicon below
+        #stats # replaced by Hammerspoon thermals.lua (temp, live clock, package power, RAM %)
         linearmouse # mouse/trackpad customization
         music-decoy # prevent macOS Music from auto-launching on media keys
         finetune # audio fine-tuning and volume control
@@ -24,7 +24,7 @@
         ;
       inherit
         (pkgs.customDarwin)
-        Spaceman-bin # spaces in menubar for macOS (ruittenb fork)
+        #Spaceman-bin # replaced by Hammerspoon spaceman.lua
         menubar-dock-bin # macOS dock in menubar
         displayplacer # display layout CLI: resolution, HiDPI scaling, rotation, arrangement
         edid-decode # monitor EDID decoder (pipe in `ioreg -lw0` IODisplayEDID hex)
@@ -41,6 +41,7 @@
     }
     // lib.optionalAttrs hostPlatform.isAarch64 {
       inherit (pkgs) m1ddc; # external monitor brightness/volume/input over DDC (Apple Silicon)
+      inherit (pkgs.brewCasks) hot; # CPU temp monitor on Apple Silicon (no `smc` CLI)
     }
   );
 

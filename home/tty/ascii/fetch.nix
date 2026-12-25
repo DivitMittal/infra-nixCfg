@@ -37,6 +37,7 @@
   # Spins until a key is pressed; the key itself lands in the prompt. fish calls
   # its greeting after config.fish, so the shell behind is ready by then, and
   # direnv is loaded meanwhile (the prompt's own hook then finds it cached).
+  # It pauses while the terminal reports that its window is unfocused.
   # The checks keep it out of scripts, editors probing a login shell, and panes.
   programs.fish.functions.fish_greeting = ''
     status is-login; and isatty stdin; and isatty stdout

@@ -2,7 +2,6 @@
   lib,
   runCommand,
   python3,
-  zstd,
   ffmpeg-headless,
   dejavu_fonts,
 }: let
@@ -29,18 +28,15 @@
         phone = mp4 "qezta-spin-phone.mp4" ["--grid" "63x70" "--cell" "20" "--fill" "0.68"];
       };
     } ''
-      python ${./spin.py} ${logo} ${name} ${lib.escapeShellArgs flags}
+      python ${./spin.py} ${logo} ${name} ${lib.escapeShellArgs flags} \
+        --font ${dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf
       mv ${name} $out
     '';
 
   mp4 = name: flags:
     spin {
-      inherit name;
-      flags = ["--font" "${dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf"] ++ flags;
+      inherit name flags;
       nativeBuildInputs = [ffmpeg-headless];
     };
 in
-  spin {
-    name = "qezta-spin.asc";
-    nativeBuildInputs = [zstd];
-  }
+  spin {name = "qezta-spin.qwl";}

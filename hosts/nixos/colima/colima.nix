@@ -14,10 +14,9 @@
     "virtio_balloon"
   ];
 
-  # Lima manages DHCP/DNS in the VM; NetworkManager is not needed here
-  # (common/hosts/nixos/networking.nix sets networkmanager.enable = true which we override)
+  # Lima manages DHCP/DNS/filtering for the VM.
   networking = {
-    networkmanager.enable = lib.mkForce false;
+    firewall.enable = false;
     useDHCP = lib.mkDefault true;
   };
 

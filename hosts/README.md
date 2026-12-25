@@ -74,10 +74,10 @@ nix run .#switch-S1 -- apply
 The admin password is decrypted at run time from
 `infra-nixCfg-secrets/secrets/network/S1.age` (declared in that repo's
 `secrets/manifest.nix`, same convention as every other secret consumed via
-`common/home/age.nix`) using the `~/.ssh/agenix/id_ed25519` identity, and
-exported as `TF_VAR_switch_s1_password` — it is never stored in this repo.
+`common/home/age.nix`) using the `~/.ssh/agenix/id_mlkem` (fallback `id_ed25519`) identity with `age`,
+and exported as `TF_VAR_switch_s1_password` — it is never stored in this repo.
 State lives outside the repo, in
-`$XDG_STATE_HOME/os-nixcfg/terraform/switch-S1`.
+`$XDG_STATE_HOME/infra-nixCfg/tofu/switch-S1`.
 
 To create the secret itself (from inside `infra-nixCfg-secrets`, after entering
 its devshell so `ragenix`/`RULES` are set up):

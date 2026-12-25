@@ -8,9 +8,9 @@
       "2606:4700:4700::1001" # IPv6
     ];
     firewall = {
-      enable = false;
+      enable = lib.mkDefault true;
     };
   };
-  networking.wireless.enable = lib.mkForce false; # wpa_supplicant
-  networking.networkmanager.enable = true;
+  networking.wireless.enable = lib.mkDefault false; # wpa_supplicant
+  networking.networkmanager.enable = lib.mkDefault false;
 }

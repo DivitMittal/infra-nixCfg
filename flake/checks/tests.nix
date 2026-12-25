@@ -50,7 +50,7 @@ in {
     checks = {
       shellcheck = pkgs.runCommandLocal "shellcheck" {nativeBuildInputs = [pkgs.shellcheck];} ''
         cd ${scripts}
-        shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh tests/shell/*.bash
+        shellcheck --severity=warning --external-sources --source-path=utils utils/*.sh utils/win/*.sh tests/shell/*.bash
         touch $out
       '';
 

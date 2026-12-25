@@ -69,8 +69,8 @@ dns() { paste -sd ' ' "$DNS/$1"; }
 
 @test "replaces every service's DNS servers, and off puts them back" {
   egress proton
-  [ "$(dns Wi-Fi)" = "1.1.1.1 2606:4700:4700::1111" ]
-  [ "$(dns "Thunderbolt Bridge")" = "1.1.1.1 2606:4700:4700::1111" ]
+  [ "$(dns Wi-Fi)" = "198.18.0.2 2001:2::2" ]
+  [ "$(dns "Thunderbolt Bridge")" = "198.18.0.2 2001:2::2" ]
   # A second switch must not take our own servers for the original ones.
   egress warp
   [ "$output" = warp ]

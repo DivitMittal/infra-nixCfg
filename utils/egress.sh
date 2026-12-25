@@ -76,8 +76,10 @@ services() {
   networksetup -listallnetworkservices | tail -n +2 | sed 's/^\*//'
 }
 
-# Every service's DNS goes to an address behind the tunnel, where sing-box answers.
-# A LAN resolver would be reached directly and see each lookup.
+# Every service's DNS goes to an address inside the TUN, where sing-box answers. A
+# LAN resolver would be reached directly and see each lookup. A public one, like
+# 1.1.1.1, makes Chromium switch to its own encrypted DNS and hide the lookups that
+# split routing goes by.
 set_dns() {
   local service servers
   if [ ! -f "$db/dns" ]; then
@@ -90,7 +92,7 @@ set_dns() {
     mv "$db/dns.new" "$db/dns"
   fi
   services | while IFS= read -r service; do
-    networksetup -setdnsservers "$service" 1.1.1.1 2606:4700:4700::1111 </dev/null
+    networksetup -setdnsservers "$service" 198.18.0.2 2001:2::2 </dev/null
   done
 }
 

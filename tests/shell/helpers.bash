@@ -33,6 +33,8 @@ setup_sandbox() {
 # stub <name> [body]: create an executable that logs its argv then runs body.
 stub() {
   local name="$1" body="${2:-exit 0}"
+  # A real tool is a symlink here. Replace it instead of writing through it.
+  rm -f "$STUB_BIN/$name"
   cat >"$STUB_BIN/$name" <<EOF
 #!$BASH
 printf '%s %s\n' "$name" "\$*" >>"\$STUB_LOG"

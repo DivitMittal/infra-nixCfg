@@ -93,6 +93,11 @@ in {
     # build has no Firebase, so it keeps its own connection open (instant delivery);
     # Doze allowlisted in extensions.enforcedoze. Topics and any token are added in the app.
     "io.heckel.ntfy"
+    # Video Live Wallpaper: loops the spinning Qezta logo (pkgs.custom.qezta-spin.phone).
+    # Pick the file once in the app.
+    "io.github.codeg0blin.videowallpaper"
+    # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
+    # "de.markusfisch.android.shadereditor"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`

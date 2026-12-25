@@ -1,5 +1,5 @@
-# What MON1 watches: the one list its Prometheus targets are generated from
-# (monitoring.nix). `name` is what people read and is unique across the lists;
+# What MON1 watches: the one list its Prometheus targets (monitoring.nix), alerts
+# and status page (status.nix) are generated from. `name` is what people read and is unique across the lists;
 # `address` is the Prometheus `instance`.
 #
 # T1's host address is static (hosts/nixos/T1/router-vm.nix). The others take
@@ -63,6 +63,14 @@
     {
       name = "RSSHub";
       address = "http://T3.lan:31200";
+    }
+    {
+      name = "qezta.com";
+      address = "https://www.qezta.com";
+    }
+    {
+      name = "divit.qezta.com";
+      address = "https://divit.qezta.com";
     }
   ];
 }

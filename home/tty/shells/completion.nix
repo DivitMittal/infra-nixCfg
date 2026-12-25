@@ -51,7 +51,7 @@ in {
         src = pkgs.fetchFromGitHub {
           owner = "gazorby";
           repo = "fifc";
-          rev = "main";
+          rev = "a01650cd432becdc6e36feeff5e8d657bd7ee84a";
           hash = "sha256-Ynb0Yd5EMoz7tXwqF8NNKqCGbzTZn/CwLsZRQXIAVp4=";
         };
       }

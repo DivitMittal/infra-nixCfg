@@ -1,6 +1,8 @@
 {
   inputs,
   config,
+  lib,
+  hostPlatform,
   ...
 }: let
   secretsPath = inputs.infra-nixCfg-secrets + "/secrets";
@@ -8,6 +10,15 @@
   agenixDir = "${config.home.homeDirectory}/.ssh/agenix";
 in {
   imports = [inputs.ragenix.homeManagerModules.default];
+
+  # Upstream ragenix sets KeepAlive = { Crashed = false; SuccessfulExit = false; }.
+  # In launchd.plist(5), `Crashed = false` means "restart on every non-crash exit",
+  # which causes activate-agenix to re-decrypt every secret every 10s forever
+  # (generation passed 2.2M on L1). Keep only `SuccessfulExit = false` so it
+  # runs once per load and retries only on failure.
+  launchd.agents.activate-agenix.config.KeepAlive = lib.mkIf hostPlatform.isDarwin (lib.mkForce {
+    SuccessfulExit = false;
+  });
 
   ## Post-quantum: `id_mlkem` is a hybrid ML-KEM-768 + X25519 age identity
   ## (`age-keygen -pq`, age >= 1.3), recipient `age1pq1...`. Secrets encrypted

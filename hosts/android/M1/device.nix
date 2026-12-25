@@ -128,8 +128,9 @@ in {
   # Network and sync.
   # Disabled: replaced by the shellscaled KernelSU module (extensions.nix).
   # apps.release."com.tailscale.ipn".github = "tailscale/tailscale-android";
+  # Disabled: replaced by croc (crocgui, below).
   # Pinned by URL: the GitHub lane ranks the 32-bit asset first, which M1 (arm64-only) rejects.
-  apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
+  # apps.release."org.localsend.localsend_app".url = "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk";
   apps.release."com.github.catfriend1.syncthingfork".github = "researchxxl/syncthing-android";
   # Keepass2Android (online build): Android Credential Manager / passkey provider
   # backed by /storage/emulated/0/Sync/passkeys.kdbx (synced with L1 via Syncthing-Fork).

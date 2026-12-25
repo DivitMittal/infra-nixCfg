@@ -10,7 +10,7 @@
     "org.fdroid.fdroid"
     "com.aurora.store"
     "com.github.catfriend1.syncthingfork"
-    "org.localsend.localsend_app"
+    # "org.localsend.localsend_app" # replaced by croc
     "juloo.keyboard2"
     "org.fossify.filemanager"
     "org.fossify.gallery"

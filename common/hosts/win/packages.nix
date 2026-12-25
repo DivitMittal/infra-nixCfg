@@ -49,7 +49,8 @@
         fastfetch.bucket = "main";
         dark.bucket = "main";
         onlyoffice-desktopeditors.bucket = "extras";
-        localsend.bucket = "extras";
+        # localsend.bucket = "extras"; # replaced by croc
+        croc.bucket = "main"; # file transfer
 
         # ── Fonts ────────────────────────────────────────────────────────────
         "Cascadia-Code".bucket = "nerd-fonts";

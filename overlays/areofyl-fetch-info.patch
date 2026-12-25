@@ -1,5 +1,5 @@
 diff --git a/fetch.c b/fetch.c
-index f6aeeaa..dc24b6e 100644
+index f6aeeaa..8735d54 100644
 --- a/fetch.c
 +++ b/fetch.c
 @@ -163,7 +163,7 @@ static int skip_ansi(const char *p) {
@@ -234,3 +234,34 @@ index f6aeeaa..dc24b6e 100644
        apply_layout(show_info);
        if (render_height != old_h || anim_width != old_w ||
            layout_stacked != old_stacked || info_clip_cols != old_clip) {
+@@ -4919,14 +5081,17 @@ int main(int argc, char **argv) {
+ 
+       int fi = i - fetch_start;
+       if (!layout_stacked && fi >= 0 && fi < fetch_line_count &&
+-          p + GAP + 4 < end) {
++          p + GAP + 8 < end) {
++        // Erase before the text: after a line that ends in the last column,
++        // the erase would take its last character with it.
+         memset(p, ' ', GAP); p += GAP;
++        memcpy(p, clr_seq, 3); p += 3;
+         p = emit_clipped(p, end, fetch_lines[fi], info_clip_cols);
++      } else if (p + 8 < end) {
++        memcpy(p, clr_seq, 3); p += 3;
+       }
+ 
+-      // Erase to end of line + newline
+       if (p + 8 >= end) break;
+-      memcpy(p, clr_seq, 3); p += 3;
+       *p++ = '\n';
+     }
+     if (layout_stacked && stacked_info_rows > 0) {
+@@ -4935,8 +5100,8 @@ int main(int argc, char **argv) {
+         *p++ = '\n';
+       }
+       for (int i = 0; i < stacked_info_rows && p + 16 < end; i++) {
+-        p = emit_clipped(p, end, fetch_lines[i], info_clip_cols);
+         memcpy(p, clr_seq, 3); p += 3;
++        p = emit_clipped(p, end, fetch_lines[i], info_clip_cols);
+         *p++ = '\n';
+       }
+     }

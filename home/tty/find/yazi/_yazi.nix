@@ -35,20 +35,20 @@ in {
     ## HTML Documents
     {
       url = "*.{html,htm}";
-      use = ["firefox" "chrome" "open" "edit" "editVS" "reveal"];
+      use = ["firefox" "chrome" "open" "edit" "reveal"];
     }
     ## Code
     {
       mime = "text/*";
-      use = ["edit" "editVS" "open" "reveal"];
+      use = ["edit" "open" "reveal"];
     }
     {
       mime = "application/json";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     {
       mime = "*/javascript";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     ## Media
     {
@@ -158,20 +158,21 @@ in {
           block = true;
         }
       ];
-      editVS = [
-        {
-          for = "unix";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          block = true;
-        }
-        {
-          for = "windows";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          orphan = true;
-        }
-      ];
+      # Disabled along with VS Code:
+      # editVS = [
+      #   {
+      #     for = "unix";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     block = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     orphan = true;
+      #   }
+      # ];
       open = [
         {
           for = "linux";

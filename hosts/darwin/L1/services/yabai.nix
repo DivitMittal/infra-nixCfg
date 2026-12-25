@@ -79,8 +79,9 @@ in {
       yabai -m rule --add app="^Karabiner-NotificatonWindow$" manage=off
 
       ## Transparent apps
-      yabai -m rule --add app="^Code$"        opacity=0.97
-      yabai -m rule --add app="^Obsidian$"    opacity=0.97
+      # Disabled along with VS Code / Obsidian:
+      # yabai -m rule --add app="^Code$"        opacity=0.97
+      # yabai -m rule --add app="^Obsidian$"    opacity=0.97
       yabai -m rule --add app="^REAPER$"      opacity=0.97
       yabai -m rule --add app="^Finder$"      opacity=0.97
       # Rex has no native opacity setting, match lib/palette.nix opacity.terminal

@@ -262,6 +262,8 @@ in {
     # NetworkManager doesn't manage, instead of leaving that ambiguous
     # between networkd and legacy dhcpcd.
     useNetworkd = true;
+    # node_exporter (hosts/nixos/_homelab/base.nix), scraped by MON1 over LAN.
+    firewall.interfaces.${lanHostIface}.allowedTCPPorts = [9100];
   };
 
   systemd.services.openwrt-router-vm = {

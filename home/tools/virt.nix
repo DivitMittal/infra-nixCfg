@@ -70,6 +70,8 @@ in {
     ''
   );
 
+  home.sessionVariables.DOCKER_CONFIG = "${config.xdg.configHome}/docker";
+
   home.packages =
     lib.attrsets.attrValues {
       inherit

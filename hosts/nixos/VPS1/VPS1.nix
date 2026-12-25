@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   inputs,
   ...
 }: let
@@ -18,7 +17,6 @@ in {
   # --- Networking: VPS1 uses a static private IP, NAT'd to the public IP ---
   # Mumbai KVM VPS for interactive workloads (~30ms RTT): 10.10.10.51/24 via 10.10.10.1, iface eth0.
   # Public NAT forwards the public address/port (infra-nixCfg-secrets network.vps.VPS1) → internal 10.10.10.51:22, so sshd stays on 22.
-  networking.networkmanager.enable = lib.mkForce false; # override common/hosts/nixos/networking.nix
   networking.useDHCP = false;
   networking.usePredictableInterfaceNames = false; # → "eth0", matches OVH set-name
   networking.interfaces.eth0.ipv4.addresses = [
@@ -30,7 +28,6 @@ in {
   networking.defaultGateway = "10.10.10.1";
   networking.nameservers = ["1.1.1.1" "1.0.0.1"];
 
-  networking.firewall.enable = lib.mkForce true; # override common layer (firewall off by default)
   networking.firewall.allowedTCPPorts = [22];
 
   # --- SSH: key-only; root key-login permitted (deploy-rs + recovery path + nixos-anywhere verify) ---

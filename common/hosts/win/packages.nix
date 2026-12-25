@@ -66,7 +66,8 @@
     # `override: "--silent"` on VS Code is already covered unconditionally.
     packages = {
       "Microsoft.WindowsTerminal" = {};
-      "Microsoft.VisualStudioCode" = {};
+      # Disabled: VS Code is no longer used.
+      # "Microsoft.VisualStudioCode" = {};
       "Microsoft.VCRedist.2015+.x64" = {};
       "Microsoft.VCRedist.2015+.x86" = {};
       "Microsoft.DotNet.Runtime.8" = {};

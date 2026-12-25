@@ -19,7 +19,10 @@
   # Safe default until the host's facter.json supersedes it.
   boot.kernelModules = ["kvm-amd"];
 
-  networking.useDHCP = lib.mkDefault true;
+  # Override hardware.facter's mkDefault true: T1 uses systemd-networkd, and
+  # T2/T3 use NetworkManager — none want legacy scripted dhcpcd alongside them.
+  networking.useDHCP = false;
+  networking.dhcpcd.enable = false;
 
   disko.devices.disk.main = {
     device = lib.mkDefault "/dev/sda";

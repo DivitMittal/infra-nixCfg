@@ -212,38 +212,13 @@ in {
           {
             name = "deploy-home";
             help = "Deploy a remote standalone Home Manager profile: deploy-home VPS1 [deploy-rs flags]";
-            command = ''
-              set -eu
-
-              if [ "$#" -lt 1 ]; then
-                echo "usage: deploy-home <host> [deploy-rs flags...]" >&2
-                exit 2
-              fi
-
-              host="$1"
-              shift
-
-              deploy ".#''${host}-home" "$@"
-            '';
+            command = "${self}/utils/deploy_home.sh \"$@\"";
             category = "home-manager";
           }
           {
             name = "android-rebuild";
             help = "Runs the pinned nix-android CLI (plan/switch/status/... --flake .#M1 --serial SERIAL)";
-            # nix-android's lock script calls bare curl (60 req/h unauthenticated). When `gh` is
-            # logged in, hand curl a throwaway netrc scoped to api.github.com so the PAT is sent
-            # there only (never to APK download hosts) and never written into the repo.
-            command = ''
-              tmp=$(mktemp -d)
-              trap 'rm -rf "$tmp"' EXIT
-              if token=$(gh auth token 2>/dev/null) && [ -n "$token" ]; then
-                umask 077
-                printf 'machine api.github.com login x-access-token password %s\n' "$token" > "$tmp/netrc"
-                printf 'netrc-optional\nnetrc-file = "%s"\n' "$tmp/netrc" > "$tmp/.curlrc"
-                export CURL_HOME="$tmp"
-              fi
-              nix run .#android-rebuild -- "$@"
-            '';
+            command = "${self}/utils/android_rebuild.sh \"$@\"";
             category = "hosts";
           }
         ]
@@ -315,14 +290,7 @@ in {
             {
               name = "apps-backup";
               help = "Backup installed applications";
-              command = ''
-                REPO_DIR="''${DEVSHELL_ROOT:-$PWD}"
-                BAK_DIR="$REPO_DIR/hosts/darwin/$(hostname)/programs/bak"
-                [ -d "$BAK_DIR" ] || { echo "Backup directory doesn't exist: $BAK_DIR"; exit 1; }
-                FILE="$BAK_DIR/apps_$(date +%b%y).txt"
-                /usr/bin/env ls /Applications/ 1> "$FILE"
-                /usr/bin/env ls "$HOME/Applications/Home Manager Apps/" 1>> "$FILE"
-              '';
+              command = "${self}/utils/apps_backup.sh \"$@\"";
               category = "misc";
             })
         ];

@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   inputs,
   ...
 }: let
@@ -19,7 +18,6 @@ in {
   # --- Networking: IPv6-only direct public address ---
   # Germany KVM VPS for server/background workloads (~200ms RTT): public /64 from infra-nixCfg-secrets, iface eth0.
   # The default gateway is link-local, so the interface must be specified.
-  networking.networkmanager.enable = lib.mkForce false; # override common/hosts/nixos/networking.nix
   networking.useDHCP = false;
   networking.usePredictableInterfaceNames = false; # → "eth0", matches provider set-name
   networking.interfaces.eth0.ipv6.addresses = [
@@ -35,7 +33,6 @@ in {
   networking.nameservers = ["2606:4700:4700::1111" "2606:4700:4700::1001"];
   networking.search = [vps2.searchDomain];
 
-  networking.firewall.enable = lib.mkForce true; # override common layer (firewall off by default)
   networking.firewall.allowedTCPPorts = [22];
 
   # --- SSH: key-only; root key-login permitted (deploy-rs + recovery path + nixos-anywhere verify) ---

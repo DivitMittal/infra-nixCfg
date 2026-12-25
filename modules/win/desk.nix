@@ -11,6 +11,7 @@
 }: let
   inherit (lib) mkOption types;
   cfg = config.desk.daemons;
+  inbound = lib.filterAttrs (_: d: d.inbound) cfg;
   user = config.win.user.name;
   system32 = "C:\\Windows\\System32";
 
@@ -36,6 +37,11 @@
         type = types.str;
         default = config.executable;
         description = "Absolute path of the executable that accepts inbound traffic.";
+      };
+      inbound = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Allow inbound traffic to the listener. Turn off for daemons that don't listen.";
       };
       log = mkOption {
         type = types.str;
@@ -135,19 +141,19 @@ in {
     listeners = mkOption {
       type = types.listOf types.str;
       readOnly = true;
-      description = "Inbound listener executable paths across all configured desk.daemons.";
+      description = "Inbound listener executable paths across desk.daemons that accept inbound traffic.";
     };
   };
 
   config = lib.mkMerge [
     {
-      desk.listeners = lib.unique (lib.mapAttrsToList (_: d: d.listener) cfg);
+      desk.listeners = lib.unique (lib.mapAttrsToList (_: d: d.listener) inbound);
     }
     (lib.mkIf (cfg != {}) {
       # Wire desk daemon listeners into the reusable firewall module; these only
       # take effect when the host enables `windot.firewall.enable`.
       windot.firewall = {
-        allowPrograms = lib.mapAttrs (_: d: {program = lib.mkDefault d.listener;}) cfg;
+        allowPrograms = lib.mapAttrs (_: d: {program = lib.mkDefault d.listener;}) inbound;
         promptBlockPrograms = config.desk.listeners;
       };
 

@@ -70,6 +70,12 @@ in {
     };
 
     extraConfig = ''
+      ## Reload scripting addition when Dock restarts (e.g. killall Dock / crash)
+      # Use the exact store path so sudo matches nix-darwin's /etc/sudoers.d/yabai rule.
+      yabai -m signal --add event=dock_did_restart action="/usr/bin/sudo -n ${yabaiBin} --load-sa"
+      # Also load once at yabai startup in case yabai-sa ran before Dock was ready.
+      /usr/bin/sudo -n ${yabaiBin} --load-sa || true
+
       ## Ignore
       yabai -m rule --add app="^System Settings$"             manage=off
       yabai -m rule --add app="^Vicinae$"                     manage=off
@@ -89,7 +95,11 @@ in {
     '';
   };
 
-  launchd.daemons.yabai-sa.serviceConfig.KeepAlive = lib.mkForce true;
+  # NOTE: Do not override launchd.daemons.yabai-sa.serviceConfig.KeepAlive here.
+  # yabai --load-sa is a one-shot loader that exits 0 once injected; forcing
+  # KeepAlive = true causes a launchd respawn storm. nix-darwin already sets
+  # KeepAlive.SuccessfulExit = false (retry only on failure) and Dock restarts
+  # are handled by the dock_did_restart signal above.
 
   # Pre-grant Accessibility to the current yabai store path so a rebuild
   # (which moves yabai to a new /nix/store/<hash>) does NOT re-trigger the

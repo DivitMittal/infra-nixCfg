@@ -23,31 +23,43 @@ in {
       # Uses Rosetta 2 (Apple Silicon), QEMU (Intel Mac/Linux)
       extra-platforms = mkDefault ["aarch64-linux" "aarch64-darwin"];
 
-      connect-timeout = 5;
+      # Fast failover for unreachable caches (e.g. T3's LAN attic when off-LAN or off).
+      connect-timeout = mkDefault 2;
+      stalled-download-timeout = mkDefault 15;
+      http-connections = mkDefault 50;
+      max-substitution-jobs = mkDefault 16;
       # Treat an unreachable substituter as a cache miss: try the next one or
       # build locally. Without it a down cache (T3's attic, off the LAN or
       # tailnet) fails the whole build after Nix's retries.
       fallback = true;
       log-lines = 25;
-      min-free = 128000000; # 128MB
-      max-free = 1000000000; # 1GB
+      min-free = mkDefault (5 * 1024 * 1024 * 1024); # 5 GiB
+      max-free = mkDefault (20 * 1024 * 1024 * 1024); # 20 GiB
       warn-dirty = mkDefault true;
 
       use-xdg-base-directories = mkDefault true;
-      substituters =
+      substituters = lib.unique (
         [
           "https://divitmittal.cachix.org"
           "https://nix-community.cachix.org"
           "https://nix-on-droid.cachix.org"
         ]
-        ++ flakeCaches.extra-substituters;
-      trusted-public-keys =
+        ++ flakeCaches.extra-substituters
+        ++ [
+          "https://pre-commit-hooks.cachix.org"
+        ]
+      );
+      trusted-public-keys = lib.unique (
         [
           "divitmittal.cachix.org-1:Fx7nQrvET1RKTTrxQHMDP/Relbu072af/MFG4BYvpjw="
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "nix-on-droid.cachix.org-1:56snoMJTXmE7wm+67YySRoTY64Zkivk9RT4QaKYgpkE="
         ]
-        ++ flakeCaches.extra-trusted-public-keys;
+        ++ flakeCaches.extra-trusted-public-keys
+        ++ [
+          "pre-commit-hooks.cachix.org-1:Pkk3Panw5AW24TOv6kz3PvLhlH8puAsJTBbOPmBo7Rc="
+        ]
+      );
 
       trusted-users = ["${config.hostSpec.username}"];
     };

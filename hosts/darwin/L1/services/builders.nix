@@ -1,8 +1,10 @@
-## Distributed Nix builds from L1 to the home-lab NixOS boxes (T2, T3, T1).
+## Distributed Nix builds from L1 to the home-lab NixOS boxes (T2, T3).
 ##
 ## Offloads x86_64-linux / aarch64-linux / i686-linux builds over wired LAN so
 ## L1's 16 GB RAM and thermals aren't choked by Linux/cross builds.
-## T2/T3/T1 all authorize the same shared ed25519 key (hosts/nixos/_homelab/base.nix),
+## T1 is left out on purpose: it hosts the router VM on 5.7 GiB of RAM, and it
+## would take every job whenever T2 and T3 are powered off.
+## T2/T3 both authorize the same shared ed25519 key (hosts/nixos/_homelab/base.nix),
 ## and nix-daemon (root) connects by IP with pinned ed25519 host keys so builds
 ## never stall on interactive host-key prompts.
 ##
@@ -44,20 +46,13 @@ in {
             speedFactor = 2;
             publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUJHRzJ2UmxWaUZUZ3laOVh1aEsxdnJuZnFGSHlYRkZVcWhRU1ptb3FjQjY=";
           })
-        (shared
-          // {
-            hostName = "192.168.2.3"; # T1 (4 cores / 5.7 GiB, always-on fallback)
-            maxJobs = 4;
-            speedFactor = 1;
-            publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUR4WXFrZXM4TWprWjlOUUNxc2d5QkI2d2Rxc3lqSWxOZENLMHdRYWFzWDk=";
-          })
       ];
     };
 
     # Fail fast (2s) when a powered-off builder (e.g. T2/T3) is unreachable so
     # nix-daemon falls through to the next builder or local build right away.
     environment.etc."ssh/ssh_config.d/100-nix-builders.conf".text = ''
-      Host 192.168.2.171 192.168.2.8 192.168.2.3
+      Host 192.168.2.171 192.168.2.8
         ConnectTimeout 2
         ConnectionAttempts 1
         ServerAliveInterval 15

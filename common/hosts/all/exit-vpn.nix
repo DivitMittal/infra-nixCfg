@@ -5,8 +5,10 @@
 #   warp     the existing WARP interface (L1 only); this module adds nothing
 # `wg-quick up` / `down` (darwin: `sudo wg-quick up exit`) or
 # `systemctl start wg-quick-exit` (NixOS) is the runtime switch. Changing
-# provider is a rebuild. Tailscale is not a provider: its prefixes and fwmark
-# stay on the physical route. No DNS line, so MagicDNS and host resolvers stay.
+# provider is a rebuild. Tailscale is not a provider and keeps working beside the
+# tunnel: Linux needs the two policy rules below, Darwin needs nothing, because
+# wg-quick there adds 0.0.0.0/1 + 128.0.0.0/1 and tailscaled's utun routes are
+# more specific. No DNS line, so MagicDNS and host resolvers stay.
 #
 # VPS2 used to call the interface `mullvad`. The first rebuild that moves it
 # stops `wg-quick-mullvad` and starts `wg-quick-exit`.
@@ -18,42 +20,26 @@
   ...
 }: let
   cfg = config.exitVpn;
-  inherit (lib) mkEnableOption mkIf mkOption types optional optionalString;
+  inherit (lib) mkEnableOption mkIf mkOption types optional optionalString concatMapStringsSep;
   active = cfg.provider == "mullvad" || cfg.provider == "proton";
   iface = "exit";
   ip = "${pkgs.iproute2}/bin/ip";
-  exempt = ''
-    set -eu
-    add() {
-      family=$1
-      shift
-      for dest in "$@"; do
-        ${ip} "$family" rule del to "$dest" lookup main pref 50 2>/dev/null || true
-        ${ip} "$family" rule add to "$dest" lookup main pref 50
-      done
-      ${ip} "$family" rule del fwmark 0x80000 lookup main pref 50 2>/dev/null || true
-      ${ip} "$family" rule add fwmark 0x80000 lookup main pref 50
-    }
-    add -4 100.64.0.0/10 192.168.2.0/24
-    add -6 fd7a:115c:a1e0::/48
-  '';
-  restore = ''
-    set -eu
-    del() {
-      family=$1
-      shift
-      for dest in "$@"; do
-        ${ip} "$family" rule del to "$dest" lookup main pref 50 2>/dev/null || true
-      done
-      ${ip} "$family" rule del fwmark 0x80000 lookup main pref 50 2>/dev/null || true
-    }
-    del -4 100.64.0.0/10 192.168.2.0/24
-    del -6 fd7a:115c:a1e0::/48
-  '';
   portDir =
     if hostPlatform.isLinux
     then "/run/exit-vpn"
     else "/var/run/exit-vpn";
+  # Tailscale keeps its routes (100.64.0.0/10, its ULA /48 and accepted subnet
+  # routes) in table 52, but wg-quick's catch-all rule can land ahead of the rule
+  # that looks there. Put table 52 first, minus any exit-node default route, and
+  # keep tailscaled's own marked packets on the physical route. Both rules match
+  # nothing on a host without tailscaled.
+  tailscaleRules = up:
+    concatMapStringsSep "\n" (rule:
+      "${ip} ${rule "del"} 2>/dev/null || true"
+      + optionalString up "\n${ip} ${rule "add"}") (lib.concatMap (family: [
+      (action: "${family} rule ${action} pref 50 fwmark 0x80000/0xff0000 lookup main")
+      (action: "${family} rule ${action} pref 51 lookup 52 suppress_prefixlength 0")
+    ]) ["-4" "-6"]);
   portScript = pkgs.writeShellApplication {
     name = "exit-vpn-port";
     runtimeInputs = [pkgs.libnatpmp pkgs.wireguard-tools pkgs.coreutils];
@@ -139,22 +125,26 @@ in {
   };
 
   config = lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = cfg.portForward -> cfg.provider == "proton";
+          message = "exitVpn.portForward is only valid when provider = \"proton\".";
+        }
+      ];
+    }
     (mkIf active {
       assertions = [
         {
           assertion = cfg.privateKeyFile != null && cfg.address != [] && cfg.peer != null;
           message = "exitVpn.${cfg.provider} needs privateKeyFile, address, and peer.";
         }
-        {
-          assertion = cfg.portForward -> cfg.provider == "proton";
-          message = "exitVpn.portForward is only valid when provider = \"proton\".";
-        }
       ];
       networking.wg-quick.interfaces.${iface} = {
         inherit (cfg) autostart address listenPort;
         inherit (cfg) privateKeyFile;
-        postUp = optionalString hostPlatform.isLinux (toString (pkgs.writeShellScript "exit-vpn-exempt" exempt));
-        preDown = optionalString hostPlatform.isLinux (toString (pkgs.writeShellScript "exit-vpn-restore" restore));
+        postUp = optionalString hostPlatform.isLinux "set -e\n${tailscaleRules true}";
+        preDown = optionalString hostPlatform.isLinux (tailscaleRules false);
         peers = [
           {
             inherit (cfg.peer) publicKey endpoint persistentKeepalive;

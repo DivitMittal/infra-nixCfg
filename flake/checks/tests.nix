@@ -31,6 +31,7 @@
       modules-home = suite ../../tests/modules-home.nix;
       homelab-storage = suite ../../tests/homelab-storage.nix;
       k3s-apps = suite ../../tests/k3s-apps.nix;
+      mon1-monitoring = suite ../../tests/mon1-monitoring.nix;
       ## Eval-only, so Linux evaluates it against aarch64-darwin pkgs: CI runs
       ## nix-unit on a Linux runner, so a darwin-only suite would never run there.
       modules-darwin =
@@ -54,7 +55,7 @@ in {
         touch $out
       '';
 
-      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git];} ''
+      shell-tests = pkgs.runCommandLocal "shell-tests" {nativeBuildInputs = [pkgs.bats pkgs.git pkgs.jq];} ''
         export HOME=$TMPDIR
         bats --print-output-on-failure ${scripts}/tests/shell
         touch $out

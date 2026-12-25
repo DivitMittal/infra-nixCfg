@@ -13,28 +13,8 @@
   pkgs,
   ...
 }: let
-  # T1's host address is static (hosts/nixos/T1/router-vm.nix). The others
-  # take DHCP leases from the router, whose dnsmasq answers for `<host>.lan`.
-  nodeTargets = [
-    "192.168.2.3:9100" # T1
-    "T2.lan:9100"
-    "T3.lan:9100"
-    "localhost:9100" # MON1
-  ];
-
-  pingTargets = [
-    "192.168.2.1" # R1 router guest
-    "192.168.2.2" # S1 managed switch
-    "1.1.1.1" # internet, via whichever PPPoE line mwan3 picks
-    "8.8.8.8"
-  ];
-
-  httpTargets = [
-    "http://192.168.2.1" # router LuCI
-    "http://192.168.2.2" # S1 web UI
-    "http://192.168.2.3:8123" # Home Assistant
-    "http://T3.lan:31200" # RSSHub
-  ];
+  checks = import ./_checks.nix;
+  addresses = map (c: c.address);
 
   # Probe through blackbox: the probed address goes in as a URL parameter and
   # the exporter itself is what Prometheus actually connects to.
@@ -87,10 +67,10 @@ in {
     scrapeConfigs = [
       {
         job_name = "node";
-        static_configs = [{targets = nodeTargets;}];
+        static_configs = [{targets = addresses checks.node;}];
       }
-      (blackboxJob "ping" "icmp" pingTargets)
-      (blackboxJob "http" "http_2xx" httpTargets)
+      (blackboxJob "ping" "icmp" (addresses checks.ping))
+      (blackboxJob "http" "http_2xx" (addresses checks.http))
     ];
   };
 

@@ -293,11 +293,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798132293,
-        "narHash": "sha256-VpQ+uZzVv0FLqiZX/bYCr4jROFA4I9gH1Ho0bqjlwVM=",
+        "lastModified": 1798170306,
+        "narHash": "sha256-Ldot162Y8j4lPM6moSc0KbDbpfXZCVFvGx4hKtSq/GA=",
         "owner": "DivitMittal",
         "repo": "ai-nixCfg",
-        "rev": "419957e2973ade4006249bc8278bf63f30305abb",
+        "rev": "91d856220d2b51760800859632d42721e3b652f5",
         "type": "github"
       },
       "original": {
@@ -4725,11 +4725,11 @@
         "wezterm": "wezterm"
       },
       "locked": {
-        "lastModified": 1797457844,
-        "narHash": "sha256-zQPVPiGpS6ZOSSlYIEBOTbnxIgYOWFLt5UnRVqjzGPE=",
+        "lastModified": 1798168047,
+        "narHash": "sha256-sMkPKzOMJ97FEJ1oo+j+6s98Zm5i0s6O3ppQ6RWtjz8=",
         "owner": "DivitMittal",
         "repo": "term-nixCfg",
-        "rev": "edac1ed2c5ba3667cf815a8fa533135e2bcf222e",
+        "rev": "1e3efcd87b524508ceacd0e283489227da5d1c5f",
         "type": "github"
       },
       "original": {

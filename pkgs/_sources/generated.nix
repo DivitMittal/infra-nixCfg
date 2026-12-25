@@ -82,6 +82,38 @@
       sha256 = "sha256-+wEhc5p+gOdRG2v+TSEWQitIuhigE6yt7wxCU0jpWJE=";
     };
   };
+  bws-aarch64-darwin = {
+    pname = "bws-aarch64-darwin";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-apple-darwin-2.1.0.zip";
+      sha256 = "sha256-nLHBxuYWTYOy4zmIO6ArTLs3GIzppISxzoJJRDFj4GY=";
+    };
+  };
+  bws-aarch64-linux = {
+    pname = "bws-aarch64-linux";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-unknown-linux-musl-2.1.0.zip";
+      sha256 = "sha256-6w8a5h0cO3QkTShBIzJ24Fx36L5NoZftkPxiSDhwBeE=";
+    };
+  };
+  bws-x86_64-darwin = {
+    pname = "bws-x86_64-darwin";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-apple-darwin-2.1.0.zip";
+      sha256 = "sha256-b2JrOXE2iQKvG5hHwCeRobRmaWnXVh4gR2gc3teZdTc=";
+    };
+  };
+  bws-x86_64-linux = {
+    pname = "bws-x86_64-linux";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-unknown-linux-musl-2.1.0.zip";
+      sha256 = "sha256-9Z7hUOQrghKNQ3CH6brJIAU8a/3cuWDSDOk4blrJu6Y=";
+    };
+  };
   carapace-x86_64-darwin = {
     pname = "carapace-x86_64-darwin";
     version = "1.8.6";
@@ -192,12 +224,77 @@
       sha256 = "sha256-yG5X1DfUujPAiP/5j3wQObIWXYOH7MTivtsQCq8VVuQ=";
     };
   };
+  ente-cli-aarch64-darwin = {
+    pname = "ente-cli-aarch64-darwin";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-arm64.tar.gz";
+      sha256 = "sha256-602PFcaXDEkmnoj+8Xj96Asx9iwtxTtKB0WfCctNksk=";
+    };
+  };
+  ente-cli-aarch64-linux = {
+    pname = "ente-cli-aarch64-linux";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-arm64.tar.gz";
+      sha256 = "sha256-KAImxcs566V+2NVpi3HRDuFIgK/1whzoo5qVnlAAibU=";
+    };
+  };
+  ente-cli-x86_64-darwin = {
+    pname = "ente-cli-x86_64-darwin";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-amd64.tar.gz";
+      sha256 = "sha256-uKGKKU+C+MHROpBSrXurPZpugsWXR4WB6h0OSJRXOcY=";
+    };
+  };
+  ente-cli-x86_64-linux = {
+    pname = "ente-cli-x86_64-linux";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-amd64.tar.gz";
+      sha256 = "sha256-Gsz1RWp1utiZ6gIpsU6A1HqGgOhnYsY3brpt/EhOHMg=";
+    };
+  };
   fabric-ai-x86_64-darwin = {
     pname = "fabric-ai-x86_64-darwin";
     version = "v1.4.617";
     src = fetchurl {
       url = "https://github.com/danielmiessler/fabric/releases/download/v1.4.617/fabric_Darwin_x86_64.tar.gz";
       sha256 = "sha256-qj4+LKQaNq1ysQKIaQRvxyWTn9obd7tjcGhrAkDu0ig=";
+    };
+  };
+  fish-fifc = {
+    pname = "fish-fifc";
+    version = "v0.3.4";
+    src = fetchFromGitHub {
+      owner = "gazorby";
+      repo = "fifc";
+      rev = "v0.3.4";
+      fetchSubmodules = false;
+      sha256 = "sha256-huBcOdjiRztGyqcMX4vnrr8lLjtWBcCYvBLXr1JNNQs=";
+    };
+  };
+  fish-fzf = {
+    pname = "fish-fzf";
+    version = "v12.0";
+    src = fetchFromGitHub {
+      owner = "PatrickF1";
+      repo = "fzf.fish";
+      rev = "v12.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-sbGV1mqLWyXMDssw5tHMx1v4OF+rLLkhCzumWok5wWY=";
+    };
+  };
+  fish-puffer = {
+    pname = "fish-puffer";
+    version = "v1.1.0";
+    src = fetchFromGitHub {
+      owner = "nickeb96";
+      repo = "puffer-fish";
+      rev = "v1.1.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-MdeegvBu/AqvaMu0g1UHKBvfb6SHUiTUiA62h87r/Xg=";
     };
   };
   fzf-x86_64-darwin = {
@@ -223,6 +320,14 @@
     src = fetchurl {
       url = "https://github.com/charmbracelet/glow/releases/download/v3.1.0/glow_3.1.0_Darwin_x86_64.tar.gz";
       sha256 = "sha256-pOR9w7AXVY2dpbbHSQjmzLU1wT2Xn+rKG/yToczN3ng=";
+    };
+  };
+  grok-bot-cli = {
+    pname = "grok-bot-cli";
+    version = "0.12.5";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/grok-bot-cli/-/grok-bot-cli-0.12.5.tgz";
+      sha256 = "sha256-qUpMdT5wrEA7uAVFFQ7Ss0Dt3dBwKHhKmiwu80oYA5M=";
     };
   };
   hyperhdr-aarch64 = {
@@ -303,6 +408,14 @@
     src = fetchurl {
       url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-windows-x86_64.zip";
       sha256 = "sha256-+U9Om8bmTF+X9JfmSR889HjIDysqPhPYjqGM6lgcBqA=";
+    };
+  };
+  lan-mouse-x86_64-darwin = {
+    pname = "lan-mouse-x86_64-darwin";
+    version = "0.11.0";
+    src = fetchurl {
+      url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-macos-intel.zip";
+      sha256 = "sha256-0kw4zPUAYatxCCYAPBnRDhJDQV/6GPQh1EmLK4WMi2Q=";
     };
   };
   lan-mouse-x86_64-linux = {
@@ -565,6 +678,22 @@
     };
     date = "2026-12-05";
   };
+  spotatui-aarch64-darwin = {
+    pname = "spotatui-aarch64-darwin";
+    version = "0.50.0";
+    src = fetchurl {
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-aarch64.tar.gz";
+      sha256 = "sha256-ipDbYAX3lhf+NNT/CTUWrM5wQHjxFtlyK+hbBmf+m9o=";
+    };
+  };
+  spotatui-x86_64-darwin = {
+    pname = "spotatui-x86_64-darwin";
+    version = "0.50.0";
+    src = fetchurl {
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-x86_64.tar.gz";
+      sha256 = "sha256-wUQBSrOCYTwT/5aM+70mLAmSW18ZEFKEnPLXbGQx4mA=";
+    };
+  };
   spotify-player = {
     pname = "spotify-player";
     version = "v0.25.2";
@@ -706,6 +835,29 @@
     };
     date = "2022-04-12";
   };
+  yazi-flavors = {
+    pname = "yazi-flavors";
+    version = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+    src = fetchFromGitHub {
+      owner = "yazi-rs";
+      repo = "flavors";
+      rev = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+      fetchSubmodules = false;
+      sha256 = "sha256-RmFlZbveaR0Z1lBRtj6k2u/zH5M1yGnyyDXw/MRziI0=";
+    };
+    date = "2026-12-16";
+  };
+  yazi-ouch = {
+    pname = "yazi-ouch";
+    version = "v0.7.2";
+    src = fetchFromGitHub {
+      owner = "ndtoan96";
+      repo = "ouch.yazi";
+      rev = "v0.7.2";
+      fetchSubmodules = false;
+      sha256 = "sha256-t1kUo4+YODeTG9d5Yq/vxElcmRHIebC5TRv+uDGG88c=";
+    };
+  };
   zerobrew-zb-aarch64 = {
     pname = "zerobrew-zb-aarch64";
     version = "0.4.2";
@@ -736,6 +888,38 @@
     src = fetchurl {
       url = "https://github.com/lucasgelfond/zerobrew/releases/download/v0.4.2/zbx-darwin-x64";
       sha256 = "sha256-RQ8gefqL8+V9uhm1hwmm/tEvhQpi+k/deAHGrbcwBH0=";
+    };
+  };
+  zlib-cli-aarch64-darwin = {
+    pname = "zlib-cli-aarch64-darwin";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_arm64.tar.gz";
+      sha256 = "sha256-rjeRgQOE/5TsnqeP8wi4pc2dqB7WMZSE1lsoaveIPjU=";
+    };
+  };
+  zlib-cli-aarch64-linux = {
+    pname = "zlib-cli-aarch64-linux";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_arm64.tar.gz";
+      sha256 = "sha256-NxbfelaXVCPoNeNiQsf3ouXe95OUItbJfpKRMNiUipY=";
+    };
+  };
+  zlib-cli-x86_64-darwin = {
+    pname = "zlib-cli-x86_64-darwin";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_x86_64.tar.gz";
+      sha256 = "sha256-/qG2uYG2sAv6vpGmTtUWc9S2xhP54ym0m6nRlw7u3Zk=";
+    };
+  };
+  zlib-cli-x86_64-linux = {
+    pname = "zlib-cli-x86_64-linux";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_x86_64.tar.gz";
+      sha256 = "sha256-PBxK1UL6CbySC1VtqX3yMm1Wi0UzCC4PwyWSoDR/Sco=";
     };
   };
   zoxide-x86_64-darwin = {

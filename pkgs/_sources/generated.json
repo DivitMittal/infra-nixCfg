@@ -146,6 +146,66 @@
     },
     "version": "bun-v1.4.5"
   },
+  "bws-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "bws-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-nLHBxuYWTYOy4zmIO6ArTLs3GIzppISxzoJJRDFj4GY=",
+      "type": "url",
+      "url": "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-apple-darwin-2.1.0.zip"
+    },
+    "version": "2.1.0"
+  },
+  "bws-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "bws-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-6w8a5h0cO3QkTShBIzJ24Fx36L5NoZftkPxiSDhwBeE=",
+      "type": "url",
+      "url": "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-unknown-linux-musl-2.1.0.zip"
+    },
+    "version": "2.1.0"
+  },
+  "bws-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "bws-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-b2JrOXE2iQKvG5hHwCeRobRmaWnXVh4gR2gc3teZdTc=",
+      "type": "url",
+      "url": "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-apple-darwin-2.1.0.zip"
+    },
+    "version": "2.1.0"
+  },
+  "bws-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "bws-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-9Z7hUOQrghKNQ3CH6brJIAU8a/3cuWDSDOk4blrJu6Y=",
+      "type": "url",
+      "url": "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-unknown-linux-musl-2.1.0.zip"
+    },
+    "version": "2.1.0"
+  },
   "carapace-x86_64-darwin": {
     "cargoLock": null,
     "date": null,
@@ -350,6 +410,66 @@
     },
     "version": "v2.8.5"
   },
+  "ente-cli-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "ente-cli-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-602PFcaXDEkmnoj+8Xj96Asx9iwtxTtKB0WfCctNksk=",
+      "type": "url",
+      "url": "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-arm64.tar.gz"
+    },
+    "version": "0.4.10"
+  },
+  "ente-cli-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "ente-cli-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-KAImxcs566V+2NVpi3HRDuFIgK/1whzoo5qVnlAAibU=",
+      "type": "url",
+      "url": "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-arm64.tar.gz"
+    },
+    "version": "0.4.10"
+  },
+  "ente-cli-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "ente-cli-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-uKGKKU+C+MHROpBSrXurPZpugsWXR4WB6h0OSJRXOcY=",
+      "type": "url",
+      "url": "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-amd64.tar.gz"
+    },
+    "version": "0.4.10"
+  },
+  "ente-cli-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "ente-cli-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-Gsz1RWp1utiZ6gIpsU6A1HqGgOhnYsY3brpt/EhOHMg=",
+      "type": "url",
+      "url": "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-amd64.tar.gz"
+    },
+    "version": "0.4.10"
+  },
   "fabric-ai-x86_64-darwin": {
     "cargoLock": null,
     "date": null,
@@ -364,6 +484,69 @@
       "url": "https://github.com/danielmiessler/fabric/releases/download/v1.4.617/fabric_Darwin_x86_64.tar.gz"
     },
     "version": "v1.4.617"
+  },
+  "fish-fifc": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "fish-fifc",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "gazorby",
+      "repo": "fifc",
+      "rev": "v0.3.4",
+      "sha256": "sha256-huBcOdjiRztGyqcMX4vnrr8lLjtWBcCYvBLXr1JNNQs=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.3.4"
+  },
+  "fish-fzf": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "fish-fzf",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "PatrickF1",
+      "repo": "fzf.fish",
+      "rev": "v12.0",
+      "sha256": "sha256-sbGV1mqLWyXMDssw5tHMx1v4OF+rLLkhCzumWok5wWY=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v12.0"
+  },
+  "fish-puffer": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "fish-puffer",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "nickeb96",
+      "repo": "puffer-fish",
+      "rev": "v1.1.0",
+      "sha256": "sha256-MdeegvBu/AqvaMu0g1UHKBvfb6SHUiTUiA62h87r/Xg=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v1.1.0"
   },
   "fzf-x86_64-darwin": {
     "cargoLock": null,
@@ -409,6 +592,21 @@
       "url": "https://github.com/charmbracelet/glow/releases/download/v3.1.0/glow_3.1.0_Darwin_x86_64.tar.gz"
     },
     "version": "3.1.0"
+  },
+  "grok-bot-cli": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "grok-bot-cli",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-qUpMdT5wrEA7uAVFFQ7Ss0Dt3dBwKHhKmiwu80oYA5M=",
+      "type": "url",
+      "url": "https://registry.npmjs.org/grok-bot-cli/-/grok-bot-cli-0.12.5.tgz"
+    },
+    "version": "0.12.5"
   },
   "hyperhdr-aarch64": {
     "cargoLock": null,
@@ -557,6 +755,21 @@
       "sha256": "sha256-+U9Om8bmTF+X9JfmSR889HjIDysqPhPYjqGM6lgcBqA=",
       "type": "url",
       "url": "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-windows-x86_64.zip"
+    },
+    "version": "0.11.0"
+  },
+  "lan-mouse-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "lan-mouse-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-0kw4zPUAYatxCCYAPBnRDhJDQV/6GPQh1EmLK4WMi2Q=",
+      "type": "url",
+      "url": "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-macos-intel.zip"
     },
     "version": "0.11.0"
   },
@@ -1043,6 +1256,36 @@
     },
     "version": "ba39649f533e389ae4f4173e2f431543925fdba3"
   },
+  "spotatui-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "spotatui-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-ipDbYAX3lhf+NNT/CTUWrM5wQHjxFtlyK+hbBmf+m9o=",
+      "type": "url",
+      "url": "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-aarch64.tar.gz"
+    },
+    "version": "0.50.0"
+  },
+  "spotatui-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "spotatui-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-wUQBSrOCYTwT/5aM+70mLAmSW18ZEFKEnPLXbGQx4mA=",
+      "type": "url",
+      "url": "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-x86_64.tar.gz"
+    },
+    "version": "0.50.0"
+  },
   "spotify-player": {
     "cargoLock": null,
     "date": null,
@@ -1307,6 +1550,48 @@
     },
     "version": "0f93570194a80d2f2032869055808b0ddcdfb360"
   },
+  "yazi-flavors": {
+    "cargoLock": null,
+    "date": "2026-12-16",
+    "extract": null,
+    "name": "yazi-flavors",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "yazi-rs",
+      "repo": "flavors",
+      "rev": "4c8d7064eabd6b991218845c90e8cdd6b0092c85",
+      "sha256": "sha256-RmFlZbveaR0Z1lBRtj6k2u/zH5M1yGnyyDXw/MRziI0=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "4c8d7064eabd6b991218845c90e8cdd6b0092c85"
+  },
+  "yazi-ouch": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "yazi-ouch",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "ndtoan96",
+      "repo": "ouch.yazi",
+      "rev": "v0.7.2",
+      "sha256": "sha256-t1kUo4+YODeTG9d5Yq/vxElcmRHIebC5TRv+uDGG88c=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.7.2"
+  },
   "zerobrew-zb-aarch64": {
     "cargoLock": null,
     "date": null,
@@ -1366,6 +1651,66 @@
       "url": "https://github.com/lucasgelfond/zerobrew/releases/download/v0.4.2/zbx-darwin-x64"
     },
     "version": "0.4.2"
+  },
+  "zlib-cli-aarch64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "zlib-cli-aarch64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-rjeRgQOE/5TsnqeP8wi4pc2dqB7WMZSE1lsoaveIPjU=",
+      "type": "url",
+      "url": "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_arm64.tar.gz"
+    },
+    "version": "0.0.19"
+  },
+  "zlib-cli-aarch64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "zlib-cli-aarch64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-NxbfelaXVCPoNeNiQsf3ouXe95OUItbJfpKRMNiUipY=",
+      "type": "url",
+      "url": "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_arm64.tar.gz"
+    },
+    "version": "0.0.19"
+  },
+  "zlib-cli-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "zlib-cli-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-/qG2uYG2sAv6vpGmTtUWc9S2xhP54ym0m6nRlw7u3Zk=",
+      "type": "url",
+      "url": "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_x86_64.tar.gz"
+    },
+    "version": "0.0.19"
+  },
+  "zlib-cli-x86_64-linux": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "zlib-cli-x86_64-linux",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-PBxK1UL6CbySC1VtqX3yMm1Wi0UzCC4PwyWSoDR/Sco=",
+      "type": "url",
+      "url": "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_x86_64.tar.gz"
+    },
+    "version": "0.0.19"
   },
   "zoxide-x86_64-darwin": {
     "cargoLock": null,

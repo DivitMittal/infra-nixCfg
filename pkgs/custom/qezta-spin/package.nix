@@ -15,9 +15,11 @@
     nativeBuildInputs ? [],
   }:
     runCommand name {
+      version = "1.0.0";
       nativeBuildInputs = [python] ++ nativeBuildInputs;
       meta = {
         description = "Spinning ASCII Qezta logo wallpaper loop, 32 s at 10 fps";
+        license = lib.licenses.unfree; # HONCL-1.0, like the repo
         maintainers = with lib.maintainers; [DivitMittal];
         platforms = lib.platforms.unix;
       };

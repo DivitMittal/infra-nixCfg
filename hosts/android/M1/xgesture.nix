@@ -4,12 +4,14 @@
 # gesture rules), startup mirror XMLs, dock, multitouch, and physical keys.
 #
 # Layout:
-#   - Both sides (22%-78% height): Short in = Back, Long in = Previous app
+#   - Both sides (10%-80% height): Short in = Back, Long in = Previous app
 #   - Right edge (navigation & one-handed): Quick Launcher, Notification Center,
 #     Floating Pointer, App Index, Lock Screen, Task Switcher
 #   - Left edge (power-user AI/text): Clipboard, Quick Settings, Screen Translate,
 #     Universal Copy, Regional Screenshot, Search Panel
 #   - Bottom edge (enabled): Home, Recents, Free-window hover, Task Switcher
+#   - Swipe length: 60-180dp is short, 180dp and up is long (XGesture caps long at 320dp)
+#   - Sides stop at 80%: the corner wheels take the bottom 147dp of each side by default
 let
   bothEdges = rule: [
     (rule // {side = "left";})
@@ -46,25 +48,25 @@ in {
 
   triggers = {
     left.default = {
-      topFraction = 0.22;
-      heightFraction = 0.56;
+      topFraction = 0.1;
+      heightFraction = 0.7;
       enabled = true;
       alignOppositeSide = true;
       alignOppositeDesign = true;
       alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
-      longSwipeDistanceDp = 120.0;
+      longSwipeDistanceDp = 180.0;
       passthrough = false;
     };
     right.default = {
-      topFraction = 0.22;
-      heightFraction = 0.56;
+      topFraction = 0.1;
+      heightFraction = 0.7;
       enabled = true;
       alignOppositeSide = true;
       alignOppositeDesign = true;
       alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
-      longSwipeDistanceDp = 120.0;
+      longSwipeDistanceDp = 180.0;
       passthrough = false;
     };
     bottom.default = {
@@ -75,7 +77,7 @@ in {
       alignOppositeDesign = false;
       alignOppositeGestures = false;
       shortSwipeDistanceDp = 60.0;
-      longSwipeDistanceDp = 120.0;
+      longSwipeDistanceDp = 180.0;
       passthrough = false;
     };
     top.default = {

@@ -60,18 +60,18 @@
 
       ## which style to use
       ## possible values: auto, full, compact
-      style = "full";
+      style = "compact";
 
       ## the maximum number of lines the interface should take up
       ## set it to 0 to always go full screen
-      inline_height = 10;
+      inline_height = 30;
 
       ## Invert the UI - put the search bar at the top , Default to `false`
       invert = false;
 
       ## enable or disable showing a preview of the selected command
       ## useful when the command is longer than the terminal width and is cut off
-      show_preview = false;
+      show_preview = true;
 
       ## what to do when the escape key is pressed when searching
       ## possible values: return-original, return-query

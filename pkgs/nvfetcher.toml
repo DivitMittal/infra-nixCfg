@@ -84,10 +84,6 @@ fetch.github = "didriksg/Crisp"
 # $ver = raw tag string (may include leading v/V)
 # ============================================================
 
-[LiveWallpaperMacOS]
-src.github = "thusvill/LiveWallpaperMacOS"
-fetch.url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/$ver/LiveWallpaper.dmg"
-
 [Iris]
 src.github = "ahmetb/Iris"
 fetch.url = "https://github.com/ahmetb/Iris/releases/download/$ver/Iris-$ver.zip"

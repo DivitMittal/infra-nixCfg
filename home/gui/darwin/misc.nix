@@ -26,7 +26,6 @@
         (pkgs.customDarwin)
         Spaceman-bin # spaces in menubar for macOS (ruittenb fork)
         menubar-dock-bin # macOS dock in menubar
-        #LiveWallpaperMacOS-bin # video wallpapers (home/gui/wallpaper.nix replaces it)
         BattOpt-bin # battery charge limiter (GUI + `battopt` CLI)
         Crisp # display manager: HiDPI scaling, DDC brightness/volume, presets (from source; ships `crispctl`)
         iSMC # Apple SMC CLI (temperature, fans, battery, power, voltage, current; Intel + Apple Silicon)

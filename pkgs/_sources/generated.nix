@@ -30,14 +30,6 @@
       sha256 = "sha256-QEEN9mEXXO0ONitiT6SH86nd28iRbZ3yctTKDZIlKNg=";
     };
   };
-  LiveWallpaperMacOS = {
-    pname = "LiveWallpaperMacOS";
-    version = "V2.3";
-    src = fetchurl {
-      url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/V2.3/LiveWallpaper.dmg";
-      sha256 = "sha256-GW6tSVCrRo8Dx/s6gyRjsWC0dxFIw8J28GBSqrnfaIo=";
-    };
-  };
   LosslessSwitcher = {
     pname = "LosslessSwitcher";
     version = "2.0";

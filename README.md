@@ -3,7 +3,7 @@
         <img alt='An abstract image of a donut-like object' title='Qezta' height=250 width=250 src='./assets/qezta.gif' style="position: relative; top: 0; right: 0;" /><sup>™</sup>
         <h1 align='center'>infra-nixCfg</h1>
         <p>The Qezta torus logo, including its animated version, is a trademark of Qezta (OPC) Pvt. Ltd.</p>
-        <strong>Declarative, reproducible infrastructure-as-code platform for a multi-OS fleet spanning macOS, Windows, Android, and Linux (NixOS/WSL).</strong>
+        <strong>Multi-evaluator Nix monorepo. Typed lowering and heterogeneous convergence across firmware, L2 to L7, orchestration, userland and external control planes.</strong>
     </div>
 
 </div>
@@ -47,243 +47,198 @@
 
 ## Contents
 
-- [Scope](#scope)
-- [Evaluation and composition](#evaluation-and-composition)
-- [Reconciliation classes](#reconciliation-classes)
-- [Routing and switching](#routing-and-switching)
-- [Home lab](#home-lab)
-- [Android](#android)
-- [Windows](#windows)
-- [Workstations](#workstations)
-- [Secrets and trust](#secrets-and-trust)
-- [Provisioning and delivery](#provisioning-and-delivery)
-- [Verification](#verification)
-- [Boundaries](#boundaries)
-- [Satellite repositories](#satellite-repositories)
-- [References](#references)
+- [Cardinality](#cardinality)
+- [Planes](#planes)
+- [Evaluation](#evaluation)
+- [Convergence semantics](#convergence-semantics)
+- [Network](#network)
+- [Compute and orchestration](#compute-and-orchestration)
+- [Mobile and embedded](#mobile-and-embedded)
+- [Endpoints](#endpoints)
+- [Trust](#trust)
+- [Supply chain](#supply-chain)
+- [Assurance](#assurance)
+- [Constraints](#constraints)
+- [Federated flakes](#federated-flakes)
+- [License](#license)
 
 ---
 
-## Scope
+## Cardinality
 
-A single flake is the source of truth for a heterogeneous fleet across every
-layer it exposes: UEFI boot order, hypervisor, kernel, routing, switching,
-orchestration, userland, vendor firmware and third-party control planes.
+| Dimension            | December 2026                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| System closures      | 18 NixOS (3 ISO, 1 netboot), 2 nix-darwin, 1 nix-on-droid                                         |
+| User closures        | 16 standalone Home Manager generations                                                            |
+| Non-closure targets  | 2 nix-win, 3 nix-android, 2 OpenWrt, 1 vendor ONT, 1 managed switch, 3 SaaS or API control planes |
+| Activation           | 12 deploy-rs nodes with system, user and ADB-tunnelled profiles                                   |
+| Nix platforms        | `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`                                |
+| Input graph          | 70 direct flake inputs, 244 locked nodes, 3 concurrent nixpkgs channels                           |
+| Source               | 513 Nix files, about 35k lines, excluding generated sources                                       |
+| Out-of-tree packages | 54 derivations                                                                                    |
+| CI                   | 11 workflows, all emitted from Nix                                                                |
 
-| Plane            | Targets                                                         | Lowered to                                           | Actuator                                        |
-| ---------------- | --------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------- |
-| Linux            | Bare metal, Apple T2, Apple Silicon, ARM and x86 VPS, WSL, Lima | NixOS toplevel                                       | `switch-to-configuration`, deploy-rs            |
-| macOS            | Intel and Apple Silicon                                         | nix-darwin system, launchd, SMC keys                 | `darwin-rebuild`                                |
-| Windows          | Two native installs, one paired with NixOS-WSL                  | DSC v3 documents, Scoop and WinGet sets, PowerShell  | nix-win over OpenSSH                            |
-| Android userland | Phone                                                           | nix-on-droid activation package                      | deploy-rs over LAN, or SSH tunnelled in ADB     |
-| Android platform | Phone, e-ink reader, smart display                              | nix-android manifest and typed extension reconcilers | ADB from a designated controller                |
-| Edge router      | OpenWrt or ImmortalWrt guest                                    | ImageBuilder image, UCI JSON, nftables, apk world    | nuci over SSH                                   |
-| Access router    | Fibre ONT on unlocked vendor firmware                           | `tcapi` node tree                                    | Custom reconciler over an SMB root channel      |
-| Switching        | Managed L2 switch                                               | OpenTofu JSON via terranix                           | Forked provider against the switch's web UI     |
-| Orchestration    | Two-node k3s                                                    | Typed Kubernetes resources via nixidy                | k3s deploy controller, inside the NixOS closure |
-| Control planes   | Tailnet policy, Home Assistant registry, Cachix                 | OpenTofu JSON via terranix                           | OpenTofu with encrypted state                   |
-| Publication      | Tor onion services, IPFS and IPNS roots                         | Store paths                                          | systemd units                                   |
-| User environment | Nearly every host                                               | Standalone Home Manager generation                   | `home-manager`, or its own deploy-rs profile    |
-| Install media    | ISO, T2 and Apple Silicon ISO, PXE ramdisk                      | `isoImage`, kernel and initrd with an iPXE chain     | nixos-anywhere, pixiecore, dnsmasq              |
+## Planes
 
-## Evaluation and composition
+| Plane            | Substrate                                                                     | Intermediate representation                       | Actuator                                |
+| ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------- |
+| Firmware         | UEFI NVRAM, SMBIOS and BIOS inventory, Apple SMC                              | Module options, boot-entry predicates             | Drift units, activation scripts         |
+| Provisioning     | PXE, proxy-DHCP, ISO, T2 and Apple Silicon media                              | RAM-only netboot image, iPXE chain, disko layouts | nixos-anywhere, pixiecore, dnsmasq      |
+| Linux            | x86 bare metal, T2, Asahi, ARM and x86 KVM VPS, WSL2, Lima                    | NixOS toplevel                                    | deploy-rs, `switch-to-configuration`    |
+| Darwin           | Intel, Apple Silicon                                                          | nix-darwin system, launchd domains                | `darwin-rebuild`                        |
+| Windows          | Two NT installs, one co-resident with NixOS-WSL                               | DSC v3 documents, Scoop and WinGet sets, PS7      | nix-win over OpenSSH                    |
+| Android platform | Rooted handset, e-ink reader, 32-bit smart display                            | nix-android manifest, typed extension state       | ADB reconcilers                         |
+| Android userland | nix-on-droid                                                                  | Activation package                                | deploy-rs over LAN or ADB-forwarded SSH |
+| Edge routing     | OpenWrt or ImmortalWrt guest on QEMU/KVM                                      | ImageBuilder rootfs, UCI, nftables, apk world     | nuci                                    |
+| Access routing   | GPON ONT: unlocked EcoNet vendor firmware, OpenWrt port on the alternate bank | `tcapi` node tree, UCI                            | Purpose-built reconciler, nuci          |
+| Switching        | Managed L2 switch                                                             | terranix to OpenTofu JSON                         | Forked provider                         |
+| Orchestration    | k3s                                                                           | nixidy-typed resources, OCI archives              | In-closure AddOn controller             |
+| Control planes   | Tailnet policy, Home Assistant registries, Cachix                             | terranix to OpenTofu JSON                         | OpenTofu, client-side encrypted state   |
+| Publication      | Onion services, IPFS, IPNS                                                    | Store paths                                       | Tor, nginx, Kubo                        |
+| User environment | Home Manager, decoupled from every system closure                             | Activation package                                | `home-manager`, deploy-rs               |
+
+## Evaluation
 
 ```mermaid
 flowchart LR
-  subgraph src["Module graph"]
-    shared["common/shared<br/>cross-evaluator options"]
-    layers["common → class → host"]
-    home["home domains"]
-    priv[("private input<br/>age files, identifiers")]
-  end
-  subgraph ev["Evaluators"]
-    mk["mkCfg<br/>NixOS · darwin · droid · HM · ISO · netboot"]
-    win["mkWinCfg<br/>nix-win"]
-    andr["mkDevice<br/>nix-android"]
-    uci["UCI compiler<br/>ImageBuilder"]
-    tcapi["tcapi tree"]
-    tnix["terranix"]
-  end
-  subgraph act["Actuators"]
-    gen["generation switch"]
-    dsc["DSC v3 · Scoop · WinGet"]
-    adb["ADB reconcilers"]
-    ssh["nuci over SSH"]
-    smb["SMB root channel"]
-    tofu["OpenTofu plan / apply"]
-  end
-  shared --> mk & win
-  layers --> mk & win
-  home --> mk
-  priv --> mk & andr & uci & tcapi & tnix
-  mk --> gen
-  win --> dsc
-  andr --> adb
-  uci --> ssh
-  tcapi --> smb
-  tnix --> tofu
+  opt["cross-evaluator<br/>option layer"] --> sys & nt
+  mod["universal → class → host<br/>path-derived imports"] --> sys & nt
+  dom["user domains"] --> sys
+  prv[("private input")] --> sys & droid & net & cp
+  sys["NixOS · nix-darwin · nix-on-droid<br/>Home Manager · ISO · netboot"] --> gen(["generation"])
+  nt["nix-win"] --> dsc(["DSC v3"])
+  droid["nix-android"] --> adb(["ADB"])
+  net["UCI · tcapi"] --> app(["appliance"])
+  cp["terranix"] --> tf(["OpenTofu"])
+  k8s["nixidy"] --> sys
+  sys --> topo["nix-topology"]
 ```
 
-- **`mkCfg` is class-dispatched.** It takes a class, host name and system, picks the evaluator, extends `pkgs` with the `master` and `stable` channels, and composes modules from universal to host-specific. `import-tree` makes the directory layout the import graph, and a leading underscore opts a path out.
-- **Foreign module systems keep their own constructors.** nix-win rejects unknown arguments and nix-android has no class layering, so neither is forced through `mkCfg`.
-- **`common/shared` is an option layer, not a config layer.** Git, prompt, launcher, fetch and pointer-sharing settings are declared once and rendered by both Home Manager and nix-win, which share no evaluator.
-- **Home Manager is never nested.** System and user closures have separate generations, rollbacks and deploy profiles.
-- **Theming is a data dependency.** One base16 palette drives Stylix at the NixOS, nix-darwin and Home Manager layers, and the Termux and terminal themes outside its reach.
+- **Class-dispatched constructor** over disjoint module systems, with separate constructors where foreign `specialArgs` contracts or layering preclude unification.
+- **Cross-evaluator options**: a single declaration surface rendered by module systems that share no fixpoint.
+- **Path-derived import graph** through `import-tree` on flake-parts, with channel-pinned package sets exposed as `pkgs` attributes.
+- **Kubernetes, topology and CI as evaluation products**, not as parallel sources of truth.
+- **Palette as data**: one base16 scheme propagated through Stylix at three module layers, and through terminal targets outside its reach.
 
 ### Home Manager closure
 
-The dependency graph of the Intel MacBook's Home Manager generation, drawn by
-[nix-visualize](https://github.com/craigmbooth/nix-visualize) from the built
-closure. Snapshot from March 2026.
+`x86_64-darwin` user generation, rendered by
+[nix-visualize](https://github.com/craigmbooth/nix-visualize). March 2026 snapshot.
 
 ![Home Manager closure dependency graph](./assets/home_graph.png)
 
-## Reconciliation classes
+## Convergence semantics
 
-Targets differ in what they allow, so each gets the strongest semantics
-available to it:
+| Class                | Ownership model                            | Domain                                        |
+| -------------------- | ------------------------------------------ | --------------------------------------------- |
+| Atomic generation    | Total, with rollback                       | NixOS, nix-darwin, nix-on-droid, Home Manager |
+| Stateful plan        | Import-first adoption, guarded destruction | Tailnet, Cachix, Home Assistant, switch       |
+| Owned-resource prune | Controller-scoped, explicit retirement     | k3s AddOns                                    |
+| Partial-key merge    | Declared keys only, read-back verified     | Vendor ONT, Android private stores            |
+| Exact set            | Closed world, undeclared members revoked   | Root grants, LSPosed scopes, apk world        |
+| Observe only         | Predicate failure surfaces as unit failure | UEFI `BootOrder`                              |
 
-| Class                 | Semantics                                                                  | Used for                                      |
-| --------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
-| Atomic generation     | Closure swap with rollback                                                 | NixOS, nix-darwin, nix-on-droid, Home Manager |
-| Stateful plan / apply | Adopt by import, `prevent_destroy` where loss matters                      | Tailnet, Cachix, Home Assistant, switch       |
-| Owned-resource prune  | Controller owns what it created; removing an app is an explicit retirement | k3s workloads                                 |
-| Partial-key merge     | Only declared keys are owned; drift is printed, applied, then read back    | Vendor router, Android private stores         |
-| Exact set             | Undeclared members are removed or disabled                                 | Root grants, LSPosed scopes, apk world        |
-| Observe only          | Drift fails a unit, and nothing is written                                 | UEFI `BootOrder` on the thin clients          |
+## Network
 
-## Routing and switching
-
-Rendered by [nix-topology](https://github.com/oddlama/nix-topology) from the
-host configurations.
+Derived by [nix-topology](https://github.com/oddlama/nix-topology).
 
 ![Main network topology](./assets/topology/main.svg)
 
 <details>
-<summary>Network segment view</summary>
+<summary>Segment view</summary>
 
 ![Network topology by segment](./assets/topology/network.svg)
 
 </details>
 
-**R1, the edge router,** is an OpenWrt or ImmortalWrt guest under raw QEMU/KVM
-on a NixOS host. microvm.nix was ruled out because it only boots NixOS guests.
+- **R1, virtual edge.** macvtap passthrough with host-side macvlan isolation bypass, distribution-agnostic UCI, double-NAT DMZ or multi-session PPPoE over per-line MAC-VLANs, `mwan3` policy routing with Ethernet and USB tether failover, on-demand WireGuard egress, and per-destination MSS clamping for PMTUD black holes.
+- **R0, access ONT.** Dual-bank and dual-definition. The vendor firmware has no configuration API and is still converged declaratively, with drift detection, secret redaction, transport self-preservation and WAN identity supervision. An OpenWrt definition targets the other bank.
+- **S1, L2 fabric.** 802.1Q mode, IGMP snooping and per-port storm control through a provider fork.
+- **Overlay.** Tailscale subnet routing from the hypervisor, not the guest. ACLs, tag ownership, route auto-approval, split DNS and policy tests are managed as code.
+- **Egress.** Provider-polymorphic WireGuard (WARP, Mullvad, Proton) with policy-routed exemptions for the overlay and LAN.
+- **Radio and IoT.** Dedicated 2.4 GHz segment on the hypervisor, routed without a second NAT.
 
-- Physical NICs are pinned by MAC and handed over as macvtap file descriptors resolved at unit start. The host keeps a static macvlan foothold on the same parent, so it stays reachable when the guest is down.
-- ImageBuilder bakes a minimal image that is usable offline. Everything after that is UCI compiled from Nix, so the two distributions are interchangeable.
-- Two WAN topologies are built from one module: DMZ behind the access router, or multi-line PPPoE over per-line MAC-VLANs balanced by `mwan3`. Phones tethered over Ethernet or USB are declared as further `mwan3` uplinks in either topology.
-- Post-deploy hooks reconcile state UCI cannot express: the installed package world and, in the DMZ topology, an on-demand WireGuard egress for the whole LAN and per-destination TCP MSS clamps in nftables for paths where PMTUD fails silently.
+## Compute and orchestration
 
-**R0, the access router,** is a fibre ONT with two independent definitions.
+- **k3s inside the system closure.** Typed resources rendered at evaluation, with Helm and raw YAML as escape hatches, registry-less image preload, content-addressed rollout. No GitOps controller.
+- **Partitioned failure domains.** Routing and automation under systemd, application workloads under Kubernetes, telemetry on separate hardware.
+- **Virtualisation.** Raw QEMU/KVM, Lima, WSL2, and a gated VFIO and NixVirt module that no host currently enables.
+- **Telemetry.** Prometheus, node and blackbox exporters, Grafana, and an opt-in SNMP path.
+- **Automation.** Home Assistant and go2rtc pinned by digest, Mosquitto with per-client topic ACLs, WLED, and registry metadata under OpenTofu.
+- **Shared services.** Attic, an LLM API gateway, RSSHub, a containerised SSH application, and Tor and IPNS mirrors of clearnet sites.
+- **Agent hosts.** Lingering user sessions with raised inotify and descriptor ceilings, zram and `systemd-oomd`.
+- **Recovery.** Wake-on-LAN peers, magic rollback, boot-entry verification by ESP PARTUUID, and PCI rebind on failed link training.
 
-- _Vendor firmware, in service._ The unlocked EcoNet image has no configuration API. Its settings are `tcapi` nodes persisted in a flash partition, so a purpose-built reconciler declares them as a Nix attribute tree. It obtains root execution through Samba's `magic script`, restores `smb.conf` immediately, diffs live values, commits, saves, and reads them back. It refuses a configuration that would disable its own transport. A watchdog in RAM reasserts WAN link-layer addressing and DHCP reservations that the firmware rewrites.
-- _OpenWrt port, held in reserve._ A separate UCI definition for the slave flash bank covers a bridged access point and switch, with no WAN. The bank layout and recovery path are kept as evaluable data next to the runbook.
+## Mobile and embedded
 
-**S1, the managed switch,** is driven through a forked OpenTofu provider that adds
-the 802.1Q mode resource the upstream one lacks. IGMP snooping and per-port storm
-control are declared, and the existing singletons are imported, not recreated.
+- **Handset.** Signer-pinned APK lock, KernelSU modules and grants, LSPosed scopes and module preferences, systemless application overlays, per-package egress through a sing-box TUN, recovery theming, and a nix-on-droid userland.
+- **E-ink reader.** Hardware-identity gating, a type-narrowed debloat catalogue, Magisk modules and deterministic boot media.
+- **Smart display.** Legacy 32-bit Android converged from its attached Linux host, including state held by TWRP.
+- **Sequencing.** Plan-first composition with distinct exit states for pending, converged and failed.
 
-**Overlay.** The host of R1, not the guest, is the tailnet subnet router, so remote
-access survives a router rebuild. The tailnet ACL is adopted from its existing
-policy and extended with tag ownership, route auto-approval, split DNS and policy
-tests. WireGuard egress is a per-host option with interchangeable providers, and
-policy rules keep tailnet and LAN prefixes off the tunnel.
-
-## Home lab
-
-- **Failure domains are deliberate.** Routing and home automation run under systemd outside Kubernetes. Monitoring runs on separate hardware, so it stays up when the router host does not.
-- **k3s is part of the system closure.** Workloads are typed Kubernetes resources rendered at evaluation, so deploy-rs is the only apply path and no GitOps controller is needed. Images are built by Nix, preloaded without a registry, and tagged by content hash so that a real change is what triggers a rollout.
-- **Attic binary cache.** Builders and CI push to an anonymously readable cache, with a separate authenticated cache for Darwin closures.
-- **Observability.** Prometheus scrapes the hosts, and blackbox probes cover devices that expose no metrics. Grafana sits on the same node.
-- **Home automation.** Home Assistant and go2rtc run from digest-pinned images beside Mosquitto with per-client topic ACLs, on a dedicated IoT access point. Areas, labels and entity metadata are managed through OpenTofu.
-- **Dual-stack publication.** Sites are built as store paths and served as Tor onion services and IPNS-published IPFS roots, separately from their clearnet hosting.
-- **Recovery is encoded.** Boot-order drift is detected by partition UUID, Wake-on-LAN senders are declared on peers, and a link watchdog rebinds the PCI device of a NIC that fails to retrain.
-
-## Android
-
-Three devices are converged from designated controllers, beyond what an
-unprivileged ADB shell can reach. Typed extensions come from
+Typed extensions are factored out into
 [nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions).
 
-- **Phone.** APK lockfile with signer identity, KernelSU modules pinned by hash, exact root-grant policy, LSPosed scopes and module preferences, patched applications mounted over stock, per-application egress through a sing-box TUN, accessibility services, and recovery theming.
-- **E-ink reader.** Pinned hardware identity, a debloat catalogue that narrows the upstream option type so an unreviewed package cannot be disabled, Magisk modules, and a reproducible boot-media module.
-- **Smart display.** 32-bit Android 7 managed from the Linux host it is attached to, including settings persisted inside TWRP.
-- **Userland.** The phone also runs a nix-on-droid closure with its own post-quantum SSH daemon, built off-device and deployed over the LAN or through ADB.
+## Endpoints
 
-Per-device sequencers plan by default, distinguish pending changes from failure,
-and leave out steps that need a secret, a recovery boot or a launcher restart.
+- **Tri-boot T2 hardware**, with separate Darwin, NT and NixOS definitions and dedicated install media.
+- **NT.** Owned firewall rule groups, ACL-strict OpenSSH, supervised logon daemons, a WebAuthn provider, and loopback-only WinRM on demand. WSL and NT ownership do not overlap.
+- **Darwin.** launchd domain suppression, SMC charge policy, yabai, and Homebrew under Nix.
+- **Linux.** Sway on Wayland, with T2 and Asahi hardware enablement.
+- **Cross-OS peripherals.** Fingerprint-pinned input sharing generated from one adjacency map, and a clipboard mesh.
+- **Deferred realisation.** Pinned store paths behind first-launch stubs, outside the profile closure.
 
-## Windows
+## Trust
 
-- Configuration evaluates in Nix and activates natively through DSC v3, Scoop, WinGet and PowerShell. WinRM starts on loopback only, and only if a declared resource needs it.
-- Custom modules cover an owned firewall rule group, a hardened OpenSSH server with strict key ACLs, supervised login daemons, a WebAuthn provider and a shared clipboard.
-- On the paired machine, NixOS-WSL owns the Linux toolchain and nix-win owns whatever has to touch Windows, so nothing is declared on both sides.
+- **Secrets.** agenix at system and user scope. Appliance credentials bypass the store and the declarative payload.
+- **Post-quantum.** Hybrid ML-KEM-768 and X25519 recipients, with hybrid-only SSH key exchange on NixOS, macOS and Android.
+- **State.** Enforced PBKDF2 and AES-GCM over OpenTofu state and plans for tailnet, Home Assistant and Cachix.
+- **Identifiers.** Link-layer addresses, disk identities, hardware reports and public endpoints are injected from a private input.
+- **CI reachability.** Ephemeral tagged tailnet identity, scoped to one service port and covered by deny assertions.
 
-## Workstations
+## Supply chain
 
-- **One T2 MacBook, three operating systems.** macOS, Windows and NixOS each have their own definition, and NixOS has a dedicated T2 installer image.
-- **Sway session** assembled from small declarative components, and yabai on macOS.
-- **Shared desk.** Pointer and keyboard sharing across machines is derived from one topology with pinned TLS fingerprints, and rendered for each participating OS.
-- **Deferred closures.** Large applications can be installed as stubs that realise a pinned store path on first launch, keeping them out of the profile's closure.
-- **Hardware policy.** Battery charge limits are written to the SMC during activation, and Apple background services are disabled by launchd domain.
-- **GPU passthrough** is available as a gated NixVirt module for a Windows guest. No host enables it.
+- **Caches.** Self-hosted Attic with separate public and authenticated Darwin stores, plus Cachix.
+- **Darwin offload.** Hosted native builders, signature-verified cache transport, and a recipient-encrypted artifact fallback.
+- **Updates.** nvfetcher, generated release manifests, and automated lock, image and topology refreshes.
+- **Activation policy.** Magic rollback and remote builds are set per node according to link characteristics.
 
-## Secrets and trust
+## Assurance
 
-- **Plaintext stays out of the store.** agenix decrypts host and user secrets on the target at activation. Appliance credentials are decrypted on the workstation at deploy time and injected separately from the declarative payload.
-- **Post-quantum by default.** The primary user identity is hybrid ML-KEM-768 and X25519. SSH servers across NixOS, macOS and Android offer only hybrid key exchange.
-- **Encrypted state.** The tailnet, Home Assistant and Cachix stacks enforce AES-GCM on OpenTofu state and saved plans, and refuse plaintext.
-- **Identifiers are private too.** MAC addresses, drive ids, hardware reports and public server addresses come from the private input as ordinary Nix values.
-- **CI has one route in.** Its tailnet tag is granted the cache port, and policy tests assert that management ports are denied.
+- **Bijection checks** across host directories, flake outputs, user profiles and deploy nodes, with named exemptions and no host forced.
+- **nix-unit** against the real NixOS, nix-darwin and Home Manager module systems.
+- **Actuator tests** for Python reconcilers and OpenTofu wrappers, and Bats suites with stubbed externals.
+- **Per-platform evaluation** on native runners, which accommodates import-from-derivation.
+- **Static analysis** with alejandra, deadnix, statix and shfmt, plus private-key detection.
 
-## Provisioning and delivery
+## Constraints
 
-- **Bare metal.** Thin clients PXE-boot a RAM-only image that reports hardware through nixos-facter and serves as the nixos-anywhere source, with disko for layout. A Mac can serve it by proxy-DHCP or over a direct cable. Destructive steps need a preflight and an explicit flag.
-- **Activation.** Home-lab nodes use magic rollback, so a change that cuts SSH reverts by itself. VPS nodes disable it because of false rollbacks over NAT. Servers build on the target.
-- **CI.** Workflows are generated from Nix. Every NixOS, macOS and Home Manager configuration evaluates on a native runner, and image, topology and lockfile updates are automated.
-- **Darwin offload.** macOS closures build on hosted runners, move through the private signed cache, and fall back to artifacts encrypted to the importer's key.
-- **Packaging.** Custom derivations and upstream binaries are tracked by nvfetcher or generated release manifests, for Linux and macOS.
+- `x86_64-darwin` is held on nixpkgs 26.05 while the rest of the fleet tracks unstable.
+- Non-generational targets converge forward only, and nothing reconciles them continuously apart from k3s and the ONT supervisor.
+- k3s is deliberately single-server on SQLite.
+- nix-on-droid is excluded from CI evaluation.
+- Most host closures need the private input. This is an operated fleet, not a framework or template.
 
-## Verification
+## Federated flakes
 
-- **Structural invariants.** Host directories, configuration outputs, Home Manager profiles and deploy nodes must correspond, with exceptions listed by name. Tests force only names and strings, so no host is fully evaluated.
-- **Module suites** run under nix-unit against the real NixOS, nix-darwin and Home Manager module systems.
-- **Actuators are tested too.** The Android reconcilers and OpenTofu wrappers have unit tests, and shell tooling runs with external commands stubbed.
+| Repository                                                                      | Concern                                                                    |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `infra-nixCfg-secrets` (private)                                                | age ciphertext, identifiers, hardware reports                              |
+| [nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions) | Root, hook-framework and shared-storage state for nix-android              |
+| [forge-tofu](https://github.com/DivitMittal/forge-tofu)                         | Multi-forge repository and environment governance, OpenTofu and Terragrunt |
+| [ai-nixCfg](https://github.com/DivitMittal/ai-nixCfg)                           | Agent CLIs, MCP servers, model gateways                                    |
+| [quant-nixCfg](https://github.com/DivitMittal/quant-nixCfg)                     | Quantitative and algorithmic-trading environments                          |
+| [firefox-nixCfg](https://github.com/DivitMittal/firefox-nixCfg)                 | Browser policy across Home Manager and nix-win                             |
+| [term-nixCfg](https://github.com/DivitMittal/term-nixCfg)                       | Terminal emulators                                                         |
+| [Vim-Cfg](https://github.com/DivitMittal/Vim-Cfg)                               | Neovim, through nix4nvchad                                                 |
+| [Emacs-Cfg](https://github.com/DivitMittal/Emacs-Cfg)                           | Doom Emacs, through nix-doom-emacs-unstraightened                          |
+| [hammerspoon-nix](https://github.com/DivitMittal/hammerspoon-nix)               | macOS automation module                                                    |
+| [TLTR](https://github.com/DivitMittal/TLTR)                                     | Cross-platform multi-layer keyboard layout                                 |
+| [tidalcycles-nix](https://github.com/DivitMittal/tidalcycles-nix)               | Live-coding toolchain                                                      |
 
-## Boundaries
+## License
 
-- nixpkgs unstable has dropped x86_64-darwin. Those hosts take packages from the 26.05 release while the rest of the fleet tracks unstable.
-- nix-on-droid is not evaluated in CI, because it needs an aarch64 build that no cache provides.
-- The vendor router's watchdog lives in RAM and has to be restarted after a reboot.
-- Only generations roll back. Appliances, Android devices and external control planes converge forward, and nothing reconciles them continuously.
-- k3s runs a single server on SQLite and is not highly available.
-- This describes one operator's fleet. It is not a general-purpose framework, and most host closures do not build without the private input.
-
-## Satellite repositories
-
-Parts that stand on their own are separate repositories, consumed here as flake
-inputs or operated alongside:
-
-- [DivitMittal/ai-nixCfg](https://github.com/DivitMittal/ai-nixCfg): AI/LLM tool configurations extracted for modularity (CLI tools, cloud services, MCP servers, REPL configurations).
-- [DivitMittal/quant-nixCfg](https://github.com/DivitMittal/quant-nixCfg): Sandbox environment plus Nix home-manager modules/packages for open-source algorithmic-trading and quant workflows.
-- [DivitMittal/nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions): Typed Nix modules and Python reconcilers extending `nix-android` with KernelSU/Magisk root state, Vector/LSPosed scopes, app preferences, and shared-storage payloads, each exposing plan/apply tools.
-- `DivitMittal/infra-nixCfg-secrets`: (Private) Contains encrypted secrets managed by `agenix` & `ragenix`.
-- [DivitMittal/Vim-Cfg](https://github.com/DivitMittal/Vim-Cfg): Pure-Lua standalone Neovim configuration, deployed via `nix4nvchad`.
-- [DivitMittal/Emacs-Cfg](https://github.com/DivitMittal/Emacs-Cfg): An Elisp Doom Emacs configuration, consumed as a flake input via `nix-doom-emacs-unstraightened`.
-- [DivitMittal/TLTR](https://github.com/DivitMittal/TLTR): Cross-platform, multi-layer keyboard layout engineered for programmers.
-- [DivitMittal/hammerspoon-nix](https://github.com/DivitMittal/hammerspoon-nix): Home-manager module for Hammerspoon, bundling a companion Lua automation configuration.
-- [DivitMittal/firefox-nixCfg](https://github.com/DivitMittal/firefox-nixCfg): Shared Firefox configuration for Home Manager and Windows (nix-win).
-- [DivitMittal/tidalcycles-nix](https://github.com/DivitMittal/tidalcycles-nix): A Nix flake for the TidalCycles live-coding environment.
-- [DivitMittal/term-nixCfg](https://github.com/DivitMittal/term-nixCfg): Terminal emulator configuration module.
-- [DivitMittal/forge-tofu](https://github.com/DivitMittal/forge-tofu): OpenTofu and Terragrunt units that manage repositories and Actions environments across Git forges.
-
-## References
-
-- [Builders and flake outputs](./flake/README.md)
-- [Layering and override order](./common/README.md)
-- [Host inventory](./hosts/README.md)
-- [Test suites](./tests/README.md)
-- [License: HONCL-1.0](./LICENSE)
+Source-available under [HONCL-1.0](./LICENSE): humans only, non-commercial, copyleft.
 
 <div align="right">
 

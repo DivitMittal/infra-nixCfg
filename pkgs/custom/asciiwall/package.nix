@@ -25,7 +25,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # Only the CLI, which also runs the wallpaper daemon. Leaves out the egui app.
   cargoBuildFlags = ["-p" "asciiwall"];
-  cargoTestFlags = ["-p" "asciiwall-core" "-p" "asciiwall-config" "-p" "asciiwall-daemon"];
+  # Testing the daemon too would compile wgpu a second time.
+  cargoTestFlags = ["-p" "asciiwall-core" "-p" "asciiwall-config"];
 
   nativeBuildInputs = [pkg-config];
   buildInputs = [zstd] ++ lib.optionals stdenv.hostPlatform.isLinux [wayland];

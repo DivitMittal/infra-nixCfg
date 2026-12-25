@@ -46,6 +46,9 @@
     terl_keyboard_layout = "custom";
     terl_keyboard_layout_base = "qwerty"; # shown if the file is missing
     lazy_mode = true;
+    # "Linux apps open in": each app gets its own window beside the terminal ones, instead of
+    # all sharing the X11 desktop, and new shells get WAYLAND_DISPLAY. "x11" goes back.
+    linux_display_backend = "wayland";
     log_level = 1;
     "look.depth" = 18;
     "look.frost" = 5;

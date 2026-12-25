@@ -6,23 +6,31 @@ after any reinstall). nix-android installs the launcher (`hosts/android/M1/devic
 
 ## Linux apps and launcher settings
 
-`launcher.toolkits.gui` installs the X keyboard data, Openbox, fonts and imv
-into the nix-on-droid profile. In Termux Launcher, enable
-**Settings → Display → Display** and leave **Show Linux apps in drawer** on.
-Tap **imv** under **Linux Apps**, or run `imv FILE`, to start the display
-on demand. M1's declarative TLTR layout also opens Display with an upper-right
-swipe on Enter. Run `termux-reload-settings` after changing that layout.
+`launcher.toolkits.gui` installs swayimg, fonts, the X keyboard data and Openbox into the
+nix-on-droid profile. Tap **swayimg** under **Linux apps** to browse `~/Pictures` and the
+phone's own Pictures folder, or run `swayimg FILE` from a new shell.
 
-The APK and built-in keyboard are managed by this repo.
-Display enablement and drawer visibility live in Android app preferences, not
-in `termux.properties`. Leave them in the app UI rather than replacing private
-preferences or importing a full backup over unrelated launcher settings.
+`linux_display_backend = "wayland"` in `hosts/android/M1/launcher/settings.nix` (applied with
+`m1-launcher`; in the app, **Settings → Workspace → Linux apps → Linux apps open in: Windows**)
+gives each app its own window. swayimg needs it: it has no X11 mode. **Display** in the same
+drawer list is the bare X11 desktop, which is black until an app opens on it.
 
-On v1.3.0, enabling Display before the first Nix profile exists can leave a
-generated `termux-x11` script pointing at a nonexistent `$PREFIX/bin/bash`.
-GUI activation invalidates that specific cache so the launcher can rebuild it
-with `/system/bin/sh` when it next opens or starts a GUI app. No separate
-Termux:X11 APK, distro, or `pkg` install is needed.
+Try another app without installing it: `nix run nixpkgs#zathura -- FILE`. What works:
+
+- It must speak Wayland. There is no Xwayland on this edition, so X11-only apps need
+  **Display** and `linux_display_backend = "x11"`.
+- It must be able to draw in software. No OpenGL driver is installed; an app that insists
+  on one (imv) exits at once.
+- Its `.desktop` file must not say `NoDisplay=true`, or the drawer skips it. Add an entry
+  to `xdg.desktopEntries` in `common/hosts/droid-launcher/_home.nix` if it does.
+
+M1's TLTR layout also opens Display with an upper-right swipe on Enter. Run
+`termux-reload-settings` after changing that layout.
+
+If the launcher starts before the first Nix profile exists, it leaves a `termux-x11` script
+pointing at a nonexistent `$PREFIX/bin/bash`. GUI activation clears that cache so the
+launcher rebuilds it with `/system/bin/sh`. No separate Termux:X11 APK, distro, or `pkg`
+install is needed.
 
 ## Deploy
 

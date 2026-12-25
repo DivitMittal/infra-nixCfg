@@ -361,10 +361,97 @@ src.github = "matthart1983/diskwatch"
 src.prefix = "v"
 fetch.url = "https://github.com/matthart1983/diskwatch/releases/download/v$ver/diskwatch-linux-x86_64-static.tar.gz"
 
+# L1. Same release as the Windows and Linux copies: different versions can't
+# always decode each other's events (home/tools/hid/lan-mouse.nix).
+[lan-mouse-x86_64-darwin]
+src.github = "feschber/lan-mouse"
+src.prefix = "v"
+fetch.url = "https://github.com/feschber/lan-mouse/releases/download/v$ver/lan-mouse-macos-intel.zip"
+
 [lan-mouse-x86_64-linux]
 src.github = "feschber/lan-mouse"
 src.exclude_regex = "-rc|beta|alpha"
 fetch.url = "https://github.com/feschber/lan-mouse/releases/download/$ver/lan-mouse-linux-x86_64"
+
+# ente tags every app in one repo; only the CLI's tags count.
+[ente-cli-x86_64-darwin]
+src.github_tag = "ente-io/ente"
+src.include_regex = "^ente-cli-v[0-9.]+$"
+src.prefix = "ente-cli-v"
+fetch.url = "https://github.com/ente-io/ente/releases/download/ente-cli-v$ver/ente-cli-v$ver-macos-amd64.tar.gz"
+
+[ente-cli-aarch64-darwin]
+src.github_tag = "ente-io/ente"
+src.include_regex = "^ente-cli-v[0-9.]+$"
+src.prefix = "ente-cli-v"
+fetch.url = "https://github.com/ente-io/ente/releases/download/ente-cli-v$ver/ente-cli-v$ver-macos-arm64.tar.gz"
+
+[ente-cli-x86_64-linux]
+src.github_tag = "ente-io/ente"
+src.include_regex = "^ente-cli-v[0-9.]+$"
+src.prefix = "ente-cli-v"
+fetch.url = "https://github.com/ente-io/ente/releases/download/ente-cli-v$ver/ente-cli-v$ver-linux-amd64.tar.gz"
+
+[ente-cli-aarch64-linux]
+src.github_tag = "ente-io/ente"
+src.include_regex = "^ente-cli-v[0-9.]+$"
+src.prefix = "ente-cli-v"
+fetch.url = "https://github.com/ente-io/ente/releases/download/ente-cli-v$ver/ente-cli-v$ver-linux-arm64.tar.gz"
+
+[zlib-cli-x86_64-darwin]
+src.github = "heartleo/zlib"
+src.prefix = "v"
+fetch.url = "https://github.com/heartleo/zlib/releases/download/v$ver/zlib_$ver_darwin_x86_64.tar.gz"
+
+[zlib-cli-aarch64-darwin]
+src.github = "heartleo/zlib"
+src.prefix = "v"
+fetch.url = "https://github.com/heartleo/zlib/releases/download/v$ver/zlib_$ver_darwin_arm64.tar.gz"
+
+[zlib-cli-x86_64-linux]
+src.github = "heartleo/zlib"
+src.prefix = "v"
+fetch.url = "https://github.com/heartleo/zlib/releases/download/v$ver/zlib_$ver_linux_x86_64.tar.gz"
+
+[zlib-cli-aarch64-linux]
+src.github = "heartleo/zlib"
+src.prefix = "v"
+fetch.url = "https://github.com/heartleo/zlib/releases/download/v$ver/zlib_$ver_linux_arm64.tar.gz"
+
+[spotatui-x86_64-darwin]
+src.github = "LargeModGames/spotatui"
+src.prefix = "v"
+fetch.url = "https://github.com/LargeModGames/spotatui/releases/download/v$ver/spotatui-macos-x86_64.tar.gz"
+
+[spotatui-aarch64-darwin]
+src.github = "LargeModGames/spotatui"
+src.prefix = "v"
+fetch.url = "https://github.com/LargeModGames/spotatui/releases/download/v$ver/spotatui-macos-aarch64.tar.gz"
+
+# The Bitwarden SDK repo tags several products; only the CLI's tags count.
+[bws-x86_64-darwin]
+src.github_tag = "bitwarden/sdk-sm"
+src.include_regex = "^bws-v[0-9.]+$"
+src.prefix = "bws-v"
+fetch.url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v$ver/bws-x86_64-apple-darwin-$ver.zip"
+
+[bws-aarch64-darwin]
+src.github_tag = "bitwarden/sdk-sm"
+src.include_regex = "^bws-v[0-9.]+$"
+src.prefix = "bws-v"
+fetch.url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v$ver/bws-aarch64-apple-darwin-$ver.zip"
+
+[bws-x86_64-linux]
+src.github_tag = "bitwarden/sdk-sm"
+src.include_regex = "^bws-v[0-9.]+$"
+src.prefix = "bws-v"
+fetch.url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v$ver/bws-x86_64-unknown-linux-musl-$ver.zip"
+
+[bws-aarch64-linux]
+src.github_tag = "bitwarden/sdk-sm"
+src.include_regex = "^bws-v[0-9.]+$"
+src.prefix = "bws-v"
+fetch.url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v$ver/bws-aarch64-unknown-linux-musl-$ver.zip"
 
 # ============================================================
 # x86_64-darwin prebuilt CLI binaries (overlays/custom.nix)
@@ -470,3 +557,39 @@ fetch.url = "https://github.com/Genymobile/scrcpy/releases/download/$ver/scrcpy-
 [instabox]
 src.cmd = "curl -fsSL https://registry.npmjs.org/instabox/latest | jq -r .version"
 fetch.url = "https://registry.npmjs.org/instabox/-/instabox-$ver.tgz"
+
+[grok-bot-cli]
+src.cmd = "curl -fsSL https://registry.npmjs.org/grok-bot-cli/latest | jq -r .version"
+fetch.url = "https://registry.npmjs.org/grok-bot-cli/-/grok-bot-cli-$ver.tgz"
+
+# ============================================================
+# Shell and yazi plugins (home/tty)
+# These run in every shell or yazi session, so follow release tags, never a
+# branch. flake/checks/fish-plugins.nix loads the fish ones in CI.
+# ============================================================
+
+[fish-fifc]
+src.github_tag = "gazorby/fifc"
+src.include_regex = "^v[0-9.]+$"
+fetch.github = "gazorby/fifc"
+
+[fish-fzf]
+src.github_tag = "PatrickF1/fzf.fish"
+src.include_regex = "^v[0-9.]+$"
+fetch.github = "PatrickF1/fzf.fish"
+
+[fish-puffer]
+src.github_tag = "nickeb96/puffer-fish"
+src.include_regex = "^v[0-9.]+$"
+fetch.github = "nickeb96/puffer-fish"
+
+[yazi-ouch]
+src.github_tag = "ndtoan96/ouch.yazi"
+src.include_regex = "^v[0-9.]+$"
+fetch.github = "ndtoan96/ouch.yazi"
+
+# Themes only, and the repo has no tags, so this one follows a branch.
+[yazi-flavors]
+src.git = "https://github.com/yazi-rs/flavors.git"
+src.branch = "main"
+fetch.github = "yazi-rs/flavors"

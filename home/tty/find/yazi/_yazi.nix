@@ -79,7 +79,12 @@ in {
     ## Office Documents - Spreadsheets
     {
       url = "*.{xlsx,xls,ods}";
-      use = ["onlyoffice" "libreoffice" "excel" "reveal"];
+      use = [
+        "onlyoffice"
+        "libreoffice"
+        # "excel"
+        "reveal"
+      ];
     }
     ## Office Documents - Word
     {
@@ -263,20 +268,20 @@ in {
           orphan = true;
         }
       ];
-      excel = [
-        {
-          for = "macos";
-          desc = "Microsoft Excel";
-          run = "open -a 'Microsoft Excel' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Excel";
-          run = "start \"\" \"excel.exe\" %s";
-          orphan = true;
-        }
-      ];
+      # excel = [
+      #   {
+      #     for = "macos";
+      #     desc = "Microsoft Excel";
+      #     run = "open -a 'Microsoft Excel' %s";
+      #     orphan = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Microsoft Excel";
+      #     run = "start \"\" \"excel.exe\" %s";
+      #     orphan = true;
+      #   }
+      # ];
       doxx = [
         {
           for = "unix";

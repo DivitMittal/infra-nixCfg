@@ -633,6 +633,24 @@
         "72762d6490a95d3ca5acb773df7a26d13e609f9c629e2bfe4e93f3602012989a"
       ],
       "source": "url:https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk"
+    },
+    "io.github.codeg0blin.videowallpaper": {
+      "versionCode": 10,
+      "versionName": "1.3.0",
+      "url": "https://f-droid.org/repo/io.github.codeg0blin.videowallpaper_10.apk",
+      "sha256": "17747c6c76412c3b4bd4bb46cad1821db3301f1db740bd69ced9f065a1d96362",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "4de2f00e611deff44e22c66feced58a582d36f3bdb283d625e66b41469ee42f5"
+      ],
+      "preferredSigner": "4de2f00e611deff44e22c66feced58a582d36f3bdb283d625e66b41469ee42f5",
+      "size": 5019152,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.agdsn.de/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.fau.de/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk"
+      ]
     }
   },
   "repoTimestamps": {

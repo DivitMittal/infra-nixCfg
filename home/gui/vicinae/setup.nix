@@ -161,8 +161,7 @@ in {
         map mkExtension raycastExtensions.extensions
         ++ lib.optionals hostPlatform.isDarwin (
           map mkStoreExtension raycastExtensions.storeExtensions
-          # Upstream builds for Apple silicon only; L1 is Intel.
-          ++ lib.optionals hostPlatform.isAarch64 [inputs.audio-res-switcher.packages.${hostPlatform.system}.vicinae-extension]
+          ++ [inputs.audio-res-switcher.packages.${hostPlatform.system}.vicinae-extension]
         );
       # Written to nix.json and layered over the GUI's settings.json, so these
       # win over anything changed in the settings window. Still GUI/sqlite-only

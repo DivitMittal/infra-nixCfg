@@ -369,7 +369,7 @@
       ];
       system = [
         "com.apple.remotemanagementd" # System Remote Management / ARD daemon.
-        "com.apple.remoted" # Remote control protocol daemon.
+        "com.apple.remoted" # RemoteXPC transport; T2 Macs need it to reach bridgeOS, so carve it out there.
       ];
     };
 

@@ -50,6 +50,13 @@ in {
     search_panel_input_behavior = "CLEAR"; # default KEEP: reopens with the last query
     search_panel_enter_action = "FIRST_CANDIDATE"; # default SEARCH_ENGINE
     search_panel_app_search_enabled = true;
+    # Apps only; the other sections stay reachable by prefix (`file `, `contact `, ...).
+    search_panel_contact_search_enabled = false;
+    search_panel_file_search_enabled = false;
+    search_panel_settings_search_enabled = false;
+    search_panel_shortcut_search_enabled = false;
+    search_panel_clipboard_search_enabled = false;
+    search_panel_web_suggestions_enabled = false;
   };
 
   triggers = {

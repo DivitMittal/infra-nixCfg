@@ -4,7 +4,7 @@ Same point cloud, projection, lighting and glyph ramp as areofyl/fetch, with the
 settings of home/tty/ascii/fetch.nix (spin xy, depth 2.0, light top-left), so the
 wallpaper matches the logo fetch spins in the terminal.
 
-  spin.py LOGO OUT.asc                 asciiwall (macOS, Sway)
+  spin.py LOGO OUT.qwl --font FONT     qezta-wall (macOS, Sway)
   spin.py LOGO OUT.mp4 --font FONT     H.264 (Windows, Android)
 """
 
@@ -111,29 +111,39 @@ def render(cloud, cols, rows, count, turns, scale):
         yield glyphs.reshape(rows, cols), colors.reshape(rows, cols)
 
 
-def write_asc(path, frames, cols, rows, fps, count, rgb):
-    """asciiwall's format: a header, then zstd over frames XORed with the previous one."""
-    charset = (" " + RAMP).encode()
-    head = b"ASCW" + struct.pack("<HHHHIIIH", 1, 0, cols, rows, fps, 1, count, len(charset)) + charset
-    previous, body = np.zeros((rows, cols, 4), np.uint8), bytearray()
-    for glyphs, colors in frames:
-        cells = np.dstack([glyphs, rgb[colors]])
-        body += (cells ^ previous).tobytes()
-        previous = cells
-    packed = subprocess.run(["zstd", "-19", "-q", "-c"], input=bytes(body), capture_output=True, check=True).stdout
-    Path(path).write_bytes(head + packed)
-
-
-def write_mp4(path, frames, cols, rows, fps, rgb, font_path, cell):
+def glyph_atlas(font_path, width, height):
     from PIL import Image, ImageDraw, ImageFont
 
-    width, height = cell, cell * 2
     font = ImageFont.truetype(font_path, int(height * 0.8))
-    atlas = np.zeros((len(RAMP) + 1, height, width), np.float32)
+    atlas = np.zeros((len(RAMP) + 1, height, width), np.uint8)
     for index, char in enumerate(RAMP, 1):
         tile = Image.new("L", (width, height))
         ImageDraw.Draw(tile).text((width / 2, height * 0.76), char, 255, font, anchor="ms")
-        atlas[index] = np.asarray(tile) / 255
+        atlas[index] = np.asarray(tile)
+    return atlas
+
+
+def write_qwl(path, frames, rows, fps, rgb, font_path, cell):
+    """qezta-wall's format (loop.h): the logo's box only, one byte per cell and frame."""
+    glyphs, colors = map(np.array, zip(*frames))
+    # Trim to the cells the loop uses, evenly, so the logo keeps its centre.
+    used = (glyphs > 0).any(0)
+    top, left = (min(np.argmax(line), np.argmax(line[::-1])) for line in (used.any(1), used.any(0)))
+    box = np.s_[:, top : used.shape[0] - top, left : used.shape[1] - left]
+    glyphs, colors = glyphs[box], colors[box]
+    codes, index = np.unique(colors, return_inverse=True)
+    if len(codes) > 16:
+        raise SystemExit("more than 16 colours")
+    cells = np.where(glyphs, glyphs << 4 | index.reshape(glyphs.shape), 0).astype(np.uint8)
+    count, height, width = cells.shape
+    head = struct.pack("<4s10H", b"QWL1", width, height, cell, cell * 2, rows, count, fps, len(RAMP) + 1, len(codes), 0)
+    palette = b"".join(struct.pack("<I", r << 16 | g << 8 | b) for r, g, b in rgb[codes].tolist())
+    Path(path).write_bytes(head + palette + glyph_atlas(font_path, cell, cell * 2).tobytes() + cells.tobytes())
+
+
+def write_mp4(path, frames, cols, rows, fps, rgb, font_path, cell):
+    width, height = cell, cell * 2
+    atlas = glyph_atlas(font_path, width, height).astype(np.float32) / 255
     ffmpeg = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24"]
     ffmpeg += ["-s", f"{cols * width}x{rows * height}", "-r", str(fps), "-i", "-"]
     ffmpeg += ["-c:v", "libx264", "-preset", "slower", "-tune", "animation", "-crf", "25", "-pix_fmt", "yuv420p"]
@@ -157,8 +167,8 @@ def main():
     parser.add_argument("--fps", type=int, default=10)
     parser.add_argument("--frames", type=int, default=320)
     parser.add_argument("--turns", default="2,3", help="whole x,y turns per loop, so it closes")
-    parser.add_argument("--cell", type=int, default=16, help="MP4 cell width in pixels")
-    parser.add_argument("--font", help="MP4 font file")
+    parser.add_argument("--cell", type=int, default=16, help="cell width in pixels")
+    parser.add_argument("--font", required=True)
     args = parser.parse_args()
 
     cols, rows = map(int, args.grid.split("x"))
@@ -169,8 +179,8 @@ def main():
     rgb = np.zeros((128, 3), np.uint8)
     for code, value in PALETTE.items():
         rgb[code] = value
-    if args.out.endswith(".asc"):
-        write_asc(args.out, frames, cols, rows, args.fps, args.frames, rgb)
+    if args.out.endswith(".qwl"):
+        write_qwl(args.out, frames, rows, args.fps, rgb, args.font, args.cell)
     else:
         write_mp4(args.out, frames, cols, rows, args.fps, rgb, args.font, args.cell)
 

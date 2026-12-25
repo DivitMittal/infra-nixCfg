@@ -90,9 +90,9 @@ register)
     -H 'Accept: application/json' \
     -d "$token_body" \
     "$api/auth/v1/token") || {
-    printf '%s\n' "$token_resp" >&2
-    die "Mullvad rejected the account number"
-  }
+      printf '%s\n' "$token_resp" >&2
+      die "Mullvad rejected the account number"
+    }
   token=$(printf '%s\n' "$token_resp" | jq -er '.access_token')
   unset token_resp token_body account
   device_body=$(jq -n --arg pubkey "$pub" '{pubkey: $pubkey, hijack_dns: false}')
@@ -102,9 +102,9 @@ register)
     -H 'Accept: application/json' \
     -d "$device_body" \
     "$api/accounts/v1/devices") || {
-    printf '%s\n' "$device" >&2
-    die "Mullvad rejected the device"
-  }
+      printf '%s\n' "$device" >&2
+      die "Mullvad rejected the device"
+    }
   unset token device_body
   ok=1
   printf '%s\n' "$device" | jq -er '"address=\(.ipv4_address)\naddress6=\(.ipv6_address)\npubkey=\(.pubkey)\nname=\(.name)\nid=\(.id)"'

@@ -144,7 +144,10 @@ stop() {
   n=0
   while running; do
     n=$((n + 1))
-    [ $n -lt 50 ] || { kill -9 "$pid"; break; }
+    if [ $n -ge 50 ]; then
+      kill -9 "$pid"
+      break
+    fi
     sleep 0.1
   done
   rm -f "$STATE/supervisor.pid"
@@ -165,12 +168,18 @@ switch() {
     "$MODDIR/sing-box" check $(args "$1") || die "sing-box rejects the $1 config; nothing changed"
   fi
   # Refuse app traffic first, so nothing leaks between the two tunnels.
-  if [ "$1" != off ]; then guard_up || { guard_down; die "could not add the policy rules; nothing changed"; }; fi
+  if [ "$1" != off ] && ! guard_up; then
+    guard_down
+    die "could not add the policy rules; nothing changed"
+  fi
   stop
   echo "$1" >"$STATE/choice"
   [ "$1" != off ] || guard_down
   start
-  needed "$1" || { echo off; return; }
+  if ! needed "$1"; then
+    echo off
+    return
+  fi
   ready || die "$1 is chosen, but the tunnel did not start. See $STATE/sing-box.log"
   status
 }

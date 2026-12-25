@@ -85,6 +85,21 @@ def state_directory(*parts):
     return root.joinpath("infra-nixCfg/tofu", *parts)
 
 
+def migrate_legacy_state_dir(target, legacy_relpath):
+    """Move a legacy state dir under XDG_STATE_HOME into target once, never overwriting."""
+    if target.exists():
+        return False
+    root = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state")))
+    legacy = root / legacy_relpath
+    if not legacy.is_dir():
+        return False
+    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    shutil.move(str(legacy), str(target))
+    target.chmod(0o700)
+    print(f"Migrated legacy state dir {legacy} -> {target}", file=sys.stderr)
+    return True
+
+
 def require_state_passphrase(
     env_names=("TF_VAR_state_passphrase",),
     file_env_name=None,

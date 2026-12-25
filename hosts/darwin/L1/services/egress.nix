@@ -27,13 +27,13 @@ in {
   # (only root and the user can), avoiding a second recipient to rekey.
   age.identityPaths = ["${agenixDir}/id_mlkem" "${agenixDir}/id_ed25519"];
   age.secrets = lib.listToAttrs (map (name:
-    lib.nameValuePair "${name}.conf" {
-      file = profile name;
-      owner = "root";
-      group = "wheel";
-      mode = "0400";
-    })
-  minted);
+      lib.nameValuePair "${name}.conf" {
+        file = profile name;
+        owner = "root";
+        group = "wheel";
+        mode = "0400";
+      })
+    minted);
 
   networking.egress.tunnels = lib.genAttrs minted (name: {profile = config.age.secrets."${name}.conf".path;});
 }

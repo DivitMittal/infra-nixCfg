@@ -49,12 +49,12 @@
     ];
     runtimeEnv = {
       EGRESS_TUNNELS = lib.concatStringsSep " " (lib.mapAttrsToList (name: t:
-        "${name}=${t.profile}" + lib.optionalString (t.privateKeyFile != null) ":${t.privateKeyFile}")
-      cfg.tunnels);
+          "${name}=${t.profile}" + lib.optionalString (t.privateKeyFile != null) ":${t.privateKeyFile}")
+        cfg.tunnels);
       EGRESS_ROUTED = lib.concatStringsSep " " shared.routed;
       EGRESS_CONFIG = pkgs.linkFarm "egress-config" (lib.mapAttrs' (name: value:
-        lib.nameValuePair "${name}.json" (pkgs.writeText "${name}.json" (builtins.toJSON value)))
-      fragments);
+          lib.nameValuePair "${name}.json" (pkgs.writeText "${name}.json" (builtins.toJSON value)))
+        fragments);
       EGRESS_JOB = job;
       EGRESS_TUN = tun;
     };

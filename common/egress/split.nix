@@ -13,7 +13,36 @@
   # which MultiRoute needs (hosts/android/M1/routing/multiroute.nix).
   direct = {
     sites = [];
-    android = ["tv.danmaku.bili" "com.sina.weibo" "com.tencent.mm"];
+    android = [
+      # On the second Wi-Fi, by MultiRoute.
+      "tv.danmaku.bili"
+      "com.sina.weibo"
+      "com.tencent.mm"
+      # Banks: these and the groups below expect the phone's own address.
+      "com.abnamro.nl.mobile.payments"
+      "com.csam.icici.bank.imobile"
+      "com.dcb"
+      "com.fedmobile"
+      "de.number26.android" # N26
+      "finance.global.travel.niyo"
+      # Brokers
+      "atws.app" # Interactive Brokers
+      "com.avuscapital.trading212"
+      "com.deltaexchangeindia"
+      "com.dhan.live"
+      "com.dhanoptions.live"
+      "com.kotak.neo"
+      "com.zerodha.kite3"
+      "in.upstox.app"
+      # Payments
+      "com.citrus.citruspay" # LazyPay
+      "com.google.android.apps.nbu.paisa.user" # Google Pay
+      "com.google.android.apps.walletnfcrel" # Google Wallet
+      # Government
+      "com.digilocker.android"
+      "in.gov.uidai.pehchaan" # Aadhaar
+      "nic.goi.aarogyasetu"
+    ];
     darwin = [];
   };
   # Helium stays on WARP even with `egress off`.

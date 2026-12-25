@@ -306,9 +306,9 @@ Android VPN slot is used.
 - **Split routing:** [split.nix](../../../common/egress/split.nix) is shared with L1.
   It lists sites and apps that always use one provider, and ones that go `direct`.
   A site wins over the app that opens it. `direct` apps skip sing-box altogether,
-  so MultiRoute's apps must be there. Banking and UPI apps that reject foreign
-  addresses belong there too. After installing a listed app, run `egress PROVIDER`
-  again.
+  so MultiRoute's apps must be there. Bank, broker, payment and government apps are
+  there because they may reject a foreign address. Their DNS lookups still go
+  through the tunnel. After installing a listed app, run `egress PROVIDER` again.
 
 One-time setup for each provider, from L1. Every device needs its own key:
 

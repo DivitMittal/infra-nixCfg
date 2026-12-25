@@ -36,7 +36,6 @@ _: {
     espanso.bucket = "main";
     powertoys.bucket = "extras";
     windhawk.bucket = "extras";
-    lively.bucket = "extras";
     trafficmonitor.bucket = "extras";
     files-np.bucket = "nonportable";
     hwinfo.bucket = "extras";

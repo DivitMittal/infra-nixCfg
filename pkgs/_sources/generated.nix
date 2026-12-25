@@ -30,14 +30,6 @@
       sha256 = "sha256-QEEN9mEXXO0ONitiT6SH86nd28iRbZ3yctTKDZIlKNg=";
     };
   };
-  LiveWallpaperMacOS = {
-    pname = "LiveWallpaperMacOS";
-    version = "V2.3";
-    src = fetchurl {
-      url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/V2.3/LiveWallpaper.dmg";
-      sha256 = "sha256-GW6tSVCrRo8Dx/s6gyRjsWC0dxFIw8J28GBSqrnfaIo=";
-    };
-  };
   LosslessSwitcher = {
     pname = "LosslessSwitcher";
     version = "2.0";
@@ -657,6 +649,14 @@
     src = fetchurl {
       url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz";
       sha256 = "sha256-B/257ixH91ppCqESSZpHeV0W9NTGAD4fsDnRKaf3X0U=";
+    };
+  };
+  veil-windows-x86_64 = {
+    pname = "veil-windows-x86_64";
+    version = "0.1.2";
+    src = fetchurl {
+      url = "https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe";
+      sha256 = "sha256-OMai6vvL8Aicuc1Mh/OIzOLY2nM5vdIsacmoB7Dge8U=";
     };
   };
   wacli-aarch64-darwin = {

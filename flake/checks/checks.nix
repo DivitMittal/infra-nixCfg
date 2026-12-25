@@ -15,7 +15,11 @@
         hooks = {
           ## Formatting
           treefmt.enable = true;
-          trim-trailing-whitespace.enable = true;
+          trim-trailing-whitespace = {
+            enable = true;
+            # A blank context line in a patch is a single space; trimming it corrupts the patch.
+            excludes = ["\\.patch$"];
+          };
           mixed-line-endings.enable = false;
 
           check-added-large-files = {

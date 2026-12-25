@@ -37,13 +37,15 @@
         // extra;
     };
 
-  tray = evalDarwin {
-    services.kanata-tray = {
-      enable = true;
-      package = trayPkg;
-      environment.KANATA_RSCROLL = "1";
+  trayWith = environment:
+    evalDarwin {
+      services.kanata-tray = {
+        enable = true;
+        package = trayPkg;
+        inherit environment;
+      };
     };
-  };
+  tray = trayWith {KANATA_RSCROLL = "1";};
 
   spotifyd = evalDarwin {
     services.spotify-daemon = {
@@ -68,17 +70,17 @@ in {
   };
 
   testKanataRunsPackageBinary = {
-    expr = contains "${lib.getExe kanataPkg} --nodelay" (kanata {}).launchd.daemons.kanata.script;
+    expr = contains "${lib.getExe kanataPkg} --nodelay" (kanata {}).launchd.daemons.kanata.command;
     expected = true;
   };
 
   testKanataWithoutConfigOmitsCfgFlag = {
-    expr = contains "--cfg" (kanata {}).launchd.daemons.kanata.script;
+    expr = contains "--cfg" (kanata {}).launchd.daemons.kanata.command;
     expected = false;
   };
 
   testKanataWithConfigPassesCfgFlag = {
-    expr = matches ".*--cfg /nix/store/[a-z0-9]+-kanata\\.kbd.*" (kanata {config = "(defsrc caps)";}).launchd.daemons.kanata.script;
+    expr = matches ".*--cfg /nix/store/[a-z0-9]+-kanata\\.kbd.*" (kanata {config = "(defsrc caps)";}).launchd.daemons.kanata.command;
     expected = true;
   };
 
@@ -92,9 +94,10 @@ in {
     expected = "bar";
   };
 
-  testKanataInstallsSudoersRule = {
+  ## The daemon already runs as root, so it must not open a sudo path.
+  testKanataInstallsNoSudoersRule = {
     expr = (kanata {}).environment.etc ? "sudoers.d/kanata";
-    expected = true;
+    expected = false;
   };
 
   ## ── kanata-tray ───────────────────────────────────────────────────────────
@@ -103,14 +106,22 @@ in {
     expected = false;
   };
 
-  testKanataTrayRunsTrayBinary = {
-    expr = tray.launchd.user.agents.kanata-tray.command;
-    expected = "sudo --preserve-env ${trayPkg}/bin/kanata-tray";
+  testKanataTrayRunsRootLauncher = {
+    expr = matches "/usr/bin/sudo -n /nix/store/[a-z0-9]+-kanata-tray-root" tray.launchd.user.agents.kanata-tray.command;
+    expected = true;
   };
 
-  testKanataTrayPassesEnvironment = {
-    expr = tray.launchd.user.agents.kanata-tray.environment;
-    expected = {KANATA_RSCROLL = "1";};
+  ## The environment is baked into the launcher, so changing it changes the
+  ## launcher's store path, and nothing is left for the caller to inject.
+  testKanataTrayBakesEnvironmentIntoLauncher = {
+    expr = {
+      launcherChanges = tray.launchd.user.agents.kanata-tray.command != (trayWith {}).launchd.user.agents.kanata-tray.command;
+      agentEnvironment = tray.launchd.user.agents.kanata-tray.environment;
+    };
+    expected = {
+      launcherChanges = true;
+      agentEnvironment = {};
+    };
   };
 
   testKanataTrayInstallsSudoersRule = {

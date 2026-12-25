@@ -74,8 +74,8 @@
 | Activation           | 12 [deploy-rs](https://github.com/serokell/deploy-rs) nodes with system, user and ADB-tunnelled profiles                                                                                                          |
 | Nix platforms        | `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`                                                                                                                                                |
 | Input graph          | 70 direct flake inputs, 244 locked nodes, 3 concurrent [nixpkgs](https://github.com/NixOS/nixpkgs) channels                                                                                                       |
-| Source               | 513 Nix files, about 35k lines, excluding generated sources                                                                                                                                                       |
-| Out-of-tree packages | 54 derivations                                                                                                                                                                                                    |
+| Source               | 510 Nix files, about 35k lines, excluding generated sources                                                                                                                                                       |
+| Out-of-tree packages | 53 derivations                                                                                                                                                                                                    |
 | CI                   | 11 workflows, all [emitted from Nix](https://github.com/nialov/actions.nix)                                                                                                                                       |
 
 ## Planes

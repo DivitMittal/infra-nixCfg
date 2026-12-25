@@ -3,6 +3,11 @@
 # The account number is a file mode 600. The private key is written only to
 # --out and is not printed. Encrypt that file into the secrets repo; do not
 # commit it here.
+#
+# Registration follows the current app API: POST /auth/v1/token with the
+# account number, then POST /accounts/v1/devices with the WireGuard public
+# key. The retired /wg form endpoint is not used.
+# MULLVAD_API_BASE overrides the origin (default https://api.mullvad.net).
 set -euo pipefail
 
 die() {
@@ -15,7 +20,7 @@ usage() {
 usage: mullvad-wg register --account-file FILE [--out PATH]
        mullvad-wg relay HOSTNAME
 
-register  POSTs a new key to api.mullvad.net/wg and writes the private key.
+register  Creates a device on api.mullvad.net and writes the private key.
 relay     Prints the public key and endpoints for one hostname from the
           public relay list. WireGuard port is 51820.
 EOF
@@ -29,6 +34,9 @@ mode_ok() {
   *) return 1 ;;
   esac
 }
+
+api=${MULLVAD_API_BASE:-https://api.mullvad.net}
+api=${api%/}
 
 cmd=${1:-}
 shift || true
@@ -65,21 +73,47 @@ register)
   [ -n "$account" ] || die "account file is empty"
   priv=$(wg genkey)
   pub=$(printf '%s\n' "$priv" | wg pubkey)
-  body=$(jq -n --arg pubkey "$pub" '{pubkey: $pubkey}')
-  resp=$(curl -fsS \
-    -H "Authorization: Token ${account}" \
-    -H 'Content-Type: application/json' \
-    -d "$body" \
-    https://api.mullvad.net/wg)
+  ok=0
+  cleanup() {
+    status=$?
+    if [ "$ok" != 1 ]; then
+      rm -f "$out"
+    fi
+    exit "$status"
+  }
+  trap cleanup EXIT
   umask 077
   printf '%s\n' "$priv" >"$out"
-  printf '%s\n' "$resp" | jq -r '"address=\(.ipv4_address // .ip_address)\npubkey=\(.pubkey)"'
+  token_body=$(jq -n --arg account_number "$account" '{account_number: $account_number}')
+  token_resp=$(curl --fail-with-body -sS -X POST \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json' \
+    -d "$token_body" \
+    "$api/auth/v1/token") || {
+    printf '%s\n' "$token_resp" >&2
+    die "Mullvad rejected the account number"
+  }
+  token=$(printf '%s\n' "$token_resp" | jq -er '.access_token')
+  unset token_resp token_body account
+  device_body=$(jq -n --arg pubkey "$pub" '{pubkey: $pubkey, hijack_dns: false}')
+  device=$(curl --fail-with-body -sS -X POST \
+    -H "Authorization: Bearer ${token}" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json' \
+    -d "$device_body" \
+    "$api/accounts/v1/devices") || {
+    printf '%s\n' "$device" >&2
+    die "Mullvad rejected the device"
+  }
+  unset token device_body
+  ok=1
+  printf '%s\n' "$device" | jq -er '"address=\(.ipv4_address)\naddress6=\(.ipv6_address)\npubkey=\(.pubkey)\nname=\(.name)\nid=\(.id)"'
   printf 'private key written to %s\n' "$out" >&2
   ;;
 relay)
   host=${1:-}
   [ -n "$host" ] || die "relay needs a hostname"
-  curl -fsS https://api.mullvad.net/public/relays/wireguard/v1/ |
+  curl -fsS "$api/public/relays/wireguard/v1/" |
     jq -er --arg host "$host" '
         [.countries[].cities[].relays[] | select(.hostname == $host)][0]
         | if . == null then error("relay not found: " + $host) else

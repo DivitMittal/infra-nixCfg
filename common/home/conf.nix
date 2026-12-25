@@ -6,8 +6,20 @@
   ...
 }: {
   nix = {
-    registry = lib.attrsets.mapAttrs (_: value: {flake = value;}) inputs; # add each flake input as a registry
-    nixPath = lib.attrsets.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry; # add flake inputs to the $NIX_PATH
+    # Expose only nixpkgs (and home-manager) instead of all ~70 flake inputs
+    # (which leaked private git+ssh inputs into registry.json and $NIX_PATH).
+    registry =
+      {
+        nixpkgs.flake =
+          if hostPlatform.system == "x86_64-darwin"
+          then inputs."nixpkgs-2605"
+          else inputs.nixpkgs;
+        home-manager.flake = inputs.home-manager;
+      }
+      // lib.optionalAttrs (hostPlatform.system == "x86_64-darwin") {
+        "nixpkgs-2605".flake = inputs."nixpkgs-2605";
+      };
+    nixPath = lib.attrsets.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry;
 
     settings = {
       substituters = [

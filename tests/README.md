@@ -12,6 +12,7 @@ Test suites wired up by `flake/checks/tests.nix`. The Nix suites run under
 | `modules-home`    | `modules-home.nix`    | `modules/home/*` evaluated through home-manager                 |
 | `modules-darwin`  | `modules-darwin.nix`  | `modules/hosts/darwin/*` evaluated through nix-darwin           |
 | `homelab-storage` | `homelab-storage.nix` | `modules/hosts/nixos/homelab-storage.nix` via `lib.evalModules` |
+| `mon1-monitoring` | `mon1-monitoring.nix` | `hosts/nixos/MON1/monitoring.nix` via `lib.evalModules`         |
 | `shellcheck`      | —                     | `utils/*.sh`, `tests/shell/*.bash`                              |
 | `shell-tests`     | `shell/*.bats`        | `utils/*.sh` with every external command stubbed                |
 

@@ -7,6 +7,8 @@
   # Single authorized identity (== the agenix recipient pubkey in infra-nixCfg-secrets/secrets/secrets.nix).
   sshPubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHiaeSJP9C/rfe4nldhwrXjCJ3qP4qTWreR4lHMr/1BI";
 in {
+  imports = [../_vps/hardening.nix];
+
   # --- Boot: Mumbai KVM VPS is legacy BIOS; disko.nix's EF02 partition registers /dev/sda with GRUB ---
   boot.loader.grub.enable = true;
 

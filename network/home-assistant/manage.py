@@ -66,6 +66,7 @@ def main(argv=None):
 
     env = prepare_environment(mode)
     directory = tofu_runner.state_directory("home-assistant")
+    tofu_runner.migrate_legacy_state_dir(directory, "infra-nixCfg/home-assistant")
     tofu_runner.run_tofu_lifecycle(APP_NAME, directory, mode, extra_args, env)
 
 

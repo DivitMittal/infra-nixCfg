@@ -44,6 +44,7 @@ def main():
         env["TF_VAR_switch_s1_password"] = password
 
     directory = tofu_runner.state_directory("switch-S1")
+    tofu_runner.migrate_legacy_state_dir(directory, "os-nixcfg/terraform/switch-S1")
     tofu_runner.run_tofu_lifecycle(APP_NAME, directory, mode, extra_args, env, require_lock=False)
 
 

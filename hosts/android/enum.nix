@@ -10,22 +10,24 @@
   withSystem,
   ...
 }: let
-  extended = system: host:
+  extended = system: host: extraModules:
     withSystem system ({pkgs, ...}:
       inputs.nix-android.lib.mkDevice {
         inherit system;
-        modules = [
-          inputs.nix-android-extensions.androidModules.default
-          ../../modules/hosts/android/uniclipboard.nix
-          (./. + "/${host}/device.nix")
-          (./. + "/${host}/extensions.nix")
-          {
-            _module.args = {
-              inherit pkgs;
-              flake = {inherit self inputs;};
-            };
-          }
-        ];
+        modules =
+          [
+            inputs.nix-android-extensions.androidModules.default
+            ../../modules/hosts/android/uniclipboard.nix
+            (./. + "/${host}/device.nix")
+            (./. + "/${host}/extensions.nix")
+            {
+              _module.args = {
+                inherit pkgs;
+                flake = {inherit self inputs;};
+              };
+            }
+          ]
+          ++ extraModules;
         lockFile = ./. + "/${host}/apps.lock.json";
       });
   e1 = extraModules:
@@ -35,13 +37,13 @@
       lockFile = ./E1/apps.lock.json;
     };
 in {
-  flake.androidConfigurations.M1 = extended "x86_64-darwin" "M1";
+  flake.androidConfigurations.M1 = extended "x86_64-darwin" "M1" [];
 
   # Echo Show 5, plugged into T2 by USB; T2 is its controller.
   flake.androidConfigurations.E1 = e1 [];
 
   # Boox C69 HD, managed over USB from L1. Confirm its ABI before adding APKs.
-  flake.androidConfigurations.B1 = extended "x86_64-darwin" "B1";
+  flake.androidConfigurations.B1 = extended "x86_64-darwin" "B1" [];
 
   perSystem = {
     system,
@@ -75,7 +77,7 @@ in {
             ${lib.concatMapStringsSep " " toolArg tools.${host}} "$@"
         '';
       };
-    devices = map (host: (extended system host).config.extensions) ["M1" "B1"];
+    devices = map (host: (extended system host []).config.extensions) ["M1" "B1"];
     collect = key: lib.foldl' (acc: device: acc // device.${key}) {} devices;
   in
     lib.mkMerge [
@@ -96,6 +98,24 @@ in {
         checks =
           collect "checks"
           // {
+            # The real packs need FLACs that only exist on the controllers, so
+            # check M1's manifest with packs built from placeholder audio.
+            m1-cucuto =
+              (extended system "M1" [
+                ({
+                  lib,
+                  pkgs,
+                  flake,
+                  ...
+                }: {
+                  extensions.cucuto.packs =
+                    lib.mkForce
+                    (import ./M1/cucuto.nix {
+                      inherit pkgs flake;
+                      placeholderAudio = true;
+                    }).packs;
+                })
+              ]).config.extensions.checks.m1-cucuto;
             android-deploy = pkgs.runCommand "android-deploy-tests" {nativeBuildInputs = [pkgs.python3];} ''
               python3 -B -m unittest discover -s ${./deploy}
               touch "$out"

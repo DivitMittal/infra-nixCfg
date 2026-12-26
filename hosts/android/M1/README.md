@@ -434,6 +434,16 @@ nix run .#m1-launcher -- --serial SERIAL apply
 nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
 ```
 
+[launcher/folders.nix](launcher/folders.nix) declares app folders the same way, for apps this
+config installs or configures only (`checks.m1-launcher-folders`). `apply` keeps the folders made
+on the phone, except that a declared app moves out of them. If that leaves a folder with one app,
+the folder goes, as it does in the launcher. The declared dock apps are added when missing;
+their order is set on the phone.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL dump-pinned > pinned.json   # back up folders and dock
+```
+
 ### NFC host cards (MacroDroid + nix-on-droid)
 
 MacroDroid only supplies the NFC trigger. The logic is `m1-nfc` (`nfc/m1-nfc.sh`), installed into

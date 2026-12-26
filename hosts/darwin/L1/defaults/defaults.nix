@@ -19,7 +19,7 @@
       AppleInterfaceStyle = "Dark";
       AppleIconAppearanceTheme = "RegularDark";
       AppleInterfaceStyleSwitchesAutomatically = false;
-      #AppleFontSmoothing = 2;
+      CGFontRenderingFontSmoothingDisabled = true;
       ## Keyboard
       ApplePressAndHoldEnabled = false;
       InitialKeyRepeat = 15; # First key repeat delay, default is 15 (225 ms); 1 = 15ms

@@ -440,6 +440,9 @@ app in its folder and takes it out of the others. Other folders, apps added to a
 by hand, and the order stay as they are on the phone. If a folder is left with one app, it goes,
 as it does in the launcher. The declared dock apps are added when missing.
 
+The Linux folder holds the drawer's "Linux apps" from [M1's nix-on-droid](../../droid/M1). They have
+no Android package, so they are written by desktop file id, as in `x11:linux/session:openbox`.
+
 ```sh
 nix run .#m1-launcher -- --serial SERIAL dump-pinned > pinned.json   # back up folders and dock
 ```

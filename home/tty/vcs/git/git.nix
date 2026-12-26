@@ -59,6 +59,11 @@ in {
           editor = "${config.home.sessionVariables.VISUAL}";
           excludesfile = "${config.xdg.configHome}/git/ignore";
         };
+        # Index v4, no trailing index hash, and the untracked cache. core.fsmonitor
+        # is left off: it only pays for itself in huge repos (slower at 800 files,
+        # faster at 50k) and runs a daemon per worktree. Enable it per repo.
+        feature.manyFiles = true;
+        fetch.writeCommitGraph = true;
         http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
       }
       # SSH commit signing. This module is shared by every host, so gate it on

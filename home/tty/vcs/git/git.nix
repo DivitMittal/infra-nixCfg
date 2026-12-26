@@ -58,7 +58,13 @@ in {
           filemode = false;
           editor = "${config.home.sessionVariables.VISUAL}";
           excludesfile = "${config.xdg.configHome}/git/ignore";
+          fsmonitor = true;
+          untrackedCache = true;
+          commitGraph = true;
         };
+        feature.manyFiles = true;
+        fetch.writeCommitGraph = true;
+        maintenance.auto = true;
         http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
       }
       # SSH commit signing. This module is shared by every host, so gate it on

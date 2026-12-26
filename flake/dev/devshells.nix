@@ -165,7 +165,7 @@ in {
               # 26.05 still has tack 1.0, which predates the 2.0 lock and resolver
               # in .tack, so Intel Macs build unstable's recipe.
               if isIntelDarwin
-              then operatorPkgs.callPackage "${inputs.nixpkgs}/pkgs/by-name/ta/tack/package.nix" {rustPlatform = operatorRustPlatform;}
+              then operatorPkgs.callPackage "${inputs.nixpkgs}/pkgs/by-name/ta/tack/package.nix" {}
               else pkgs.tack
             )
             uci.nuci

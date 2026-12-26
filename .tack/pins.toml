@@ -1,6 +1,9 @@
 # DivitMittal-authored inputs, resolved by tack instead of flake.lock.
 # `tack update` moves them; third-party inputs stay in flake.nix, which passes
 # them in as overrides, so every follow below lands on the copy flake.lock pins.
+#
+# default.nix is tack 2.0.0's resolver plus upstream d789701. Ignore 2.0.0's
+# "out of date" hint: `tack init --resolver` is safe again from the next release.
 [tack]
 type = "flake"
 

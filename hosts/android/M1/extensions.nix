@@ -468,7 +468,12 @@ in {
             config.extensions.thunderbird.package
           ];
         foldered = lib.concatMap (folder: folder.apps) (lib.attrValues config.extensions.termux-launcher.folders);
-        undeclared = lib.subtractLists declared (map (app: lib.head (lib.splitString "/" app)) foldered);
+        # Not Android packages: M1's nix-on-droid profile and the launcher itself provide these.
+        # Container apps (`distro:`) are installed by hand, so they stay undeclared.
+        builtIn = app:
+          lib.hasPrefix "launcher:entry/" app
+          || (lib.hasPrefix "x11:linux/" app && !lib.hasPrefix "x11:linux/distro:" app);
+        undeclared = lib.filter (app: !builtIn app && !lib.elem (lib.head (lib.splitString "/" app)) declared) foldered;
       in
         lib.throwIf (undeclared != [])
         "launcher/folders.nix holds apps M1 doesn't declare: ${toString undeclared}"

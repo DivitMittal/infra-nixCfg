@@ -1,7 +1,8 @@
 # App folders in Termux Launcher's drawer, set by `m1-launcher apply`.
 #
 # Only apps this config installs or configures go here; `checks.m1-launcher-folders`
-# enforces it. Apps are package names. Apply puts each one in its folder and takes it out
+# enforces it. Apps are package names; Linux apps and the launcher's own entries are written
+# as `x11:linux/<desktop file id>` and `launcher:entry/<name>`. Apply puts each one in its folder and takes it out
 # of the others. Everything else is set on the phone and stays: other folders, apps added
 # to these ones, and the order. An app dropped from here stays where it is.
 {
@@ -152,6 +153,17 @@
       "com.reveny.nativecheck"
       "io.github.vvb2060.keyattestation"
       "gr.nikolasspyr.integritycheck"
+    ];
+  };
+  # The drawer's "Linux apps", from the M1 nix-on-droid profile
+  linux = {
+    title = "Linux";
+    apps = [
+      "x11:linux/org.neovim.nvim"
+      "x11:linux/vim"
+      "x11:linux/swayimg"
+      "x11:linux/session:openbox"
+      "launcher:entry/display"
     ];
   };
 }

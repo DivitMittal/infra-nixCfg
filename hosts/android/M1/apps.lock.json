@@ -386,13 +386,13 @@
     },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
-      "versionName": "2.0.0-pre.12",
-      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk",
-      "sha256": "f68f3a1cb7823d978e786b24558d7f0332648042c6feb60a231019d66730b428",
+      "versionName": "2.0.0-pre.13",
+      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.13/termux-app_v2.0.0-pre.13_nix_nix_arm64-v8a.apk",
+      "sha256": "6887f38ab9052a9b6f1a2b7182ffc6d3ec138ebb081e3a0c6b9ea831b1399be7",
       "signerSha256": [
         "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
       ],
-      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk"
+      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.13/termux-app_v2.0.0-pre.13_nix_nix_arm64-v8a.apk"
     },
     "com.termux.launcher.nix.api": {
       "versionCode": 1004,

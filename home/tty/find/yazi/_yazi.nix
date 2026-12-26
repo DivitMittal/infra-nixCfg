@@ -53,7 +53,7 @@ in {
     ## Media
     {
       mime = "image/*";
-      use = lib.optionals hostPlatform.isDarwin ["nomacs"] ++ ["open" "reveal" "look"];
+      use = ["view" "open" "reveal" "look"];
     }
     {
       mime = "video/*";
@@ -225,6 +225,26 @@ in {
           for = "windows";
           desc = "Play via mpv";
           run = "mpv --force-window %s1";
+          orphan = true;
+        }
+      ];
+      view = [
+        {
+          for = "linux";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "macos";
+          desc = "View via mpv";
+          run = "stolendata-mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "windows";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s1";
           orphan = true;
         }
       ];
@@ -444,14 +464,6 @@ in {
           for = "macos";
           desc = "Preview";
           run = "open -a 'Preview' %s";
-          orphan = true;
-        }
-      ];
-      nomacs = [
-        {
-          for = "macos";
-          desc = "nomacs Image Viewer";
-          run = "nomacs %s";
           orphan = true;
         }
       ];

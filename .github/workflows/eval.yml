@@ -114,8 +114,9 @@ jobs:
         echo "LOCAL_OVERRIDES=$overrides" >> "$GITHUB_ENV"
         echo "overrides: $overrides"
     - name: Evaluate
-      run: nix eval --accept-flake-config --show-trace --raw .#.${{ matrix.target.attr
-        }}.drvPath $LOCAL_OVERRIDES
+      env:
+        ATTR: ${{ matrix.target.attr }}
+      run: bash parity.sh
     - env:
         ATTR: ${{ matrix.target.attr }}
       if: github.event_name == 'push' && github.ref == 'refs/heads/master' && runner.os

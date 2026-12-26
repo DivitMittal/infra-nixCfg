@@ -7,6 +7,8 @@
       settings.global = {
         excludes = [
           ".github/*"
+          # Vendored and rewritten by `tack init --resolver`.
+          ".tack/default.nix"
         ];
       };
 

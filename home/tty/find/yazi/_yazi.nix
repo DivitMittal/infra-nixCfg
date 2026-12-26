@@ -51,9 +51,14 @@ in {
       use = ["edit" "reveal"];
     }
     ## Media
+    # L1's mpv build can't decode HEIC, SVG or camera RAW, so these skip mpv.
+    {
+      url = "*.{heic,heif,svg,arw,cr2,cr3,dng,nef,orf,raf,rw2}";
+      use = lib.optionals hostPlatform.isDarwin ["preview"] ++ ["open" "reveal" "look"];
+    }
     {
       mime = "image/*";
-      use = ["view" "open" "reveal" "look"];
+      use = lib.optionals (has "mpv") ["view"] ++ ["open" "reveal" "look"];
     }
     {
       mime = "video/*";

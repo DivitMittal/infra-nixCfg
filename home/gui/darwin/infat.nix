@@ -30,7 +30,7 @@ in {
 
         # Image types
         image = mpvPath;
-        "raw-image" = mpvPath;
+        "raw-image" = "Preview"; # mpv has no camera RAW decoder
 
         # Media types
         audio = mpvPath;

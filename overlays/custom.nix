@@ -251,17 +251,19 @@
                 -e 's/\b(radius|[A-Za-z]+Radius)(: *)[0-9.]+ *$/\1\20/' \
                 -e 's/\b(radius|[A-Za-z]+Radius)(: *)([A-Za-z_.]+\.)?(height|width|_controlHeight) *\/ *2 *$/\1\20/'
 
-              # macOS screenshots: Vicinae already falls back to scanning
-              # `com.apple.screencapture location` (~/Pictures/Screenshots) when
-              # Spotlight is off, but gates every file on the Spotlight xattr
-              # `com.apple.metadata:kMDItemIsScreenCapture`. When a dedicated
-              # screenshot folder (not ~/Desktop) is configured, accept any valid
-              # image/video in it (readFiles already validates via QImageReader/MIME).
+              # Use the dedicated capture folder directly. A failed synchronous
+              # Spotlight query otherwise marks even a successful scan as an error.
+              # Keep Spotlight and the capture xattr filter for the shared Desktop.
               if [ -f src/server/src/services/screenshots/macos/macos-screenshot-provider.mm ]; then
                 substituteInPlace src/server/src/services/screenshots/macos/macos-screenshot-provider.mm \
                   --replace-fail \
+                    'const auto directory = screenshotDirectory();' \
+                    'const auto directory = screenshotDirectory();
+                    if (QDir(directory) != QDir(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)))
+                      return readFiles({}, directory, false);' \
+                  --replace-fail \
                     'if (hasCaptureAttribute(file.absoluteFilePath())) {' \
-                    'if (directory != QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) || hasCaptureAttribute(file.absoluteFilePath())) {'
+                    'if (folder != QDir(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)) || hasCaptureAttribute(file.absoluteFilePath())) {'
               fi
             '';
         });

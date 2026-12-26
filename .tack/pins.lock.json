@@ -1,0 +1,94 @@
+{
+  "$declared": {
+    "PKMS": "github:DivitMittal/PKMS",
+    "TLTR": "github:DivitMittal/TLTR",
+    "ai-nixCfg": "github:DivitMittal/ai-nixCfg",
+    "android-kvm": "github:DivitMittal/android-kvm",
+    "audio-res-switcher": "github:DivitMittal/AudioResSwitcher-Launcher",
+    "firefox-nixCfg": "github:DivitMittal/firefox-nixCfg",
+    "hammerspoon-nix": "github:DivitMittal/hammerspoon-nix",
+    "nix-android-extensions": "github:DivitMittal/nix-android-extensions",
+    "term-nixCfg": "github:DivitMittal/term-nixCfg",
+    "tidalcycles-nix": "github:DivitMittal/tidalcycles-nix"
+  },
+  "PKMS": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "PKMS",
+    "rev": "931c054b5ecc5ce5f4b49199547e5a2bf87ab5ad",
+    "narHash": "sha256-ymXj03i2pYJ3JVgbsz/Z5dy0cVoHer+gPHf2NCMTFQ4=",
+    "lastModified": 1798132290
+  },
+  "TLTR": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "TLTR",
+    "rev": "b562c1b169a6ff646039eb6bac44ac7f529f7e5a",
+    "narHash": "sha256-CLllVI72606z94W27B9fBNg27bIRwKbxfA7i2GrBVAk=",
+    "lastModified": 1798030949
+  },
+  "ai-nixCfg": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "ai-nixCfg",
+    "rev": "d6d72e02f693cb2fb40f9c5877c7eed5668aa2a4",
+    "narHash": "sha256-vXAkf76IvIE2ixWxA9IgrFpaOWIx6WCV3lqR4/z620o=",
+    "lastModified": 1798176067
+  },
+  "android-kvm": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "android-kvm",
+    "rev": "25af9de3711e1ac3e037a778e5c1aab526386c1c",
+    "narHash": "sha256-Ae4IYbjCGsr/xZy5wadryR8ojR2El8JIf6OFuWheIdE=",
+    "lastModified": 1797496671
+  },
+  "audio-res-switcher": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "AudioResSwitcher-Launcher",
+    "rev": "763684fae7fcb8ce3c4ac9880fcb13134cd0fc00",
+    "narHash": "sha256-LOM3dUgNTkQQECgGY/GDz2yqh0N1HzV/TgejA1JeFPg=",
+    "lastModified": 1798076302
+  },
+  "firefox-nixCfg": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "firefox-nixCfg",
+    "rev": "259f9295ded645820baec085cd8c5c6eae43eed5",
+    "narHash": "sha256-g9BAhQ0r3oGRk0RG3kEA2Y4ofnJnMCpE3UubB7SP4VI=",
+    "lastModified": 1797699939
+  },
+  "hammerspoon-nix": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "hammerspoon-nix",
+    "rev": "4564e759c21139d1410c3928e75f89aea0dfba7f",
+    "narHash": "sha256-dlq5s5KDxvAis+C/0EawkzkmEGyEou9yaCvTi+Nc3Gw=",
+    "lastModified": 1797268431
+  },
+  "nix-android-extensions": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "nix-android-extensions",
+    "rev": "de9aac8857f47f05947845cbcfc16d0a14a7c3b1",
+    "narHash": "sha256-U0sLsbFVv3gEPYKrIoie+G0zbx0fyiXX4ihVtY483F4=",
+    "lastModified": 1798024869
+  },
+  "term-nixCfg": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "term-nixCfg",
+    "rev": "1e3efcd87b524508ceacd0e283489227da5d1c5f",
+    "narHash": "sha256-sMkPKzOMJ97FEJ1oo+j+6s98Zm5i0s6O3ppQ6RWtjz8=",
+    "lastModified": 1798168047
+  },
+  "tidalcycles-nix": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "tidalcycles-nix",
+    "rev": "6a4105041504696f0d924cfd1d72ee9c79747928",
+    "narHash": "sha256-0B1+10OOLfOHXWsuFYcpfhLl8XlzeKC4mNJEpZO/PTE=",
+    "lastModified": 1797490097
+  }
+}

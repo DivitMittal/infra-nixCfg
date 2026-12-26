@@ -14,7 +14,7 @@ ln -s /nix/store/example-profile "$profile"
 
 fixture() {
   printf '%s\n' "#!$1" "$2" >"$server"
-  printf '%s\n' '# written by termux-launcher v1018 com.termux.launcher.nix' >"$marker"
+  printf '%s\n' "# written by termux-launcher ${3:-v1020 com.termux.launcher.nix}" >"$marker"
 }
 
 generated='# written by termux-launcher — do not edit; the launcher rewrites it'
@@ -23,6 +23,11 @@ bash "$repair" "$prefix"
 test ! -e "$server"
 test ! -e "$marker"
 bash "$repair" "$prefix"
+
+fixture "$prefix/bin/bash" "$generated" 'v1018 com.termux.launcher.nix'
+bash "$repair" "$prefix"
+test ! -e "$server"
+test ! -e "$marker"
 
 fixture /system/bin/sh "$generated"
 bash "$repair" "$prefix"
@@ -34,8 +39,7 @@ bash "$repair" "$prefix"
 test -f "$server"
 test -f "$marker"
 
-fixture "$prefix/bin/bash" "$generated"
-printf '%s\n' '# written by termux-launcher v1019 com.termux.launcher.nix' >"$marker"
+fixture "$prefix/bin/bash" "$generated" 'v1020 com.termux'
 bash "$repair" "$prefix"
 test -f "$server"
 test -f "$marker"

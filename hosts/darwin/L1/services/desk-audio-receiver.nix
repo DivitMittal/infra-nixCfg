@@ -14,7 +14,7 @@
   listenPort = 40124;
 
   gstPluginPath = lib.makeSearchPath "lib/gstreamer-1.0" [
-    pkgs.gst_all_1.gstreamer
+    pkgs.gst_all_1.gstreamer.out # core plugins (fdsink); the default output is bin
     pkgs.gst_all_1.gst-plugins-base
     pkgs.gst_all_1.gst-plugins-good
   ];

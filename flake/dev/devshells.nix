@@ -14,19 +14,12 @@ in {
     system,
     ...
   }: let
+    # The rest of the DivitMittal-authored inputs are pinned in .tack/pins.toml.
     myFlakeInputs = lib.concatStringsSep " " [
       "infra-nixCfg-secrets"
       "Vim-Cfg"
       "Emacs-Cfg"
-      "term-nixCfg"
-      "firefox-nixCfg"
-      "ai-nixCfg"
-      "tidalcycles-nix"
-      "hammerspoon-nix"
-      "android-kvm"
       "brew-nix"
-      "TLTR"
-      "PKMS"
     ];
     apm = customLib.mkApmBin pkgs;
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
@@ -168,6 +161,13 @@ in {
               then pkgs.deploy-rs
               else inputs.deploy-rs.packages.${pkgs.stdenvNoCC.hostPlatform.system}.default
             ) # Deploy-rs for remote deployment
+            (
+              # 26.05 still has tack 1.0, which predates the 2.0 lock and resolver
+              # in .tack, so Intel Macs build unstable's recipe.
+              if isIntelDarwin
+              then operatorPkgs.callPackage "${inputs.nixpkgs}/pkgs/by-name/ta/tack/package.nix" {rustPlatform = operatorRustPlatform;}
+              else pkgs.tack
+            )
             uci.nuci
           ];
       };
@@ -272,14 +272,18 @@ in {
           }
           {
             name = "nfu";
-            help = "Update all flake inputs, including nixpkgs (triggers full rebuild chain)";
-            command = "nix flake update \"$@\"";
+            help = "Update all flake inputs and tack pins, including nixpkgs (triggers full rebuild chain)";
+            command = ''
+              nix flake update "$@" || exit $?
+              # Named inputs live in flake.lock only, so leave the pins alone then.
+              [ "$#" -gt 0 ] || tack update
+            '';
             category = "nix";
           }
           {
             name = "nfu-mine";
             help = "Update only DivitMittal-authored inputs — skips nixpkgs to avoid rebuild chain";
-            command = "nix flake update ${myFlakeInputs}";
+            command = "nix flake update ${myFlakeInputs} && tack update";
             category = "nix";
           }
           {

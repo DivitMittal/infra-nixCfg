@@ -1,0 +1,67 @@
+# DivitMittal-authored inputs, resolved by tack instead of flake.lock.
+# `tack update` moves them; third-party inputs stay in flake.nix, which passes
+# them in as overrides, so every follow below lands on the copy flake.lock pins.
+[tack]
+type = "flake"
+
+# A pin's own `follows` replaces its group's, it does not add to it.
+[groups.own.follows]
+actions-nix = "actions-nix"
+devshell = "devshell"
+flake-parts = "flake-parts"
+git-hooks = "git-hooks"
+import-tree = "import-tree"
+nixpkgs = "nixpkgs"
+systems = "systems"
+treefmt-nix = "treefmt-nix"
+
+# Same, for the flakes that also share this repo's nixpkgs-2605.
+[groups.own-2605.follows]
+actions-nix = "actions-nix"
+devshell = "devshell"
+flake-parts = "flake-parts"
+git-hooks = "git-hooks"
+import-tree = "import-tree"
+nixpkgs = "nixpkgs"
+nixpkgs-2605 = "nixpkgs-2605"
+systems = "systems"
+treefmt-nix = "treefmt-nix"
+
+[inputs.own]
+ai-nixCfg.url = "github:DivitMittal/ai-nixCfg"
+android-kvm.url = "github:DivitMittal/android-kvm"
+hammerspoon-nix.url = "github:DivitMittal/hammerspoon-nix"
+term-nixCfg.url = "github:DivitMittal/term-nixCfg"
+tidalcycles-nix.url = "github:DivitMittal/tidalcycles-nix"
+
+[inputs.own-2605]
+PKMS.url = "github:DivitMittal/PKMS"
+audio-res-switcher.url = "github:DivitMittal/AudioResSwitcher-Launcher"
+nix-android-extensions.url = "github:DivitMittal/nix-android-extensions"
+
+[inputs.TLTR]
+url = "github:DivitMittal/TLTR"
+
+[inputs.TLTR.follows]
+actions-nix = "actions-nix"
+devshell = "devshell"
+flake-parts = "flake-parts"
+git-hooks = "git-hooks"
+nixpkgs = "nixpkgs"
+nixpkgs-x86_64-darwin = "nixpkgs-2605"
+treefmt-nix = "treefmt-nix"
+
+[inputs.firefox-nixCfg]
+url = "github:DivitMittal/firefox-nixCfg"
+
+[inputs.firefox-nixCfg.follows]
+actions-nix = "actions-nix"
+devshell = "devshell"
+flake-parts = "flake-parts"
+git-hooks = "git-hooks"
+home-manager = "home-manager"
+import-tree = "import-tree"
+nix-win = "nix-win"
+nixpkgs = "nixpkgs"
+systems = "systems"
+treefmt-nix = "treefmt-nix"

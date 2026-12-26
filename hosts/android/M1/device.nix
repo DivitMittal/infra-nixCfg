@@ -98,6 +98,8 @@ in {
     "io.github.codeg0blin.videowallpaper"
     # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
     # "de.markusfisch.android.shadereditor"
+    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts are added in the app.
+    "at.bitfire.davdroid"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -148,7 +150,18 @@ in {
     "android.permission.ACCESS_LOCAL_NETWORK"
     "android.permission.POST_NOTIFICATIONS"
   ];
-  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
+  # DAVx5 writes the calendars and address books it syncs, in the background.
+  android.permissions."at.bitfire.davdroid".grant = [
+    "android.permission.READ_CALENDAR"
+    "android.permission.WRITE_CALENDAR"
+    "android.permission.READ_CONTACTS"
+    "android.permission.WRITE_CONTACTS"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = [
+    "io.homeassistant.companion.android"
+    "at.bitfire.davdroid"
+  ];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
@@ -158,6 +171,15 @@ in {
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
   apps.release."org.fossify.filemanager".github = "FossifyOrg/File-Manager";
   apps.release."org.fossify.gallery".github = "FossifyOrg/Gallery";
+  # Fossify Clock and Gallery replace the OnePlus ones (kernelsu/nuke.nix), Fossify Calculator
+  # replaces the OnePlus and Google ones (nuke.nix, kernelsu/uninstall.nix). ColorOS 17 ships
+  # no voice recorder. Fossify Calendar only shows what the phone's calendar provider holds:
+  # Google Calendar is the app that syncs Google accounts into it, so that one stays installed.
+  apps.release."org.fossify.clock".github = "FossifyOrg/Clock";
+  apps.release."org.fossify.calendar".github = "FossifyOrg/Calendar";
+  apps.release."org.fossify.voicerecorder".github = "FossifyOrg/Voice-Recorder";
+  apps.release."org.fossify.math".github = "FossifyOrg/Calculator";
+  apps.release."org.fossify.contacts".github = "FossifyOrg/Contacts";
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
@@ -248,7 +270,6 @@ in {
     # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
     "com.arlosoft.macrodroid"
     "com.truecaller" # Truecaller (dialer + sms role holder)
-    "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
     # (kernelsu/exit, sing-box TUN with per-app exits).
     # "com.cloudflare.onedotonedotonedotone"

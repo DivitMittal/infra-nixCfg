@@ -9,7 +9,7 @@
   # Chrome. WebView is the separate com.google.android.webview, so web content in apps is unaffected.
   "com.android.chrome"
   # OnePlus calculator, weather app and compass. com.coloros.weather.service stays:
-  # the clock/lockscreen weather widgets read from it.
+  # the lockscreen weather widgets read from it.
   "com.oneplus.calculator"
   "net.oneplus.weather"
   "com.coloros.compass2"
@@ -54,6 +54,10 @@
   # ColorOS secure keyboard (/product/app/OplusSecurityKeyboard), pops up on password
   # fields. Unexpected Keyboard is the system IME. Not an IME service itself.
   "com.oplus.securitykeyboard"
+  # OnePlus Clock and Photos (the stock gallery). Fossify Clock and Gallery replace them.
+  # Private Safe (com.oplus.encryption) is a separate app and opens from the OnePlus file manager.
+  "com.oneplus.deskclock"
+  "com.oneplus.gallery"
   # HeyTap/ColorOS Shelf (swipe-down card panel, /product/app/AssistantScreen; updated
   # system app, its /data copy is uninstalled first).
   "com.coloros.assistantscreen"
@@ -68,7 +72,8 @@
   "com.oppo.quicksearchbox"
   # ColorOS AI suite: AI assistant (Play-updated), AI Mind Space/memory, AI Writer,
   # AI Call Assistant and the AgentOS backend (Matrix, Play-updated). Claude holds the
-  # assistant role. AIUnit, AON and AISeal stay: Gallery matting/OCR plugins use them.
+  # assistant role. AIUnit, AON and AISeal stay: they were kept for the stock gallery's
+  # matting/OCR plugins, and nobody has checked what else uses them.
   "com.oplus.aiassistant"
   "com.oplus.aimemory"
   "com.oplus.aiwriter"

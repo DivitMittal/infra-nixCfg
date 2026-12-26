@@ -20,4 +20,6 @@
   "com.kunzisoft.keepass.free"
   # RootlessJamesDSP (replaced by rootful LightningDSP via ainur_lightningdsp in kernelsu/modules.nix).
   "me.timschneeberger.rootlessjamesdsp"
+  # Google Calculator (replaced by Fossify Calculator in device.nix).
+  "com.google.android.calculator"
 ]

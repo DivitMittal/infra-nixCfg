@@ -140,29 +140,70 @@ local function parseSmcFans(out)
   return #fans > 0 and fans or nil
 end
 
+local fanBusy = false
+
 local function applyFanPreset(preset)
-  local function step(i)
-    local smcArgs = preset.cmds[i]
-    if not smcArgs then
-      hs.timer.doAfter(0.5, M.refresh)
-      return
-    end
-    local args = { "-n", SMC_BIN }
-    for _, a in ipairs(smcArgs) do
-      args[#args + 1] = a
-    end
-    local task = hs.task.new(SUDO_BIN, function(exitCode)
-      if exitCode ~= 0 then
-        hs.alert.show("Fan control failed — run hts for sudoers")
+  -- Overlapping presets would interleave their writes and mix speeds.
+  if fanBusy then
+    hs.alert.show("Fan change already in progress")
+    return
+  end
+  fanBusy = true
+
+  local function done()
+    fanBusy = false
+    hs.timer.doAfter(0.5, M.refresh)
+  end
+
+  local function run(cmds, onDone, onFail)
+    local function step(i)
+      local smcArgs = cmds[i]
+      if not smcArgs then
+        onDone()
         return
       end
-      step(i + 1)
-    end, args)
-    if not task or not task:start() then
-      hs.alert.show("Fan control failed to launch smc")
+      local args = { "-n", SMC_BIN }
+      for _, a in ipairs(smcArgs) do
+        args[#args + 1] = a
+      end
+      local task = hs.task.new(SUDO_BIN, function(exitCode, stdOut)
+        -- smc exits 0 even when a write fails; it only prints "Error: ...".
+        if exitCode ~= 0 then
+          onFail("run hts for sudoers")
+        elseif (stdOut or ""):find("Error", 1, true) then
+          onFail("SMC rejected the write")
+        else
+          step(i + 1)
+        end
+      end, args)
+      if not task or not task:start() then
+        onFail("could not launch smc")
+      end
     end
+    step(1)
   end
-  step(1)
+
+  run(preset.cmds, done, function(reason)
+    hs.alert.show("Fan control failed: " .. reason)
+    if preset.isAuto then
+      done()
+      return
+    end
+    -- Don't leave the fans forced at a half-applied speed. Release each fan on
+    -- its own so a failure on one doesn't skip the other.
+    local auto = FAN_PRESETS[1].cmds
+    local function release(i)
+      if not auto[i] then
+        done()
+        return
+      end
+      local function nextFan()
+        release(i + 1)
+      end
+      run({ auto[i] }, nextFan, nextFan)
+    end
+    release(1)
+  end)
 end
 
 local function parsePmsetTherm(out)

@@ -260,7 +260,13 @@ in {
               nvfetcher build \
                 -c "$REPO_ROOT/pkgs/nvfetcher.toml" \
                 -o "$REPO_ROOT/pkgs/_sources" \
-                "$@"
+                "$@" || exit $?
+              # The pre-commit hook rejects unformatted files, which used to fail the
+              # weekly workflow's commit. Deadnix removes unused fetchers after
+              # Alejandra's first pass, hence the second run.
+              cd "$REPO_ROOT" || exit $?
+              nix fmt -- pkgs/_sources/generated.nix pkgs/_sources/generated.json &&
+                nix fmt -- pkgs/_sources/generated.nix
             '';
             category = "packages";
           }

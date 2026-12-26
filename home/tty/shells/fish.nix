@@ -3,7 +3,9 @@
   lib,
   hostPlatform,
   ...
-}: {
+}: let
+  sources = pkgs.callPackage ../../../pkgs/_sources/generated.nix {};
+in {
   programs.fish = {
     enable = true;
     package = pkgs.fish;
@@ -54,12 +56,7 @@
         }
         {
           name = "puffer";
-          src = pkgs.fetchFromGitHub {
-            owner = "nickeb96";
-            repo = "puffer-fish";
-            rev = "83174b07de60078be79985ef6123d903329622b8";
-            hash = "sha256-Dhx5+XRxJvlhdnFyimNxFyFiASrGU4ZwyefsDwtKnSg=";
-          };
+          inherit (sources.fish-puffer) src;
         }
         {
           name = "upto";

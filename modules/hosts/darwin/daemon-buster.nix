@@ -425,7 +425,15 @@
 
     # WARNING: disabling metadata.mds breaks Finder search and many apps.
     # Default false for safety.
-    spotlight.system = ["com.apple.metadata.mds"]; # Core Spotlight metadata indexer; disabling breaks Finder/search/launcher workflows.
+    spotlight = {
+      user = [
+        "com.apple.Spotlight" # Spotlight search window and its menu bar item.
+        "com.apple.corespotlightd" # Index of content apps donate for search (CoreSpotlight).
+        "com.apple.corespotlightservice" # CoreSpotlight helper service.
+        "com.apple.managedcorespotlightd" # CoreSpotlight index for managed (MDM) app data.
+      ];
+      system = ["com.apple.metadata.mds"]; # Core Spotlight metadata indexer; disabling breaks Finder/search/launcher workflows.
+    };
 
     spellCheck.user = ["com.apple.applespell"]; # System spell-check service used by Cocoa text fields/apps.
 

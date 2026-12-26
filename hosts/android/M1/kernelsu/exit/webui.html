@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>M1 egress</title>
+  <link rel="stylesheet" href="/internal/colors.css" />
+  <style>
+    :root {
+      color-scheme: dark light;
+    }
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem;
+      font: 15px/1.6 monospace;
+      background: var(--background, #000);
+      color: var(--onBackground, #ddd);
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 0.7rem 0;
+      border: 0;
+      font: inherit;
+      text-align: left;
+      background: none;
+      color: inherit;
+    }
+    button::before {
+      content: "  ";
+      white-space: pre;
+    }
+    button[aria-pressed="true"]::before {
+      content: "> ";
+    }
+    button[aria-pressed="true"] {
+      color: var(--primary, #8cf);
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    summary {
+      padding: 0.5rem 0;
+    }
+    ul {
+      margin: 0;
+      padding: 0 0 0.5rem 2ch;
+      list-style: none;
+      overflow-wrap: anywhere;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--outlineVariant, #444);
+      margin: 1rem 0;
+    }
+    .bad {
+      color: var(--error, #f88);
+    }
+  </style>
+  <div id="status" role="status">...</div>
+  <div id="address"></div>
+  <hr />
+  <div id="exits"></div>
+  <hr />
+  <div id="split"></div>
+  <script>
+    // KernelSU's manager serves this page and runs commands as root through `ksu`.
+    // Everything goes through the `egress` command. Nothing here holds state.
+    const EGRESS = "/data/adb/modules/m1_exit/egress";
+    const $ = (id) => document.getElementById(id);
+    let jobs = 0,
+      turn = 0,
+      busy = false,
+      split;
+
+    const egress = (...args) =>
+      new Promise((resolve) => {
+        const name = `job${jobs++}`,
+          out = [],
+          err = [];
+        window[name] = {
+          stdout: { emit: (_, line) => out.push(line) },
+          stderr: { emit: (_, line) => err.push(line) },
+          emit: (event, code) =>
+            event === "exit" &&
+            resolve({ code, out: out.join("\n"), err: err.join("\n") }),
+        };
+        ksu.spawn(EGRESS, JSON.stringify(args), "{}", name);
+      });
+
+    const element = (tag, text, props = {}) =>
+      Object.assign(document.createElement(tag), { textContent: text }, props);
+
+    function show(text, bad) {
+      $("status").textContent = text;
+      $("status").className = bad ? "bad" : "";
+    }
+
+    // The manager loads app names in the background, so early calls may miss some.
+    function labels(packages) {
+      try {
+        const known = JSON.parse(ksu.getPackagesInfo(JSON.stringify(packages)));
+        return packages.map(
+          (name) =>
+            known.find((app) => app.packageName === name)?.appLabel || name,
+        );
+      } catch {
+        return packages;
+      }
+    }
+
+    function showSplit() {
+      const open = [...$("split").children].map((group) => group.open);
+      $("split").replaceChildren(
+        ...Object.entries(split).map(([exit, { sites, apps }], i) => {
+          const names = [
+            ...sites,
+            ...labels(apps).sort((a, b) => a.localeCompare(b)),
+          ];
+          const group = element("details", "", { open: open[i] ?? false });
+          const list = element("ul", "");
+          list.append(...names.map((name) => element("li", name)));
+          group.append(
+            element("summary", `always ${exit} (${names.length})`),
+            list,
+          );
+          return group;
+        }),
+      );
+    }
+
+    function showExits({ choice, profiles }) {
+      $("exits").replaceChildren(
+        ...["proton", "mullvad", "warp", "off"].map((exit) => {
+          const ready = exit === "off" || profiles.includes(exit);
+          const button = element(
+            "button",
+            ready ? exit : `${exit} (no profile)`,
+            {
+              disabled: busy || !ready,
+              ariaPressed: String(exit === choice),
+            },
+          );
+          button.onclick = () => pick(exit);
+          return button;
+        }),
+      );
+    }
+
+    async function refresh() {
+      const mine = ++turn;
+      const { code, out, err } = await egress("status", "--json");
+      if (mine !== turn) return;
+      if (code !== 0) return show(err || `egress failed (${code})`, true);
+      const status = JSON.parse(out);
+      show(status.status, !status.ok);
+      showExits(status);
+      $("address").textContent = "checking the address...";
+      const seen = await egress("check");
+      if (mine !== turn) return;
+      $("address").textContent =
+        seen.code === 0 ? seen.out : "no answer through this exit";
+      showSplit();
+    }
+
+    async function pick(exit) {
+      busy = true;
+      turn++;
+      for (const button of $("exits").children) button.disabled = true;
+      show(`switching to ${exit}...`);
+      $("address").textContent = "";
+      const { code, err } = await egress(exit);
+      busy = false;
+      await refresh();
+      if (code !== 0) show(err || `egress failed (${code})`, true);
+    }
+
+    fetch("split.json")
+      .then((file) => file.json())
+      .then((lists) => {
+        split = lists;
+        showSplit();
+        refresh();
+        document.addEventListener(
+          "visibilitychange",
+          () => document.hidden || busy || refresh(),
+        );
+      });
+  </script>
+</html>

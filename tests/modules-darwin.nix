@@ -55,6 +55,9 @@
     };
   };
 
+  egress = cfg: evalDarwin {networking.egress = cfg;};
+  egressPackages = c: lib.filter (p: lib.getName p == "egress") c.environment.systemPackages;
+
   buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.postActivation.text;
   ## Each loop is `for daemon_buster_svc in <services>; do` over one domain; a
   ## disable loop opens with bootout, a re-enable loop with enable.
@@ -72,6 +75,37 @@
   contains = needle: haystack: lib.hasInfix (plain needle) (plain haystack);
   matches = regex: s: builtins.match (plain regex) (plain s) != null;
 in {
+  ## ── egress ────────────────────────────────────────────────────────────────
+  testEgressAbsentWithoutTunnels = {
+    expr = egressPackages defaults;
+    expected = [];
+  };
+
+  testEgressPassesTunnelsToTheScript = {
+    expr =
+      contains "EGRESS_TUNNELS='proton=/run/agenix/proton.conf warp=/w.conf:/w.key'"
+      (lib.head (egressPackages (egress {
+        tunnels = {
+          proton.profile = "/run/agenix/proton.conf";
+          warp = {
+            profile = "/w.conf";
+            privateKeyFile = "/w.key";
+          };
+        };
+      }))).text;
+    expected = true;
+  };
+
+  testEgressJobRunsOnlyWhileAConfigIsChosen = {
+    expr = (egress {tunnels.warp.profile = "/w.conf";}).launchd.daemons.egress.serviceConfig.KeepAlive.PathState;
+    expected = {"/var/run/egress/config" = true;};
+  };
+
+  testEgressRejectsUnknownProvider = {
+    expr = lib.any (a: !a.assertion && lib.hasInfix "networking.egress" a.message) (egress {tunnels.nord.profile = "/n.conf";}).assertions;
+    expected = true;
+  };
+
   ## ── kanata ────────────────────────────────────────────────────────────────
   testKanataDisabledByDefault = {
     expr = defaults.launchd.daemons ? kanata;

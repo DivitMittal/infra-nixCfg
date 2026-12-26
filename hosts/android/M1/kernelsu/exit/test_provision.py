@@ -1,12 +1,16 @@
 import base64
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from provision import fragment, main
+from provision import main
+from wireguard import fragment, main as convert
 
 
 KEY = base64.b64encode(bytes(32)).decode()
+OTHER_KEY = base64.b64encode(bytes([1] * 32)).decode()
 PROFILE = f"""[Interface]
 PrivateKey = {KEY}
 Address = 10.2.0.2/32, 2a07:b944::2:2/128
@@ -39,13 +43,23 @@ class FragmentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fragment("warp", PROFILE.replace(KEY, "aaaa"))
 
+    def test_takes_the_private_key_from_its_own_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile, key = Path(directory, "warp.conf"), Path(directory, "key")
+            profile.write_text(PROFILE.replace(f"PrivateKey = {KEY}\n", ""))
+            key.write_text(OTHER_KEY + "\n")
+            endpoint, = json.loads(convert("warp", profile, key))["endpoints"]
+            self.assertEqual(endpoint["private_key"], OTHER_KEY)
+            with self.assertRaisesRegex(SystemExit, r"warp: .*\(KeyError\)$"):
+                convert("warp", profile)
+
     @patch("provision.subprocess.run")
     @patch("provision.Path.read_text", return_value=PROFILE)
     @patch("provision.Path.stat")
     def test_writes_provider_fragment(self, stat, _read, run):
         stat.return_value.st_mode = 0o600
         for provider in ("warp", "proton", "mullvad"):
-            argv = ["provision.py", "--serial", "M1", "--provider", provider, "wg.conf"]
+            argv = ["provision.py", "--serial", "M1", "--provider", provider, "--secrets", "s", "wg.conf"]
             with self.subTest(provider=provider), patch("sys.argv", argv), patch("builtins.print"):
                 main()
                 script = run.call_args.args[0][-1]
@@ -53,9 +67,24 @@ class FragmentTests(unittest.TestCase):
                 self.assertIn("state=/data/adb/m1-exit", script)
                 self.assertEqual(json.loads(run.call_args.kwargs["input"])["endpoints"][0]["tag"], provider)
 
+    @patch("provision.subprocess.run")
+    @patch("provision.Path.exists", return_value=True)
+    def test_decrypts_the_agenix_profile_by_default(self, _exists, run):
+        run.return_value.stdout = PROFILE
+        argv = ["p", "--serial", "M1", "--provider", "proton", "--secrets", "/s", "--identity", "/id"]
+        with patch("sys.argv", argv), patch("builtins.print"):
+            main()
+        self.assertEqual(run.call_args_list[0].args[0], ["age", "-d", "-i", "/id", "/s/M1-proton-profile.age"])
+        self.assertEqual(json.loads(run.call_args_list[1].kwargs["input"])["endpoints"][0]["tag"], "proton")
+
+    def test_reports_a_profile_that_was_never_minted(self):
+        argv = ["p", "--serial", "M1", "--provider", "proton", "--secrets", "/nonexistent"]
+        with patch("sys.argv", argv), patch("sys.stderr"), self.assertRaises(SystemExit):
+            main()
+
     @patch("provision.Path.stat")
     def test_refuses_readable_profile(self, stat):
         stat.return_value.st_mode = 0o644
-        with patch("sys.argv", ["p", "--serial", "M1", "--provider", "proton", "wg.conf"]), \
+        with patch("sys.argv", ["p", "--serial", "M1", "--provider", "proton", "--secrets", "s", "wg.conf"]), \
                 patch("sys.stderr"), self.assertRaises(SystemExit):
             main()

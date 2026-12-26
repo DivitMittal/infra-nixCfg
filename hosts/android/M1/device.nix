@@ -20,9 +20,10 @@ in {
       # ColorOS keeps its own copy of the user-set name (Settings > About > Device name)
       # and restores device_name from it; without this, device_name reverts to "OnePlus 15R".
       revise_device_name = "M1";
-      # Private DNS (DNS-over-TLS) via Cloudflare.
-      private_dns_mode = "hostname";
-      private_dns_specifier = "one.one.one.one";
+      # Strict Private DNS goes out on port 853, which Shellscaled can't read, so
+      # MagicDNS names would never resolve. m1_exit resolves over TLS (1.1.1.1)
+      # inside the tunnel instead. With `egress off`, the network's DNS is used.
+      private_dns_mode = "off";
       # No background Wi-Fi scans for location while Wi-Fi is off.
       wifi_scan_always_enabled = 0;
       ble_scan_always_enabled = 0;
@@ -250,7 +251,7 @@ in {
     "com.truecaller" # Truecaller (dialer + sms role holder)
     "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
-    # (kernelsu/exit, sing-box TUN with per-app exits).
+    # (kernelsu/exit, sing-box TUN switched with `egress`).
     # "com.cloudflare.onedotonedotonedotone"
     "com.digilocker.android" # DigiLocker
     "com.wispr.flowapp" # Wispr Flow

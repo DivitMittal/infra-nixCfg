@@ -1,5 +1,5 @@
 # M1 extensions beyond nix-android's adb-shell surface: shared feature modules
-# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, per-app exits, NFC).
+# from nix-android-extensions (KernelSU included) plus M1-only tools (AERA recovery, egress, NFC).
 {
   config,
   lib,
@@ -400,12 +400,13 @@ in {
           exec python3 -B ${./routing}/manage.py --policy ${json "m1-multiroute.json" (import ./routing/multiroute.nix)} "$@"
         '';
       };
-      # `nix run .#m1-exit-provision -- --serial SERIAL --provider warp|proton|mullvad ./wg.conf`
+      # `nix run .#m1-exit-provision -- --serial SERIAL --provider warp|proton|mullvad [./wg.conf]`
       m1-exit-provision = pkgs.writeShellApplication {
         name = "m1-exit-provision";
-        runtimeInputs = [pkgs.android-tools pkgs.python3];
+        runtimeInputs = [pkgs.android-tools pkgs.python3 pkgs.age];
         text = ''
-          exec python3 -B ${kernelsu + /exit/provision.py} "$@"
+          export PYTHONPATH=${../../../common/egress}
+          exec python3 -B ${kernelsu + /exit/provision.py} --secrets ${flake.inputs.infra-nixCfg-secrets}/secrets/network "$@"
         '';
       };
 
@@ -432,9 +433,11 @@ in {
 
       m1-exit =
         pkgs.runCommand "m1-exit-tests" {
-          nativeBuildInputs = [pkgs.python3];
+          nativeBuildInputs = [pkgs.python3 pkgs.shellcheck];
         } ''
+          export PYTHONPATH=${../../../common/egress}
           python3 -B -m unittest discover -s ${kernelsu + /exit} -p test_provision.py
+          shellcheck --shell=busybox --severity=warning ${(import (kernelsu + /exit) {inherit pkgs;}).egress}
           touch "$out"
         '';
 

@@ -280,39 +280,56 @@ Only MultiRoute needs root for these rules. Do not scope it to the client apps.
 The reconciler refuses to replace unrelated scenario state. It does not
 activate the profile. Confirm the selected interface has internet first.
 
-### Per-app exits (m1_exit)
+### M1 egress (m1_exit)
 
-`kernelsu/exit/apps.nix` lists user-0 packages for `warp`, `proton` and
-`mullvad`. A package may appear in one list only. Only listed packages enter
-sing-box's per-package TUN (`m1exit`), so unlisted apps keep Android,
-MultiRoute and Shellscaled routing unchanged. LAN, tailnet (`100.64.0.0/10`,
-`fd7a:115c:a1e0::/48`) and link-local destinations are excluded from the TUN.
-No Android VPN slot is used. TCP and UDP are both carried.
+On the phone, as root (`su -c '...'`, or over adb):
 
-Nix pins the sing-box core and generates one config per set of providers.
-WireGuard peers are kept out of Nix and Git in root-only
-`/data/adb/m1-exit/<provider>.json` fragments. At boot the module starts only
-providers that have both apps and a fragment, so an unprovisioned provider is
-simply off. If sing-box stops, listed apps fall back to their normal route:
-this is fail-open, not a kill switch. Profile DNS is ignored.
+```sh
+egress proton    # every app through Proton; also mullvad, warp
+egress off       # only apps pinned to a provider use a tunnel
+egress           # what is active; exits 1 if a chosen tunnel is down (--json for scripts)
+egress check     # the address and country that websites see
+```
 
-1. Get a WireGuard profile into a private (`chmod 600`) file:
-   Proton: account.protonvpn.com, Downloads, WireGuard configuration.
-   Mullvad: `nix run .#mullvad-wg` or the account page.
-   WARP: `wgcf register` then `wgcf generate`, after reviewing the WARP terms.
-2. `nix run .#m1-exit-provision -- --serial SERIAL --provider proton ./wg.conf`
-   (or `warp`, `mullvad`).
-3. Add packages to `kernelsu/exit/apps.nix`, then
+The same is on the module's page in the KernelSU-Next manager (3.2.0 or later): tap
+M1 egress under Modules. It runs `egress` through the manager, so nothing listens on a
+port. The split list there is read-only.
+
+The choice survives a reboot. Switching needs no rebuild and no reboot. No
+Android VPN slot is used.
+
+- **Captured:** every user-0 app, plus DNS. System services (Wi-Fi calling, MMS),
+  root daemons, the LAN, and the tailnet stay on their own routes. Work profiles,
+  private space and hotspot clients are not covered.
+- **If the tunnel stops:** app traffic is refused, not sent in the clear, until it
+  is back or you run `egress off`. The policy rules doing this are listed at the
+  top of [egress.sh](kernelsu/exit/egress.sh). A crash of Android's `netd` clears
+  them until the next `egress` command or reboot.
+- **DNS:** TLS to 1.1.1.1 inside the tunnel. `.lan` and `.lab.qezta.com` go to the
+  home router over the tailnet, and Shellscaled answers MagicDNS names. That needs
+  Private DNS off (`device.nix`).
+- **Split routing:** [split.nix](../../../common/egress/split.nix) is shared with L1.
+  It lists sites and apps that always use one provider, and ones that go `direct`.
+  A site wins over the app that opens it. `direct` apps skip sing-box altogether,
+  so MultiRoute's apps must be there. Bank, broker, payment and government apps are
+  there because they may reject a foreign address. Their DNS lookups still go
+  through the tunnel. After installing a listed app, run `egress PROVIDER` again.
+
+One-time setup for each provider, from L1. Every device needs its own key:
+
+1. Mint a profile (`flake/network/exit-vpn.nix` has the commands; WARP is
+   `wgcf register`, then `wgcf generate`, after reviewing the WARP terms).
+2. Encrypt it as `network/M1-<provider>-profile.age` in infra-nixCfg-secrets and
+   update that input here.
+3. `nix run .#m1-exit-provision -- --serial SERIAL --provider proton`. It writes
+   the key to root-only `/data/adb/m1-exit/proton.json`. Nothing secret enters the
+   Nix store.
+4. After a change to `kernelsu/exit`, run
    `nix run .#m1-ksu -- --serial SERIAL --only m1_exit apply` and reboot if staged.
-4. Check `https://www.cloudflare.com/cdn-cgi/trace` in a listed app (`warp=on`
-   for WARP, or the provider's IP) and in an unlisted one. Verify tailnet IPs and
-   MagicDNS still work.
 
-Avoid assigning the same app in MultiRoute: once in the TUN, its traffic
-leaves through the provider and MultiRoute's interface choice no longer applies.
-To pause and persist across reboot, run `adb -s SERIAL shell "su -c
-'/system/bin/sh /data/adb/modules/m1_exit/service.sh stop'"`. Remove
-`/data/adb/m1-exit/stop` as root and reboot to resume.
+Run `egress check` for the provider's address, open
+`https://www.cloudflare.com/cdn-cgi/trace` in an app to see that it matches (`warp=on`
+for WARP), then try a tailnet name.
 
 ### OhMyKeymint health
 

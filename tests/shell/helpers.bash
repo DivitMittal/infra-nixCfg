@@ -9,7 +9,7 @@ UTILS="$(cd "$BATS_TEST_DIRNAME/../../utils" && pwd)"
 export UTILS
 
 # Real tools the scripts (and stubs) are allowed to use.
-REAL_TOOLS=(bash cat chmod date dirname env git grep head id install mkdir mktemp mv readlink rm sed touch tr wc)
+REAL_TOOLS=(bash cat chmod cp date dirname env find git grep head id install ls mkdir mktemp mv paste readlink rm sed stat tail touch tr wc)
 
 setup_sandbox() {
   STUB_BIN="$BATS_TEST_TMPDIR/bin"
@@ -33,6 +33,8 @@ setup_sandbox() {
 # stub <name> [body]: create an executable that logs its argv then runs body.
 stub() {
   local name="$1" body="${2:-exit 0}"
+  # A real tool is a symlink here. Replace it instead of writing through it.
+  rm -f "$STUB_BIN/$name"
   cat >"$STUB_BIN/$name" <<EOF
 #!$BASH
 printf '%s %s\n' "$name" "\$*" >>"\$STUB_LOG"

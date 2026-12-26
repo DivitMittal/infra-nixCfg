@@ -158,6 +158,12 @@ in {
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
   apps.release."org.fossify.filemanager".github = "FossifyOrg/File-Manager";
   apps.release."org.fossify.gallery".github = "FossifyOrg/Gallery";
+  # Fossify Clock and Gallery replace the OnePlus ones (kernelsu/nuke.nix). ColorOS 17 ships
+  # no voice recorder. Fossify Calendar only shows what the phone's calendar provider holds:
+  # Google Calendar is the app that syncs Google accounts into it, so that one stays installed.
+  apps.release."org.fossify.clock".github = "FossifyOrg/Clock";
+  apps.release."org.fossify.calendar".github = "FossifyOrg/Calendar";
+  apps.release."org.fossify.voicerecorder".github = "FossifyOrg/Voice-Recorder";
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";

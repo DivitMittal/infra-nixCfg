@@ -244,6 +244,36 @@
       ],
       "source": "github:FossifyOrg/Gallery"
     },
+    "org.fossify.clock": {
+      "versionCode": 10,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Clock/releases/download/1.6.0/clock-10-foss-release.apk",
+      "sha256": "43cf9f0ec45f1f1ff2df47286622e5b8f3acedaeb07b7f7641b5243dbedca079",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Clock"
+    },
+    "org.fossify.calendar": {
+      "versionCode": 25,
+      "versionName": "1.12.2",
+      "url": "https://github.com/FossifyOrg/Calendar/releases/download/1.12.2/calendar-25-foss-release.apk",
+      "sha256": "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calendar"
+    },
+    "org.fossify.voicerecorder": {
+      "versionCode": 22,
+      "versionName": "1.7.5",
+      "url": "https://github.com/FossifyOrg/Voice-Recorder/releases/download/1.7.5/voicerecorder-22-foss-release.apk",
+      "sha256": "4327681aa24a272d85b900344009ea9f4c04f2414e18eb2686c7ebf332a22d78",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Voice-Recorder"
+    },
     "org.joinmastodon.android": {
       "versionCode": 198,
       "versionName": "2.13.7",

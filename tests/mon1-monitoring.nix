@@ -99,7 +99,7 @@ in {
 
   # A failed blackbox scrape leaves no probe_success, and must read as down.
   testProbeWithoutResultCountsAsDown = {
-    expr = (lib.findFirst (r: r.labels.check == "router") null recorded).expr;
+    inherit ((lib.findFirst (r: r.labels.check == "router") null recorded)) expr;
     expected = ''probe_success{job="ping",instance="192.168.2.1"} or up{job="ping",instance="192.168.2.1"} * 0'';
   };
 

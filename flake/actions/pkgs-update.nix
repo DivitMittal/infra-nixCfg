@@ -16,7 +16,12 @@
     };
     jobs.updating-packages = {
       inherit environment;
-      permissions = common-permissions // {pull-requests = "write";};
+      permissions =
+        common-permissions
+        // {
+          actions = "write";
+          pull-requests = "write";
+        };
       steps =
         common-actions
         ++ [
@@ -36,6 +41,7 @@
           }
           {
             name = "Open package update pull request";
+            id = "pull-request";
             uses = ghaPins.createPullRequest;
             "with" = {
               add-paths = "pkgs/_sources";
@@ -48,6 +54,21 @@
               body = "Weekly automated refresh of nvfetcher-generated package sources via `pkgs-update`. This is independent of `flake.lock` updates.";
               draft = true;
             };
+          }
+          {
+            # A pull request opened with the default token starts no workflows;
+            # dispatched runs are the exception, and they show up on it because
+            # they check its head commit.
+            name = "Check the pull request";
+            "if" = "steps.pull-request.outputs.pull-request-number != '' && steps.pull-request.outputs.pull-request-operation != 'closed'";
+            env = {
+              GH_TOKEN = "\${{ github.token }}";
+              BRANCH = "\${{ steps.pull-request.outputs.pull-request-branch }}";
+            };
+            run = ''
+              gh workflow run pkgs-sources.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+              gh workflow run flake-check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+            '';
           }
         ];
     };

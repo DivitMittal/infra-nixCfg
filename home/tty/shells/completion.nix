@@ -5,6 +5,7 @@
   ...
 }: let
   inherit (lib) mkIf mkMerge;
+  sources = pkgs.callPackage ../../../pkgs/_sources/generated.nix {};
 in {
   home.sessionVariables = mkIf config.programs.carapace.enable {
     CARAPACE_BRIDGES = "zsh,fish,bash,inshellisense";
@@ -48,12 +49,7 @@ in {
     plugins = mkIf config.programs.fzf.enable [
       {
         name = "fifc";
-        src = pkgs.fetchFromGitHub {
-          owner = "gazorby";
-          repo = "fifc";
-          rev = "a01650cd432becdc6e36feeff5e8d657bd7ee84a";
-          hash = "sha256-Ynb0Yd5EMoz7tXwqF8NNKqCGbzTZn/CwLsZRQXIAVp4=";
-        };
+        inherit (sources.fish-fifc) src;
       }
     ];
 

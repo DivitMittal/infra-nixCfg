@@ -7,7 +7,9 @@
       settings.global = {
         excludes = [
           ".github/*"
-          # Vendored and rewritten by `tack init --resolver`.
+          # Vendored. tack 2.0.0 plus upstream d789701, without which flakes that
+          # follow their own inputs recurse forever. Refresh it after 2.0.0 with
+          # `tack init --resolver`.
           ".tack/default.nix"
         ];
       };

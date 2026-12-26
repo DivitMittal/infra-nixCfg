@@ -19,7 +19,7 @@
       AppleInterfaceStyle = "Dark";
       AppleIconAppearanceTheme = "RegularDark";
       AppleInterfaceStyleSwitchesAutomatically = false;
-      #AppleFontSmoothing = 2;
+      AppleFontSmoothing = 0; # Off: thinner text. CGFontRenderingFontSmoothingDisabled no longer has any effect.
       ## Keyboard
       ApplePressAndHoldEnabled = false;
       InitialKeyRepeat = 15; # First key repeat delay, default is 15 (225 ms); 1 = 15ms

@@ -350,7 +350,15 @@ in {
     termux-launcher = {
       enable = true;
       stores = import ./launcher/settings.nix;
-      pinnedItems = ./launcher/pinned-items.json;
+      # Only these folders and dock apps are ours. Folders made on the phone stay.
+      folders = import ./launcher/folders.nix;
+      dock = [
+        "com.truecaller"
+        "io.github.jqssun.helium"
+        "com.openai.chatgpt"
+        "com.anthropic.claude"
+        "launcher:entry/terminal"
+      ];
     };
 
     thunderbird = {
@@ -445,6 +453,26 @@ in {
           python3 -B -m unittest discover -s ${./recovery} -p test_aera_theme.py
           touch "$out"
         '';
+
+      # launcher/folders.nix may only hold apps declared for M1.
+      m1-launcher-folders = let
+        inherit (config) apps;
+        declared =
+          lib.attrNames apps.release
+          ++ apps.play
+          ++ apps.fdroid.packages
+          ++ [
+            "com.lightning.dsp" # in the ainur_lightningdsp KernelSU module
+            "org.frknkrc44.hma_oss" # kernelsu/hma.nix
+            "com.umutk.blackout" # blackout.nix
+            config.extensions.thunderbird.package
+          ];
+        foldered = lib.concatMap (folder: folder.apps) (lib.attrValues config.extensions.termux-launcher.folders);
+        undeclared = lib.subtractLists declared (map (app: lib.head (lib.splitString "/" app)) foldered);
+      in
+        lib.throwIf (undeclared != [])
+        "launcher/folders.nix holds apps M1 doesn't declare: ${toString undeclared}"
+        (pkgs.runCommand "m1-launcher-folders" {} ''touch "$out"'');
 
       m1-termux-source-lock = let
         pin = (import ../release-sources.nix).termux-launcher-nix.src;

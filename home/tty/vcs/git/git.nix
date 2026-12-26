@@ -2,6 +2,7 @@
   pkgs,
   config,
   lib,
+  hostPlatform,
   ...
 }: let
   inherit (lib) mkIf;
@@ -58,15 +59,14 @@ in {
           filemode = false;
           editor = "${config.home.sessionVariables.VISUAL}";
           excludesfile = "${config.xdg.configHome}/git/ignore";
-          fsmonitor = true;
-          untrackedCache = true;
-          commitGraph = true;
         };
+        # Index v4, no trailing index hash, and the untracked cache.
         feature.manyFiles = true;
         fetch.writeCommitGraph = true;
-        maintenance.auto = true;
         http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
       }
+      # Git's built-in file watcher exists only on macOS and Windows.
+      (mkIf hostPlatform.isDarwin {core.fsmonitor = true;})
       # SSH commit signing. This module is shared by every host, so gate it on
       # the one that has the key: elsewhere a missing key would fail each commit.
       (mkIf (config.hostSpec.hostName == "L1") {

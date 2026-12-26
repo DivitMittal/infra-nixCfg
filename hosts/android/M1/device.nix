@@ -158,12 +158,14 @@ in {
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
   apps.release."org.fossify.filemanager".github = "FossifyOrg/File-Manager";
   apps.release."org.fossify.gallery".github = "FossifyOrg/Gallery";
-  # Fossify Clock and Gallery replace the OnePlus ones (kernelsu/nuke.nix). ColorOS 17 ships
+  # Fossify Clock and Gallery replace the OnePlus ones (kernelsu/nuke.nix), Fossify Calculator
+  # replaces the OnePlus and Google ones (nuke.nix, kernelsu/uninstall.nix). ColorOS 17 ships
   # no voice recorder. Fossify Calendar only shows what the phone's calendar provider holds:
   # Google Calendar is the app that syncs Google accounts into it, so that one stays installed.
   apps.release."org.fossify.clock".github = "FossifyOrg/Clock";
   apps.release."org.fossify.calendar".github = "FossifyOrg/Calendar";
   apps.release."org.fossify.voicerecorder".github = "FossifyOrg/Voice-Recorder";
+  apps.release."org.fossify.math".github = "FossifyOrg/Calculator";
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
@@ -254,7 +256,6 @@ in {
     # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
     "com.arlosoft.macrodroid"
     "com.truecaller" # Truecaller (dialer + sms role holder)
-    "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
     # (kernelsu/exit, sing-box TUN with per-app exits).
     # "com.cloudflare.onedotonedotonedotone"

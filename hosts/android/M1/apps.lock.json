@@ -274,6 +274,16 @@
       ],
       "source": "github:FossifyOrg/Voice-Recorder"
     },
+    "org.fossify.math": {
+      "versionCode": 10,
+      "versionName": "1.4.0",
+      "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.4.0/calculator-10-foss-release.apk",
+      "sha256": "7c5443c22d6d62c67dfe80df33ea9161ff0fa440f92590bcb45d7008b57613ed",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calculator"
+    },
     "org.joinmastodon.android": {
       "versionCode": 198,
       "versionName": "2.13.7",

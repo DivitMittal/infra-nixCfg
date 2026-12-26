@@ -13,12 +13,17 @@
   flake.actions-nix.workflows.".github/workflows/netboot-build.yml" = {
     on = {
       workflow_dispatch = {};
-      push.paths = [
-        "flake/packages/netboot.nix"
-        ".github/workflows/netboot-build.yml"
-        "hosts/netboot/**"
-        "common/hosts/netboot/**"
-      ];
+      push = {
+        # GitHub ignores `paths` for tag pushes, so without a branch filter every
+        # tag (e.g. hts's host-buildable-*) would build the bundle.
+        branches = ["**"];
+        paths = [
+          "flake/packages/netboot.nix"
+          ".github/workflows/netboot-build.yml"
+          "hosts/netboot/**"
+          "common/hosts/netboot/**"
+        ];
+      };
     };
     jobs.build-netboot-bundle = {
       # The repo secrets (SSH key for the private secrets input, Cachix)

@@ -27,6 +27,21 @@ in {
 
   system.stateVersion = "26.11";
 
+  # Same as nixpkgs' netboot.nix, plus an explicit `symlinks`. Upstream leaves
+  # that argument out, so callPackage fills it with the `symlinks` package and
+  # make-initrd-ng fails to parse its JSON. Drop this once nixpkgs passes it.
+  system.build.netbootRamdisk = lib.mkForce (pkgs.makeInitrdNG {
+    inherit (config.boot.initrd) compressor compressorArgs;
+    prepend = ["${config.system.build.initialRamdisk}/initrd"];
+    symlinks = {};
+    contents = [
+      {
+        source = config.system.build.squashfsStore;
+        target = "/nix-store.squashfs";
+      }
+    ];
+  });
+
   # VARIANT_ID=installer in /etc/os-release is how nixos-anywhere recognises
   # a NixOS installer and skips its kexec step. Without it, nixos-anywhere
   # tries to kexec, which fails here (its script's tar flags don't work on

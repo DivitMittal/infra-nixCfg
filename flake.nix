@@ -328,6 +328,14 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+        pre-commit.follows = "git-hooks";
+      };
+    };
     ## OpenWrt/ImmortalWrt image builders (Nix-native wrappers around the
     ## upstream binary ImageBuilder, x86_64-linux only — see flake/network/openwrt/openwrt-images.nix)
     openwrt-imagebuilder = {

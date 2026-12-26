@@ -75,3 +75,23 @@ From adb, run commands inside the environment as the app user, e.g.
 `adb shell "su -c 'su 10062 -c \"/data/data/com.termux.launcher.nix/files/usr/bin/login x\" < script.sh'"`
 (any argument makes login-inner run the command instead of the interactive shell;
 the script is read from stdin).
+
+## Apps on T2
+
+`on-t2 APP [ARG...]` runs a Linux app on T2 and opens its window in the launcher, through
+[waypipe](https://gitlab.freedesktop.org/mstoeckl/waypipe) over SSH. It runs what T2's own home
+already installs, with the same config, and paths are T2's: `on-t2 sioyek --new-instance papers/x.pdf`.
+Drawer entries are in `hosts/droid/M1/on-t2.nix`.
+
+- **Needs:** T2 up and reachable (LAN, or the tailnet through T1), Termux Launcher
+  2.0.0-pre.13 or **Linux apps open in: Windows**, and the fleet key at
+  `~/.ssh/agenix/id_ed25519` inside the launcher.
+- **App already open on T2:** plain `sioyek` hands the file to the copy that is running, so
+  nothing opens here; pass `--new-instance`. Firefox can't open the same profile twice, so
+  close it on T2 first.
+- **Link drops:** the app carries on after a short gap. After two minutes it closes, and what
+  it hadn't saved is lost. T2 can keep running an app that sat idle through the drop, for up to
+  about two hours.
+- **Drawer entry does nothing:** run the same `on-t2` command in a shell to see SSH's error.
+- **No sound and no X11 apps.** OpenGL apps are drawn by T2's CPU: its GPU would need a
+  driver on M1 as well.

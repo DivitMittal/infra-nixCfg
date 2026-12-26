@@ -435,10 +435,10 @@ nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
 ```
 
 [launcher/folders.nix](launcher/folders.nix) declares app folders the same way, for apps this
-config installs or configures only (`checks.m1-launcher-folders`). `apply` keeps the folders made
-on the phone, except that a declared app moves out of them. If that leaves a folder with one app,
-the folder goes, as it does in the launcher. The declared dock apps are added when missing;
-their order is set on the phone.
+config installs or configures only (`checks.m1-launcher-folders`). `apply` puts each declared
+app in its folder and takes it out of the others. Other folders, apps added to a declared folder
+by hand, and the order stay as they are on the phone. If a folder is left with one app, it goes,
+as it does in the launcher. The declared dock apps are added when missing.
 
 ```sh
 nix run .#m1-launcher -- --serial SERIAL dump-pinned > pinned.json   # back up folders and dock

@@ -1,9 +1,9 @@
 # App folders in Termux Launcher's drawer, set by `m1-launcher apply`.
 #
 # Only apps this config installs or configures go here; `checks.m1-launcher-folders`
-# enforces it. Folders for everything else are made on the phone, and apply keeps them.
-# Apps are package names. Moving one in takes it out of its folder on the phone, and
-# dropping one puts it back in the drawer. A folder needs at least two apps.
+# enforces it. Apps are package names. Apply puts each one in its folder and takes it out
+# of the others. Everything else is set on the phone and stays: other folders, apps added
+# to these ones, and the order. An app dropped from here stays where it is.
 {
   ai = {
     title = "AI";
@@ -70,13 +70,16 @@
       "io.heckel.ntfy"
     ];
   };
-  vault = {
-    title = "Vault";
+  passwords = {
+    title = "Passwords";
     apps = [
       "keepass2android.keepass2android"
       "io.ente.auth.independent"
-      "com.digilocker.android"
     ];
+  };
+  government = {
+    title = "Government";
+    apps = ["com.digilocker.android"];
   };
   home = {
     title = "Home";
@@ -89,7 +92,6 @@
   audio = {
     title = "Audio";
     apps = [
-      "com.lightning.dsp"
       "com.yeapguy.volumescroll"
       "de.moekadu.tuner"
       "com.kitsumed.shizucallrecorder"
@@ -107,10 +109,8 @@
   device = {
     title = "Device";
     apps = [
-      "com.slideindex.app" # XGesture
       "juloo.keyboard2"
       "com.arlosoft.macrodroid"
-      "app.mauri.cucuto"
       "io.github.codeg0blin.videowallpaper"
     ];
   };
@@ -124,6 +124,9 @@
       "com.mi.onextbox"
       "io.github.kvmy666.duostatusbar"
       "io.github.linoleic.multiroute"
+      "com.slideindex.app" # XGesture
+      "app.mauri.cucuto"
+      "io.github.chimio.inxlocker"
       "eu.hxreborn.cleanshare"
       "eu.hxreborn.amznkiller"
       "com.wmods.wppenhacer"
@@ -142,13 +145,9 @@
       "com.strawing.duckusb.zygisk"
       "com.akylas.enforcedoze"
       "com.rosan.installer.x.revived"
-      "io.github.chimio.inxlocker"
       "com.dp.logcatapp"
-    ];
-  };
-  checks = {
-    title = "Root checks";
-    apps = [
+      "com.lightning.dsp"
+      # Root and integrity checks
       "com.eltavine.duckdetector"
       "com.reveny.nativecheck"
       "io.github.vvb2060.keyattestation"

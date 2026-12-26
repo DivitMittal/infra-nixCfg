@@ -17,4 +17,13 @@
     build = true;
     gui = true;
   };
+
+  # Shell history stays on the phone: no cloud sync, and no agent threads to index.
+  home-manager.config = {lib, ...}: {
+    programs.atuin.settings = {
+      auto_sync = lib.mkForce false;
+      bind_ai_resume = lib.mkForce false;
+      threads = lib.mkForce {enabled = false;};
+    };
+  };
 }

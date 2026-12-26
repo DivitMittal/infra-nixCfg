@@ -306,26 +306,6 @@ src.github = "simplex-chat/simplex-chat"
 src.prefix = "v"
 fetch.url = "https://github.com/simplex-chat/simplex-chat/releases/download/v$ver/simplex-chat-ubuntu-24_04-aarch64"
 
-[wacli-x86_64-darwin]
-src.github = "openclaw/wacli"
-src.prefix = "v"
-fetch.url = "https://github.com/openclaw/wacli/releases/download/v$ver/wacli_$ver_darwin_amd64.tar.gz"
-
-[wacli-aarch64-darwin]
-src.github = "openclaw/wacli"
-src.prefix = "v"
-fetch.url = "https://github.com/openclaw/wacli/releases/download/v$ver/wacli_$ver_darwin_arm64.tar.gz"
-
-[wacli-x86_64-linux]
-src.github = "openclaw/wacli"
-src.prefix = "v"
-fetch.url = "https://github.com/openclaw/wacli/releases/download/v$ver/wacli_$ver_linux_amd64.tar.gz"
-
-[wacli-aarch64-linux]
-src.github = "openclaw/wacli"
-src.prefix = "v"
-fetch.url = "https://github.com/openclaw/wacli/releases/download/v$ver/wacli_$ver_linux_arm64.tar.gz"
-
 [nchat-aarch64-darwin]
 src.github = "d99kris/nchat"
 src.prefix = "v"

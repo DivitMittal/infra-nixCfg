@@ -36,8 +36,8 @@ in
     '';
     meta = {
       description = "A 5-20x faster experimental Homebrew alternative";
-      homepage = "https://github.com/lucasgelfond/zerobrew";
-      license = lib.licenses.bsd3;
+      homepage = "https://github.com/zerobrewhq/zerobrew";
+      license = lib.licenses.asl20;
       maintainers = with lib.maintainers; [DivitMittal];
       platforms = ["aarch64-darwin" "x86_64-darwin"];
       sourceProvenance = with lib.sourceTypes; [lib.sourceTypes.binaryNativeCode];

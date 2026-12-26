@@ -19,7 +19,7 @@ buildGoModule {
   meta = {
     description = "Cross-platform network troubleshooting TUI";
     homepage = "https://github.com/heymaikol/network-doctor";
-    license = lib.licenses.gpl3Only;
+    license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [DivitMittal];
     platforms = lib.platforms.unix;
     mainProgram = "netdoc";

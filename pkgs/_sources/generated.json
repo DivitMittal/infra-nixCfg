@@ -1448,66 +1448,6 @@
     },
     "version": "0.1.2"
   },
-  "wacli-aarch64-darwin": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "wacli-aarch64-darwin",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-mOy1rI39fBLMYtTO0l4V9D/qxg3ztOZUZGvSO5Tq3sM=",
-      "type": "url",
-      "url": "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_arm64.tar.gz"
-    },
-    "version": "0.28.0"
-  },
-  "wacli-aarch64-linux": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "wacli-aarch64-linux",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-PNF4G3CYC3jg8QhrEf7SjbYZMxGHDM8RGFIKbYfuFSE=",
-      "type": "url",
-      "url": "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_arm64.tar.gz"
-    },
-    "version": "0.28.0"
-  },
-  "wacli-x86_64-darwin": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "wacli-x86_64-darwin",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-C6pemXz1vrMBN57EQj6s36mnDTg9S8dv+wYwECjO9go=",
-      "type": "url",
-      "url": "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_amd64.tar.gz"
-    },
-    "version": "0.28.0"
-  },
-  "wacli-x86_64-linux": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "wacli-x86_64-linux",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-zaaI5zgcBHx8stStHc7bj1LJGtMIbqil86eiunfwHh0=",
-      "type": "url",
-      "url": "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_amd64.tar.gz"
-    },
-    "version": "0.28.0"
-  },
   "warpd": {
     "cargoLock": null,
     "date": null,

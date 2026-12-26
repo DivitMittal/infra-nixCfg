@@ -350,7 +350,7 @@ in {
     termux-launcher = {
       enable = true;
       stores = import ./launcher/settings.nix;
-      # Only these folders and dock apps are ours. Folders made on the phone stay.
+      # Only the apps named here are ours. Everything else is arranged on the phone.
       folders = import ./launcher/folders.nix;
       dock = [
         "com.truecaller"

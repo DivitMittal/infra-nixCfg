@@ -122,6 +122,9 @@ in {
         echo ">> display: installing HDMI EDID override for 48f4:5211..."
         { /bin/mkdir -p ${overrideDir} && /usr/bin/install -m 644 ${overrideSrc} ${overrideDst}; } \
           || echo "   warning: could not install ${overrideDst}" >&2
+      fi
+      # Repair preference drift or a failed write even when the EDID is unchanged.
+      if [[ "$(/usr/bin/defaults read ${windowserverPlist} DisplayResolutionEnabled 2>/dev/null || true)" != 1 ]]; then
         /usr/bin/defaults write ${windowserverPlist} DisplayResolutionEnabled -bool YES \
           || echo "   warning: could not enable DisplayResolutionEnabled" >&2
       fi

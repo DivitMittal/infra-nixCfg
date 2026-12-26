@@ -46,11 +46,38 @@ hosts/
 │   └── R1/                     # router: ImmortalWrt VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
 │       ├── default.nix         # primary configuration
 │       └── modules/            # auto-imported UCI modules
-└── switch/                     # Terraform-managed (terranix) switches
+├── switch/                     # Terraform-managed (terranix) switches
+│   ├── enum.nix
+│   └── S1/                      # TP-Link TL-SG105E, mgmt 192.168.2.2
+│       └── default.nix         # terranix module (VLANs, PVIDs, ...)
+└── cloud/                      # Terraform-managed (terranix) cloud VPS orders
     ├── enum.nix
-    └── S1/                      # TP-Link TL-SG105E, mgmt 192.168.2.2
-        └── default.nix         # terranix module (VLANs, PVIDs, ...)
+    ├── VPS0/                   # Oracle Cloud A1 Flex (oci_core_instance)
+    └── VPS1/                   # OVH VPS in Mumbai/YNM (ovh_vps order)
 ```
+
+## Cloud Configurations (terranix)
+
+`hosts/cloud/` holds terranix modules that _commission_ the VPSes through the
+provider APIs, before there is a host to configure. They are registered in
+`hosts/cloud/enum.nix` under `flake.cloudConfigurations.<name>` and compiled to
+`config.tf.json` by `flake/network/cloud.nix`, which also exposes one app per
+VPS. Each app decrypts the provider credentials from `infra-nixCfg-secrets` at
+run time with the agenix identities in `~/.ssh/agenix` and keeps state in
+`$XDG_STATE_HOME/infra-nixcfg/terraform/cloud-<name>`.
+
+```bash
+nix run .#cloud-VPS0 -- plan                              # OCI; defaults cover this tenancy
+nix run .#cloud-VPS1 -- plan -var='ovh_subsidiary=IE'     # OVH; subsidiary has no default
+nix run .#cloud-VPS1 -- apply -var='ovh_subsidiary=IE'    # orders real, billed hardware
+```
+
+The apps read `secrets/cloud/oci-api-key.age` and
+`secrets/cloud/ovh-{application-key,application-secret,consumer-key}.age`,
+which have to exist in `infra-nixCfg-secrets` first. OVH's consumer key is
+minted by hand (createApp, then the token wizard); Terraform can't do that step.
+This only orders the machine; the OS install is the usual `bootstrap-remote`
+path under [Remote NixOS Bootstrap](#remote-nixos-bootstrap).
 
 ## Switch Configurations (terranix)
 

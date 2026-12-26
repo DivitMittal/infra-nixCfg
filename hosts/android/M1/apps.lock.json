@@ -502,6 +502,26 @@
       ],
       "source": "url:https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk"
     },
+    "com.wmods.wppenhacer.w4b": {
+      "versionCode": 171,
+      "versionName": "1.7.1 (63808526)",
+      "url": "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/171-1.7.1_%2863808526%29/WaEnhancer-Business-1.7.1.63808526.apk",
+      "sha256": "b2aa89c43a763fc411ca41fb5d6f147d69d6f43c5f517187f6648c150bc3038e",
+      "signerSha256": [
+        "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
+      ],
+      "source": "url:https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/171-1.7.1_%2863808526%29/WaEnhancer-Business-1.7.1.63808526.apk"
+    },
+    "io.github.rushiranpise.aanext": {
+      "versionCode": 15,
+      "versionName": "1.2.0",
+      "url": "https://github.com/rushiranpise/aa-next/releases/download/v1.2.0/app-release.apk",
+      "sha256": "b30fb6ee5c7b241bf7af10e91005dbaac8e68b32fd63239660092805ca55b57d",
+      "signerSha256": [
+        "d0b8b3d81755af9b3f7e5d0114ce813e5f1edc4dc90684c635646d0077345376"
+      ],
+      "source": "github:rushiranpise/aa-next"
+    },
     "eu.hxreborn.amznkiller": {
       "versionCode": 260402,
       "versionName": "2.6.1",

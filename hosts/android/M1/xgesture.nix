@@ -8,7 +8,7 @@
 #   - Right edge (navigation & one-handed): Quick Launcher, Notification Center,
 #     Floating Pointer, App Index, Lock Screen, Task Switcher
 #   - Left edge (power-user AI/text): Clipboard, Quick Settings, Screen Translate,
-#     Universal Copy, Regional Screenshot, Search Panel
+#     Universal Copy, Regional Screenshot, Search Panel (short or long diagonal down)
 #   - Bottom edge (enabled): Home, Recents, Free-window hover, Task Switcher
 #   - Swipe length: 60-180dp is short, 180dp and up is long (XGesture caps long at 320dp)
 #   - Sides stop at 80%: the corner wheels take the bottom 147dp of each side by default
@@ -44,6 +44,19 @@ in {
     page_transition_style = 1;
     trigger_layout_preview_enabled = true;
     ocr_download_wifi_only = false;
+
+    # Search panel as an app launcher: start empty, and Enter opens the top app match
+    # (it falls back to a web search when nothing matches).
+    search_panel_input_behavior = "CLEAR"; # default KEEP: reopens with the last query
+    search_panel_enter_action = "FIRST_CANDIDATE"; # default SEARCH_ENGINE
+    search_panel_app_search_enabled = true;
+    # Apps only; the other sections stay reachable by prefix (`file `, `contact `, ...).
+    search_panel_contact_search_enabled = false;
+    search_panel_file_search_enabled = false;
+    search_panel_settings_search_enabled = false;
+    search_panel_shortcut_search_enabled = false;
+    search_panel_clipboard_search_enabled = false;
+    search_panel_web_suggestions_enabled = false;
   };
 
   triggers = {
@@ -174,6 +187,11 @@ in {
         side = "left";
         trigger = "long_swipe_down";
         action = "regional_screenshot_pick";
+      }
+      {
+        side = "left";
+        trigger = "short_swipe_down_right";
+        action = "search_panel";
       }
       {
         side = "left";

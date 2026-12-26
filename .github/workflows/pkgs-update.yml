@@ -8,7 +8,6 @@ jobs:
     environment:
       name: dev
     permissions:
-      actions: write
       contents: write
       id-token: write
       pull-requests: write
@@ -121,8 +120,7 @@ jobs:
         trap 'rm -f "$keyfile"' EXIT
         printf '[keys]\ngithub = "%s"\n' "$GH_TOKEN" > "$keyfile"
         nix develop --command pkgs-update -k "$keyfile"
-    - id: pull-request
-      name: Open package update pull request
+    - name: Open package update pull request
       uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
       with:
         add-paths: pkgs/_sources
@@ -135,15 +133,6 @@ jobs:
         delete-branch: true
         draft: true
         title: 'chore(pkgs): refresh generated package sources'
-    - env:
-        BRANCH: ${{ steps.pull-request.outputs.pull-request-branch }}
-        GH_TOKEN: ${{ github.token }}
-      if: steps.pull-request.outputs.pull-request-number != '' && steps.pull-request.outputs.pull-request-operation
-        != 'closed'
-      name: Check the pull request
-      run: |-
-        gh workflow run pkgs-sources.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
-        gh workflow run flake-check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
     timeout-minutes: 90
 'on':
   schedule:

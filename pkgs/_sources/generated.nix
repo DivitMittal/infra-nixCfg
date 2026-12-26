@@ -782,34 +782,34 @@
   };
   wacli-aarch64-darwin = {
     pname = "wacli-aarch64-darwin";
-    version = "0.31.0";
+    version = "0.28.0";
     src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.31.0/wacli_0.31.0_darwin_arm64.tar.gz";
-      sha256 = "sha256-lCEFd950Y5009GPYStxEsH2bdcRgQ6mB775w0qOaJ14=";
+      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_arm64.tar.gz";
+      sha256 = "sha256-mOy1rI39fBLMYtTO0l4V9D/qxg3ztOZUZGvSO5Tq3sM=";
     };
   };
   wacli-aarch64-linux = {
     pname = "wacli-aarch64-linux";
-    version = "0.31.0";
+    version = "0.28.0";
     src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.31.0/wacli_0.31.0_linux_arm64.tar.gz";
-      sha256 = "sha256-CrEQjbELsywOTi2Sdm5JFLmZWMY0wrqgJ2Ux8arU7CM=";
+      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_arm64.tar.gz";
+      sha256 = "sha256-PNF4G3CYC3jg8QhrEf7SjbYZMxGHDM8RGFIKbYfuFSE=";
     };
   };
   wacli-x86_64-darwin = {
     pname = "wacli-x86_64-darwin";
-    version = "0.31.0";
+    version = "0.28.0";
     src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.31.0/wacli_0.31.0_darwin_amd64.tar.gz";
-      sha256 = "sha256-j3IfhqSyQlrGY2U5qMe4BchDa1nXPvadwvKeNEdjYQw=";
+      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_amd64.tar.gz";
+      sha256 = "sha256-C6pemXz1vrMBN57EQj6s36mnDTg9S8dv+wYwECjO9go=";
     };
   };
   wacli-x86_64-linux = {
     pname = "wacli-x86_64-linux";
-    version = "0.31.0";
+    version = "0.28.0";
     src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.31.0/wacli_0.31.0_linux_amd64.tar.gz";
-      sha256 = "sha256-/GzabgnKoRUS7/0SE4jqU5XF1Up0jAeYpNvkcEqDJg0=";
+      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_amd64.tar.gz";
+      sha256 = "sha256-zaaI5zgcBHx8stStHc7bj1LJGtMIbqil86eiunfwHh0=";
     };
   };
   warpd = {

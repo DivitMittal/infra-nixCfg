@@ -74,6 +74,24 @@
         "https://ftp.gwdg.de/pub/android/fdroid/repo/io.heckel.ntfy_63.apk"
       ]
     },
+    "at.bitfire.davdroid": {
+      "versionCode": 405240000,
+      "versionName": "4.5.24-ose",
+      "url": "https://f-droid.org/repo/at.bitfire.davdroid_405240000.apk",
+      "sha256": "ddbbb9ca8f2f29c4b43905da64fb4adbfd3be1fc4647921966e223261d89aaac",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707"
+      ],
+      "preferredSigner": "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707",
+      "size": 18458581,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.agdsn.de/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.fau.de/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/at.bitfire.davdroid_405240000.apk"
+      ]
+    },
     "chat.simplex.app": {
       "versionCode": 409,
       "versionName": "7.1.10",
@@ -283,6 +301,16 @@
         "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
       ],
       "source": "github:FossifyOrg/Calculator"
+    },
+    "org.fossify.contacts": {
+      "versionCode": 13,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Contacts/releases/download/1.6.0/contacts-13-foss-release.apk",
+      "sha256": "6a89be96b5ec39f5e2b11bd61dc7031f4b88261b324ab13af5743fbc62f0cddb",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Contacts"
     },
     "org.joinmastodon.android": {
       "versionCode": 198,

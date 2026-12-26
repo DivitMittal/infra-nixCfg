@@ -98,6 +98,8 @@ in {
     "io.github.codeg0blin.videowallpaper"
     # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
     # "de.markusfisch.android.shadereditor"
+    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts are added in the app.
+    "at.bitfire.davdroid"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -148,7 +150,18 @@ in {
     "android.permission.ACCESS_LOCAL_NETWORK"
     "android.permission.POST_NOTIFICATIONS"
   ];
-  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
+  # DAVx5 writes the calendars and address books it syncs, in the background.
+  android.permissions."at.bitfire.davdroid".grant = [
+    "android.permission.READ_CALENDAR"
+    "android.permission.WRITE_CALENDAR"
+    "android.permission.READ_CONTACTS"
+    "android.permission.WRITE_CONTACTS"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = [
+    "io.homeassistant.companion.android"
+    "at.bitfire.davdroid"
+  ];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
@@ -166,6 +179,7 @@ in {
   apps.release."org.fossify.calendar".github = "FossifyOrg/Calendar";
   apps.release."org.fossify.voicerecorder".github = "FossifyOrg/Voice-Recorder";
   apps.release."org.fossify.math".github = "FossifyOrg/Calculator";
+  apps.release."org.fossify.contacts".github = "FossifyOrg/Contacts";
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";

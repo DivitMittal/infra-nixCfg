@@ -107,18 +107,4 @@ in {
       check_for_updates_on_startup = "0";
     };
   };
-
-  ## PDF, EPUB, Djvu reader
-  programs.zathura = {
-    enable = false;
-    package = pkgs.zathura;
-    options = {
-      adjust-open = "best-fit";
-      pages-per-row = 1;
-      scroll-page-aware = "true"; ## mindful of the page's end
-      smooth-scroll = "true";
-      scroll-full-overlap = 0.01;
-      scroll-step = 100;
-    };
-  };
 }

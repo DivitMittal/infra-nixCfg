@@ -55,7 +55,13 @@ _: {
       weather = true;
     };
 
-    # extra.disable.user   = ["com.apple.foo"];
+    extra.disable.user = [
+      # Finish disabling Spotlight UI & CoreSpotlight indexers alongside spotlight = true (mds).
+      "com.apple.Spotlight"
+      "com.apple.corespotlightd"
+      "com.apple.corespotlightservice"
+      "com.apple.managedcorespotlightd"
+    ];
     # extra.disable.system = ["com.apple.bar"];
 
     # RemoteXPC transport, not just remote control: on T2 Macs like L1 it is

@@ -10,7 +10,9 @@
 ##   display-apply            # default: portrait
 ##   display-apply portrait   # external 1440x2160 @ 90° (left of built-in)
 ##   display-apply landscape  # external 2160x1440 @ 0°  (left of built-in)
-##   display-apply builtin    # built-in only 2304x1440 @ 0°
+##   display-apply builtin    # built-in 2304x1440 @ 0°, externals left as they are
+##
+## With the lid closed the external becomes the main display at (0,0).
 ##
 ## ASL1 imports this directory too; gated to L1.
 {
@@ -73,23 +75,37 @@
       exit 0
     fi
 
+    has() { [[ "$list" == *"Persistent screen id: $1"* ]]; }
+
+    # displayplacer fails on ids that aren't connected, so with the lid closed
+    # leave the built-in out and make the external the main display.
+    apply_external() {
+      if has "${builtinId}"; then
+        ${displayplacer} "${builtinArg}" "$1"
+      else
+        ${displayplacer} "''${1/origin:\(*\)/origin:(0,0)}"
+      fi
+    }
+
     if [[ "$preset" != "builtin" ]]; then
-      if printf '%s\n' "$list" | /usr/bin/grep -q "Persistent screen id: ${hdmiId}"; then
+      if has "${hdmiId}"; then
         # Switching directly from scaling:on -> scaling:off through the 4Kx2K HDMI
         # switch can blank the display; hop via 1080p to force link retraining.
-        if printf '%s\n' "$list" | /usr/bin/grep -q "id:${hdmiId} [^\"]*scaling:on"; then
-          ${displayplacer} "${builtinArg}" "$hdmi_retrain_arg"
+        if [[ "$list" =~ id:${hdmiId}\ [^\"]*scaling:on ]]; then
+          apply_external "$hdmi_retrain_arg"
           /bin/sleep 1
         fi
-        exec ${displayplacer} "${builtinArg}" "$hdmi_arg"
+        apply_external "$hdmi_arg"
+        exit
       fi
 
-      if printf '%s\n' "$list" | /usr/bin/grep -q "Persistent screen id: ${usbcId}"; then
-        exec ${displayplacer} "${builtinArg}" "$usbc_arg"
+      if has "${usbcId}"; then
+        apply_external "$usbc_arg"
+        exit
       fi
     fi
 
-    if printf '%s\n' "$list" | /usr/bin/grep -q "Persistent screen id: ${builtinId}"; then
+    if has "${builtinId}"; then
       exec ${displayplacer} "${builtinArg}"
     fi
 
@@ -104,8 +120,7 @@ in {
     system.activationScripts.postActivation.text = lib.mkAfter ''
       if ! /usr/bin/cmp -s ${overrideSrc} ${overrideDst}; then
         echo ">> display: installing HDMI EDID override for 48f4:5211..."
-        /bin/mkdir -p ${overrideDir}
-        /usr/bin/install -m 644 ${overrideSrc} ${overrideDst} \
+        { /bin/mkdir -p ${overrideDir} && /usr/bin/install -m 644 ${overrideSrc} ${overrideDst}; } \
           || echo "   warning: could not install ${overrideDst}" >&2
         /usr/bin/defaults write ${windowserverPlist} DisplayResolutionEnabled -bool YES \
           || echo "   warning: could not enable DisplayResolutionEnabled" >&2

@@ -35,7 +35,7 @@ in
     meta = {
       description = "CLI to manage emails";
       homepage = "https://github.com/pimalaya/himalaya";
-      license = lib.licenses.mit;
+      license = lib.licenses.asl20;
       platforms = builtins.attrNames hashes;
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
       mainProgram = "himalaya";

@@ -219,6 +219,10 @@ in {
   # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
   apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk";
+  # WaEnhancer Business: installed, but off in Vector (vector/scopes.nix).
+  apps.release."com.wmods.wppenhacer.w4b".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/171-1.7.1_%2863808526%29/WaEnhancer-Business-1.7.1.63808526.apk";
+  # AA Next: Android Auto module.
+  apps.release."io.github.rushiranpise.aanext".github = "rushiranpise/aa-next";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
   apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk";

@@ -68,6 +68,14 @@
       <string>Share mouse and keyboard with L2 and T2 on the local network.</string>
     </dict></plist>
   '';
+  # Exit active Hammerspoon pseudo-modifier eventtaps on capture so HEAD-inserted
+  # CGEventTaps on macOS desk hosts do not swallow keys bound for remote peers.
+  hsExitModals = ''PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"; command -v hs >/dev/null && hs -c 'if WindowModifier then WindowModifier:exit() end; if PointerModifier then PointerModifier:exit() end' || true'';
+  baseSettings = desk.settingsFor (
+    if deskHost
+    then hostName
+    else ""
+  );
 in {
   imports = [inputs.lan-mouse.homeManagerModules.default];
 
@@ -76,11 +84,11 @@ in {
     inherit package;
     systemd = hostPlatform.isLinux;
     launchd = hostPlatform.isDarwin;
-    settings = desk.settingsFor (
-      if deskHost
-      then hostName
-      else ""
-    );
+    settings =
+      baseSettings
+      // lib.optionalAttrs (hostPlatform.isDarwin && deskHost) {
+        clients = map (c: c // {enter_hook = hsExitModals;}) baseSettings.clients;
+      };
   };
 
   systemd.user.services.lan-mouse = lib.mkIf hostPlatform.isLinux {

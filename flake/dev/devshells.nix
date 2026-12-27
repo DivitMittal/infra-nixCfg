@@ -22,7 +22,7 @@ in {
       "firefox-nixCfg"
       "ai-nixCfg"
       "tidalcycles-nix"
-      "hammerspoon-nix"
+      "TLTR-userspace"
       "android-kvm"
       "brew-nix"
       "TLTR"

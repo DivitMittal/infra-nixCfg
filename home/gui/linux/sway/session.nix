@@ -1,12 +1,8 @@
 # Session services: output management (kanshi), idle handling (swayidle), screen lock
-# (swaylock). swaylock authenticates via the PAM service defined in the system desktop
-# module. Lock screen colours come from stylix.
-{
-  pkgs,
-  lib,
-  ...
-}: let
-  mod = "Mod4";
+# (swaylock; Mod+Shift+x bind managed by tltr-userspace.nix). swaylock authenticates
+# via the PAM service defined in the system desktop module. Lock screen colours come
+# from stylix.
+{pkgs, ...}: let
   lock = "${pkgs.swaylock}/bin/swaylock -f";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
 in {
@@ -52,9 +48,5 @@ in {
       "show-failed-attempts" = true;
       "ignore-empty-password" = true;
     };
-  };
-
-  wayland.windowManager.sway.config.keybindings = lib.mkOptionDefault {
-    "${mod}+Shift+x" = "exec ${lock}";
   };
 }

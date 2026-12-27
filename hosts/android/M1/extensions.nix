@@ -350,7 +350,15 @@ in {
     termux-launcher = {
       enable = true;
       stores = import ./launcher/settings.nix;
-      pinnedItems = ./launcher/pinned-items.json;
+      # Only the apps named here are ours. Everything else is arranged on the phone.
+      folders = import ./launcher/folders.nix;
+      dock = [
+        "com.truecaller"
+        "io.github.jqssun.helium"
+        "com.openai.chatgpt"
+        "com.anthropic.claude"
+        "launcher:entry/terminal"
+      ];
     };
 
     thunderbird = {
@@ -445,6 +453,31 @@ in {
           python3 -B -m unittest discover -s ${./recovery} -p test_aera_theme.py
           touch "$out"
         '';
+
+      # launcher/folders.nix may only hold apps declared for M1.
+      m1-launcher-folders = let
+        inherit (config) apps;
+        declared =
+          lib.attrNames apps.release
+          ++ apps.play
+          ++ apps.fdroid.packages
+          ++ [
+            "com.lightning.dsp" # in the ainur_lightningdsp KernelSU module
+            "org.frknkrc44.hma_oss" # kernelsu/hma.nix
+            "com.umutk.blackout" # blackout.nix
+            config.extensions.thunderbird.package
+          ];
+        foldered = lib.concatMap (folder: folder.apps) (lib.attrValues config.extensions.termux-launcher.folders);
+        # Not Android packages: M1's nix-on-droid profile and the launcher itself provide these.
+        # Container apps (`distro:`) are installed by hand, so they stay undeclared.
+        builtIn = app:
+          lib.hasPrefix "launcher:entry/" app
+          || (lib.hasPrefix "x11:linux/" app && !lib.hasPrefix "x11:linux/distro:" app);
+        undeclared = lib.filter (app: !builtIn app && !lib.elem (lib.head (lib.splitString "/" app)) declared) foldered;
+      in
+        lib.throwIf (undeclared != [])
+        "launcher/folders.nix holds apps M1 doesn't declare: ${toString undeclared}"
+        (pkgs.runCommand "m1-launcher-folders" {} ''touch "$out"'');
 
       m1-termux-source-lock = let
         pin = (import ../release-sources.nix).termux-launcher-nix.src;

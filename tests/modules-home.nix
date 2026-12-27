@@ -170,4 +170,31 @@ in
       });
       expected = false;
     };
+
+    testSoloistDisabledByDefault = {
+      expr = (evalHome {}).services.soloist.enable;
+      expected = false;
+    };
+  }
+  // lib.optionalAttrs isDarwin {
+    testSoloistLaunchdAgentIsOnDemand = {
+      expr = let
+        agent =
+          (evalHome {
+            services.soloist = {
+              enable = true;
+              package = fake;
+            };
+          }).launchd.agents.soloist.config;
+      in {
+        runAtLoad = agent.RunAtLoad;
+        keepAlive = agent.KeepAlive;
+        throttleInterval = agent.ThrottleInterval;
+      };
+      expected = {
+        runAtLoad = false;
+        keepAlive = false;
+        throttleInterval = null;
+      };
+    };
   }

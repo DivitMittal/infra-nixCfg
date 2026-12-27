@@ -74,6 +74,24 @@
         "https://ftp.gwdg.de/pub/android/fdroid/repo/io.heckel.ntfy_63.apk"
       ]
     },
+    "at.bitfire.davdroid": {
+      "versionCode": 405240000,
+      "versionName": "4.5.24-ose",
+      "url": "https://f-droid.org/repo/at.bitfire.davdroid_405240000.apk",
+      "sha256": "ddbbb9ca8f2f29c4b43905da64fb4adbfd3be1fc4647921966e223261d89aaac",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707"
+      ],
+      "preferredSigner": "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707",
+      "size": 18458581,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.agdsn.de/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.fau.de/fdroid/repo/at.bitfire.davdroid_405240000.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/at.bitfire.davdroid_405240000.apk"
+      ]
+    },
     "chat.simplex.app": {
       "versionCode": 409,
       "versionName": "7.1.10",
@@ -243,6 +261,56 @@
         "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
       ],
       "source": "github:FossifyOrg/Gallery"
+    },
+    "org.fossify.clock": {
+      "versionCode": 10,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Clock/releases/download/1.6.0/clock-10-foss-release.apk",
+      "sha256": "43cf9f0ec45f1f1ff2df47286622e5b8f3acedaeb07b7f7641b5243dbedca079",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Clock"
+    },
+    "org.fossify.calendar": {
+      "versionCode": 25,
+      "versionName": "1.12.2",
+      "url": "https://github.com/FossifyOrg/Calendar/releases/download/1.12.2/calendar-25-foss-release.apk",
+      "sha256": "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calendar"
+    },
+    "org.fossify.voicerecorder": {
+      "versionCode": 22,
+      "versionName": "1.7.5",
+      "url": "https://github.com/FossifyOrg/Voice-Recorder/releases/download/1.7.5/voicerecorder-22-foss-release.apk",
+      "sha256": "4327681aa24a272d85b900344009ea9f4c04f2414e18eb2686c7ebf332a22d78",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Voice-Recorder"
+    },
+    "org.fossify.math": {
+      "versionCode": 10,
+      "versionName": "1.4.0",
+      "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.4.0/calculator-10-foss-release.apk",
+      "sha256": "7c5443c22d6d62c67dfe80df33ea9161ff0fa440f92590bcb45d7008b57613ed",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calculator"
+    },
+    "org.fossify.contacts": {
+      "versionCode": 13,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Contacts/releases/download/1.6.0/contacts-13-foss-release.apk",
+      "sha256": "6a89be96b5ec39f5e2b11bd61dc7031f4b88261b324ab13af5743fbc62f0cddb",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Contacts"
     },
     "org.joinmastodon.android": {
       "versionCode": 198,

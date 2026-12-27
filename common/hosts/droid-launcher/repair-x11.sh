@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Termux Launcher v1.3.0 can cache stock-Termux X11 wrappers if enabled before
-# the Nix profile exists. Invalidate only that generated cache, never settings
-# or another Termux:X11 installation. The app regenerates it on the next launch.
+# Termux Launcher caches stock-Termux X11 wrappers if it starts before the Nix
+# profile exists, and keeps them until its version changes. Invalidate only that
+# generated cache, never settings or another Termux:X11 installation. The app
+# regenerates it on the next launch.
 set -eu
 
 prefix=$1
@@ -14,7 +15,7 @@ if [ -L "$profile" ] && [ ! -e "$prefix/bin/bash" ] &&
   [ -f "$marker" ] && [ ! -L "$marker" ] &&
   [ "$(head -n 1 "$server")" = "#!$prefix/bin/bash" ] &&
   [ "$(head -n 2 "$server" | tail -n 1)" = '# written by termux-launcher — do not edit; the launcher rewrites it' ] &&
-  [ "$(cat "$marker")" = '# written by termux-launcher v1018 com.termux.launcher.nix' ]; then
+  grep -Eqx '# written by termux-launcher v[0-9]+ com\.termux\.launcher\.nix' "$marker"; then
   # Clear the marker first, then remove the bad entry point so starting a GUI
   # app in an already-open launcher reruns the installer as well.
   rm -- "$marker" "$server"

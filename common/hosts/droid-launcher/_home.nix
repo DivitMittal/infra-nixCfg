@@ -30,15 +30,24 @@ toolkits: {
   nodePackages = with pkgs; [nodejs];
   goPackages = with pkgs; [go];
   pythonPackages = with pkgs; [python3 uv];
-  # The launcher scans the profile for .desktop files and lists them in the drawer.
-  # xterm is deliberately absent: it dies on setuid() under Android.
+  # Pick apps that can draw in software: there is no OpenGL driver here (nixpkgs looks for
+  # one in /run/opengl-driver), and an app that insists on one, like imv, aborts on start.
+  # xterm is deliberately absent too: it dies on setuid() under Android.
   guiPackages = with pkgs; [
-    xkeyboard-config # the X server exits on startup without it
-    openbox # started with the display automatically; maximizes drawer apps
+    xkeyboard-config # both displays need its keymaps; X11 doesn't start without them
+    openbox # X11 Display only: started with it, maximizes its windows
     dejavu_fonts # boxes instead of text otherwise
-    # One light viewer for images made in the terminal (`imv plot.png`).
-    imv
+    swayimg # `swayimg plot.png` opens a window from any shell
   ];
+  # What the drawer entry opens. swayimg exits if it finds no image, so it gets folders
+  # that have some. Arguments replace them: `gallery ~/plots`.
+  gallery = pkgs.writeShellScriptBin "gallery" ''
+    if [ $# -eq 0 ]; then
+      set -- "$HOME/Pictures"
+      [ ! -d "$HOME/storage/pictures" ] || set -- "$@" "$HOME/storage/pictures"
+    fi
+    exec ${pkgs.swayimg}/bin/swayimg --gallery --execute 'swayimg.imagelist.recursive = true' "$@"
+  '';
 
   # `setup-nvim`: AstroNvim/NvChad/LazyVim/kickstart chooser with OSC 52 clipboard,
   # phone-width wrap, and a colourscheme generated from the wallpaper palette.
@@ -57,7 +66,20 @@ in {
     ++ lib.optionals toolkits.node nodePackages
     ++ lib.optionals toolkits.go goPackages
     ++ lib.optionals toolkits.python pythonPackages
-    ++ lib.optionals toolkits.gui guiPackages;
+    ++ lib.optionals toolkits.gui (guiPackages ++ [gallery]);
+
+  # The drawer lists the profile's .desktop files, but not NoDisplay ones, and image viewers
+  # mark theirs NoDisplay. This replaces swayimg's; without it "Linux apps" has only the
+  # empty display.
+  xdg.desktopEntries = lib.mkIf toolkits.gui {
+    swayimg = {
+      name = "swayimg";
+      genericName = "Image viewer";
+      exec = "gallery";
+      icon = "swayimg";
+      categories = ["Graphics" "Viewer"];
+    };
+  };
 
   home.activation.repairLauncherX11 = lib.mkIf toolkits.gui (lib.hm.dag.entryAfter ["writeBoundary"] ''
     $DRY_RUN_CMD ${pkgs.bash}/bin/bash ${./repair-x11.sh} "''${HOME%/*}/usr"

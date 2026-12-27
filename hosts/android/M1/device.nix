@@ -36,6 +36,11 @@ in {
       # Deploy tooling (nix-android, m1-ksu) needs USB debugging; DuckUSB/HMA hide it from apps.
       development_settings_enabled = 1;
       adb_enabled = 1;
+      # Animations at twice the speed (stock is 1). Not 0: apps and Termux Launcher read an
+      # animator scale of 0 as "reduce motion" and drop their animations altogether.
+      window_animation_scale = "0.5";
+      transition_animation_scale = "0.5";
+      animator_duration_scale = "0.5";
     };
     secure = {
       bluetooth_name = "M1";

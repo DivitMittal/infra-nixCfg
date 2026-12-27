@@ -10,8 +10,9 @@
     # librespot streaming is refused by Spotify (audio key error 0 1), so on
     # darwin another client is the playback device:
     #   - aarch64-darwin: Spotify Soloist launchd agent (./soloist.nix)
-    #   - x86_64-darwin: no Soloist build, so launch Spotify.app hidden first,
-    #     otherwise there is no device and playback fails with a 404.
+    #   - x86_64-darwin: soloist-bin works via Wine Staging, but stays off by
+    #     default until spotify/soloist#3 (160 kbps cap) is fixed; launch
+    #     Spotify.app hidden first so playback keeps lossless and doesn't 404.
     package =
       if hostPlatform.isDarwin && hostPlatform.isx86_64
       then

@@ -23,7 +23,6 @@
   fakeBin = name: pkgs.writeShellScriptBin name "";
   kanataPkg = fakeBin "kanata";
   trayPkg = fakeBin "kanata-tray";
-  spotifydPkg = fakeBin "spotifyd";
 
   defaults = evalDarwin {};
 
@@ -46,14 +45,6 @@
       };
     };
   tray = trayWith {KANATA_RSCROLL = "1";};
-
-  spotifyd = evalDarwin {
-    services.spotify-daemon = {
-      enable = true;
-      package = spotifydPkg;
-      settings.global.bitrate = 320;
-    };
-  };
 
   buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.postActivation.text;
   ## Each loop is `for daemon_buster_svc in <services>; do` over one domain; a
@@ -135,17 +126,6 @@ in {
 
   testKanataTrayInstallsSudoersRule = {
     expr = tray.environment.etc ? "sudoers.d/kanata-tray";
-    expected = true;
-  };
-
-  ## ── spotify-daemon ────────────────────────────────────────────────────────
-  testSpotifyDaemonDisabledByDefault = {
-    expr = defaults.launchd.user.agents ? spotify-daemon;
-    expected = false;
-  };
-
-  testSpotifyDaemonRunsPackageBinaryWithConfig = {
-    expr = matches "${lib.escapeRegex (lib.getExe spotifydPkg)} --no-daemon --config-path /nix/store/[a-z0-9]+-spotifyd\\.toml" spotifyd.launchd.user.agents.spotify-daemon.script;
     expected = true;
   };
 

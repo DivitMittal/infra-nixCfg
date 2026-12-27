@@ -2,7 +2,9 @@
 # and migrated desktop/hardware keybindings (wired to the tools configured in
 # sibling modules under home/gui/linux/sway/).
 {
+  config,
   inputs,
+  lib,
   pkgs,
   ...
 }: let
@@ -15,6 +17,12 @@ in {
 
   programs.tltr-userspace.sway = {
     enable = true;
+
+    # L2's layout entry belongs to its Windows boot (shared.lanMouse.windows);
+    # only Linux desk hosts (e.g. T2) receive peer edges here.
+    lanMouseEdges = lib.optionals (!(builtins.hasAttr config.hostSpec.hostName config.shared.lanMouse.windows)) (
+      config.shared.lanMouse.edgesFor config.hostSpec.hostName
+    );
 
     desktopBinds = {
       easyfocusCmd = "${pkgs.sway-easyfocus}/bin/sway-easyfocus";

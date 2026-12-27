@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   hostPlatform,
@@ -13,6 +14,7 @@ in {
   programs.hammerspoon = {
     enable = true;
     package = pkgs.brewCasks.hammerspoon;
+    lanMouseEdges = config.shared.lanMouse.edgesFor config.hostSpec.hostName;
 
     # Upstream prefs.lua shows the menu bar icon on every reload; hide it.
     # Also bundle local Lua replacements for Spaceman (all Macs) and Hot (Intel,

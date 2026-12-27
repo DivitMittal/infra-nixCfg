@@ -122,7 +122,7 @@ awake. Stats and logcat collection are off.
 
 `extensions.vector` sets switches inside WaEnhancer, InstaEclipse and Telgami.
 Scopes stay in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`.
-The keys come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2,
+The keys come from the pinned builds (WaEnhancer 1.7.2, InstaEclipse 0.8.2,
 Telgami 3.3.4). Only declared keys are written, so removing one leaves the phone
 as it is.
 

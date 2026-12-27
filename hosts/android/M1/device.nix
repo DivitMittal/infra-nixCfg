@@ -170,7 +170,7 @@ in {
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
-  apps.release."app.uniclipboard.android".url = "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk";
+  apps.release."app.uniclipboard.android".url = "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.8.0-build.264/unic-android-3.8.0-264-arm64-v8a.apk";
   # Files, media and tools.
   # Pinned by URL: the GitHub lane picked the 32-bit "arm" asset, which M1 (arm64-only) rejects.
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
@@ -192,7 +192,7 @@ in {
   apps.release."tv.danmaku.bili".url = "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk";
   apps.release."com.tencent.mm".url = "https://dldir1v6.qq.com/weixin/android/weixin8081android3240_0x28005130_arm64.apk";
   # Bilibili Innocent Lab: Vector module for tv.danmaku.bili (scoped in vector/scopes.nix).
-  apps.release."com.Bilibili_Innocent_Lab.xposedmodule".url = "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk";
+  apps.release."com.Bilibili_Innocent_Lab.xposedmodule".url = "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.6/Bilibili_Innocent_Lab-v1.2.6-5b879af9.apk";
 
   # Messaging and social. Telegram's direct APK (not the Play build).
   apps.release."org.telegram.messenger.web".url = "https://telegram.org/dl/android/apk";
@@ -220,17 +220,17 @@ in {
   apps.release."com.golda.patchertiktok".url = "https://github.com/hik0w/TiktokPatchXposed/releases/download/54-4.5.0/TiktokPatchXposed-4.5.0.apk";
   # MultiRoute: per-app policy routing, dual Wi-Fi and tethering control (LibXposed API 101+).
   # Upstream also requires root. It is deliberately not in kernelsu/root.nix; grant it by hand.
-  apps.release."io.github.linoleic.multiroute".url = "https://github.com/Linoleic/MultiRoute/releases/download/10356-1.16.2/MultiRoute-10356-1.16.2.apk";
+  apps.release."io.github.linoleic.multiroute".url = "https://github.com/Linoleic/MultiRoute/releases/download/10479-1.20.0/MultiRoute-10479-1.20.0.apk";
   # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
-  apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
-  apps.release."com.wmods.wppenhacer".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk";
+  apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.9.3-twitch31.7.0/purpletv-revive-1.9.3-module-twitch31.7.0.apk";
+  apps.release."com.wmods.wppenhacer".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-1.7.2.A99E1771.apk";
   # WaEnhancer Business: installed, but off in Vector (vector/scopes.nix).
-  apps.release."com.wmods.wppenhacer.w4b".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/171-1.7.1_%2863808526%29/WaEnhancer-Business-1.7.1.63808526.apk";
+  apps.release."com.wmods.wppenhacer.w4b".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-Business-1.7.2.A99E1771.apk";
   # AA Next: Android Auto module.
   apps.release."io.github.rushiranpise.aanext".github = "rushiranpise/aa-next";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
-  apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk";
+  apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612256-1.9.6.261225/Re.X-1.9.6.apk";
   # InstallerX Revived and its default-installer locker (configure in InxLocker).
   apps.release."com.rosan.installer.x.revived".github = "wxxsfxyzm/InstallerX-Revived";
   apps.release."io.github.chimio.inxlocker".github = "Chimioo/InxLocker";
@@ -249,12 +249,12 @@ in {
   # Vector modules captured from the live device (scopes in vector/scopes.nix).
   apps.release."app.mauri.cucuto".url = "https://github.com/mauriciabad/cucuto/releases/download/v1.0.1/cucuto-1.0.1.apk";
   # XGesture (full build, matches the installed APK hash).
-  apps.release."com.slideindex.app".url = "https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk";
-  apps.release."ymg.pwcca.facebookgoodies".url = "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk";
+  apps.release."com.slideindex.app".url = "https://github.com/qpst4/XGesture/releases/download/v1.99.7/xgesture-1.99.7-full.apk";
+  apps.release."ymg.pwcca.facebookgoodies".url = "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.6/FacebookGoodies-1.5.6.apk";
   apps.release."eu.hxreborn.amznkiller".url = "https://github.com/Xposed-Modules-Repo/eu.hxreborn.amznkiller/releases/download/260402-2.6.1/amznkiller-v2.6.1-release.apk";
   apps.release."io.github.kvmy666.duostatusbar".url = "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/download/160-2.2.5/DuoStatusBar-2.2.5.apk";
   # LSP Store: Xposed module repository browser.
-  apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk";
+  apps.release."io.github.tophtab.lspstore".url = "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11501-1.15.1/LSP-Store-1.15.1.apk";
   # IAmNotADeveloper: hides developer options / USB debugging from the scoped apps.
   # Disabled: superseded by DuckUSB. Left installed, its Vector module is off.
   # apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
@@ -262,11 +262,11 @@ in {
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
-  apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk";
+  apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.5/DuckUSB-zygisk-manager.apk";
 
   # Open-source root/integrity detectors for checking that hiding works. None get root.
   # Duck Detector only publishes nightlies; bump the tag when re-testing.
-  apps.release."com.eltavine.duckdetector".url = "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk";
+  apps.release."com.eltavine.duckdetector".url = "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-27-d67555f7/Duck.Detector-nightly-2026-12-27-d67555f7.apk";
   apps.release."com.reveny.nativecheck".url = "https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk";
   apps.release."io.github.vvb2060.keyattestation".url = "https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk";
   # Play Integrity verdicts (github.com/1nikolas/play-integrity-checker-app, MIT). The repo

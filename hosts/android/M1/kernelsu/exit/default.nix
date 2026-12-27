@@ -2,8 +2,8 @@
   inherit (pkgs) lib;
   apps = import ./apps.nix;
   singBox = pkgs.fetchurl {
-    url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-android-arm64.tar.gz";
-    sha256 = "47d84ce9f844539fba50d7a7c2560dc3dd32b6ef917aff11e03e62a82f31ffeb";
+    url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-android-arm64.tar.gz";
+    sha256 = "04aa5868820357d39117ae30ac895651338947fa8d4b1c200206ece192258406";
   };
   packages = builtins.concatLists (builtins.attrValues apps);
   # Providers with at least one app, in the order service.sh probes them.

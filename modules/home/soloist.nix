@@ -61,10 +61,9 @@ in {
       enable = true;
       config = {
         ProgramArguments = ["${launcher}"];
-        RunAtLoad = true;
-        # Exit 10 = build expired; don't hot-loop on it.
-        KeepAlive.SuccessfulExit = false;
-        ThrottleInterval = 30;
+        # On-demand only: start/stop manually (e.g. via launchdeck / launchctl).
+        RunAtLoad = false;
+        KeepAlive = false;
         ProcessType = "Interactive";
         StandardOutPath = "${config.xdg.cacheHome}/soloist.log";
         StandardErrorPath = "${config.xdg.cacheHome}/soloist.err.log";

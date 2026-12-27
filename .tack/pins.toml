@@ -33,12 +33,12 @@ treefmt-nix = "treefmt-nix"
 [inputs.own]
 ai-nixCfg.url = "github:DivitMittal/ai-nixCfg"
 android-kvm.url = "github:DivitMittal/android-kvm"
-hammerspoon-nix.url = "github:DivitMittal/hammerspoon-nix"
 term-nixCfg.url = "github:DivitMittal/term-nixCfg"
 tidalcycles-nix.url = "github:DivitMittal/tidalcycles-nix"
 
 [inputs.own-2605]
 PKMS.url = "github:DivitMittal/PKMS"
+TLTR-userspace.url = "github:DivitMittal/TLTR-userspace"
 audio-res-switcher.url = "github:DivitMittal/AudioResSwitcher-Launcher"
 nix-android-extensions.url = "github:DivitMittal/nix-android-extensions"
 

@@ -16,6 +16,56 @@ local REFRESH_SECONDS = 30
 local DEFAULT_FONT = (Font and Font.default) or "Menlo"
 local FONT_SIZE = 13
 
+-- Fixed fan presets matching hosts/darwin/L1/services/smc-fans-sudo.nix.
+-- MacBookPro16,1 uses F0Md/F1Md (ui8: 00=auto, 01=forced) and little-endian
+-- IEEE-754 float32 targets on F0Tg/F1Tg.
+local FAN_PRESETS = {
+  {
+    label = "Auto (macOS)",
+    cmds = {
+      { "-k", "F0Md", "-w", "00" },
+      { "-k", "F1Md", "-w", "00" },
+    },
+    isAuto = true,
+  },
+  {
+    label = "Quiet (1836 / 1700 RPM)",
+    cmds = {
+      { "-k", "F0Md", "-w", "01" },
+      { "-k", "F1Md", "-w", "01" },
+      { "-k", "F0Tg", "-w", "0080e544" },
+      { "-k", "F1Tg", "-w", "0080d444" },
+    },
+  },
+  {
+    label = "Medium (3726 / 3450 RPM)",
+    cmds = {
+      { "-k", "F0Md", "-w", "01" },
+      { "-k", "F1Md", "-w", "01" },
+      { "-k", "F0Tg", "-w", "00e06845" },
+      { "-k", "F1Tg", "-w", "00a05745" },
+    },
+  },
+  {
+    label = "High (4671 / 4325 RPM)",
+    cmds = {
+      { "-k", "F0Md", "-w", "01" },
+      { "-k", "F1Md", "-w", "01" },
+      { "-k", "F0Tg", "-w", "00f89145" },
+      { "-k", "F1Tg", "-w", "00288745" },
+    },
+  },
+  {
+    label = "Max (5616 / 5200 RPM)",
+    cmds = {
+      { "-k", "F0Md", "-w", "01" },
+      { "-k", "F1Md", "-w", "01" },
+      { "-k", "F0Tg", "-w", "0080af45" },
+      { "-k", "F1Tg", "-w", "0080a245" },
+    },
+  },
+}
+
 -- Stop previous instances cleanly across Hammerspoon reloads.
 if _G._thermals then
   if _G._thermals.timer then
@@ -42,6 +92,7 @@ local state = {
   schedLimit = nil,
   speedLimit = nil,
   xcpmMaxGHz = nil,
+  fans = nil,
   pmAllowed = true,
   inFlight = false,
 }
@@ -58,6 +109,101 @@ local function parseSmcFloat(out)
   end
   local v = out:match("%]%s*([%-%d%.]+)")
   return v and tonumber(v) or nil
+end
+
+local function parseSmcFans(out)
+  if not out then
+    return nil
+  end
+  local fans = {}
+  local cur
+  for line in out:gmatch("[^\r\n]+") do
+    local idx = line:match("^Fan #(%d+):")
+    if idx then
+      cur = { idx = tonumber(idx) }
+      fans[#fans + 1] = cur
+    elseif cur then
+      local spd = line:match("Current speed%s*:%s*(%d+)")
+      if spd then
+        cur.rpm = tonumber(spd)
+      end
+      local tgt = line:match("Target speed%s*:%s*(%d+)")
+      if tgt then
+        cur.target = tonumber(tgt)
+      end
+      local mode = line:match("Mode%s*:%s*(%S+)")
+      if mode then
+        cur.mode = mode
+      end
+    end
+  end
+  return #fans > 0 and fans or nil
+end
+
+local fanBusy = false
+
+local function applyFanPreset(preset)
+  -- Overlapping presets would interleave their writes and mix speeds.
+  if fanBusy then
+    hs.alert.show("Fan change already in progress")
+    return
+  end
+  fanBusy = true
+
+  local function done()
+    fanBusy = false
+    hs.timer.doAfter(0.5, M.refresh)
+  end
+
+  local function run(cmds, onDone, onFail)
+    local function step(i)
+      local smcArgs = cmds[i]
+      if not smcArgs then
+        onDone()
+        return
+      end
+      local args = { "-n", SMC_BIN }
+      for _, a in ipairs(smcArgs) do
+        args[#args + 1] = a
+      end
+      local task = hs.task.new(SUDO_BIN, function(exitCode, stdOut)
+        -- smc exits 0 even when a write fails; it only prints "Error: ...".
+        if exitCode ~= 0 then
+          onFail("run hts for sudoers")
+        elseif (stdOut or ""):find("Error", 1, true) then
+          onFail("SMC rejected the write")
+        else
+          step(i + 1)
+        end
+      end, args)
+      if not task or not task:start() then
+        onFail("could not launch smc")
+      end
+    end
+    step(1)
+  end
+
+  run(preset.cmds, done, function(reason)
+    hs.alert.show("Fan control failed: " .. reason)
+    if preset.isAuto then
+      done()
+      return
+    end
+    -- Don't leave the fans forced at a half-applied speed. Release each fan on
+    -- its own so a failure on one doesn't skip the other.
+    local auto = FAN_PRESETS[1].cmds
+    local function release(i)
+      if not auto[i] then
+        done()
+        return
+      end
+      local function nextFan()
+        release(i + 1)
+      end
+      run({ auto[i] }, nextFan, nextFan)
+    end
+    release(1)
+  end)
 end
 
 local function parsePmsetTherm(out)
@@ -178,7 +324,7 @@ function M.refresh()
   end
   state.inFlight = true
 
-  local pending = 5
+  local pending = 6
   local function finish()
     pending = pending - 1
     if pending == 0 then
@@ -193,6 +339,15 @@ function M.refresh()
     state.tempKey = key
     finish()
   end)
+
+  -- 1b. Fan RPM & mode (smc -f, ~9 ms, no sudo)
+  local fanTask = hs.task.new(SMC_BIN, function(exitCode, stdOut)
+    state.fans = (exitCode == 0) and parseSmcFans(stdOut) or nil
+    finish()
+  end, { "-f" })
+  if not fanTask or not fanTask:start() then
+    finish()
+  end
 
   -- 2. Thermal / scheduler limits (pmset)
   local pmTask = hs.task.new(PMSET_BIN, function(exitCode, stdOut)
@@ -288,7 +443,7 @@ local function buildMenu()
   local clockStr = state.freqGHz and string.format("%.2f GHz", state.freqGHz)
     or (state.pmAllowed and "n/a" or "run hts for sudoers")
 
-  return {
+  local menu = {
     {
       title = string.format(
         "CPU Die%s: %s",
@@ -330,14 +485,50 @@ local function buildMenu()
       disabled = true,
     },
     { title = "-" },
-    {
-      title = "Refresh Now (every " .. tostring(REFRESH_SECONDS) .. "s)",
-      fn = function()
-        state.pmAllowed = true
-        M.refresh()
-      end,
-    },
   }
+
+  local allAuto = false
+  if state.fans and #state.fans > 0 then
+    allAuto = true
+    for _, f in ipairs(state.fans) do
+      if f.mode ~= "auto" then
+        allAuto = false
+      end
+      menu[#menu + 1] = {
+        title = string.format(
+          "Fan %d: %s RPM (%s)",
+          f.idx,
+          f.rpm and tostring(f.rpm) or "n/a",
+          f.mode or "unknown"
+        ),
+        disabled = true,
+      }
+    end
+  else
+    menu[#menu + 1] = { title = "Fans: n/a", disabled = true }
+  end
+
+  local fanMenu = {}
+  for _, preset in ipairs(FAN_PRESETS) do
+    fanMenu[#fanMenu + 1] = {
+      title = preset.label,
+      checked = preset.isAuto and allAuto or false,
+      fn = function()
+        applyFanPreset(preset)
+      end,
+    }
+  end
+  menu[#menu + 1] = { title = "Set Fan Speed", menu = fanMenu }
+  menu[#menu + 1] = { title = "-" }
+  menu[#menu + 1] = {
+    title = "Refresh Now (every " .. tostring(REFRESH_SECONDS) .. "s)",
+    fn = function()
+      state.pmAllowed = true
+      M.refresh()
+    end,
+  }
+
+  return menu
 end
 
 menubar:setMenu(buildMenu)

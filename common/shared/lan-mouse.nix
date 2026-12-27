@@ -8,6 +8,16 @@
 }: let
   cfg = config.shared.lanMouse;
 
+  positionToEdge = {
+    left = "west";
+    right = "east";
+    top = "north";
+    bottom = "south";
+  };
+
+  edgesFor = hostName:
+    lib.unique (map (pos: positionToEdge.${pos}) (lib.attrValues (cfg.layout.${hostName} or {})));
+
   settingsFor = hostName: {
     inherit (cfg) port;
     release_bind = cfg.releaseBind;
@@ -62,6 +72,12 @@ in {
       description = "Build Lan Mouse TOML settings attrset for a hostName.";
     };
 
+    edgesFor = lib.mkOption {
+      type = lib.types.functionTo (lib.types.listOf lib.types.str);
+      readOnly = true;
+      description = "Map a hostName's Lan Mouse layout positions to TLTR-userspace directions (west/east/north/south).";
+    };
+
     configurations = lib.mkOption {
       type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
       readOnly = true;
@@ -100,7 +116,7 @@ in {
       T2 = {L1 = "right";};
     };
 
-    inherit settingsFor;
+    inherit settingsFor edgesFor;
     configurations = lib.mapAttrs (name: _: settingsFor name) cfg.layout;
 
     windows = {

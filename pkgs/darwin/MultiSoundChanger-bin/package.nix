@@ -33,7 +33,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   meta = {
     description = "Aggregate output device sound changer for macOS with BetterDisplay support";
     homepage = "https://github.com/aonez/MultiSoundChanger";
-    license = lib.licenses.unlicense;
+    license = lib.licenses.asl20;
     platforms = lib.platforms.darwin;
     maintainers = with lib.maintainers; [DivitMittal];
     sourceProvenance = with lib.sourceTypes; [binaryNativeCode];

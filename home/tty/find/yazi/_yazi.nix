@@ -51,9 +51,14 @@ in {
       use = ["edit" "reveal"];
     }
     ## Media
+    # L1's mpv build can't decode HEIC, SVG or camera RAW, so these skip mpv.
+    {
+      url = "*.{heic,heif,svg,arw,cr2,cr3,dng,nef,orf,raf,rw2}";
+      use = lib.optionals hostPlatform.isDarwin ["preview"] ++ ["open" "reveal" "look"];
+    }
     {
       mime = "image/*";
-      use = lib.optionals hostPlatform.isDarwin ["nomacs"] ++ ["open" "reveal" "look"];
+      use = lib.optionals (has "mpv") ["view"] ++ ["open" "reveal" "look"];
     }
     {
       mime = "video/*";
@@ -67,7 +72,6 @@ in {
       mime = "application/pdf";
       use =
         lib.optionals (has "sioyek") ["sioyek"]
-        ++ lib.optionals (has "zathura") ["zathura"]
         ++ lib.optionals hostPlatform.isDarwin ["preview"]
         ++ ["reveal" "look"];
     }
@@ -225,6 +229,26 @@ in {
           for = "windows";
           desc = "Play via mpv";
           run = "mpv --force-window %s1";
+          orphan = true;
+        }
+      ];
+      view = [
+        {
+          for = "linux";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "macos";
+          desc = "View via mpv";
+          run = "stolendata-mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "windows";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s1";
           orphan = true;
         }
       ];
@@ -413,15 +437,6 @@ in {
         }
       ];
     }
-    // lib.optionalAttrs (has "zathura") {
-      zathura = [
-        {
-          for = "unix";
-          desc = "Zathura PDF Viewer";
-          run = "zathura %s";
-        }
-      ];
-    }
     // lib.optionalAttrs (has "calibre") {
       ebook-viewer = [
         {
@@ -444,14 +459,6 @@ in {
           for = "macos";
           desc = "Preview";
           run = "open -a 'Preview' %s";
-          orphan = true;
-        }
-      ];
-      nomacs = [
-        {
-          for = "macos";
-          desc = "nomacs Image Viewer";
-          run = "nomacs %s";
           orphan = true;
         }
       ];

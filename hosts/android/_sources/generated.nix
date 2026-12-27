@@ -58,10 +58,10 @@
   };
   termux-launcher-nix = {
     pname = "termux-launcher-nix";
-    version = "2.0.0-pre.12";
+    version = "2.0.0-pre.13";
     src = fetchurl {
-      url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk";
-      sha256 = "sha256-9o86HLeCPZeOeGskVY1/AzJkgELG/rYKIxAZ1mcwtCg=";
+      url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.13/termux-app_v2.0.0-pre.13_nix_nix_arm64-v8a.apk";
+      sha256 = "sha256-aIfzirkFKptvGitxgv/G0+wTjrsIHjoMa56oMbE5m+c=";
     };
   };
   zygisk-detach = {

@@ -177,17 +177,17 @@
       #url = "path:/Users/div/Projects/Cfgs/Vim-Cfg";
       flake = false;
     };
-    Emacs-Cfg = {
-      url = "github:DivitMittal/emacs-cfg";
-      #url = "path:/Users/div/Projects/Cfgs/Emacs-Cfg";
-      flake = false;
-    };
     nvchad4nix = {
       url = "github:nix-community/nix4nvchad";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         nvchad-starter.follows = "Vim-Cfg";
       };
+    };
+    Emacs-Cfg = {
+      url = "github:DivitMittal/emacs-cfg";
+      #url = "path:/Users/div/Projects/Cfgs/Emacs-Cfg";
+      flake = false;
     };
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
@@ -381,7 +381,6 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ## Hammerspoon
     ## Bootstraps brew on x86_64-darwin, where the official installer refuses to run
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     ## Declarative homebrew setup (via home-manager)

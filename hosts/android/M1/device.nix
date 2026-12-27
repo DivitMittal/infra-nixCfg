@@ -36,6 +36,11 @@ in {
       # Deploy tooling (nix-android, m1-ksu) needs USB debugging; DuckUSB/HMA hide it from apps.
       development_settings_enabled = 1;
       adb_enabled = 1;
+      # Animations at twice the speed (stock is 1). Not 0: apps and Termux Launcher read an
+      # animator scale of 0 as "reduce motion" and drop their animations altogether.
+      window_animation_scale = "0.5";
+      transition_animation_scale = "0.5";
+      animator_duration_scale = "0.5";
     };
     secure = {
       bluetooth_name = "M1";
@@ -98,6 +103,8 @@ in {
     "io.github.codeg0blin.videowallpaper"
     # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
     # "de.markusfisch.android.shadereditor"
+    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts are added in the app.
+    "at.bitfire.davdroid"
   ];
   # The Nix environment is Termux Launcher's Nix edition
   # (com.termux.launcher.nix, from PickleHik3/termux-launcher's `-nix`
@@ -148,7 +155,18 @@ in {
     "android.permission.ACCESS_LOCAL_NETWORK"
     "android.permission.POST_NOTIFICATIONS"
   ];
-  android.batteryOptimization.exempt = ["io.homeassistant.companion.android"];
+  # DAVx5 writes the calendars and address books it syncs, in the background.
+  android.permissions."at.bitfire.davdroid".grant = [
+    "android.permission.READ_CALENDAR"
+    "android.permission.WRITE_CALENDAR"
+    "android.permission.READ_CONTACTS"
+    "android.permission.WRITE_CONTACTS"
+    "android.permission.POST_NOTIFICATIONS"
+  ];
+  android.batteryOptimization.exempt = [
+    "io.homeassistant.companion.android"
+    "at.bitfire.davdroid"
+  ];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
   # so the GitHub lane can't track it. Bump the android/v* tag on updates.
@@ -158,6 +176,15 @@ in {
   apps.release."org.koreader.launcher".url = "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk";
   apps.release."org.fossify.filemanager".github = "FossifyOrg/File-Manager";
   apps.release."org.fossify.gallery".github = "FossifyOrg/Gallery";
+  # Fossify Clock and Gallery replace the OnePlus ones (kernelsu/nuke.nix), Fossify Calculator
+  # replaces the OnePlus and Google ones (nuke.nix, kernelsu/uninstall.nix). ColorOS 17 ships
+  # no voice recorder. Fossify Calendar only shows what the phone's calendar provider holds:
+  # Google Calendar is the app that syncs Google accounts into it, so that one stays installed.
+  apps.release."org.fossify.clock".github = "FossifyOrg/Clock";
+  apps.release."org.fossify.calendar".github = "FossifyOrg/Calendar";
+  apps.release."org.fossify.voicerecorder".github = "FossifyOrg/Voice-Recorder";
+  apps.release."org.fossify.math".github = "FossifyOrg/Calculator";
+  apps.release."org.fossify.contacts".github = "FossifyOrg/Contacts";
   apps.release."com.dp.logcatapp".github = "darshanparajuli/LogcatReader";
   apps.release."com.yeapguy.volumescroll".github = "YeapGuy/VolumeScroll";
   apps.release."de.moekadu.tuner".github = "thetwom/Tuner";
@@ -197,6 +224,10 @@ in {
   # PurpleTV ReVive for official Twitch 31.7.0 or 31.1.2. Avoid the repacked Twitch assets.
   apps.release."io.github.alienware377.purpletvrevive".url = "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk";
   apps.release."com.wmods.wppenhacer".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk";
+  # WaEnhancer Business: installed, but off in Vector (vector/scopes.nix).
+  apps.release."com.wmods.wppenhacer.w4b".url = "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/171-1.7.1_%2863808526%29/WaEnhancer-Business-1.7.1.63808526.apk";
+  # AA Next: Android Auto module.
+  apps.release."io.github.rushiranpise.aanext".github = "rushiranpise/aa-next";
   apps.release."ps.reso.instaeclipse".url = "https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk";
   apps.release."com.aoya.telegami".url = "https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk";
   apps.release."one.dot.rex".url = "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk";
@@ -248,7 +279,6 @@ in {
     # MacroDroid (Premium is a Play purchase): the NFC trigger for host cards, see nfc/.
     "com.arlosoft.macrodroid"
     "com.truecaller" # Truecaller (dialer + sms role holder)
-    "com.google.android.calculator"
     # Cloudflare 1.1.1.1 + WARP: not used. WARP runs as the m1_exit KernelSU module instead
     # (kernelsu/exit, sing-box TUN with per-app exits).
     # "com.cloudflare.onedotonedotonedotone"

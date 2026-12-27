@@ -2,11 +2,11 @@
   "$declared": {
     "PKMS": "github:DivitMittal/PKMS",
     "TLTR": "github:DivitMittal/TLTR",
+    "TLTR-userspace": "github:DivitMittal/TLTR-userspace",
     "ai-nixCfg": "github:DivitMittal/ai-nixCfg",
     "android-kvm": "github:DivitMittal/android-kvm",
     "audio-res-switcher": "github:DivitMittal/AudioResSwitcher-Launcher",
     "firefox-nixCfg": "github:DivitMittal/firefox-nixCfg",
-    "hammerspoon-nix": "github:DivitMittal/hammerspoon-nix",
     "nix-android-extensions": "github:DivitMittal/nix-android-extensions",
     "term-nixCfg": "github:DivitMittal/term-nixCfg",
     "tidalcycles-nix": "github:DivitMittal/tidalcycles-nix"
@@ -26,6 +26,14 @@
     "rev": "b562c1b169a6ff646039eb6bac44ac7f529f7e5a",
     "narHash": "sha256-CLllVI72606z94W27B9fBNg27bIRwKbxfA7i2GrBVAk=",
     "lastModified": 1798030949
+  },
+  "TLTR-userspace": {
+    "type": "github",
+    "owner": "DivitMittal",
+    "repo": "TLTR-userspace",
+    "rev": "cce56de952624e882d0bc7aaf70746d81fa06711",
+    "narHash": "sha256-bEi3J6Ybyx3zM1iimgsUfGJdNg11d682IIKmkxjlRF0=",
+    "lastModified": 1798405677
   },
   "ai-nixCfg": {
     "type": "github",
@@ -59,21 +67,13 @@
     "narHash": "sha256-g9BAhQ0r3oGRk0RG3kEA2Y4ofnJnMCpE3UubB7SP4VI=",
     "lastModified": 1797699939
   },
-  "hammerspoon-nix": {
-    "type": "github",
-    "owner": "DivitMittal",
-    "repo": "hammerspoon-nix",
-    "rev": "4564e759c21139d1410c3928e75f89aea0dfba7f",
-    "narHash": "sha256-dlq5s5KDxvAis+C/0EawkzkmEGyEou9yaCvTi+Nc3Gw=",
-    "lastModified": 1797268431
-  },
   "nix-android-extensions": {
     "type": "github",
     "owner": "DivitMittal",
     "repo": "nix-android-extensions",
-    "rev": "de9aac8857f47f05947845cbcfc16d0a14a7c3b1",
-    "narHash": "sha256-U0sLsbFVv3gEPYKrIoie+G0zbx0fyiXX4ihVtY483F4=",
-    "lastModified": 1798024869
+    "rev": "3bd4fec8e0f6e69503bdbdd659e48bc9b3710480",
+    "narHash": "sha256-LZR289bvRjX79DePTxylnaaZRTvLD2LL8GTMoRJ8dmI=",
+    "lastModified": 1798220109
   },
   "term-nixCfg": {
     "type": "github",

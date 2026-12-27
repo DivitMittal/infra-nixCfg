@@ -54,7 +54,6 @@
     glow = xdg "glow/glow.yaml";
     ov = xdg "ov/config.yaml";
     spotatui = xdg "spotatui/config.yml";
-    spotifyd = xdg "spotifyd/spotifyd.toml";
     warpd = xdg "warpd/config";
   };
 
@@ -170,5 +169,32 @@ in
         };
       });
       expected = false;
+    };
+
+    testSoloistDisabledByDefault = {
+      expr = (evalHome {}).services.soloist.enable;
+      expected = false;
+    };
+  }
+  // lib.optionalAttrs isDarwin {
+    testSoloistLaunchdAgentIsOnDemand = {
+      expr = let
+        agent =
+          (evalHome {
+            services.soloist = {
+              enable = true;
+              package = fake;
+            };
+          }).launchd.agents.soloist.config;
+      in {
+        runAtLoad = agent.RunAtLoad;
+        keepAlive = agent.KeepAlive;
+        throttleInterval = agent.ThrottleInterval;
+      };
+      expected = {
+        runAtLoad = false;
+        keepAlive = false;
+        throttleInterval = null;
+      };
     };
   }

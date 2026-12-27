@@ -25,9 +25,8 @@ in {
     node = toolkit "nodejs";
     go = toolkit "go";
     python = toolkit "python3 and uv";
-    # Enable Display in the Android app. nix-on-droid exposes the GUI packages
-    # to the launcher's drawer through its system profile.
-    gui = toolkit "X11 apps for the launcher's built-in Linux display, listed in the drawer under \"Linux apps\"";
+    # nix-on-droid exposes the GUI packages to the launcher's drawer through its system profile.
+    gui = toolkit "swayimg and what the launcher's built-in Linux displays need; apps are listed in the drawer under \"Linux apps\"";
   };
 
   config = {

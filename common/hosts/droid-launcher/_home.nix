@@ -81,6 +81,9 @@ in {
     };
   };
 
+  # Android has no systemd, but Home Manager assumes it on every Linux platform.
+  systemd.user.enable = false;
+
   home.activation.repairLauncherX11 = lib.mkIf toolkits.gui (lib.hm.dag.entryAfter ["writeBoundary"] ''
     $DRY_RUN_CMD ${pkgs.bash}/bin/bash ${./repair-x11.sh} "''${HOME%/*}/usr"
   '');

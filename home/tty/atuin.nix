@@ -4,8 +4,9 @@
   lib,
   ...
 }: let
-  # Home Manager's programs.atuin.daemon module asserts systemd or launchd;
-  # fall back to Atuin's built-in daemon autostart on hosts without either (e.g. droid).
+  # Home Manager's programs.atuin.daemon module asserts systemd or launchd. Hosts
+  # without either (e.g. droid) run without a daemon: Atuin's own autostart times out
+  # under proot, printing errors after every command.
   hasServiceManager = (config.systemd.user.enable or false) || (config.launchd.enable or false);
 
   # Propagate XDG and coding-agent config directories into the background daemon
@@ -70,7 +71,10 @@ in {
 
       ## which search mode to use
       ## possible values: prefix, fulltext, fuzzy, daemon-fuzzy
-      search_mode = "daemon-fuzzy";
+      search_mode =
+        if hasServiceManager
+        then "daemon-fuzzy"
+        else "fulltext";
 
       ## bind ctrl-t to `atuin resume` when threads.enabled is true
       ## (fzf shell integration is disabled in favor of fzf.fish Alt-* bindings)
@@ -219,11 +223,8 @@ in {
       sync_frequency = "5m";
       sync.mode = "full";
 
-      ## Daemon fallback for hosts without systemd/launchd (HM sets daemon.enabled when daemon.enable = true)
-      daemon = lib.mkIf (!hasServiceManager) {
-        enabled = true;
-        autostart = true;
-      };
+      ## HM only sets daemon.enabled when daemon.enable = true
+      daemon = lib.mkIf (!hasServiceManager) {enabled = false;};
 
       ## Atuin Threads: capture, index, sync, and resume coding agent sessions
       threads = {

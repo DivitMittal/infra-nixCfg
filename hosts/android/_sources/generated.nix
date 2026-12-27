@@ -42,10 +42,10 @@
   };
   shizukuplus-dropin = {
     pname = "shizukuplus-dropin";
-    version = "13.7.0.r3511";
+    version = "13.7.0.r3601";
     src = fetchurl {
-      url = "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3511/Shizuku+-Drop-In-13.7.0.r3511.apk";
-      sha256 = "sha256-1t2BIbDEacaF+/ZmBlKi7n2JPu6GJ12VyAUnLV2dV6k=";
+      url = "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3601/Shizuku+-Drop-In-13.7.0.r3601.apk";
+      sha256 = "sha256-j7YbF2L9lMthohKE5qe/gfAtlGKdvOqgi0ZpVWtQmZM=";
     };
   };
   system_app_nuker = {
@@ -58,10 +58,10 @@
   };
   termux-launcher-nix = {
     pname = "termux-launcher-nix";
-    version = "2.0.0-pre.13";
+    version = "2.0.0-pre.14";
     src = fetchurl {
-      url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.13/termux-app_v2.0.0-pre.13_nix_nix_arm64-v8a.apk";
-      sha256 = "sha256-aIfzirkFKptvGitxgv/G0+wTjrsIHjoMa56oMbE5m+c=";
+      url = "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.14/termux-app_v2.0.0-pre.14_nix_arm64-v8a.apk";
+      sha256 = "sha256-imMU05TV+iri/JSfQo8d/J8eFMSAd5CQ5CUUVJs7occ=";
     };
   };
   zygisk-detach = {

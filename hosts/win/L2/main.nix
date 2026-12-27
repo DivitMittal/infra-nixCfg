@@ -31,8 +31,7 @@ _: {
     gh.bucket = "main"; # Windows-side git auth
     winfetch.bucket = "main";
 
-    # Desktop tools
-    autohotkey.bucket = "extras";
+    # Desktop tools (autohotkey managed by TLTR-userspace in common/hosts/win/tltr-userspace.nix)
     espanso.bucket = "main";
     powertoys.bucket = "extras";
     windhawk.bucket = "extras";

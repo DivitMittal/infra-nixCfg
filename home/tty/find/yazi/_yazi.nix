@@ -72,7 +72,6 @@ in {
       mime = "application/pdf";
       use =
         lib.optionals (has "sioyek") ["sioyek"]
-        ++ lib.optionals (has "zathura") ["zathura"]
         ++ lib.optionals hostPlatform.isDarwin ["preview"]
         ++ ["reveal" "look"];
     }
@@ -435,15 +434,6 @@ in {
           desc = "Sioyek PDF Viewer";
           run = "sioyek %s";
           orphan = true;
-        }
-      ];
-    }
-    // lib.optionalAttrs (has "zathura") {
-      zathura = [
-        {
-          for = "unix";
-          desc = "Zathura PDF Viewer";
-          run = "zathura %s";
         }
       ];
     }

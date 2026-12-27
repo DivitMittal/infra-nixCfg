@@ -1300,12 +1300,12 @@
       "name": null,
       "owner": "aome510",
       "repo": "spotify-player",
-      "rev": "v0.26.0",
-      "sha256": "sha256-3MI/5I5c+IPY5KXkExjlNYjpeIvF08R4dgH1mg0NLl0=",
+      "rev": "v0.25.2",
+      "sha256": "sha256-Zbwrdhy+bHnAlxWvLiKFpO7ZLW4csRd2N0pKDe29hOc=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "v0.26.0"
+    "version": "v0.25.2"
   },
   "starship-x86_64-darwin": {
     "cargoLock": null,

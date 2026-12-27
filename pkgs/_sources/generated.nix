@@ -696,13 +696,13 @@
   };
   spotify-player = {
     pname = "spotify-player";
-    version = "v0.26.0";
+    version = "v0.25.2";
     src = fetchFromGitHub {
       owner = "aome510";
       repo = "spotify-player";
-      rev = "v0.26.0";
+      rev = "v0.25.2";
       fetchSubmodules = false;
-      sha256 = "sha256-3MI/5I5c+IPY5KXkExjlNYjpeIvF08R4dgH1mg0NLl0=";
+      sha256 = "sha256-Zbwrdhy+bHnAlxWvLiKFpO7ZLW4csRd2N0pKDe29hOc=";
     };
   };
   starship-x86_64-darwin = {

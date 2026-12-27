@@ -50,7 +50,10 @@
       "io.github.jqssun.helium" # Titanium
       "com.google.android.apps.maps"
       "fi.zendit.aven"
-      "com.google.android.calculator"
+      "org.fossify.math" # Calculator
+      "org.fossify.clock"
+      "org.fossify.calendar"
+      "org.fossify.contacts"
     ];
   };
   files = {
@@ -69,6 +72,7 @@
       "app.uniclipboard.android"
       "com.github.howeyc.crocgui"
       "io.heckel.ntfy"
+      "at.bitfire.davdroid" # DAVx5
     ];
   };
   passwords = {
@@ -96,6 +100,7 @@
       "com.yeapguy.volumescroll"
       "de.moekadu.tuner"
       "com.kitsumed.shizucallrecorder"
+      "org.fossify.voicerecorder"
     ];
   };
   terminal = {
@@ -131,6 +136,8 @@
       "eu.hxreborn.cleanshare"
       "eu.hxreborn.amznkiller"
       "com.wmods.wppenhacer"
+      "com.wmods.wppenhacer.w4b"
+      "io.github.rushiranpise.aanext"
       "ps.reso.instaeclipse"
       "com.aoya.telegami"
       "one.dot.rex"

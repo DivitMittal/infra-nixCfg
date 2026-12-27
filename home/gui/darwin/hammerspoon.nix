@@ -5,10 +5,10 @@
   inputs,
   ...
 }: let
-  inherit (inputs) hammerspoon-nix;
+  inherit (inputs) TLTR-userspace;
   smcBin = lib.getExe pkgs.customDarwin.smc;
 in {
-  imports = [hammerspoon-nix.homeManagerModules.default];
+  imports = [TLTR-userspace.homeManagerModules.darwin];
 
   programs.hammerspoon = {
     enable = true;
@@ -18,7 +18,7 @@ in {
     # Also bundle local Lua replacements for Spaceman (all Macs) and Hot (Intel,
     # via the fast C `smc` CLI rather than Go `iSMC`).
     configPath = pkgs.runCommand "hammerspoon-cfg" {} ''
-      cp -r ${hammerspoon-nix + "/myCfg"} $out
+      cp -r ${TLTR-userspace.configs.hammerspoon} $out
       chmod -R u+w $out
       substituteInPlace $out/prefs.lua \
         --replace-fail 'hs.menuIcon(true)' 'hs.menuIcon(false)'

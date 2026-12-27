@@ -469,20 +469,6 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ## Hammerspoon
-    hammerspoon-nix = {
-      url = "github:DivitMittal/hammerspoon-nix";
-      # url = "path:/Users/div/Projects/Cfgs/hammerspoon-nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
     ## Bootstraps brew on x86_64-darwin, where the official installer refuses to run
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     ## Declarative homebrew setup (via home-manager)
@@ -532,6 +518,21 @@
         nixpkgs.follows = "nixpkgs";
         nixpkgs-x86_64-darwin.follows = "nixpkgs-2605";
         flake-parts.follows = "flake-parts";
+        devshell.follows = "devshell";
+        treefmt-nix.follows = "treefmt-nix";
+        git-hooks.follows = "git-hooks";
+        actions-nix.follows = "actions-nix";
+      };
+    };
+    TLTR-userspace = {
+      url = "github:DivitMittal/TLTR-userspace";
+      # url = "path:/Users/div/Projects/Cfgs/TLTR-userspace";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        "nixpkgs-2605".follows = "nixpkgs-2605";
+        flake-parts.follows = "flake-parts";
+        systems.follows = "systems";
+        import-tree.follows = "import-tree";
         devshell.follows = "devshell";
         treefmt-nix.follows = "treefmt-nix";
         git-hooks.follows = "git-hooks";

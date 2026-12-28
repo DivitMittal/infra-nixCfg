@@ -220,8 +220,11 @@ in {
       };
 
       services.avahi = {
-        # Carry .local names between the LAN and the R1 Wi-Fi (E1, WLED).
-        settings.reflector.enable-reflector = true;
+        # Keep reflector off: reflecting across lan-host and r1ap0 bounced
+        # L1's own mDNS records back onto the LAN, triggering macOS Bonjour
+        # name conflicts (L1 -> L1 (2) -> L1 (3), LocalHostName L1-2).
+        # T1 still serves its own avahi-publish names on both interfaces.
+        settings.reflector.enable-reflector = false;
         settings.server.allow-interfaces = ["lan-host" "r1ap0"];
         extraServiceFiles.home-assistant = ''
           <?xml version="1.0" standalone="no"?>

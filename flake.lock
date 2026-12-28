@@ -4699,11 +4699,11 @@
         "wezterm": "wezterm"
       },
       "locked": {
-        "lastModified": 1798168047,
-        "narHash": "sha256-sMkPKzOMJ97FEJ1oo+j+6s98Zm5i0s6O3ppQ6RWtjz8=",
+        "lastModified": 1798467265,
+        "narHash": "sha256-9E9P/nI2TeGtdWA0GawcU7ecztuqt5G9oXwCxwW3W60=",
         "owner": "DivitMittal",
         "repo": "term-nixCfg",
-        "rev": "1e3efcd87b524508ceacd0e283489227da5d1c5f",
+        "rev": "05ba3281067e6a7a5e9733199e4e7d0660eac5eb",
         "type": "github"
       },
       "original": {

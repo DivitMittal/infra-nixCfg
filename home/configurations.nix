@@ -50,8 +50,20 @@ in {
   colima-arm = mkHome "colima-arm" "aarch64-linux" (profiles.ttyDev ++ [lazyModule]);
 
   # Home-lab agent boxes. Both get ai-nixCfg's agent CLIs through tty.
-  T2 = mkHome "T2" "x86_64-linux" (profiles.full ++ [rexModule lazyModule]);
-  T3 = mkHome "T3" "x86_64-linux" (profiles.ttyDev ++ [rexModule ./tty/_rex-lan.nix ./tty/_rex-seed-ssh.nix]);
+  # kolu is off by default in term-nixCfg; opt in per host with `{services.kolu.enable = true;}`.
+  T2 = mkHome "T2" "x86_64-linux" (profiles.full
+    ++ [
+      rexModule
+      lazyModule
+      # {services.kolu.enable = true;}
+    ]);
+  T3 = mkHome "T3" "x86_64-linux" (profiles.ttyDev
+    ++ [
+      rexModule
+      ./tty/_rex-lan.nix
+      ./tty/_rex-seed-ssh.nix
+      # {services.kolu.enable = true;}
+    ]);
 
   # Headless servers
   MON1 = mkHome "MON1" "x86_64-linux" profiles.headless;

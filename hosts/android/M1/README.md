@@ -122,7 +122,7 @@ awake. Stats and logcat collection are off.
 
 `extensions.vector` sets switches inside WaEnhancer, InstaEclipse and Telgami.
 Scopes stay in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`.
-The keys come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2,
+The keys come from the pinned builds (WaEnhancer 1.7.2, InstaEclipse 0.8.2,
 Telgami 3.3.4). Only declared keys are written, so removing one leaves the phone
 as it is.
 
@@ -432,6 +432,19 @@ launcher upgrade, run `plan`, and re-seed from `dump` if settings moved.
 nix run .#m1-launcher -- --serial SERIAL plan
 nix run .#m1-launcher -- --serial SERIAL apply
 nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
+```
+
+[launcher/folders.nix](launcher/folders.nix) declares app folders the same way, for apps this
+config installs or configures only (`checks.m1-launcher-folders`). `apply` puts each declared
+app in its folder and takes it out of the others. Other folders, apps added to a declared folder
+by hand, and the order stay as they are on the phone. If a folder is left with one app, it goes,
+as it does in the launcher. The declared dock apps are added when missing.
+
+The Linux folder holds the drawer's "Linux apps" from [M1's nix-on-droid](../../droid/M1). They have
+no Android package, so they are written by desktop file id, as in `x11:linux/session:openbox`.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL dump-pinned > pinned.json   # back up folders and dock
 ```
 
 ### NFC host cards (MacroDroid + nix-on-droid)

@@ -342,6 +342,12 @@
       url = "github:nix-community/nixos-wsl/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Checks unit settings against systemd's own grammar
+    # (common/hosts/nixos/systemd-lint.nix). Pinned: new and moving fast.
+    systemd-nix = {
+      url = "github:lucperkins/systemd.nix/25083c5ebbec2ecc6932903f5fd0e66643919cfa";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-hardware.url = "github:nixos/nixos-hardware/master";
     nixos-apple-silicon = {
       url = "github:nix-community/nixos-apple-silicon";

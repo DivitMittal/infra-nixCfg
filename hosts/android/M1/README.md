@@ -117,7 +117,8 @@ nix run .#m1-davx5 -- --serial SERIAL apply
 
 `apply` opens DAVx5's login screen, filled in, for each account that is missing.
 Keep the phone unlocked and tap Login, then Finish. Collections start syncing by
-themselves, and accounts already in DAVx5 are left alone. Accounts on OAuth
+themselves, except Zoho's calendar, which needs one tick in DAVx5. Accounts already
+in DAVx5 are left alone. Accounts on OAuth
 (Google or Microsoft 365) have no app password and are not covered.
 
 ### EnforceDoze

@@ -7,6 +7,8 @@
       settings.global = {
         excludes = [
           ".github/*"
+          # Vendored, see .tack/pins.toml.
+          ".tack/default.nix"
         ];
       };
 

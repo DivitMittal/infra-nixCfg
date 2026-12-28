@@ -1,7 +1,10 @@
 {
   description = "infra-nixCfg's flake";
 
-  outputs = {nixpkgs, ...} @ inputs: let
+  outputs = {nixpkgs, ...} @ flakeInputs: let
+    # DivitMittal-authored inputs come from .tack/pins.toml. Handing it this
+    # flake's own inputs keeps every follow on the copies flake.lock pins.
+    inputs = flakeInputs // (import ./.tack) {overrides = removeAttrs flakeInputs ["self"];};
     inherit (inputs.flake-parts.lib) mkFlake;
     # Per-system nixpkgs source — pick the 26.05-darwin branch on x86_64-darwin
     # (the only system NixOS 26.11 dropped), else fall back to nixpkgs-unstable.
@@ -192,54 +195,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    ## Terminal Emulator
-    term-nixCfg = {
-      url = "github:DivitMittal/term-nixCfg";
-      #url = "git+file:///Users/div/Projects/Cfgs/term-nixCfg";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-        import-tree.follows = "import-tree";
-      };
-    };
-
-    ## Firefox
-    firefox-nixCfg = {
-      url = "github:DivitMittal/firefox-nixCfg";
-      #url = "path:/Users/div/Projects/Cfgs/firefox-nixCfg";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-        nix-win.follows = "nix-win";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
-    ## AI
-    ai-nixCfg = {
-      url = "github:DivitMittal/ai-nixCfg";
-      #url = "git+file:///Users/div/Projects/Cfgs/ai-nixCfg";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
     ## Quant / algo trading
     quant-nixCfg = {
       # Private repo: github: tarballs 404 anonymously, so fetch over SSH
@@ -265,21 +220,6 @@
       inputs.systems.follows = "systems";
     };
 
-    ## TidalCycles
-    tidalcycles-nix = {
-      url = "github:DivitMittal/tidalcycles-nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
-    ### Infra
     ## ssh divit@qezta.com terminal portfolio, run on T3's k3s as an OCI image
     qezta-ssh = {
       url = "github:Qezta/ssh";
@@ -377,18 +317,6 @@
         home-manager.follows = "home-manager";
       };
     };
-    android-kvm = {
-      url = "github:DivitMittal/android-kvm";
-      #url = "path:/Users/div/Projects/hid/android-kvm";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        systems.follows = "systems";
-        flake-parts.follows = "flake-parts";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        import-tree.follows = "import-tree";
-      };
-    };
     ## declarative Android/GrapheneOS device state over adb (apps, permissions,
     ## settings) from a controller machine — complements nix-on-droid, which
     ## manages the Termux/proot environment on-device instead
@@ -402,22 +330,6 @@
     };
     ## Typed extension modules and Python reconcilers for nix-android devices
     ## (KOReader, keyboard, KernelSU, app prefs); hosts/android only sets values.
-    nix-android-extensions = {
-      url = "github:DivitMittal/nix-android-extensions";
-      #url = "path:/Users/div/Projects/Cfgs/nix-android-extensions";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        "nixpkgs-2605".follows = "nixpkgs-2605";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        import-tree.follows = "import-tree";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
     lan-mouse = {
       url = "github:feschber/lan-mouse";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -512,34 +424,6 @@
       # No flake-utils input anymore.
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    TLTR = {
-      url = "github:DivitMittal/TLTR";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        nixpkgs-x86_64-darwin.follows = "nixpkgs-2605";
-        flake-parts.follows = "flake-parts";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-    TLTR-userspace = {
-      url = "github:DivitMittal/TLTR-userspace";
-      # url = "path:/Users/div/Projects/Cfgs/TLTR-userspace";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        "nixpkgs-2605".follows = "nixpkgs-2605";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        import-tree.follows = "import-tree";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
     ## Launcher (Raycast alternative)
     vicinae = {
       url = "github:vicinaehq/vicinae";
@@ -548,21 +432,6 @@
       # vicinae.cachix.org has binaries for; nixpkgs' vicinae everywhere else.
       inputs.systems.follows = "systems";
     };
-    audio-res-switcher = {
-      url = "github:DivitMittal/AudioResSwitcher-Launcher";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        "nixpkgs-2605".follows = "nixpkgs-2605";
-        import-tree.follows = "import-tree";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
-
     ## Topology
     nix-topology = {
       url = "github:oddlama/nix-topology";
@@ -589,21 +458,6 @@
       url = "github:FedericoBruzzone/tgt";
     };
     ## Notes tooling (zk, Obsidian) as home-manager modules
-    PKMS = {
-      url = "github:DivitMittal/PKMS";
-      #url = "git+file:///Users/div/Projects/PKMS";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        "nixpkgs-2605".follows = "nixpkgs-2605";
-        flake-parts.follows = "flake-parts";
-        systems.follows = "systems";
-        import-tree.follows = "import-tree";
-        devshell.follows = "devshell";
-        treefmt-nix.follows = "treefmt-nix";
-        git-hooks.follows = "git-hooks";
-        actions-nix.follows = "actions-nix";
-      };
-    };
   };
 
   ## These caches only contain binaries for packages used by this config,

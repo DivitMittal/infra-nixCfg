@@ -215,9 +215,15 @@
       });
       # lazyjj 0.6.1's `commander::files::tests::get_file_diff` insta snapshot
       # predates jujutsu 0.48.0's hunk header context (`@@ -0,0 +1,1 @@ AAA`).
-      lazyjj = super.lazyjj.overrideAttrs (_: {
-        doCheck = false;
-      });
+      # nixpkgs-unstable already skips that test; only 26.05, paired here with the
+      # prebuilt jujutsu, still runs it. Elsewhere keep the cached build.
+      lazyjj =
+        if super.stdenv.hostPlatform.system == "x86_64-darwin"
+        then
+          super.lazyjj.overrideAttrs (_: {
+            doCheck = false;
+          })
+        else super.lazyjj;
       # nixpkgs' vicinae is Linux-only (meta.platforms has no darwin).
       # aarch64-darwin: vicinae's own flake package (cached at vicinae.cachix.org).
       # x86_64-darwin: vicinae's pinned nixpkgs has dropped that system and throws,

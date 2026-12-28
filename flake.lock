@@ -791,11 +791,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787048494,
-        "narHash": "sha256-/cpNNN7UODBpDddUX3MApyS9ZFnuucVGrwJvJG+GGCA=",
+        "lastModified": 1798068883,
+        "narHash": "sha256-G0H183CzYK2bdBKSxdqjs0N58xdCcrofon3Tk3MvJmg=",
         "owner": "WitteShadovv",
         "repo": "deferred-apps",
-        "rev": "2bf0cd898bd8ee07c9580c096b1182c7712a6a61",
+        "rev": "b8138ec63aaf2ad9edaa3599f5372b654d9fa41a",
         "type": "github"
       },
       "original": {

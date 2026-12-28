@@ -5,11 +5,23 @@
   linkFarm,
   makeWrapper,
   autoPatchelfHook,
+  writeShellScriptBin,
   custom,
 }: let
   version = "0.8.3";
   zig = custom.zig-0_17-bin;
   inherit (custom) zigenity;
+
+  # nightwatch's build.zig panics in release mode unless `git describe` and
+  # `git diff` succeed. They only stamp its own CLI, which isn't installed.
+  # Anything else fails, which the other dependencies already handle.
+  gitStub = writeShellScriptBin "git" ''
+    case "$1" in
+      describe) echo 1.0.0 ;;
+      diff) ;;
+      *) exit 128 ;;
+    esac
+  '';
 
   deps = linkFarm "passkeez-${version}-zig-deps" [
     {
@@ -115,57 +127,37 @@ in
     };
 
     nativeBuildInputs = [
+      gitStub
       zig
       makeWrapper
       autoPatchelfHook
     ];
 
     postPatch = ''
-        # Only build the headless UHID daemon; drop the optional dvui/SDL3 GUI manager
-        # target so passkeez itself has no graphics build dependencies.
-        substituteInPlace build.zig \
-          --replace-fail '    const dvui_dep = b.dependency(
-          "dvui",
-          .{
-              .target = target,
-              .optimize = optimize,
-              .backend = .sdl3,
-          },
-      );' "" \
-          --replace-fail '    const manager_exe = b.addExecutable(.{
-          .name = "passkeez-gui",
-          .root_module = b.createModule(.{
-              .target = target,
-              .optimize = optimize,
-              .root_source_file = b.path("src/gui.zig"),
-              .imports = &.{
-                  .{ .name = "client", .module = keylib_dep.module("clientlib") },
-                  .{ .name = "kdbx", .module = kdbx_dep.module("kdbx") },
-                  .{ .name = "uuid", .module = uuid_dep.module("uuid") },
-                  .{ .name = "dvui", .module = dvui_dep.module("dvui_sdl3") },
-              },
-          }),
-      });
-      const install_step = b.addInstallArtifact(manager_exe, .{});
-      const manager_step = b.step("gui", "Compile the PassKeeZ password manager GUI application");
-      manager_step.dependOn(&install_step.step);' ""
+      # Only build the headless UHID daemon; drop the optional dvui/SDL3 GUI manager
+      # target so passkeez itself has no graphics build dependencies. Line ranges,
+      # not multi-line patterns: Nix strips indentation from this string, so
+      # those never match the source.
+      sed -i \
+        -e '/^    const dvui_dep = b\.dependency($/,/^    );$/d' \
+        -e '/^    const manager_exe = b\.addExecutable(/,/manager_step\.dependOn/d' \
+        build.zig
+      sed -i '/^        \.dvui = \.{$/,/^        },$/d' build.zig.zon
+      if grep -nE 'dvui|manager_(exe|step)' build.zig build.zig.zon; then
+        echo "passkeez: GUI target not fully removed" >&2
+        exit 1
+      fi
 
-        substituteInPlace build.zig.zon \
-          --replace-fail '        .dvui = .{
-              .url = "git+https://github.com/david-vanderson/dvui#bed60d8693f510508a70675fb53d4c248fa16cac",
-              .hash = "dvui-0.6.0-dev-AQFJmbU4BAEhlnv12_C6RoFnnu4GDDe2O7ZRX2jaC1dG",
-          },' ""
+      # Point icon paths at our Nix store output instead of /usr/share/passkeez.
+      substituteInPlace src/main.zig src/State.zig \
+        --replace-fail "/usr/share/passkeez" "$out/share/passkeez"
 
-        # Point icon paths at our Nix store output instead of /usr/share/passkeez.
-        substituteInPlace src/main.zig src/State.zig \
-          --replace-fail "/usr/share/passkeez" "$out/share/passkeez"
-
-        # Allow a read-only Home Manager symlink at ~/.passkeez/config.json: fall back
-        # to read_only if opening read_write is denied by the Nix store.
-        substituteInPlace src/Config.zig \
-          --replace-fail 'if (e != error.FileNotFound) return e;' \
-            'if (e == error.AccessDenied or e == error.ReadOnlyFileSystem) break :blk try conf_dir.openFile(io, config_name, .{ .mode = .read_only });
-          if (e != error.FileNotFound) return e;'
+      # Allow a read-only Home Manager symlink at ~/.passkeez/config.json: fall back
+      # to read_only if opening read_write is denied by the Nix store.
+      substituteInPlace src/Config.zig \
+        --replace-fail 'if (e != error.FileNotFound) return e;' \
+          'if (e == error.AccessDenied or e == error.ReadOnlyFileSystem) break :blk try conf_dir.openFile(io, config_name, .{ .mode = .read_only });
+        if (e != error.FileNotFound) return e;'
     '';
 
     dontConfigure = true;

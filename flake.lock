@@ -2062,11 +2062,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1798473319,
-        "narHash": "sha256-PEOjxG5iGlUa19OPWZpKPplQFw2bxAuvBHLmKkj6l18=",
+        "lastModified": 1798486995,
+        "narHash": "sha256-9ww9BoKLMvksXXOgBn340kMhYyyN2KuRxcQ4D1dxhnI=",
         "ref": "master",
-        "rev": "90e85bdbb680b169b52060522c816ea9f18e5d31",
-        "revCount": 402,
+        "rev": "f0ecb4be1553a18449b4629639a90486a8b40d00",
+        "revCount": 403,
         "type": "git",
         "url": "ssh://git@github.com/DivitMittal/infra-nixCfg-secrets.git"
       },

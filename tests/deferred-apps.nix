@@ -48,6 +48,7 @@ in
       pkgs.runCommandLocal "tests-deferred-apps" {} ''
         test -x ${ncdu}/bin/ncdu
         test ! -e ${ncdu}/share/applications
+        head -n 1 ${ncdu}/bin/ncdu | grep -Eq '^#!/'
         grep -Fx 'OUT_PATH="${outPath pkgs.ncdu}"' ${ncdu}/bin/ncdu
 
         test -f "${stub}/Applications/Demo App.app/Contents/Info.plist"
@@ -94,6 +95,8 @@ in
         grep -Fx 'Categories=Graphics;3DGraphics' ${blender}/share/applications/blender.desktop
         test -x ${linuxNcdu}/bin/ncdu
         test ! -e ${linuxNcdu}/share/applications
+        head -n 1 ${blender}/bin/blender | grep -Eq '^#!/'
+        head -n 1 ${linuxNcdu}/bin/ncdu | grep -Eq '^#!/'
         grep -Fx 'OUT_PATH="${outPath pkgs.blender}"' ${blender}/bin/blender
         grep -Fx 'OUT_PATH="${outPath pkgs.ncdu}"' ${linuxNcdu}/bin/ncdu
         touch "$out"

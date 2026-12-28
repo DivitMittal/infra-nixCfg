@@ -88,7 +88,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deferred-apps = {
-      url = "github:WitteShadovv/deferred-apps";
+      # Pinned: later launchers need bash 4, but macOS runs /bin/sh scripts with
+      # bash 3.2, so the first launch of every deferred CLI fails there.
+      url = "github:WitteShadovv/deferred-apps/071e17a0133f2c054617f1b35e8d3e1b64203b4c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

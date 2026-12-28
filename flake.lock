@@ -791,16 +791,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1787048494,
-        "narHash": "sha256-/cpNNN7UODBpDddUX3MApyS9ZFnuucVGrwJvJG+GGCA=",
+        "lastModified": 1798043110,
+        "narHash": "sha256-qYJoRojBbiTR4jWyfHUjgiW4JU8CyVJbG8788fVisyM=",
         "owner": "WitteShadovv",
         "repo": "deferred-apps",
-        "rev": "2bf0cd898bd8ee07c9580c096b1182c7712a6a61",
+        "rev": "071e17a0133f2c054617f1b35e8d3e1b64203b4c",
         "type": "github"
       },
       "original": {
         "owner": "WitteShadovv",
         "repo": "deferred-apps",
+        "rev": "071e17a0133f2c054617f1b35e8d3e1b64203b4c",
         "type": "github"
       }
     },

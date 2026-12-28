@@ -49,7 +49,7 @@ in
         test -x ${ncdu}/bin/ncdu
         test ! -e ${ncdu}/share/applications
         head -n 1 ${ncdu}/bin/ncdu | grep -Eq '^#!/'
-        grep -Fx '_deferred_OUT_PATH="${outPath pkgs.ncdu}"' ${ncdu}/bin/ncdu
+        grep -Fx 'OUT_PATH="${outPath pkgs.ncdu}"' ${ncdu}/bin/ncdu
 
         test -f "${stub}/Applications/Demo App.app/Contents/Info.plist"
         test -x "${stub}/Applications/Demo App.app/Contents/MacOS/deferred-demo-app"
@@ -97,7 +97,7 @@ in
         test ! -e ${linuxNcdu}/share/applications
         head -n 1 ${blender}/bin/blender | grep -Eq '^#!/'
         head -n 1 ${linuxNcdu}/bin/ncdu | grep -Eq '^#!/'
-        grep -Fx '_deferred_OUT_PATH="${outPath pkgs.blender}"' ${blender}/bin/blender
-        grep -Fx '_deferred_OUT_PATH="${outPath pkgs.ncdu}"' ${linuxNcdu}/bin/ncdu
+        grep -Fx 'OUT_PATH="${outPath pkgs.blender}"' ${blender}/bin/blender
+        grep -Fx 'OUT_PATH="${outPath pkgs.ncdu}"' ${linuxNcdu}/bin/ncdu
         touch "$out"
       ''

@@ -103,7 +103,8 @@ in {
     "io.github.codeg0blin.videowallpaper"
     # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
     # "de.markusfisch.android.shadereditor"
-    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts are added in the app.
+    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts and
+    # permissions: extensions.davx5.
     "at.bitfire.davdroid"
   ];
   # The Nix environment is Termux Launcher's Nix edition
@@ -155,17 +156,8 @@ in {
     "android.permission.ACCESS_LOCAL_NETWORK"
     "android.permission.POST_NOTIFICATIONS"
   ];
-  # DAVx5 writes the calendars and address books it syncs, in the background.
-  android.permissions."at.bitfire.davdroid".grant = [
-    "android.permission.READ_CALENDAR"
-    "android.permission.WRITE_CALENDAR"
-    "android.permission.READ_CONTACTS"
-    "android.permission.WRITE_CONTACTS"
-    "android.permission.POST_NOTIFICATIONS"
-  ];
   android.batteryOptimization.exempt = [
     "io.homeassistant.companion.android"
-    "at.bitfire.davdroid"
   ];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,

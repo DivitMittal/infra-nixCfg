@@ -368,6 +368,20 @@ in {
       package = "net.thunderbird.android.beta";
     };
 
+    # Calendars and contacts for Fossify, from the same accounts as Thunderbird
+    # (`nix run .#m1-davx5 -- check`, then `--serial SERIAL plan|apply`). Only my own
+    # accounts: the family's would mix their events and contacts into mine.
+    davx5 = {
+      enable = true;
+      accounts = let
+        me = flake.inputs.infra-nixCfg-secrets.user.userFullName;
+      in
+        lib.filterAttrs (_: a: a.realName == me) config.extensions.thunderbird.accounts;
+      # L1's helper for the app passwords in Bitwarden Secrets Manager. Its keys drop the
+      # digit that sorts an account.
+      passwordCommand = name: ["mail-pass" (lib.head (builtins.match "[0-9]*(.*)" name))];
+    };
+
     checks.m1-rikkahub = pkgs.runCommand "m1-rikkahub-tests" {nativeBuildInputs = [pkgs.python3];} ''
       export PYTHONPATH=${keyboardShared}:${sharedLib}
       python3 -B -m unittest discover -s ${sharedLib} -p test_rikkahub.py

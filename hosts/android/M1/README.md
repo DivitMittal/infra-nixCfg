@@ -102,6 +102,26 @@ and the `default` (Sync) folder, sets run conditions and restarts the service.
 `--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
 its local REST API and drops a stale `M1` entry (the old Nord's ID).
 
+### DAVx5
+
+`extensions.davx5` adds calendar and contact accounts to DAVx5 from the mail
+accounts Thunderbird uses. App passwords come from L1's `mail-pass` helper at run
+time. `check` needs no phone, shows what each account offers and fails when one lacks
+its calendars or contacts:
+
+```sh
+nix run .#m1-davx5 -- check
+nix run .#m1-davx5 -- --serial SERIAL plan
+nix run .#m1-davx5 -- --serial SERIAL apply --only ACCOUNT
+nix run .#m1-davx5 -- --serial SERIAL apply
+```
+
+`apply` opens DAVx5's login screen, filled in, for each account that is missing.
+Keep the phone unlocked and tap Login, then Finish. Collections start syncing by
+themselves, except Zoho's calendar, which needs one tick in DAVx5. Accounts already
+in DAVx5 are left alone. Accounts on OAuth
+(Google or Microsoft 365) have no app password and are not covered.
+
 ### EnforceDoze
 
 `extensions.enforcedoze` sets the app's switches and adds packages to Android's

@@ -23,9 +23,11 @@ pkgs.stdenv.mkDerivation {
     };
   };
 
+  # The fallback 404 page always uses absolute /_app paths, which break under
+  # an /ipns/<key>/ prefix, and nginx here falls back to index.html instead.
   postPatch = ''
     substituteInPlace svelte.config.js \
-      --replace-fail 'adapter: adapter({ precompress: true })' 'adapter: adapter({ precompress: true }),
+      --replace-fail "adapter: adapter({ precompress: true, fallback: '404.html' })" 'adapter: adapter({ precompress: true }),
     paths: { relative: true }'
     substituteInPlace src/routes/+layout.svelte \
       --replace-fail "import { injectAnalytics } from '@vercel/analytics/sveltekit';" "" \

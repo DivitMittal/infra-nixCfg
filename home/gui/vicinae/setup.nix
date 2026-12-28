@@ -169,8 +169,13 @@ in {
       # and OAuth for the Google Calendar and Notion extensions.
       settings = lib.mkMerge [
         (builtins.removeAttrs config.shared.vicinae.settings ["font"])
-        # No menu bar icon on macOS; Hyper+Space opens it.
-        (lib.optionalAttrs hostPlatform.isDarwin {tray.enabled = false;})
+        (lib.optionalAttrs hostPlatform.isDarwin {
+          # No menu bar icon on macOS; Hyper+Space opens it.
+          tray.enabled = false;
+          # Hyper+p: search the frontmost app's menus. Vicinae registers this
+          # command on macOS only.
+          providers.core.entrypoints.search-menu-bar.shortcut = "control+super+alt+shift+p";
+        })
         {
           # stylix sets sansSerif ("DejaVu Sans") and popups size (11); win over both.
           font.normal = {
@@ -178,12 +183,14 @@ in {
             size = lib.mkForce config.shared.vicinae.settings.font.normal.size;
           };
 
-          # Hyper+a (same four modifiers as the toggle in common/shared/vicinae.nix): pick the audio output device. Provider id is
-          # the extension's package.json name (see _extensions.nix).
-          providers.audio-device.entrypoints.set-output-device.shortcut = "control+super+alt+shift+a";
+          # Extension provider ids are "@<package.json author>/<install directory>",
+          # matched exactly; the directory is `name` in _extensions.nix. Only
+          # built-ins use a bare id.
+          # Hyper+a (same four modifiers as the toggle in common/shared/vicinae.nix): pick the audio output device.
+          providers."@benvp/audio-device".entrypoints.set-output-device.shortcut = "control+super+alt+shift+a";
 
           # Type "bt" in root search to manage Bluetooth devices via Toothpick.
-          providers.toothpick.entrypoints.manage-bluetooth-connections.alias = "bt";
+          providers."@VladCuciureanu/toothpick".entrypoints.manage-bluetooth-connections.alias = "bt";
 
           # Raycast script commands (same `@raycast.*` header format); they use
           # `open`/AppleScript, so macOS only.

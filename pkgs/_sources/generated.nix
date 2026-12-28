@@ -258,10 +258,10 @@
   };
   fabric-ai-x86_64-darwin = {
     pname = "fabric-ai-x86_64-darwin";
-    version = "v1.4.667";
+    version = "v1.4.668";
     src = fetchurl {
-      url = "https://github.com/danielmiessler/fabric/releases/download/v1.4.667/fabric_Darwin_x86_64.tar.gz";
-      sha256 = "sha256-DSt7Fu8zMNmlJCvSaFguZnVB3LwUHtmjtMGg9cjwKKQ=";
+      url = "https://github.com/danielmiessler/fabric/releases/download/v1.4.668/fabric_Darwin_x86_64.tar.gz";
+      sha256 = "sha256-Kc1clKv/C/zGWROGIdnZQCN3n+9GQFfJOyxIhedHOak=";
     };
   };
   fish-fifc = {
@@ -356,10 +356,10 @@
   };
   instabox = {
     pname = "instabox";
-    version = "0.8.902";
+    version = "0.8.909";
     src = fetchurl {
-      url = "https://registry.npmjs.org/instabox/-/instabox-0.8.902.tgz";
-      sha256 = "sha256-MMY+6uXG0IY2OdwKcTCaHiNYH9OeMIg0DdnCdG+ibqA=";
+      url = "https://registry.npmjs.org/instabox/-/instabox-0.8.909.tgz";
+      sha256 = "sha256-A6pxLbQ71apr1qVhLyKYaFbAwuMwr+PjP3YaEMpNRbQ=";
     };
   };
   jujutsu-x86_64-darwin = {
@@ -460,10 +460,10 @@
   };
   menubar-dock = {
     pname = "menubar-dock";
-    version = "v4.8.14";
+    version = "v4.8.15";
     src = fetchurl {
-      url = "https://github.com/EthanSK/Menu-Bar-Dock/releases/download/v4.8.14/Menu-Bar-Dock-v4.8.14.zip";
-      sha256 = "sha256-oqYBTQfA+IxR+k3WVRb+sWHHJQUdSiOx0w+zJh9QS9k=";
+      url = "https://github.com/EthanSK/Menu-Bar-Dock/releases/download/v4.8.15/Menu-Bar-Dock-v4.8.15.zip";
+      sha256 = "sha256-e3nN1E0bOASjo29UuxewSDMpOSU5h0MBDBXdAhEEDjU=";
     };
   };
   moviebox-tui-aarch64-linux = {

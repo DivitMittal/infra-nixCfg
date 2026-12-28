@@ -55,8 +55,9 @@ src.git = "https://github.com/t2linux/wiki.git"
 src.branch = "master"
 fetch.url = "https://raw.githubusercontent.com/t2linux/wiki/$ver/docs/tools/firmware.sh"
 
+# Held: 0.26 needs a newer Rust than nixpkgs-2605's 1.95, and L1 builds this one.
 [spotify-player]
-src.github = "aome510/spotify-player"
+src.manual = "v0.25.2"
 fetch.github = "aome510/spotify-player"
 
 [agevault]

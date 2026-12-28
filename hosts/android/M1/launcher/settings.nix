@@ -1,5 +1,5 @@
 # Termux Launcher (com.termux.launcher.nix) UI settings, enforced by `m1-launcher`
-# (`nix run .#m1-launcher -- --serial SERIAL plan|apply|dump`). See manage.py.
+# (`nix run .#m1-launcher -- --serial SERIAL plan|apply|dump`), from nix-android-extensions.
 #
 # One attrset per SharedPreferences store; `main` is the edition's main store. Keys left out
 # are not touched, `null` removes a key, and `{ type = "long"; value = N; }` pins a type.

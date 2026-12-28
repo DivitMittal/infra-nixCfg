@@ -105,7 +105,8 @@ its local REST API and drops a stale `M1` entry (the old Nord's ID).
 
 `extensions.davx5` adds calendar and contact accounts to DAVx5 from the mail
 accounts Thunderbird uses. App passwords come from L1's `mail-pass` helper at run
-time. `check` needs no phone and shows what each account offers:
+time. `check` needs no phone, shows what each account offers and fails when one lacks
+its calendars or contacts:
 
 ```sh
 nix run .#m1-davx5 -- check

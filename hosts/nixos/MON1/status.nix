@@ -1,15 +1,15 @@
 # Homelab status page and alerts, out of the Prometheus that already runs here:
 #
 #   _checks.nix → recording rules → check:up → fleet-status → static files
-#              ↘ alert rules → fleet-notify → ntfy
+#              ↘ alert rules → fleet-notify → ntfy            ↘ fleet-screen → tty1
 #
-# Prometheus keeps the history and judges the alerts, a timer runs two small
-# scripts, and darkhttpd serves their output. No status-page server, second
-# database or Alertmanager.
+# Prometheus keeps the history and judges the alerts, timers run small scripts,
+# and darkhttpd serves the files. No status-page server, second database or
+# Alertmanager.
 #
 # LAN and tailnet only: http://mon1.lab.qezta.com, or /status.txt and
 # /status.json there for terminals and agents. `fleet-status` on MON1 prints
-# the same.
+# the same, and the built-in panel shows it (console.nix sets the panel up).
 {
   config,
   inputs,
@@ -67,6 +67,11 @@
     name = "fleet-notify";
     runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.gnused pkgs.jq];
     text = builtins.readFile ../../../utils/fleet_notify.sh;
+  };
+  fleetScreen = pkgs.writeShellApplication {
+    name = "fleet-screen";
+    runtimeInputs = [pkgs.coreutils pkgs.gnused];
+    text = builtins.readFile ../../../utils/fleet_screen.sh;
   };
 
   sandbox = {
@@ -140,6 +145,27 @@ in {
     '';
   };
   systemd.timers.fleet-status = everyMinute;
+
+  # Its own timer, so the panel can say that the page has gone stale when
+  # fleet-status fails or hangs.
+  systemd.services.fleet-screen = {
+    description = "Draw the homelab status page on the built-in panel";
+    after = ["systemd-vconsole-setup.service" "getty@tty1.service"];
+    # console.nix masks that login, but a deploy leaves a running one alone.
+    conflicts = ["getty@tty1.service"];
+    serviceConfig =
+      sandbox
+      // {
+        ExecStart = "${lib.getExe fleetScreen} ${webRoot}/status.txt";
+        TTYPath = "/dev/tty1";
+        DeviceAllow = "/dev/tty1 rw"; # PrivateDevices denies it otherwise
+        StandardOutput = "tty";
+        StandardError = "journal";
+      };
+  };
+  systemd.timers.fleet-screen = lib.recursiveUpdate everyMinute {
+    timerConfig.OnCalendar = "*:*:30";
+  };
 
   age.secrets = lib.mkIf hasTopic {
     "homelab/MON1-ntfy" = {

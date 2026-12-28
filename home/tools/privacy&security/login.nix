@@ -41,6 +41,214 @@
     '';
     inherit (pkgs.custom.bws-bin) meta;
   };
+
+  ## Single-call cached lookup for MAIL_<alias> secrets in the dedicated `email`
+  ## bws project. Serializes cold refreshes behind an atomic lockdir so parallel
+  ## aerc/himalaya invocations perform one HTTP fetch instead of 14-28.
+  mailPass = pkgs.writeShellApplication {
+    name = "mail-pass";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = ''
+      umask 077
+
+      usage() {
+        printf 'Usage: mail-pass [--refresh] <alias>\n' >&2
+      }
+
+      force_refresh=0
+      alias_name=""
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          --refresh)
+            force_refresh=1
+            shift
+            ;;
+          -h|--help)
+            usage
+            exit 0
+            ;;
+          --)
+            shift
+            break
+            ;;
+          -*)
+            printf 'mail-pass: unknown option: %s\n' "$1" >&2
+            usage
+            exit 2
+            ;;
+          *)
+            if [ -n "$alias_name" ]; then
+              printf 'mail-pass: unexpected argument: %s\n' "$1" >&2
+              usage
+              exit 2
+            fi
+            alias_name="$1"
+            shift
+            ;;
+        esac
+      done
+
+      if [ "$#" -gt 0 ]; then
+        if [ -n "$alias_name" ] || [ "$#" -gt 1 ]; then
+          printf 'mail-pass: expected exactly one alias\n' >&2
+          usage
+          exit 2
+        fi
+        alias_name="$1"
+      fi
+
+      if [ -z "$alias_name" ]; then
+        usage
+        exit 2
+      fi
+
+      project_id="''${BWS_EMAIL_PROJECT_ID:-${config.infra.mailPass.projectId}}"
+      if [ -z "$project_id" ]; then
+        printf 'mail-pass: set infra.mailPass.projectId or BWS_EMAIL_PROJECT_ID\n' >&2
+        exit 2
+      fi
+      ttl="''${MAIL_PASS_TTL:-900}"
+      allow_stale="''${MAIL_PASS_ALLOW_STALE:-0}"
+      lock_stale_sec=30
+
+      case "$ttl" in
+        ""|*[!0-9]*)
+          printf 'mail-pass: MAIL_PASS_TTL must be a non-negative integer\n' >&2
+          exit 2
+          ;;
+      esac
+
+      uid="$(id -u)"
+      if [ -n "''${XDG_RUNTIME_DIR:-}" ]; then
+        base_dir="$XDG_RUNTIME_DIR"
+      elif command -v getconf >/dev/null 2>&1 && darwin_tmp="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)" && [ -n "$darwin_tmp" ]; then
+        base_dir="$darwin_tmp"
+      else
+        base_dir="''${TMPDIR:-/tmp}"
+      fi
+      cache_dir="''${base_dir%/}/mail-pass-''${uid}"
+      cache_file="''${cache_dir}/cache-''${project_id}.json"
+      lock_dir="''${cache_dir}/lock"
+
+      if [ -e "$cache_dir" ] || [ -L "$cache_dir" ]; then
+        if [ -L "$cache_dir" ] || [ ! -d "$cache_dir" ] || [ ! -O "$cache_dir" ]; then
+          printf 'mail-pass: unsafe cache directory %s\n' "$cache_dir" >&2
+          exit 1
+        fi
+      else
+        mkdir -p "$cache_dir"
+      fi
+      chmod 700 "$cache_dir"
+
+      if [ -L "$cache_file" ]; then
+        printf 'mail-pass: refusing symlinked cache file %s\n' "$cache_file" >&2
+        exit 1
+      fi
+      if [ -e "$cache_file" ] && [ ! -O "$cache_file" ]; then
+        printf 'mail-pass: cache file %s is not owned by uid %s\n' "$cache_file" "$uid" >&2
+        exit 1
+      fi
+
+      has_lock=0
+      tmp_file=""
+      cleanup() {
+        if [ -n "$tmp_file" ]; then
+          rm -f "$tmp_file"
+        fi
+        if [ "$has_lock" -eq 1 ]; then
+          rmdir "$lock_dir" 2>/dev/null || true
+        fi
+      }
+      trap cleanup EXIT
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
+
+      is_fresh() {
+        local now mtime age
+        [ -f "$cache_file" ] && [ ! -L "$cache_file" ] && [ -s "$cache_file" ] || return 1
+        now="$(date +%s)"
+        mtime="$(stat -c %Y "$cache_file")"
+        age=$((now - mtime))
+        [ "$age" -ge 0 ] && [ "$age" -lt "$ttl" ]
+      }
+
+      acquire_lock() {
+        local waited=0 now lmtime
+        while ! mkdir "$lock_dir" 2>/dev/null; do
+          if [ -L "$lock_dir" ]; then
+            printf 'mail-pass: refusing symlinked lock path %s\n' "$lock_dir" >&2
+            exit 1
+          fi
+          if [ -d "$lock_dir" ] && [ -O "$lock_dir" ]; then
+            now="$(date +%s)"
+            lmtime="$(stat -c %Y "$lock_dir" 2>/dev/null || printf '%s' "$now")"
+            if [ $((now - lmtime)) -ge "$lock_stale_sec" ]; then
+              rmdir "$lock_dir" 2>/dev/null || true
+              continue
+            fi
+          fi
+          # Outlast lock_stale_sec, or a killed holder fails every waiter.
+          if [ "$waited" -ge 400 ]; then
+            printf 'mail-pass: timed out waiting for cache lock %s\n' "$lock_dir" >&2
+            exit 1
+          fi
+          sleep 0.1
+          waited=$((waited + 1))
+        done
+        has_lock=1
+      }
+
+      refresh_cache() {
+        tmp_file="$(mktemp "$cache_dir/.cache.XXXXXX")"
+        chmod 600 "$tmp_file"
+        if ! ${bws}/bin/bws secret list "$project_id" -o json | jq -e '
+          if type == "array" then
+            reduce .[] as $s ({};
+              if ($s.key | type == "string") and ($s.key | startswith("MAIL_")) and ($s.value | type == "string")
+              then .[$s.key | ltrimstr("MAIL_")] = $s.value
+              else . end)
+          else
+            error("expected JSON array from bws")
+          end
+        ' >"$tmp_file"; then
+          rm -f "$tmp_file"
+          tmp_file=""
+          return 1
+        fi
+        chmod 600 "$tmp_file"
+        # errexit is off in here (called from `if !`).
+        mv -f "$tmp_file" "$cache_file" || return 1
+        tmp_file=""
+      }
+
+      if [ "$force_refresh" -eq 1 ] || ! is_fresh; then
+        acquire_lock
+        # Re-check freshness after acquiring the lock so parallel callers share one fetch.
+        if [ "$force_refresh" -eq 1 ] || ! is_fresh; then
+          if ! refresh_cache; then
+            if [ "$allow_stale" = "1" ] && [ -f "$cache_file" ] && [ ! -L "$cache_file" ] && [ -s "$cache_file" ]; then
+              printf 'mail-pass: bws refresh failed; using stale cache %s\n' "$cache_file" >&2
+            else
+              printf 'mail-pass: failed to fetch email secrets from bws project %s\n' "$project_id" >&2
+              exit 1
+            fi
+          fi
+        fi
+        rmdir "$lock_dir" 2>/dev/null || true
+        has_lock=0
+      fi
+
+      val="$(jq -r --arg k "$alias_name" 'if has($k) and (.[$k] | type == "string") and (.[$k] | length > 0) then .[$k] else empty end' "$cache_file")"
+      if [ -z "$val" ]; then
+        printf 'mail-pass: missing or empty secret for alias %s\n' "$alias_name" >&2
+        exit 1
+      fi
+      printf '%s\n' "$val"
+    '';
+  };
   ## Ente Auth <-> andcli wiring:
   ## `ente auth export` writes an encrypted Ente Auth JSON backup by default
   ## (Argon2id13 sensitive KDF + libsodium secretstream_xchacha20poly1305),
@@ -259,23 +467,39 @@
     fi
   '';
 in {
-  xdg.configFile."andcli/config.yaml".source = andcliConfig;
+  options.infra.mailPass = {
+    projectId = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Bitwarden Secrets Manager project UUID holding MAIL_<alias> email app passwords. Set in infra-nixCfg-secrets, or per call with BWS_EMAIL_PROJECT_ID.";
+    };
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = mailPass;
+      description = "Helper package invoked by email clients to retrieve app passwords from bws.";
+    };
+  };
 
-  home.packages =
-    [
-      bws
-      keepassxcCli
-      pkgs._1password-cli
-      pkgs.custom.ente-cli-bin
-      enteAndcliSync
-      andcli
-    ]
-    ++ lib.optionals (!deferCli) deferredLoginClis;
+  config = {
+    xdg.configFile."andcli/config.yaml".source = andcliConfig;
 
-  programs.deferredApps.cliPackages = lib.optionals deferCli deferredLoginClis;
+    home.packages =
+      [
+        bws
+        config.infra.mailPass.package
+        keepassxcCli
+        pkgs._1password-cli
+        pkgs.custom.ente-cli-bin
+        enteAndcliSync
+        andcli
+      ]
+      ++ lib.optionals (!deferCli) deferredLoginClis;
 
-  age.secrets = {
-    "bitwarden/bws-token".file = secretsPath + "/cloud/bitwarden/bws-token.age";
-    "1password/sa-L1-dev".file = secretsPath + "/cloud/1password/sa-L1-dev.age";
+    programs.deferredApps.cliPackages = lib.optionals deferCli deferredLoginClis;
+
+    age.secrets = {
+      "bitwarden/bws-token".file = secretsPath + "/cloud/bitwarden/bws-token.age";
+      "1password/sa-L1-dev".file = secretsPath + "/cloud/1password/sa-L1-dev.age";
+    };
   };
 }

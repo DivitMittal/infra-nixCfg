@@ -329,7 +329,8 @@ Bring them up in this order, because each step needs the one before it:
 2. **MON1** — so you can watch the rest come up. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
    The status page is `http://mon1.lab.qezta.com` (LAN and tailnet; `/status.txt`
-   for terminals, `/status.json` for programs). For ntfy alerts and the dead
+   for terminals, `/status.json` for programs), and the built-in panel shows it
+   on tty1. Log in there with Alt+F2; Alt+F1 goes back. For ntfy alerts and the dead
    man's switch, put a topic's full URL (`https://ntfy.sh/<long random name>`) in
    `secrets/homelab/MON1-ntfy.age` in infra-nixCfg-secrets, encrypted for MON1.
 3. **T3**, then **T2** — the k3s server must be available before its worker

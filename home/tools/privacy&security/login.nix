@@ -130,7 +130,7 @@
         base_dir="''${TMPDIR:-/tmp}"
       fi
       cache_dir="''${base_dir%/}/mail-pass-''${uid}"
-      cache_file="''${cache_dir}/cache.json"
+      cache_file="''${cache_dir}/cache-''${project_id}.json"
       lock_dir="''${cache_dir}/lock"
 
       if [ -e "$cache_dir" ] || [ -L "$cache_dir" ]; then
@@ -162,7 +162,9 @@
           rmdir "$lock_dir" 2>/dev/null || true
         fi
       }
-      trap cleanup EXIT INT TERM
+      trap cleanup EXIT
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
 
       is_fresh() {
         local now mtime age
@@ -188,7 +190,8 @@
               continue
             fi
           fi
-          if [ "$waited" -ge 200 ]; then
+          # Outlast lock_stale_sec, or a killed holder fails every waiter.
+          if [ "$waited" -ge 400 ]; then
             printf 'mail-pass: timed out waiting for cache lock %s\n' "$lock_dir" >&2
             exit 1
           fi
@@ -216,7 +219,8 @@
           return 1
         fi
         chmod 600 "$tmp_file"
-        mv -f "$tmp_file" "$cache_file"
+        # errexit is off in here (called from `if !`).
+        mv -f "$tmp_file" "$cache_file" || return 1
         tmp_file=""
       }
 

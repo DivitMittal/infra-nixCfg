@@ -3,11 +3,11 @@
     "Emacs-Cfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1797268402,
-        "narHash": "sha256-sLoUb5S27sWiw8TyBowyR/DcNlxYjBb1DDo5njNwMNA=",
+        "lastModified": 1798315225,
+        "narHash": "sha256-8bGNtu7gtmAmrxqUTI4oAzhAcBNHcIQNju2n700b50Y=",
         "owner": "DivitMittal",
         "repo": "emacs-cfg",
-        "rev": "0c3288f1c6c29bbc4d89b0b1531f25cdd16d0c6c",
+        "rev": "b46428c92917bb1209828aec404143363a50d764",
         "type": "github"
       },
       "original": {
@@ -166,11 +166,11 @@
     "Vim-Cfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1797268424,
-        "narHash": "sha256-sPMYCZsyW6GdzQsz0dPJkfBF0bL0CtyeD/hpdAl/GrI=",
+        "lastModified": 1798315221,
+        "narHash": "sha256-iBpMEKEyGqN7bdjo+TdcchksufaisYKi82Ke33c9TwE=",
         "owner": "DivitMittal",
         "repo": "Vim-Cfg",
-        "rev": "2573da18ddba91055f600e81c91f643f525394d4",
+        "rev": "f43a6d0f0844fc20d24bb67b7f29bbba35d637b2",
         "type": "github"
       },
       "original": {

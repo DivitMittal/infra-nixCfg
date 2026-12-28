@@ -105,11 +105,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798030949,
-        "narHash": "sha256-CLllVI72606z94W27B9fBNg27bIRwKbxfA7i2GrBVAk=",
+        "lastModified": 1798160382,
+        "narHash": "sha256-W+CYr6VMRZ8ZWEqL2x+0cQKbToWtZ1oLv5QuliW8rpc=",
         "owner": "DivitMittal",
         "repo": "TLTR",
-        "rev": "b562c1b169a6ff646039eb6bac44ac7f529f7e5a",
+        "rev": "45c0c60ae7bedc150e4413f0a101688007925a6a",
         "type": "github"
       },
       "original": {
@@ -1064,11 +1064,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797699939,
-        "narHash": "sha256-g9BAhQ0r3oGRk0RG3kEA2Y4ofnJnMCpE3UubB7SP4VI=",
+        "lastModified": 1798160387,
+        "narHash": "sha256-LYhAfGaO30pGImIizJmsP692UTo1AW1V5V1kQGnxUME=",
         "owner": "DivitMittal",
         "repo": "firefox-nixCfg",
-        "rev": "259f9295ded645820baec085cd8c5c6eae43eed5",
+        "rev": "94030bed561208a7eb8737a5990810d67b19088e",
         "type": "github"
       },
       "original": {
@@ -4785,11 +4785,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797490097,
-        "narHash": "sha256-0B1+10OOLfOHXWsuFYcpfhLl8XlzeKC4mNJEpZO/PTE=",
+        "lastModified": 1798160411,
+        "narHash": "sha256-7JILWmdFzgj77HInyzVYbYE/zR44TFz9I2SqNLP9VRI=",
         "owner": "DivitMittal",
         "repo": "tidalcycles-nix",
-        "rev": "6a4105041504696f0d924cfd1d72ee9c79747928",
+        "rev": "59762ece6163129ac7fbd80a77ca248fdcbc9151",
         "type": "github"
       },
       "original": {

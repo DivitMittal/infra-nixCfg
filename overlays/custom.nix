@@ -213,6 +213,11 @@
       areofyl-fetch = (self.callPackage "${inputs.areofyl-fetch}/nix/package.nix" {}).overrideAttrs (old: {
         patches = (old.patches or []) ++ [./areofyl-fetch-info.patch];
       });
+      # lazyjj 0.6.1's `commander::files::tests::get_file_diff` insta snapshot
+      # predates jujutsu 0.48.0's hunk header context (`@@ -0,0 +1,1 @@ AAA`).
+      lazyjj = super.lazyjj.overrideAttrs (_: {
+        doCheck = false;
+      });
       # nixpkgs' vicinae is Linux-only (meta.platforms has no darwin).
       # aarch64-darwin: vicinae's own flake package (cached at vicinae.cachix.org).
       # x86_64-darwin: vicinae's pinned nixpkgs has dropped that system and throws,

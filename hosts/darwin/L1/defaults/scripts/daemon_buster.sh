@@ -255,8 +255,9 @@ TODISABLE+=(
   'com.apple.spotlightknowledged.importer'
   ## [Tahoe+] Updates Spotlight knowledge graph indices.
   'com.apple.spotlightknowledged.updater'
-  ## [Tahoe+] Records and indexes screen activity for Replay intelligence features.
-  'com.apple.replayd'
+  ## NOTE: Do NOT disable `com.apple.replayd` — ReplayKit/ScreenCaptureKit capture broker
+  ## required by `screencapture` and all screen capture APIs on macOS 15+/26.
+  #'com.apple.replayd'
 
   ### Location & Maps
   ## [Tahoe+] geod also runs in gui/501 on Tahoe; disable here alongside user/205 entry.

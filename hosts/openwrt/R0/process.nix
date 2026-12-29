@@ -127,7 +127,7 @@
   # unlocked image went onto its slave. mtd4 there reads T2122-EPU_1.0 in
   # its header (what the web updater left); main was later restored to
   # stock V1.32EXU. Its romfile XML is also R0-romfile-current.cfg.age in
-  # infra-nixCfg-secrets (R0-romfile.cfg.age is the Titanium's).
+  # secrets (R0-romfile.cfg.age is the Titanium's).
   currentDump = {
     dir = "~/Downloads/router/R0-backups/20261211-*/flash_backup";
     sums = "SHA256SUMS";

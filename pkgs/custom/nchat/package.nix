@@ -35,7 +35,7 @@ in
     meta = {
       description = "Terminal client for Telegram with multiple accounts support";
       homepage = "https://github.com/d99kris/nchat";
-      license = lib.licenses.gpl3Only;
+      license = lib.licenses.mit;
       maintainers = with lib.maintainers; [DivitMittal];
       platforms = builtins.attrNames sourcesByPlatform;
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];

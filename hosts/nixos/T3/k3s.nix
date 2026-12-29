@@ -1,5 +1,6 @@
 _: {
-  imports = [../_homelab/k3s.nix];
+  # homelab.k3s: typed apps (rsshub.nix, ssh-portfolio.nix) and retirement.
+  imports = [../_homelab/k3s.nix ../../../modules/hosts/nixos/k3s-apps.nix];
 
   services.k3s = {
     role = "server";

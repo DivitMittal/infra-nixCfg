@@ -118,44 +118,46 @@ in {
           message = "Do not assign the same storage device to multiple volumes.";
         }
       ];
-    fileSystems = lib.mapAttrs' (name: v:
-      lib.nameValuePair (mountPath name) {
-        inherit (v) device fsType;
-        autoFormat = false;
-        neededForBoot = false;
-        # Boot/activation must never repair or replay an unidentified disk.
-        noCheck = true;
-        options =
-          ["nofail" "nodev" "nosuid" "noexec" "x-systemd.device-timeout=10s" "x-systemd.mount-timeout=30s"]
-          ++ lib.optionals v.automount ["x-systemd.automount" "x-systemd.idle-timeout=10min"]
-          ++ lib.optional (!v.automount) "noauto"
-          ++ (
-            if v.readOnly
-            then ["ro"] ++ lib.optional (v.fsType == "ext4") "noload" ++ lib.optional (v.fsType == "xfs") "norecovery" ++ lib.optional (v.fsType == "btrfs") "nologreplay"
-            else ["rw"]
-          );
-      })
-    volumes;
-    services.restic.backups = lib.mapAttrs' (name: v:
-      lib.nameValuePair "storage-${name}" {
-        repository = repository name;
-        inherit (v.backup) paths passwordFile;
-        initialize = false;
-        createWrapper = false;
-        # Retention deletion is a separate reviewed policy, never implicit.
-        pruneOpts = [];
-        checkOpts = ["--with-cache"];
-        backupPrepareCommand = guard name v;
-        timerConfig =
-          if v.backup.calendar == null
-          then null
-          else {
-            OnCalendar = v.backup.calendar;
-            Persistent = false;
-            RandomizedDelaySec = "20m";
-          };
-      })
-    backupVolumes;
+    fileSystems =
+      lib.mapAttrs' (name: v:
+        lib.nameValuePair (mountPath name) {
+          inherit (v) device fsType;
+          autoFormat = false;
+          neededForBoot = false;
+          # Boot/activation must never repair or replay an unidentified disk.
+          noCheck = true;
+          options =
+            ["nofail" "nodev" "nosuid" "noexec" "x-systemd.device-timeout=10s" "x-systemd.mount-timeout=30s"]
+            ++ lib.optionals v.automount ["x-systemd.automount" "x-systemd.idle-timeout=10min"]
+            ++ lib.optional (!v.automount) "noauto"
+            ++ (
+              if v.readOnly
+              then ["ro"] ++ lib.optional (v.fsType == "ext4") "noload" ++ lib.optional (v.fsType == "xfs") "norecovery" ++ lib.optional (v.fsType == "btrfs") "nologreplay"
+              else ["rw"]
+            );
+        })
+      volumes;
+    services.restic.backups =
+      lib.mapAttrs' (name: v:
+        lib.nameValuePair "storage-${name}" {
+          repository = repository name;
+          inherit (v.backup) paths passwordFile;
+          initialize = false;
+          createWrapper = false;
+          # Retention deletion is a separate reviewed policy, never implicit.
+          pruneOpts = [];
+          checkOpts = ["--with-cache"];
+          backupPrepareCommand = guard name v;
+          timerConfig =
+            if v.backup.calendar == null
+            then null
+            else {
+              OnCalendar = v.backup.calendar;
+              Persistent = false;
+              RandomizedDelaySec = "20m";
+            };
+        })
+      backupVolumes;
     systemd.services =
       lib.mapAttrs' (name: _v:
         lib.nameValuePair "restic-backups-storage-${name}" {

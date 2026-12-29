@@ -76,10 +76,11 @@ nix run .#m1-rexpocket -- --serial SERIAL apply
 ```
 
 Declared hosts replace entries with the same ID. Hosts added by hand in the
-app are kept. Besides T3's LAN listener, `T3 (SSH)` (tailnet fallback), T2 and
-VPS0-2 are SSH hosts as `div`, which runs Rex. Nothing secret is declared: enter
-the password or private key on the phone and confirm the host-key fingerprint
-on first connect. Both are sealed/stored on the device and kept across
+app are kept. `L1` connects over HTTPS to L1's built-in Rex Tailscale node
+(`l1-rex.tail631d03.ts.net`) through M1's external Shellscaled tailnet. Besides
+T3's LAN listener, `T3 (SSH)` (tailnet fallback), T2 and VPS0-2 are SSH hosts
+as `div`, which runs Rex. Nothing secret is declared: enter the password or
+private key on the phone and confirm the host-key fingerprint on first connect. Both are sealed/stored on the device and kept across
 `apply` as long as the host's ID, address, port and user stay the same.
 Changing any of those clears them. Last probe from M1: T3 tailnet and VPS2
 answered SSH; T2 (LAN), VPS0 and VPS1 did not. T3's listener and firewall:
@@ -100,6 +101,26 @@ generates keys with the app's own binary if needed, names the device, adds L1
 and the `default` (Sync) folder, sets run conditions and restarts the service.
 `--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
 its local REST API and drops a stale `M1` entry (the old Nord's ID).
+
+### DAVx5
+
+`extensions.davx5` adds calendar and contact accounts to DAVx5 from the mail
+accounts Thunderbird uses. App passwords come from L1's `mail-pass` helper at run
+time. `check` needs no phone, shows what each account offers and fails when one lacks
+its calendars or contacts:
+
+```sh
+nix run .#m1-davx5 -- check
+nix run .#m1-davx5 -- --serial SERIAL plan
+nix run .#m1-davx5 -- --serial SERIAL apply --only ACCOUNT
+nix run .#m1-davx5 -- --serial SERIAL apply
+```
+
+`apply` opens DAVx5's login screen, filled in, for each account that is missing.
+Keep the phone unlocked and tap Login, then Finish. Collections start syncing by
+themselves, except Zoho's calendar, which needs one tick in DAVx5. Accounts already
+in DAVx5 are left alone. Accounts on OAuth
+(Google or Microsoft 365) have no app password and are not covered.
 
 ### EnforceDoze
 
@@ -122,7 +143,7 @@ awake. Stats and logcat collection are off.
 
 `extensions.vector` sets switches inside WaEnhancer, InstaEclipse and Telgami.
 Scopes stay in [vector/scopes.nix](vector/scopes.nix) and are applied by `m1-ksu`.
-The keys come from the pinned builds (WaEnhancer 1.6.9, InstaEclipse 0.8.2,
+The keys come from the pinned builds (WaEnhancer 1.7.2, InstaEclipse 0.8.2,
 Telgami 3.3.4). Only declared keys are written, so removing one leaves the phone
 as it is.
 
@@ -181,6 +202,14 @@ unverified/unavailable counterparts (including Web Search Navigator and Imagus),
 and disabled Firefox add-ons are intentionally omitted. Aria2 Integration is
 also omitted because M1 has no configured aria2 RPC endpoint. No unrelated
 similarly named replacement is installed.
+
+## Smart home apps
+
+`device.nix` installs the Home Assistant companion from its GitHub release and
+expects Mi Home from Google Play. After `android-rebuild switch`, run
+`android-rebuild assist` to open the Mi Home listing. Then sign in to Home
+Assistant at `http://192.168.2.3:8123` (LAN, or away from home through T1's
+tailnet subnet route) and allow location to appear on its map.
 
 ## Release source updates
 
@@ -341,11 +370,16 @@ nix run .#m1-keyboard -- --serial SERIAL apply
 ```
 
 `plan` is read-only and returns exit code 3 if changes are pending. `apply`
-manages the standalone app's layout using the same [TLTR XML](../keyboard/layout.xml)
-as B1 and makes it the default input method for Android's owner user. It
+manages the standalone app's layout and makes it the default input method for Android's owner user. It
 updates and checks both the settings screen's preferences and the live input
 method's direct-boot preferences. It does not modify Termux Launcher's
 embedded layout or disable M1's other input methods.
+
+The layout itself lives in
+[TLTR](https://github.com/DivitMittal/TLTR/tree/master/unexpected-keyboard): `tltr.xml` for this
+app and `termux-launcher.xml` for the launcher's keyboard. To change one, push it to TLTR, run
+`nix flake update TLTR` here, then apply. The app splits the layout itself in landscape.
+`STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
 
 ## Recovery (`recovery/`)
 
@@ -404,6 +438,34 @@ MacroDroid.
 ```sh
 nix run .#m1-accessibility -- --serial SERIAL plan
 nix run .#m1-accessibility -- --serial SERIAL apply
+```
+
+### Termux Launcher settings
+
+[launcher/settings.nix](launcher/settings.nix) declares the launcher's UI settings (look, Dock,
+drawer, terminal, X11), one attrset per SharedPreferences store. The app's only restore path is
+the Import settings file picker, so `m1-launcher` merges the declared keys into the stores as
+root, with the launcher disabled while it writes, then starts it again. Undeclared keys are left
+alone. Applying closes open terminal sessions. Key names are internal to the app: after a
+launcher upgrade, run `plan`, and re-seed from `dump` if settings moved.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL plan
+nix run .#m1-launcher -- --serial SERIAL apply
+nix run .#m1-launcher -- --serial SERIAL dump   # current phone settings as Nix
+```
+
+[launcher/folders.nix](launcher/folders.nix) declares app folders the same way, for apps this
+config installs or configures only (`checks.m1-launcher-folders`). `apply` puts each declared
+app in its folder and takes it out of the others. Other folders, apps added to a declared folder
+by hand, and the order stay as they are on the phone. If a folder is left with one app, it goes,
+as it does in the launcher. The declared dock apps are added when missing.
+
+The Linux folder holds the drawer's "Linux apps" from [M1's nix-on-droid](../../droid/M1). They have
+no Android package, so they are written by desktop file id, as in `x11:linux/session:openbox`.
+
+```sh
+nix run .#m1-launcher -- --serial SERIAL dump-pinned > pinned.json   # back up folders and dock
 ```
 
 ### NFC host cards (MacroDroid + nix-on-droid)

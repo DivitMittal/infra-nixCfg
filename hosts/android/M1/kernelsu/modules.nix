@@ -13,15 +13,15 @@ in {
   Re-Malwack = tracked "re-malwack";
   # Mountless, offline ARM64 payload. Authentication state is outside the module tree.
   shellscaled = {
-    url = gh "KyuubiRan/Shellscaled" "v1.104.7-r1" "Shellscaled-1.104.7-r1-arm64.zip";
-    sha256 = "688b3849a985580fc9fc4e24b85d6e7180c5c1f3c09958bfa109a49acb1109ea";
+    url = gh "KyuubiRan/Shellscaled" "v1.106.7-r2" "Shellscaled-1.106.7-r2-arm64.zip";
+    sha256 = "3b44875bb6eea30f745b9235df04c69f4044ed44cb7635eeecf518601c08d1a0";
   };
   # Metamodule: once staged, KernelSU blocks every other install until a reboot, so it goes first
   # and the first apply on a fresh phone needs apply -> reboot -> apply.
   nomount = {
     order = 5;
-    url = gh "maxsteeel/nomount" "v2.3.1" "NoMount-v2.3.1-release-785.zip";
-    sha256 = "f430f0c881521dc8e3bf84d29ef8c6ac1ff86af152a44ef0735613f30bac445e";
+    url = gh "maxsteeel/nomount" "v2.4.0" "NoMount-v2.4.0-release-875.zip";
+    sha256 = "4cdba64f9ae475de7b9cae0a698f22f8637cc70a8d47526c298a215da40ad8ce";
   };
   # Installed first: HMA-OSS, Vector and zygisk-detach installers abort without a Zygisk framework.
   # Both NeoZygisk and Zygisk Next use this ID; the pinned archive selects NeoZygisk.
@@ -39,8 +39,8 @@ in {
   # (installer aborts otherwise); config and targets are declared in duckusb.nix (`m1-ksu apply`)
   # and persist in /data/adb/modules/duckusb_zygisk/config.json across updates.
   duckusb_zygisk = {
-    url = gh "Bouteillepleine/DuckUSB" "zygisk-v2.2.0" "DuckUSB-Zygisk-2.2.0-release.zip";
-    sha256 = "5ffe0b35db9eb264ad00d699d0818548382ed5a81f16c33cf2607f8510ef71f7";
+    url = gh "Bouteillepleine/DuckUSB" "zygisk-v2.2.5" "DuckUSB-Zygisk-2.2.5-release.zip";
+    sha256 = "ea2501d63f714c345489258a5df97e71e250eaa9c8f38eec2db89c6c0945b531";
   };
   zygisk-detach = tracked "zygisk-detach";
   # Earlier occupants of the playintegrityfix ID, kept for rollback.
@@ -84,10 +84,15 @@ in {
   system_app_nuker = tracked "system_app_nuker";
   # HideNavBar (Magisk-Modules-Repo/HideNavBar v13.0) was on the Nord but its customize.sh
   # aborts on Android 14+ (MAXAPI=33), so it can't install here. Upstream is unmaintained.
+  # Rootful AIDL/AELI audio DSP (replaces RootlessJamesDSP on M1). Bundles com.lightning.dsp APK.
+  ainur_lightningdsp = {
+    url = gh "zahahah/LightningDSP" "v6.7.8" "LightningDSP-v6.7.8.zip";
+    sha256 = "846a291be1ef563958f567e33d3973e63f46ed8f36f00b72a5166f97c8106848";
+  };
   rclone = tracked "rclone";
   youtube-morphe-jhc = {
-    url = jhc "20221133" "youtube-morphe-module-v21.35.448-all.zip";
-    sha256 = "8e2c4f3ca09ceffc561ff397edd5975613294947e770f06aeac3b84e1d0ec9ca";
+    url = jhc "20221141" "youtube-morphe-module-v21.35.448-all.zip";
+    sha256 = "7d9002e9a7cf4538a4ea368b7c3b295a9b59270c818eaae454f7a2f86815754c";
   };
   # Removed by request; `m1-ksu apply` stages its uninstall. Kept for re-enable.
   # music-morphe-jhc-arm64 = {
@@ -100,7 +105,7 @@ in {
     sha256 = "0071a6383563d661675c821649e557098e37357ae65f4900ed1c61637ca580af";
   };
   googlephotos-jhc = {
-    url = jhc "20221131" "googlephotos-devanced-module-v7.92.0.977185651-all.zip";
-    sha256 = "f25470f8ae83dd4c2189be76cbac04a3820d36e690f57b476e50f4f29c635333";
+    url = jhc "20221142" "googlephotos-devanced-module-v8.2.1.1030128190-all.zip";
+    sha256 = "b386cd0bbadcdf4d8b44c5699cb3858cbb3baadca0682ea35fa02bf69e173609";
   };
 }

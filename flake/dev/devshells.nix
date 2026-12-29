@@ -15,14 +15,14 @@ in {
     ...
   }: let
     myFlakeInputs = lib.concatStringsSep " " [
-      "infra-nixCfg-secrets"
+      "secrets"
       "Vim-Cfg"
       "Emacs-Cfg"
       "term-nixCfg"
       "firefox-nixCfg"
       "ai-nixCfg"
       "tidalcycles-nix"
-      "hammerspoon-nix"
+      "TLTR-userspace"
       "android-kvm"
       "brew-nix"
       "TLTR"
@@ -30,28 +30,7 @@ in {
     ];
     apm = customLib.mkApmBin pkgs;
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
-    # Intel Macs track the 26.05 pin (unstable dropped dix there, and its
-    # rustc is too old for nixploit), so pair it with a current stable Rust
-    # from rust-overlay instead of dropping tools.
     isIntelDarwin = system == "x86_64-darwin";
-    operatorPkgs =
-      if isIntelDarwin
-      then inputs.nixpkgs-2605.legacyPackages.${system}
-      else pkgs;
-    operatorRustPlatform =
-      if isIntelDarwin
-      then let
-        toolchain = (inputs.rust-overlay.lib.mkRustBin {} operatorPkgs).stable.latest.minimal;
-      in
-        operatorPkgs.makeRustPlatform {
-          cargo = toolchain;
-          rustc = toolchain;
-        }
-      else operatorPkgs.rustPlatform;
-    operatorTools = import ../../pkgs/operator-tools.nix {
-      pkgs = operatorPkgs;
-      rustPlatform = operatorRustPlatform;
-    };
 
     # forward / unforward / deploy commands for a nix-on-droid host reached over
     # ADB-forwarded SSH; pairs with the `<host>-adb` nodes in hosts/deploy.nix.
@@ -120,15 +99,6 @@ in {
       }
     ];
   in {
-    devshells.nix-tools = {
-      devshell = {
-        name = "infra-nix-tools";
-        packages =
-          [operatorPkgs.nh operatorPkgs.dix]
-          ++ lib.attrValues operatorTools;
-      };
-    };
-
     devshells.default = {
       devshell = rec {
         name = "infra-nixCfg";
@@ -212,38 +182,13 @@ in {
           {
             name = "deploy-home";
             help = "Deploy a remote standalone Home Manager profile: deploy-home VPS1 [deploy-rs flags]";
-            command = ''
-              set -eu
-
-              if [ "$#" -lt 1 ]; then
-                echo "usage: deploy-home <host> [deploy-rs flags...]" >&2
-                exit 2
-              fi
-
-              host="$1"
-              shift
-
-              deploy ".#''${host}-home" "$@"
-            '';
+            command = "${self}/utils/deploy_home.sh \"$@\"";
             category = "home-manager";
           }
           {
             name = "android-rebuild";
             help = "Runs the pinned nix-android CLI (plan/switch/status/... --flake .#M1 --serial SERIAL)";
-            # nix-android's lock script calls bare curl (60 req/h unauthenticated). When `gh` is
-            # logged in, hand curl a throwaway netrc scoped to api.github.com so the PAT is sent
-            # there only (never to APK download hosts) and never written into the repo.
-            command = ''
-              tmp=$(mktemp -d)
-              trap 'rm -rf "$tmp"' EXIT
-              if token=$(gh auth token 2>/dev/null) && [ -n "$token" ]; then
-                umask 077
-                printf 'machine api.github.com login x-access-token password %s\n' "$token" > "$tmp/netrc"
-                printf 'netrc-optional\nnetrc-file = "%s"\n' "$tmp/netrc" > "$tmp/.curlrc"
-                export CURL_HOME="$tmp"
-              fi
-              nix run .#android-rebuild -- "$@"
-            '';
+            command = "${self}/utils/android_rebuild.sh \"$@\"";
             category = "hosts";
           }
         ]
@@ -278,14 +223,20 @@ in {
               REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
               # GitHub auth comes from ~/.netrc (agenix secret, common/home/age.nix)
               if ! grep -qs '^machine github.com' "$HOME/.netrc"; then
-                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (infra-nixCfg-secrets)"
+                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (secrets)"
               fi
               # Use the devshell's nvfetcher (flake-pinned nixpkgs) rather than
               # `nix run nixpkgs#nvfetcher`: registry nixpkgs-unstable has dropped x86_64-darwin.
               nvfetcher build \
                 -c "$REPO_ROOT/pkgs/nvfetcher.toml" \
                 -o "$REPO_ROOT/pkgs/_sources" \
-                "$@"
+                "$@" || exit $?
+              # The pre-commit hook rejects unformatted files, which used to fail the
+              # weekly workflow's commit. Deadnix removes unused fetchers after
+              # Alejandra's first pass, hence the second run.
+              cd "$REPO_ROOT" || exit $?
+              nix fmt -- pkgs/_sources/generated.nix pkgs/_sources/generated.json &&
+                nix fmt -- pkgs/_sources/generated.nix
             '';
             category = "packages";
           }
@@ -301,19 +252,21 @@ in {
             command = "nix flake update ${myFlakeInputs}";
             category = "nix";
           }
+          {
+            name = "unit-tests";
+            help = "Run the Nix test suites (tests/*.nix) for this system with nix-unit";
+            command = ''
+              REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel)}"
+              ${pkgs.nix-unit}/bin/nix-unit --flake "$REPO_ROOT#tests.systems.${system}" "$@"
+            '';
+            category = "nix";
+          }
           (lib.mkIf
             pkgs.stdenvNoCC.hostPlatform.isDarwin
             {
               name = "apps-backup";
               help = "Backup installed applications";
-              command = ''
-                REPO_DIR="''${DEVSHELL_ROOT:-$PWD}"
-                BAK_DIR="$REPO_DIR/hosts/darwin/$(hostname)/programs/bak"
-                [ -d "$BAK_DIR" ] || { echo "Backup directory doesn't exist: $BAK_DIR"; exit 1; }
-                FILE="$BAK_DIR/apps_$(date +%b%y).txt"
-                /usr/bin/env ls /Applications/ 1> "$FILE"
-                /usr/bin/env ls "$HOME/Applications/Home Manager Apps/" 1>> "$FILE"
-              '';
+              command = "${self}/utils/apps_backup.sh \"$@\"";
               category = "misc";
             })
         ];

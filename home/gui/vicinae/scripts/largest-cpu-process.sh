@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # @raycast.title Largest CPU Process
 # @raycast.author Caleb Stauffer
@@ -11,13 +11,17 @@
 # @raycast.refreshTime 3m
 # @raycast.schemaVersion 1
 
-output=$(ps -exco pcpu,comm | sort -k 1 -n -r | head -n 1)
-percentage=$(echo -e "$output" | awk -F " " '{ st = index($0," ");print $1}')
+set -euo pipefail
 
-# Using awk like in largest-ram-consumer doesn't work, so do this instead.
-cmd=${output/$percentage/}
-
-# Remove leading whitespace...?
-cmd=$(echo "$cmd" | awk '{$1=$1};1')
-
-echo "${cmd} - ${percentage}%"
+ps -exco pcpu,comm | awk '
+  BEGIN { max = -1 }
+  NR > 1 && $1 + 0 > max {
+    max = $1 + 0
+    pct = $1
+    sub(/^[[:space:]]*[^[:space:]]+[[:space:]]+/, "")
+    cmd = $0
+  }
+  END {
+    if (max >= 0) printf "%s - %s%%\n", cmd, pct
+  }
+'

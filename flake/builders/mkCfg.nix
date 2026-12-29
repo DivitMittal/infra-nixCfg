@@ -48,7 +48,25 @@
                 (optionalAttrs hostPlatform.isDarwin (inputs.brew-nix.overlays.default self super))
               ])
             )
-            (optionalAttrs (class == "droid") (nixOnDroidSource.overlays.default self super))
+            (optionalAttrs (class == "droid") (let
+              # Under proot on Android, GNU coreutils >= 9.11 `cp -pr` fails in
+              # unpackPhase on read-only store directory sources ("setting
+              # permissions for 'source': No such file or directory"). Putting
+              # uutils-coreutils-noprefix ahead of GNU coreutils in PATH for the
+              # uncached nix-on-droid-launcher derivations lets M1 build on-device
+              # without rebuilding stdenv.
+              prootUnpackFix = drv:
+                if (drv ? overrideAttrs) && builtins.elem (drv.name or "") ["termux-am" "termux-tools"]
+                then
+                  drv.overrideAttrs (old: {
+                    nativeBuildInputs = [super.uutils-coreutils-noprefix] ++ (old.nativeBuildInputs or []);
+                  })
+                else drv;
+            in
+              (nixOnDroidSource.overlays.default self super)
+              // {
+                callPackage = fn: args: prootUnpackFix (super.callPackage fn args);
+              }))
           ]
       );
       # Re-extend lib with pkgs now available, partially applying it into the helpers
@@ -79,7 +97,10 @@
         commonDir = self + "/common";
         inherit (lib.lists) optionals;
       in
-        [{hostSpec = {inherit hostName;};}]
+        [
+          {hostSpec = {inherit hostName;};}
+          (inputs.import-tree (commonDir + "/shared"))
+        ]
         ++ optionals (class != "droid") [(inputs.import-tree (commonDir + "/all"))]
         ++ optionals (class == "droid") [(commonDir + "/all/hostSpec.nix")]
         ++ optionals (class != "home" && class != "droid") [(inputs.import-tree (commonDir + "/hosts/all"))]

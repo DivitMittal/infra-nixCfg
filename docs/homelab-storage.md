@@ -102,7 +102,7 @@ volume. Suggested first configuration **after identification**:
     volumes.services = {
       enable = true;
       # Proposed private-input field; it must be populated from actual inventory.
-      device = inputs.infra-nixCfg-secrets.homelab.storage.T3.services.device;
+      device = inputs.secrets.homelab.storage.T3.services.device;
       fsType = "ext4"; # Replace only with the observed supported filesystem type.
       readOnly = true;
       # SMART remains disabled until bridge support and whole-disk ID are known.
@@ -138,7 +138,7 @@ backup = {
 };
 smart = {
   enable = true;
-  device = inputs.infra-nixCfg-secrets.homelab.storage.T3.services.smartDevice;
+  device = inputs.secrets.homelab.storage.T3.services.smartDevice;
   deviceType = "sat"; # Only after a read-only probe confirms bridge support.
 };
 ```
@@ -205,11 +205,12 @@ reports do not identify disks uniquely.
 and option stubs. It checks disabled defaults, recovery-write suppression,
 format/check suppression, unstable IDs, duplicates, invalid secrets, readonly
 backup rejection, whole-disk SMART validation and backup mount guards. It does
-not build a host or claim to test actual disk behavior. To run this small test
-with an available nixpkgs source:
+not build a host or claim to test actual disk behavior. It is the
+`homelab-storage` group of the nix-unit suites (`unit-tests` in the devshell,
+and CI's flake-check job). To run it alone with an available nixpkgs source:
 
 ```sh
-nix-instantiate --eval --strict --json --expr \
+nix-unit --expr \
   'import ./tests/homelab-storage.nix { lib = import /path/to/nixpkgs/lib; }'
 ```
 

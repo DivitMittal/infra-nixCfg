@@ -1,29 +1,46 @@
 ## Dotfiles shared across Windows hosts.
-## Ported from playbooks-4-windows' home/common/*.j2 (Jinja2 → Nix string
-## interpolation) and roles/dotfiles/tasks/configs.yml.
+## Ported from playbooks-4-windows' home/common/*.j2 and roles/dotfiles/tasks/configs.yml.
 ##
-## Per-host identity/feature toggles live under `windot.*` — a small local
-## options namespace, kept separate from nix-win's own `win.*` — set by each
-## hosts/win/<hostName>/main.nix.
+## Git and Starship configs are shared with Home Manager via common/shared/{git,starship}.nix.
+## Per-host feature toggles live under `windot.*`, set by each hosts/win/<hostName>/main.nix.
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.windot;
   home = config.win.user.homeDirectory;
-  configHome = "${home}\\.config";
+  mkPsEnvLine = name: value: let
+    quoted = "'${lib.replaceStrings ["'"] ["''"] value}'";
+    expr =
+      if builtins.match ".*%[^%]+%.*" value != null
+      then "[Environment]::ExpandEnvironmentVariables(${quoted})"
+      else quoted;
+  in "$env:${name} = ${expr}";
+  envLines = lib.concatStringsSep "\n" (lib.mapAttrsToList mkPsEnvLine cfg.env);
+  gitSettings = lib.recursiveUpdate config.shared.git.settings (
+    {
+      core = {
+        inherit (cfg) editor;
+        excludesfile = "~/.config/git/ignore";
+      };
+      credential.selected = "manager";
+      status.showUntrackedFiles = "no";
+      safe.directory = "*";
+    }
+    // lib.optionalAttrs (cfg.gitSigningKey != null) {
+      user.signingkey = cfg.gitSigningKey;
+      commit.gpgsign = true;
+    }
+  );
+  starshipSettings = lib.recursiveUpdate config.shared.starship.settings {
+    # POSIX `test -n "$YAZI_LEVEL"` doesn't run cleanly under pwsh.
+    custom.yazi.disabled = true;
+    battery.disabled = !cfg.isLaptop;
+  };
 in {
   options.windot = {
-    gitFullName = lib.mkOption {
-      type = lib.types.str;
-      description = "git user.name for this Windows account.";
-    };
-    gitEmail = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "git user.email for this Windows account; null leaves it unset.";
-    };
     gitSigningKey = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -37,134 +54,33 @@ in {
     featureMsys2 = lib.mkOption {
       type = lib.types.bool;
       default = true;
+      description = "Whether to install MSYS2, add its mingw64 bin to userPath, and define the `msys` shell helper.";
     };
     featureStarship = lib.mkOption {
       type = lib.types.bool;
       default = true;
+      description = "Whether to manage starship.toml and initialize Starship in the PowerShell profile.";
     };
   };
 
   config = {
     win.files = {
-      # ── Git ─────────────────────────────────────────────────────────────
-      ".config/git/config".text = ''
-        # Managed by nix-win — do not edit by hand.
+      # ── Git (from common/shared/git.nix) ──────────────────────────────────
+      ".config/git/config".text =
+        "# Managed by nix-win — do not edit by hand.\n"
+        + lib.generators.toGitINI gitSettings;
 
-        [core]
-        	editor        = nvim
-        	excludesfile  = ~/.config/git/ignore
-        	autocrlf      = false
-        	eol           = lf
-        	symlinks      = true
+      ".config/git/attributes".text = lib.concatLines config.shared.git.attributes;
+      ".config/git/ignore".text = lib.concatLines config.shared.git.ignores;
 
-        [credential]
-        	selected = manager
+      "Documents/powershell.config.json".text = builtins.toJSON {
+        "Microsoft.PowerShell:ExecutionPolicy" = "RemoteSigned";
+      };
 
-        [status]
-        	showUntrackedFiles = no
-
-        [safe]
-        	directory = *
-
-        [user]
-        	name  = ${cfg.gitFullName}
-        ${lib.optionalString (cfg.gitEmail != null) "\temail = ${cfg.gitEmail}"}
-        ${lib.optionalString (cfg.gitSigningKey != null) ''
-          	signingkey = ${cfg.gitSigningKey}
-
-          [commit]
-          	gpgsign = true
-        ''}
-
-        [help]
-        	autocorrect = 1
-
-        [init]
-        	defaultBranch = main
-
-        [push]
-        	autoSetupRemote = true
-
-        [pull]
-        	rebase = true
-
-        [rebase]
-        	autoStash = true
-
-        [diff]
-        	colorMoved = zebra
-
-        [merge]
-        	conflictstyle = zdiff3
-
-        [alias]
-        	graph    = log --oneline --graph --decorate --all
-        	last     = log -1 HEAD
-        	unstage  = restore --staged
-        	clean-U  = clean -d -x -f
-
-        [color]
-        	ui = auto
-      '';
-
-      ".config/git/attributes".text = ''
-        # Git attributes — enforces LF line endings for all text files
-        * text=auto eol=lf
-
-        # Force binary treatment for common binary types
-        *.png  binary
-        *.jpg  binary
-        *.jpeg binary
-        *.gif  binary
-        *.ico  binary
-        *.pdf  binary
-        *.zip  binary
-        *.gz   binary
-        *.ttf  binary
-        *.woff binary
-        *.woff2 binary
-      '';
-
-      ".config/git/ignore".text = ''
-        # Global gitignore
-
-        # ── OS ────────────────────────────────────────────────────────────
-        .DS_Store
-        .DS_Store?
-        ._*
-        .Spotlight-V100
-        .Trashes
-        desktop.ini
-        Thumbs.db
-        ehthumbs.db
-        $RECYCLE.BIN/
-
-        # ── Editors ───────────────────────────────────────────────────────
-        *.swp
-        *.swo
-        *~
-        .idea/
-        .vscode/
-        *.suo
-        *.user
-        .vs/
-
-        # ── Build / Runtime ───────────────────────────────────────────────
-        __pycache__/
-        *.pyc
-        *.pyo
-        node_modules/
-        .direnv/
-        result
-        result-*
-
-        # ── Secrets ───────────────────────────────────────────────────────
-        .env
-        .env.*
-        *.pem
-        *.key
-        !*.pub
-      '';
+      # ── Starship prompt (from common/shared/starship.nix) ─────────────────
+      ".config/starship.toml" = lib.mkIf cfg.featureStarship {
+        source = (pkgs.formats.toml {}).generate "starship.toml" starshipSettings;
+      };
     };
 
     # ── PowerShell profile ─────────────────────────────────────────────────
@@ -176,16 +92,9 @@ in {
       # Managed by nix-win — do not edit by hand.
 
       # ── Environment Variables ──────────────────────────────────────────────
-      # Duplicates the Machine-scope values from ../settings.nix so this shell
-      # sees them immediately, without waiting for a new logon/process.
-      $env:EDITOR         = "vim"
-      $env:VISUAL         = "vim"
-      $env:SHELL          = "pwsh"
-      $env:XDG_CONFIG_HOME = "${configHome}"
-      $env:XDG_DATA_HOME   = "${home}\.local\share"
-      $env:XDG_CACHE_HOME  = "${home}\.cache"
-      $env:STARSHIP_CONFIG = "${configHome}\starship.toml"
-      $env:GIT_CONFIG_GLOBAL = "${configHome}\git\config"
+      # Generated from windot.env (also written to HKCU\Environment via DSC in
+      # ../settings.nix) so this shell sees changes immediately without a new logon.
+      ${envLines}
 
       # ── Aliases — Package Management ───────────────────────────────────────
       function scoop-ultimate {
@@ -249,155 +158,5 @@ in {
         }
       ''}
     '';
-
-    win.files."Documents/powershell.config.json".text = builtins.toJSON {
-      "Microsoft.PowerShell:ExecutionPolicy" = "RemoteSigned";
-    };
-
-    # ── Starship prompt ─────────────────────────────────────────────────────
-    win.files.".config/starship.toml" = lib.mkIf cfg.featureStarship {
-      text = ''
-        format = """
-        [╭─](bold blue)\
-        $username\
-        $hostname\
-        $directory\
-        $git_branch\
-        $git_status\
-        $nix_shell\
-        $direnv\
-        ${lib.optionalString cfg.featureMsys2 "$shell\\"}
-        $line_break\
-        [╰─](bold blue)$character"""
-
-        right_format = """
-        $cmd_duration\
-        ${lib.optionalString cfg.isLaptop "$battery\\"}
-        $nodejs\
-        $python\
-        $rust\
-        $golang\
-        $java\
-        $terraform\
-        $time"""
-
-        [character]
-        success_symbol = "[❯](bold green)"
-        error_symbol   = "[❯](bold red)"
-
-        [username]
-        show_always = true
-        format      = "[$user]($style) "
-        style_user  = "bold yellow"
-        style_root  = "bold red"
-
-        [hostname]
-        ssh_only = false
-        format   = "[@$hostname]($style) "
-        style    = "bold blue"
-
-        [directory]
-        truncation_length    = 4
-        truncate_to_repo     = true
-        format               = "[$path]($style)[$read_only]($read_only_style) "
-        style                = "bold cyan"
-
-        [git_branch]
-        format = "[$symbol$branch(:$remote_branch)]($style) "
-        symbol = " "
-        style  = "bold purple"
-
-        [git_status]
-        format      = "([$all_status$ahead_behind]($style) )"
-        style       = "bold yellow"
-        modified    = "📝"
-        staged      = "🎤"
-        stashed     = "📦"
-        untracked   = "?"
-        deleted     = "✘"
-        renamed     = "»"
-        conflicted  = "⚡"
-        ahead       = "⇡''${count}"
-        behind      = "⇣''${count}"
-        diverged    = "⇕⇡''${ahead_count}⇣''${behind_count}"
-
-        [cmd_duration]
-        min_time   = 2_000
-        format     = "[$duration]($style) "
-        style      = "bold yellow"
-
-        [nix_shell]
-        format = "[$symbol$state]($style) "
-        symbol = "❄️ "
-        style  = "bold blue"
-
-        [direnv]
-        format   = "[$symbol$loaded/$allowed]($style) "
-        symbol   = "🔐 "
-        style    = "bold yellow"
-        disabled = false
-
-        [shell]
-        powershell_indicator = "_"
-        disabled             = false
-
-        [nodejs]
-        format = "[$symbol($version )]($style)"
-        symbol = " "
-
-        [python]
-        format = '[$symbol$pyenv_prefix($version )(\($virtualenv\) )]($style)'
-        symbol = " "
-
-        [rust]
-        format = "[$symbol($version )]($style)"
-        symbol = " "
-
-        [golang]
-        format = "[$symbol($version )]($style)"
-        symbol = " "
-
-        [time]
-        disabled   = false
-        format     = "[$time]($style) "
-        time_format= "%H:%M"
-        style      = "dimmed white"
-
-        ${
-          if cfg.isLaptop
-          then ''
-            [battery]
-            full_symbol        = "🔋"
-            charging_symbol    = "⚡"
-            discharging_symbol = "💀"
-
-            [[battery.display]]
-            threshold = 20
-            style     = "bold red"
-
-            [[battery.display]]
-            threshold = 50
-            style     = "bold yellow"
-          ''
-          else ''
-            [battery]
-            disabled = true
-          ''
-        }
-
-        # ── Disabled modules ────────────────────────────────────────────────
-        [conda]
-        disabled = true
-
-        [docker_context]
-        disabled = true
-
-        [git_commit]
-        disabled = true
-
-        [status]
-        disabled = true
-      '';
-    };
   };
 }

@@ -1,12 +1,17 @@
 {
+  config,
   lib,
   pkgs,
   ...
-}: {
-  home.packages = lib.attrsets.attrValues {
-    inherit
-      (pkgs.stable)
-      spotdl
-      ;
-  };
+}: let
+  deferCli = config.infra.lazyPackages.cli;
+  useUvx = deferCli || pkgs.stdenv.hostPlatform.system == "x86_64-darwin";
+in {
+  home.packages = [
+    (
+      if useUvx
+      then lib.custom.mkUvxBin "spotdl" "spotdl"
+      else pkgs.stable.spotdl
+    )
+  ];
 }

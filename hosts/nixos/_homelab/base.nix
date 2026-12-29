@@ -16,11 +16,11 @@ in {
   # (which sets it from the report) still wins.
   nixpkgs.hostPlatform = lib.mkOptionDefault hostPlatform.system;
 
-  # Reports live in the private infra-nixCfg-secrets (`homelab.facter`): they
+  # Reports live in the private secrets (`homelab.facter`): they
   # carry component serials and MACs. Hosts without one yet get a `{}`
   # placeholder, which leaves hardware.facter.enable off.
   hardware.facter.reportPath = lib.mkDefault (
-    inputs.infra-nixCfg-secrets.homelab.facter.${config.hostSpec.hostName} or ./facter-placeholder.json
+    inputs.secrets.homelab.facter.${config.hostSpec.hostName} or ./facter-placeholder.json
   );
 
   # Headless and key-only; root key login is what nixos-anywhere and
@@ -44,11 +44,11 @@ in {
     extra-trusted-public-keys = ["infra:D0to97aI1ZMSTtxcsl5VxSga2caAi20bWFrBaGJZ3VM="];
   };
 
-  imports = [inputs.agenix.nixosModules.default];
+  imports = [inputs.ragenix.nixosModules.default];
   # Hybrid ML-KEM (post-quantum) identity first; ed25519 kept for not-yet-rekeyed files.
   age.identityPaths = ["/var/lib/agenix/id_mlkem" "/var/lib/agenix/id_ed25519"];
-  age.secrets."users/div".file = inputs.infra-nixCfg-secrets + "/secrets/users/div.age";
-  age.secrets."users/root".file = inputs.infra-nixCfg-secrets + "/secrets/users/root.age";
+  age.secrets."users/div".file = inputs.secrets + "/secrets/users/div.age";
+  age.secrets."users/root".file = inputs.secrets + "/secrets/users/root.age";
 
   # These hosts are provisioned with locked accounts. With mutableUsers=true,
   # NixOS preserves their existing shadow entries even after password files

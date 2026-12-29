@@ -80,17 +80,18 @@
     mkdir -p $out
     cat > $out/endpoints.json <<'EOF'
     ${builtins.toJSON {
-      proxies = lib.mapAttrs (_: site:
-        if site ? host
-        then {
-          inherit (site) host;
-          upstream = "https://${site.host}/";
-          inherit (site) redirectHosts;
-        }
-        else {
-          kind = "nix-store";
-        })
-      proxies;
+      proxies =
+        lib.mapAttrs (_: site:
+          if site ? host
+          then {
+            inherit (site) host;
+            upstream = "https://${site.host}/";
+            inherit (site) redirectHosts;
+          }
+          else {
+            kind = "nix-store";
+          })
+        proxies;
       ssh = {
         service = "qezta-ssh/ssh-portfolio";
         nodePort = 30022;
@@ -174,8 +175,10 @@
     ${ipfs} id >/dev/null
 
     ensure_key() {
-      local name="$1"
-      if ! ${ipfs} key list | grep -qx "$name"; then
+      local name="$1" keys
+      # Buffer first: grep -q exiting early SIGPIPEs ipfs under pipefail.
+      keys=$(${ipfs} key list) || return 1
+      if ! grep -qx "$name" <<<"$keys"; then
         ${ipfs} key gen --type=ed25519 "$name" >/dev/null
       fi
     }

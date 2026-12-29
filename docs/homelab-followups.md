@@ -21,7 +21,7 @@ documents below; do not infer success from a branch or green evaluation alone.
   deployment builds run on T2 with bounded concurrency, coordinated by the parent.
 - Preserve router availability. Do not reboot, flash, change vendor BIOS settings,
   load experimental firmware drivers, or erase external storage as investigation.
-- Store credentials encrypted in infra-nixCfg-secrets. Never put plaintext secrets
+- Store credentials encrypted in secrets. Never put plaintext secrets
   in git, Nix expressions/store paths, command arguments or chat output.
 - When credentials are required, use the user-authorized macOS dialog to direct
   them to the official provider website and a secure local submission mechanism.

@@ -15,9 +15,9 @@ card_revision() {
   local rev state
   rev=$(git rev-parse --verify 'HEAD^{commit}') &&
     state=$(git status --porcelain --untracked-files=no) || {
-    echo unknown
-    return
-  }
+      echo unknown
+      return
+    }
   [[ -z $state ]] || rev+=-dirty
   printf '%s\n' "$rev"
 }

@@ -125,6 +125,8 @@ jobs:
     timeout-minutes: 90
 'on':
   push:
+    branches:
+    - '**'
     paths:
     - flake/packages/netboot.nix
     - .github/workflows/netboot-build.yml

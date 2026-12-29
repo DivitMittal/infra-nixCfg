@@ -35,25 +35,30 @@ in {
     ## HTML Documents
     {
       url = "*.{html,htm}";
-      use = ["firefox" "chrome" "open" "edit" "editVS" "reveal"];
+      use = ["firefox" "chrome" "open" "edit" "reveal"];
     }
     ## Code
     {
       mime = "text/*";
-      use = ["edit" "editVS" "open" "reveal"];
+      use = ["edit" "open" "reveal"];
     }
     {
       mime = "application/json";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     {
       mime = "*/javascript";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     ## Media
+    # L1's mpv build can't decode HEIC, SVG or camera RAW, so these skip mpv.
+    {
+      url = "*.{heic,heif,svg,arw,cr2,cr3,dng,nef,orf,raf,rw2}";
+      use = lib.optionals hostPlatform.isDarwin ["preview"] ++ ["open" "reveal" "look"];
+    }
     {
       mime = "image/*";
-      use = lib.optionals hostPlatform.isDarwin ["nomacs"] ++ ["open" "reveal" "look"];
+      use = lib.optionals (has "mpv") ["view"] ++ ["open" "reveal" "look"];
     }
     {
       mime = "video/*";
@@ -67,7 +72,6 @@ in {
       mime = "application/pdf";
       use =
         lib.optionals (has "sioyek") ["sioyek"]
-        ++ lib.optionals (has "zathura") ["zathura"]
         ++ lib.optionals hostPlatform.isDarwin ["preview"]
         ++ ["reveal" "look"];
     }
@@ -79,22 +83,22 @@ in {
     ## Office Documents - Spreadsheets
     {
       url = "*.{xlsx,xls,ods}";
-      use = ["onlyoffice" "libreoffice" "excel" "reveal"];
+      use = [
+        "onlyoffice"
+        "libreoffice"
+        # "excel"
+        "reveal"
+      ];
     }
     ## Office Documents - Word
     {
       url = "*.{docx,odt}";
-      use = ["doxx" "word" "libreoffice" "onlyoffice" "reveal"];
+      use = ["doxx" "libreoffice" "onlyoffice" "reveal"];
     }
     ## Office Documents - Presentations
     {
       url = "*.{pptx,ppt,odp}";
-      use = ["powerpoint" "libreoffice" "onlyoffice" "reveal"];
-    }
-    ## Ableton Live Files
-    {
-      url = "*.{als,alp,adg,adv,agr,amxd}";
-      use = ["ableton" "reveal"];
+      use = ["libreoffice" "onlyoffice" "reveal"];
     }
     ## Reaper Project Files
     {
@@ -104,7 +108,7 @@ in {
     ## MIDI Files
     {
       url = "*.{mid,midi}";
-      use = ["guitarpro" "musescore" "ableton" "reveal"];
+      use = ["musescore" "reveal"];
     }
     ## archives
     {
@@ -163,20 +167,21 @@ in {
           block = true;
         }
       ];
-      editVS = [
-        {
-          for = "unix";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          block = true;
-        }
-        {
-          for = "windows";
-          desc = "Edit via VSCode";
-          run = "code %s";
-          orphan = true;
-        }
-      ];
+      # Disabled along with VS Code:
+      # editVS = [
+      #   {
+      #     for = "unix";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     block = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     orphan = true;
+      #   }
+      # ];
       open = [
         {
           for = "linux";
@@ -227,6 +232,26 @@ in {
           orphan = true;
         }
       ];
+      view = [
+        {
+          for = "linux";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "macos";
+          desc = "View via mpv";
+          run = "stolendata-mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "windows";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s1";
+          orphan = true;
+        }
+      ];
       reveal = [
         {
           for = "macos";
@@ -267,48 +292,20 @@ in {
           orphan = true;
         }
       ];
-      excel = [
-        {
-          for = "macos";
-          desc = "Microsoft Excel";
-          run = "open -a 'Microsoft Excel' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Excel";
-          run = "start \"\" \"excel.exe\" %s";
-          orphan = true;
-        }
-      ];
-      word = [
-        {
-          for = "macos";
-          desc = "Microsoft Word";
-          run = "open -a 'Microsoft Word' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Word";
-          run = "start \"\" \"winword.exe\" %s";
-          orphan = true;
-        }
-      ];
-      powerpoint = [
-        {
-          for = "macos";
-          desc = "Microsoft PowerPoint";
-          run = "open -a 'Microsoft PowerPoint' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft PowerPoint";
-          run = "start \"\" \"powerpnt.exe\" %s";
-          orphan = true;
-        }
-      ];
+      # excel = [
+      #   {
+      #     for = "macos";
+      #     desc = "Microsoft Excel";
+      #     run = "open -a 'Microsoft Excel' %s";
+      #     orphan = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Microsoft Excel";
+      #     run = "start \"\" \"excel.exe\" %s";
+      #     orphan = true;
+      #   }
+      # ];
       doxx = [
         {
           for = "unix";
@@ -389,20 +386,6 @@ in {
           orphan = true;
         }
       ];
-      ableton = [
-        {
-          for = "macos";
-          desc = "Ableton Live";
-          run = "open -a 'Ableton Live 12 Suite' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Ableton Live";
-          run = "start \"\" \"Ableton Live 12 Suite.exe\" %s";
-          orphan = true;
-        }
-      ];
       reaper = [
         {
           for = "macos";
@@ -414,20 +397,6 @@ in {
           for = "windows";
           desc = "Reaper";
           run = "start \"\" \"reaper.exe\" %s";
-          orphan = true;
-        }
-      ];
-      guitarpro = [
-        {
-          for = "macos";
-          desc = "Guitar Pro 8";
-          run = "open -a 'Guitar Pro 8' %s";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Guitar Pro 8";
-          run = "start \"\" \"GuitarPro8.exe\" %s";
           orphan = true;
         }
       ];
@@ -468,15 +437,6 @@ in {
         }
       ];
     }
-    // lib.optionalAttrs (has "zathura") {
-      zathura = [
-        {
-          for = "unix";
-          desc = "Zathura PDF Viewer";
-          run = "zathura %s";
-        }
-      ];
-    }
     // lib.optionalAttrs (has "calibre") {
       ebook-viewer = [
         {
@@ -499,14 +459,6 @@ in {
           for = "macos";
           desc = "Preview";
           run = "open -a 'Preview' %s";
-          orphan = true;
-        }
-      ];
-      nomacs = [
-        {
-          for = "macos";
-          desc = "nomacs Image Viewer";
-          run = "nomacs %s";
           orphan = true;
         }
       ];

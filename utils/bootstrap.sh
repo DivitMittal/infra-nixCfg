@@ -51,7 +51,7 @@ run_preflight_checks() {
 
   if [[ ! -f "$HOME/.ssh/agenix/id_ed25519" ]]; then
     yellow "WARN: missing $HOME/.ssh/agenix/id_ed25519"
-    yellow "      Secrets from OS-nixCfg-secrets will not decrypt."
+    yellow "      Secrets from secrets will not decrypt."
     yellow "      Place your enrolled age/SSH key at that path, or expect"
     yellow "      activation to fail on modules that consume secrets."
   else
@@ -61,7 +61,7 @@ run_preflight_checks() {
   if [[ ! -f "$HOME/.ssh/agenix/id_mlkem" ]]; then
     yellow "WARN: missing post-quantum age identity $HOME/.ssh/agenix/id_mlkem"
     yellow "      Create it with: age-keygen -pq -o ~/.ssh/agenix/id_mlkem"
-    yellow "      then add its age1pq1... recipient in infra-nixCfg-secrets and rekey."
+    yellow "      then add its age1pq1... recipient in secrets and rekey."
   else
     green "post-quantum age identity present at $HOME/.ssh/agenix/id_mlkem"
   fi

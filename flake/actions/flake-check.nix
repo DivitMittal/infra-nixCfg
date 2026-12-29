@@ -22,6 +22,17 @@
             name = "Run nix flake check";
             run = "nix -vL flake check $LOCAL_OVERRIDES";
           }
+          {
+            # The Nix test suites (flake/checks/tests.nix). Runs even when
+            # flake check fails, so their results are never hidden behind it.
+            name = "Run nix-unit tests";
+            "if" = "!cancelled()";
+            run = ''
+              rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)
+              nix shell "github:NixOS/nixpkgs/$rev#nix-unit" --command \
+                nix-unit --flake .#tests.systems.x86_64-linux $LOCAL_OVERRIDES
+            '';
+          }
         ];
     };
   };

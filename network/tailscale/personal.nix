@@ -1,37 +1,17 @@
 # Tailnet-wide resources belong here; host daemon settings stay with each host.
 _: {
+  imports = [../_common/encryption.nix];
+
   terraform = {
     required_version = ">= 1.10.0";
     required_providers.tailscale = {
       source = "tailscale/tailscale";
       version = "= 0.30.0";
     };
-    # State and saved plans contain generated credentials. Never allow plaintext.
-    encryption = {
-      key_provider.pbkdf2.state.passphrase = "\${var.state_passphrase}";
-      method.aes_gcm.state.keys = "\${key_provider.pbkdf2.state}";
-      state = {
-        method = "method.aes_gcm.state";
-        enforced = true;
-      };
-      plan = {
-        method = "method.aes_gcm.state";
-        enforced = true;
-      };
-    };
   };
   provider.tailscale = {};
 
   variable = {
-    state_passphrase = {
-      type = "string";
-      sensitive = true;
-      description = "State encryption passphrase supplied at runtime; retain it for recovery.";
-      validation = {
-        condition = "\${length(var.state_passphrase) >= 32}";
-        error_message = "Use a persistent state encryption passphrase of at least 32 characters.";
-      };
-    };
     base_policy = {
       type = "string";
       description = "Reviewed JSON export of the existing full tailnet policy; no empty default.";

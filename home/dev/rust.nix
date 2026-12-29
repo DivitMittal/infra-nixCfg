@@ -11,10 +11,11 @@
       rustc
       ;
   };
-  home.sessionPath = lib.mkAfter ["${config.home.homeDirectory}/.cargo/bin"];
+  home.sessionPath = lib.mkAfter ["${config.xdg.dataHome}/cargo/bin"];
 
   programs.cargo = {
     enable = true;
+    cargoHome = "${config.xdg.dataHome}/cargo";
     settings = {
       # Build settings
       build = {

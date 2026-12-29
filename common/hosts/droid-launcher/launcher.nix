@@ -5,6 +5,8 @@
   config,
   lib,
   inputs,
+  self,
+  pkgs,
   ...
 }: let
   toolkit = description: lib.mkEnableOption description;
@@ -17,15 +19,14 @@ in {
   # ~/.config/nix-on-droid, not this repo, so it isn't wired in here.
   options.launcher.toolkits = {
     shell = toolkit "fish (+ the home/tty fish, starship, fzf and atuin modules), eza, zoxide, yazi, fd, ripgrep";
-    eyeCandy = toolkit "fastfetch with the launcher's GIF logo (kitty graphics protocol), timg, chafa";
+    eyeCandy = toolkit "areofyl/fetch (home/tty/ascii/fetch.nix), fastfetch with the launcher's GIF logo (kitty graphics protocol), timg, chafa";
     editor = toolkit "neovim + :checkhealth deps, and the fork's `setup-nvim` distro chooser (implies build)";
     build = toolkit "a C toolchain and autotools";
     node = toolkit "nodejs";
     go = toolkit "go";
     python = toolkit "python3 and uv";
-    # Enable Display in the Android app. nix-on-droid exposes the GUI packages
-    # to the launcher's drawer through its system profile.
-    gui = toolkit "X11 apps for the launcher's built-in Linux display, listed in the drawer under \"Linux apps\"";
+    # nix-on-droid exposes the GUI packages to the launcher's drawer through its system profile.
+    gui = toolkit "swayimg and what the launcher's built-in Linux displays need; apps are listed in the drawer under \"Linux apps\"";
   };
 
   config = {
@@ -50,7 +51,11 @@ in {
     # depend on the config they produce.
     home-manager.config = {
       imports = [(import ./_home.nix config.launcher.toolkits)];
-      _module.args = {inherit launcherTemplate;};
+      _module.args = {
+        inherit launcherTemplate self;
+        # home/tty/shells/fish.nix takes it; HM on nix-on-droid doesn't provide it.
+        inherit (pkgs.stdenv) hostPlatform;
+      };
     };
   };
 }

@@ -88,11 +88,10 @@
       cfg = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = pkgs';
         lib = lib';
-        ## Drop private (git+ssh) inputs: common/home/conf.nix registers every
-        ## input in nix.registry, which would force fetching them and break
-        ## `nix run github:...#tty` for anyone without access.
+        ## Drop private (git+ssh) inputs as defense-in-depth so unauthenticated
+        ## `nix run github:...#tty` callers never see or fetch them.
         extraSpecialArgs = {
-          inputs = builtins.removeAttrs inputs ["infra-nixCfg-secrets" "quant-nixCfg"];
+          inputs = builtins.removeAttrs inputs ["secrets" "quant-nixCfg"];
           inherit self hostPlatform;
         };
         modules =
@@ -104,6 +103,7 @@
             ## These shells only enumerate packages and never install app bundles.
             ## Home Manager's default copyApps activation rejects Intel Darwin.
             (lib.optionalAttrs hostPlatform.isDarwin {targets.darwin.copyApps.enable = false;})
+            (inputs.import-tree (self + "/common/shared"))
             (inputs.import-tree (self + "/common/home")) # hm.nix, helpers.nix, age.nix, conf.nix, stylix.nix
             self.outputs.homeManagerModules.default
           ]

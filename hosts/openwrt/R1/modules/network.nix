@@ -2,6 +2,7 @@
   lib,
   wanMode,
   homelab,
+  network,
   ...
 }: let
   inherit (lib.lists) range optionals;
@@ -112,7 +113,7 @@
           metric = toString (10 + n);
           # Placeholders only. wan-credentials.nix overwrites them with the
           # real per-line login, injected at deploy time from
-          # infra-nixCfg-secrets.
+          # secrets.
           username = "CHANGEME-line${toString n}-username";
           password = "CHANGEME-line${toString n}-password";
         }
@@ -350,8 +351,7 @@ in {
             T3 = "192.168.2.8";
             T2 = "192.168.2.171";
             router = lanAddress;
-            L1 = "100.91.158.24";
-            M1 = "100.112.187.10";
+            inherit (network.tailnet.ips) L1 M1;
           };
       }
       // {

@@ -13,7 +13,7 @@
   ...
 }: {
   age.secrets.attic-server-env = {
-    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/attic-server.env.age";
+    file = inputs.secrets + "/secrets/homelab/attic-server.env.age";
     mode = "0400";
   };
 

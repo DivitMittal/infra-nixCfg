@@ -18,6 +18,7 @@
     aarch64-darwin = "macos-latest";
   };
 
+  # `output` is null when the configuration is itself the derivation.
   targetsOf = kind: output:
     lib.attrsets.mapAttrsToList (name: cfg: let
       # Set by mkCfg via `// {hostSystem}`, which forces the config to WHNF; for
@@ -30,7 +31,7 @@
         then tried.value
         else "x86_64-linux";
     in {
-      attr = "${kind}.${name}.${output}";
+      attr = lib.strings.concatStringsSep "." ([kind name] ++ lib.lists.optional (output != null) output);
       inherit system;
       runner = runnerFor.${system} or runnerFor.x86_64-linux;
     }) (self.${kind} or {});
@@ -41,6 +42,7 @@ in {
     (targetsOf "nixosConfigurations" "config.system.build.toplevel")
     (targetsOf "darwinConfigurations" "system")
     (targetsOf "homeConfigurations" "activationPackage")
+    (targetsOf "systemConfigs" null)
   ];
 
   flake.actions-nix.workflows.".github/workflows/eval.yml" = {

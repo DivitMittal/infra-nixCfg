@@ -344,6 +344,18 @@
       url = "github:nix-community/nixos-wsl/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    system-manager = {
+      url = "github:numtide/system-manager";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-compat.follows = "flake-compat";
+        userborn.inputs = {
+          flake-parts.follows = "flake-parts";
+          pre-commit-hooks-nix.follows = "git-hooks";
+          systems.follows = "systems";
+        };
+      };
+    };
     nixos-hardware.url = "github:nixos/nixos-hardware/master";
     nixos-apple-silicon = {
       url = "github:nix-community/nixos-apple-silicon";

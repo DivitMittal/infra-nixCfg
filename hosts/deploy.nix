@@ -69,6 +69,31 @@
     };
   };
 
+  # Non-NixOS Linux hosts (systemConfigs.*). The node name doubles as the SSH
+  # host name: point it at the machine in ~/.ssh/config, or pass `--hostname`.
+  # Built on the target, because upstream has no x86_64-darwin CLI. The activation
+  # exits 0 even when a unit fails to start, so check the units it manages and let
+  # deploy-rs roll back.
+  mkSystemManagerNode = hostname: configuration: {
+    inherit hostname;
+    profiles.system = {
+      sshUser = "root";
+      user = "root";
+      remoteBuild = true;
+      path =
+        inputs.deploy-rs.lib.${configuration.hostSystem}.activate.custom
+        configuration ''
+          ${configuration}/bin/activate
+          units=(${lib.escapeShellArgs (lib.attrNames configuration.config.build.services)})
+          if systemctl is-failed --quiet "''${units[@]}"; then
+            systemctl list-units --failed --no-legend "''${units[@]}"
+            exit 1
+          fi
+        '';
+      sshOpts = ["-i" "/Users/div/.ssh/agenix/id_ed25519" "-o" "StrictHostKeyChecking=accept-new"];
+    };
+  };
+
   mkDroidNode = {
     hostname,
     configuration,
@@ -138,6 +163,10 @@ in {
     T2 = mkHomelabNode "T2.lan" self.nixosConfigurations.T2;
     T3 = mkHomelabNode "T3.lan" self.nixosConfigurations.T3;
     MON1 = mkHomelabNode "MON1.lan" self.nixosConfigurations.MON1;
+
+    # Non-NixOS Linux.
+    Linux1 = mkSystemManagerNode "Linux1" self.systemConfigs.Linux1;
+    VPS3 = mkSystemManagerNode "VPS3" self.systemConfigs.VPS3;
 
     # Oracle Cloud A1 Flex VPS in Mumbai.
     VPS0 = {

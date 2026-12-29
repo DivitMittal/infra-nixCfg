@@ -826,6 +826,14 @@
       sha256 = "sha256-t1kUo4+YODeTG9d5Yq/vxElcmRHIebC5TRv+uDGG88c=";
     };
   };
+  yazi-x86_64-darwin = {
+    pname = "yazi-x86_64-darwin";
+    version = "v26.9.1";
+    src = fetchurl {
+      url = "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-apple-darwin.zip";
+      sha256 = "sha256-NuCQNvzERkiNh20Tml4wPyRDuCz7asffy0OJLW/m+iA=";
+    };
+  };
   zerobrew-zb-aarch64 = {
     pname = "zerobrew-zb-aarch64";
     version = "0.4.2";

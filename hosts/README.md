@@ -62,22 +62,27 @@ hosts/
 provider APIs, before there is a host to configure. They are registered in
 `hosts/cloud/enum.nix` under `flake.cloudConfigurations.<name>` and compiled to
 `config.tf.json` by `flake/network/cloud.nix`, which also exposes one app per
-VPS. Each app decrypts the provider credentials from `infra-nixCfg-secrets` at
-run time with the agenix identities in `~/.ssh/agenix` and keeps state in
-`$XDG_STATE_HOME/infra-nixcfg/terraform/cloud-<name>`.
+VPS. Each app decrypts the provider credentials from `secrets` at run time with
+`~/.ssh/agenix/id_mlkem` (override with `CLOUD_AGE_IDENTITY`), uses the
+provider build from nixpkgs, so there is no `init` step, and keeps state in
+`$XDG_STATE_HOME/infra-nixCfg/tofu/cloud-<name>`.
 
 ```bash
 nix run .#cloud-VPS0 -- plan                              # OCI; defaults cover this tenancy
-nix run .#cloud-VPS1 -- plan -var='ovh_subsidiary=IE'     # OVH; subsidiary has no default
-nix run .#cloud-VPS1 -- apply -var='ovh_subsidiary=IE'    # orders real, billed hardware
+nix run .#cloud-VPS0 -- apply                             # creates what the saved plan shows
+nix run .#cloud-VPS1 -- plan -var='ovh_subsidiary=IE'     # OVH; apply orders real, billed hardware
 ```
 
 The apps read `secrets/cloud/oci-api-key.age` and
 `secrets/cloud/ovh-{application-key,application-secret,consumer-key}.age`,
-which have to exist in `infra-nixCfg-secrets` first. OVH's consumer key is
-minted by hand (createApp, then the token wizard); Terraform can't do that step.
-This only orders the machine; the OS install is the usual `bootstrap-remote`
-path under [Remote NixOS Bootstrap](#remote-nixos-bootstrap).
+which have to exist in `secrets` first. OVH's consumer key is minted by hand
+(createApp, then the token wizard); OpenTofu can't do that step.
+
+This only orders the machine. A rebuilt VPS0 gets a new address, MAC and boot
+volume, so before the install update `network.vps.VPS0.address`,
+`homelab.macs.VPS0` (both printed by `apply`) and `homelab.disks.VPS0`
+(`ls -l /dev/disk/by-id` on the host) in `secrets`. Then install through
+`bootstrap-remote`, see [Remote NixOS Bootstrap](#remote-nixos-bootstrap).
 
 ## Switch Configurations (terranix)
 

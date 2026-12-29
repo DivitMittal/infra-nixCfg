@@ -20,6 +20,13 @@
     # terranix's own nixpkgs follows unstable, which dropped x86_64-darwin.
     inherit pkgs modules;
   };
+  # manage.py imports ../_common/tofu_runner.py. Interpolating the script path on
+  # its own would copy that one file to the store and lose its siblings.
+  networkRoot = ../../network;
+  scriptSource = lib.fileset.toSource {
+    root = networkRoot;
+    fileset = lib.fileset.unions [(networkRoot + "/_common") (dirOf script)];
+  };
   envExports = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg (toString v)}") (
       {
@@ -35,7 +42,7 @@
     runtimeInputs = [pkgs.opentofu pkgs.python3 pkgs.age] ++ extraRuntimeInputs;
     text = ''
       ${envExports}
-      exec python3 ${script} "$@"
+      exec python3 ${scriptSource}/${lib.path.removePrefix networkRoot script} "$@"
     '';
   };
 in {

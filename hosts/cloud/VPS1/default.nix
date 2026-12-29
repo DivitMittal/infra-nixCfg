@@ -1,7 +1,7 @@
 _: {
   terraform.required_providers.ovh = {
     source = "ovh/ovh";
-    version = "~> 2.15";
+    version = ">= 2.13"; # nixpkgs pins the build (flake/network/cloud.nix)
   };
 
   # Generate an application key/secret at https://eu.api.ovh.com/createApp/,
@@ -10,17 +10,17 @@ _: {
   variable.ovh_application_key = {
     type = "string";
     sensitive = true;
-    description = "OVH API application key (infra-nixCfg-secrets: secrets/cloud/ovh-application-key.age)";
+    description = "OVH API application key (secrets: secrets/cloud/ovh-application-key.age)";
   };
   variable.ovh_application_secret = {
     type = "string";
     sensitive = true;
-    description = "OVH API application secret (infra-nixCfg-secrets: secrets/cloud/ovh-application-secret.age)";
+    description = "OVH API application secret (secrets: secrets/cloud/ovh-application-secret.age)";
   };
   variable.ovh_consumer_key = {
     type = "string";
     sensitive = true;
-    description = "OVH API consumer key scoped to the application key/secret pair above (infra-nixCfg-secrets: secrets/cloud/ovh-consumer-key.age)";
+    description = "OVH API consumer key scoped to the application key/secret pair above (secrets: secrets/cloud/ovh-consumer-key.age)";
   };
 
   # No "IN" OVH subsidiary/endpoint exists (confirmed against the live

@@ -1,15 +1,15 @@
 _: {
   terraform.required_providers.oci = {
     source = "oracle/oci";
-    version = "~> 7.0";
+    version = ">= 7.0"; # nixpkgs pins the build (flake/network/cloud.nix)
   };
 
   # Permanent API-key auth (not a session token — those expire hourly and
   # made unattended/retry-loop provisioning impractical during VPS0's
-  # 2026-08-18/21 re-provisioning). oci_private_key_path is decrypted to a
-  # runtime-only temp file by flake/terranix.nix's cloud-VPS0 app (from
-  # infra-nixCfg-secrets' cloud/oci-api-key.age), the same way VPS1's OVH
-  # credentials are handled. private_key_path (a real file) is used
+  # 2026-08-18/21 re-provisioning). oci_private_key_path is a file that
+  # network/cloud/manage.py decrypts from the secrets repo's
+  # cloud/oci-api-key.age and removes again after each run.
+  # private_key_path (a real file) is used
   # instead of the inline private_key string — passing the decrypted PEM
   # inline via TF_VAR (captured through shell `$()`, which strips the
   # trailing newline) hit "Failed to verify the HTTP(S) Signature" even
@@ -139,4 +139,15 @@ _: {
     };
     metadata.ssh_authorized_keys = "\${var.oci_ssh_public_key}";
   };
+
+  # What a rebuilt VPS0 changes in the secrets repo: flake/network.nix
+  # (vps.VPS0.address) and flake/homelab.nix (macs.VPS0). A new boot volume also
+  # gets a new by-id path (disks.VPS0), which only the running host can show.
+  data.oci_core_vnic_attachments.VPS0 = {
+    compartment_id = "\${var.oci_compartment_ocid}";
+    instance_id = "\${oci_core_instance.O1.id}";
+  };
+  data.oci_core_vnic.VPS0.vnic_id = "\${data.oci_core_vnic_attachments.VPS0.vnic_attachments[0].vnic_id}";
+  output.public_ip.value = "\${oci_core_instance.O1.public_ip}";
+  output.mac_address.value = "\${data.oci_core_vnic.VPS0.mac_address}";
 }

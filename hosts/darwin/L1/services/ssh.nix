@@ -4,7 +4,7 @@
 # `systemsetup -setremotelogin` (which needs Full Disk Access).
 #
 # The authorized identity is the shared agenix recipient key from
-# infra-nixCfg-secrets (`user.sshPublicKey`, the same key secrets/secrets.nix
+# secrets (`user.sshPublicKey`, the same key secrets/secrets.nix
 # publishes to), letting T2/T3/L2 SSH into L1/ASL1 without hardcoding the
 # pubkey here. Keys already in ~/.ssh/authorized_keys still work. Password and
 # root login stay off.
@@ -27,6 +27,6 @@
   # AuthorizedKeysCommand. Writing /etc/ssh/authorized_keys.d directly now
   # aborts activation (nix-darwin's stale-key security check).
   users.users.${config.hostSpec.username}.openssh.authorizedKeys.keys = [
-    inputs.infra-nixCfg-secrets.user.sshPublicKey
+    inputs.secrets.user.sshPublicKey
   ];
 }

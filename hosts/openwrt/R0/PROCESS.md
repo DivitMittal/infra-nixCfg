@@ -2,7 +2,7 @@
 
 Read this before touching the ONT. `process.nix` holds the same facts as
 data (`nix eval .#r0OntProcess --json`). Neither file holds secrets; those
-live in `infra-nixCfg-secrets/secrets/network/R0*.age`.
+live in `secrets/secrets/network/R0*.age`.
 
 ## Which box is R0
 
@@ -11,7 +11,7 @@ replaced the first unit, a GX/Titanium T2122A, which now sits unused with
 OpenWrt on its slave bank. The two units must not share GPON identity, web
 passwords, or flash images. Base MACs, GPON serials and the WAN MACs of
 both units are private: they live in `_wan` inside
-`infra-nixCfg-secrets/secrets/network/R0-vendor.age`, never in this repo.
+`secrets/secrets/network/R0-vendor.age`, never in this repo.
 The "Previous unit" section at the end covers the Titanium.
 
 ## Current state (checked 2026-12-15)
@@ -111,7 +111,7 @@ encrypted romfile; keep an off-machine copy):
 | `20261211-<unit>/` | current R0 | bootloader, romfile, `tclinux`, `tclinux_slave`, `reservearea`, `SHA256SUMS` |
 | `20261209/`        | Titanium   | full flash before any change, `SHA256SUMS`                                   |
 
-Encrypted romfile XML in `infra-nixCfg-secrets/secrets/network/`:
+Encrypted romfile XML in `secrets/secrets/network/`:
 `R0-romfile-current.cfg.age` is the current unit (from the 12-11 dump),
 `R0-romfile.cfg.age` is the Titanium.
 

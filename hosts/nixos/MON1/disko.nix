@@ -2,7 +2,7 @@
   disko.devices.disk.main = {
     # Stable by-id path of the S100's internal HDD; it embeds the drive's
     # serial, so it lives in the private input.
-    device = inputs.infra-nixCfg-secrets.homelab.disks.MON1;
+    device = inputs.secrets.homelab.disks.MON1;
     type = "disk";
     content = {
       type = "gpt";

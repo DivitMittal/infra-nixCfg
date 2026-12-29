@@ -10,7 +10,7 @@
   # spotify/soloist#3 currently caps streams at 160 kbps Vorbis on all
   # platforms. Keep x86_64-darwin on Spotify.app for lossless until #3 is fixed.
   enable = hostPlatform.isDarwin && hostPlatform.isAarch64;
-  secretFile = inputs.infra-nixCfg-secrets + "/secrets/media/soloist-api-key.age";
+  secretFile = inputs.secrets + "/secrets/media/soloist-api-key.age";
   # Lets hosts evaluate before the secret has been created.
   haveSecret = builtins.pathExists secretFile;
 in

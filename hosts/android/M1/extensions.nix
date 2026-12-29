@@ -148,7 +148,7 @@ in {
       hosts = let
         # Rex runs as `div`'s user service (docs/rex.md). Keys/passwords and the
         # host-key fingerprint are entered/confirmed once in the app.
-        inherit (flake.inputs.infra-nixCfg-secrets.network) vps;
+        inherit (flake.inputs.secrets.network) vps;
         ssh = host: port: {
           inherit host port;
           sshUser = "div";
@@ -323,8 +323,8 @@ in {
         InsistentMaxPriority = false;
         RecordLogs = false;
       };
-      # Private topic subscriptions can live in infra-nixCfg-secrets or be passed via --subscriptions-file.
-      subscriptions = flake.inputs.infra-nixCfg-secrets.ntfy.subscriptions or [];
+      # Private topic subscriptions can live in secrets or be passed via --subscriptions-file.
+      subscriptions = flake.inputs.secrets.ntfy.subscriptions or [];
     };
 
     # Android 17 does not read the legacy restrictions file on M1.
@@ -364,7 +364,7 @@ in {
     thunderbird = {
       enable = true;
       accounts = flake.self.homeConfigurations.L1.config.accounts.email.accounts;
-      passwordSecret = "${flake.inputs.infra-nixCfg-secrets}/secrets/comms/email/app-passwords.age";
+      passwordSecret = "${flake.inputs.secrets}/secrets/comms/email/app-passwords.age";
       package = "net.thunderbird.android.beta";
     };
 
@@ -374,7 +374,7 @@ in {
     davx5 = {
       enable = true;
       accounts = let
-        me = flake.inputs.infra-nixCfg-secrets.user.userFullName;
+        me = flake.inputs.secrets.user.userFullName;
       in
         lib.filterAttrs (_: a: a.realName == me) config.extensions.thunderbird.accounts;
       # L1's helper for the app passwords in Bitwarden Secrets Manager. Its keys drop the

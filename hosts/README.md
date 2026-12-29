@@ -72,14 +72,14 @@ nix run .#switch-S1 -- apply
 ```
 
 The admin password is decrypted at run time from
-`infra-nixCfg-secrets/secrets/network/S1.age` (declared in that repo's
+`secrets/secrets/network/S1.age` (declared in that repo's
 `secrets/manifest.nix`, same convention as every other secret consumed via
 `common/home/age.nix`) using the `~/.ssh/agenix/id_mlkem` (fallback `id_ed25519`) identity with `age`,
 and exported as `TF_VAR_switch_s1_password` — it is never stored in this repo.
 State lives outside the repo, in
 `$XDG_STATE_HOME/infra-nixCfg/tofu/switch-S1`.
 
-To create the secret itself (from inside `infra-nixCfg-secrets`, after entering
+To create the secret itself (from inside `secrets`, after entering
 its devshell so `ragenix`/`RULES` are set up):
 
 ```bash
@@ -155,7 +155,7 @@ If `hostname` still shows `T2` after the switch, reboot. After that, `hts` and
 Secrets and keys:
 
 - The hostname comes from `hostSpec.hostName` (`common/hosts/all/misc.nix`).
-  `infra-nixCfg-secrets` has no entries keyed by `T2` or `L1N`. Its
+  `secrets` has no entries keyed by `T2` or `L1N`. Its
   `homelab.disks` and `homelab.facter` cover only T1, T3 and MON1, so the
   rename changes no secret lookups for this machine.
 - Home Manager agenix decrypts with the user key
@@ -236,10 +236,10 @@ bootstrap-remote <host> --target root@203.0.113.10 --build-on auto --check
   `aarch64-linux`, boots via UEFI GRUB installed as removable media, uses OCI
   DHCPv4 matched by its NIC's MAC, and its disko layout targets the stable OCI
   by-id path of its boot volume. Both values live in the private
-  `infra-nixCfg-secrets` (`homelab.macs.VPS0`, `homelab.disks.VPS0`).
+  `secrets` (`homelab.macs.VPS0`, `homelab.disks.VPS0`).
 - `VPS1` is the Mumbai KVM VPS. It uses static private IPv4
   `10.10.10.51/24` and is reached for deploys through public NAT
-  (`network.vps.VPS1` in infra-nixCfg-secrets).
+  (`network.vps.VPS1` in secrets).
 - `VPS2` is the Germany KVM VPS. It is IPv6-only (`/64` from `network.vps.VPS2`) with gateway `fe80::1` on `eth0`.
 
 `VPS1` and `VPS2` disko layouts target `/dev/sda`; `VPS0` targets its OCI by-id
@@ -247,8 +247,8 @@ disk. For an Oracle Ubuntu image, bootstrap through the `ubuntu` user only after
 confirming passwordless sudo works.
 
 ```bash
-# VPS0's by-id disk path: homelab.disks.VPS0 in infra-nixCfg-secrets
-# Addresses/ports: network.vps.<host> in infra-nixCfg-secrets
+# VPS0's by-id disk path: homelab.disks.VPS0 in secrets
+# Addresses/ports: network.vps.<host> in secrets
 bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --check
 bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --yes-destroy-disk
 
@@ -314,9 +314,9 @@ into `t1-netboot` (it's a generic image, so any of them can boot it), run
 
 Host identifiers that shouldn't be public (the facter report with its
 component serials, NIC MACs, disk by-id paths) go in the **private**
-`infra-nixCfg-secrets` under `homelab` (`flake/homelab.nix` there, with
+`secrets` under `homelab` (`flake/homelab.nix` there, with
 reports at `homelab/facter/<host>.json`), and this repo reads them from
-`inputs.infra-nixCfg-secrets.homelab`. Hosts without a report fall back to
+`inputs.secrets.homelab`. Hosts without a report fall back to
 `_homelab/facter-placeholder.json` (`{}`, facter off).
 
 Bring them up in this order, because each step needs the one before it:
@@ -325,14 +325,14 @@ Bring them up in this order, because each step needs the one before it:
    internet. On R0, set the DMZ host to `192.168.1.254`, then run
    `nix run .#r1-router root@192.168.2.1` from a machine wired to S1. That
    needs `secrets/network/R1.age` (the generated root password) in
-   `infra-nixCfg-secrets`; see "WAN modes" for later switching to PPPoE.
+   `secrets`; see "WAN modes" for later switching to PPPoE.
 2. **MON1** — so you can watch the rest come up. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
    The status page is `http://mon1.lab.qezta.com` (LAN and tailnet; `/status.txt`
    for terminals, `/status.json` for programs), and the built-in panel shows it
    on tty1. Log in there with Alt+F2; Alt+F1 goes back. For ntfy alerts and the dead
    man's switch, put a topic's full URL (`https://ntfy.sh/<long random name>`) in
-   `secrets/homelab/MON1-ntfy.age` in infra-nixCfg-secrets, encrypted for MON1.
+   `secrets/homelab/MON1-ntfy.age` in secrets, encrypted for MON1.
 3. **T3**, then **T2** — the k3s server must be available before its worker
    joins. See [the k3s runbook](../docs/homelab-k3s.md) for token provisioning,
    workload placement, storage, and backup requirements. T1 stays outside
@@ -369,14 +369,14 @@ the phone. The copy command below assumes that SSH alias is configured:
 HOME_ON_PHONE=/data/data/com.termux.launcher.nix/files/home
 meta=$(nix flake archive --json --dry-run .)
 nix copy --no-check-sigs --to "ssh-ng://M1-adb?remote-program=$HOME_ON_PHONE/.nix-profile/bin/nix-daemon" \
-  "$(jq -r .path <<<"$meta")" "$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$meta")"
+  "$(jq -r .path <<<"$meta")" "$(jq -r '.inputs["secrets"].path' <<<"$meta")"
 # on the phone:
 nix build --impure "path:<archived source>#nixOnDroidConfigurations.M1.activationPackage" && ./result/activate
 ```
 
 `--impure` is required: nix-on-droid's own modules call `builtins.storePath`,
 which `nix-on-droid switch` also builds around with `--impure`. Only the flake
-source and `infra-nixCfg-secrets` are copied: every other input is public and
+source and `secrets` are copied: every other input is public and
 the phone downloads it compressed, which is far faster than `nix flake archive
 --to` pushing all of them uncompressed over adb.
 
@@ -391,7 +391,7 @@ hosts, it has no known-good `hardware-configuration.nix`: hardware detection
 comes from [nixos-facter](https://github.com/nix-community/nixos-facter)
 (`hardware.facter.reportPath` in `hosts/nixos/_homelab/base.nix`, module
 upstreamed into nixpkgs). Until a host's report is in
-`infra-nixCfg-secrets` (`homelab.facter.<host>`), it gets a `{}` placeholder
+`secrets` (`homelab.facter.<host>`), it gets a `{}` placeholder
 and `hardware.facter.enable` stays off, so evaluation is safe before you've
 touched the hardware.
 
@@ -446,10 +446,10 @@ booted over the network.
    ssh root@<target-ip> cat /tmp/facter.json > <host>-facter.json
    ```
 
-   Add the report to **`infra-nixCfg-secrets`** as
+   Add the report to **`secrets`** as
    `homelab/facter/<host>.json`, register it under `homelab.facter` in that
    repo's `flake/homelab.nix` (with the host's NIC MACs and disk by-id
-   path), then `nix flake update infra-nixCfg-secrets` here. Don't commit it
+   path), then `nix flake update secrets` here. Don't commit it
    to this public repo.
 
 3. Confirm the target disk (`lsblk` from the PXE shell — `hosts/nixos/_homelab/t640.nix`
@@ -545,7 +545,7 @@ this repo, matching this project's existing no-secrets-in-store convention
 — it only ever contains clearly-commented `CHANGEME` placeholders.
 
 Real per-line credentials are injected the same way R1's root password is:
-two agenix-encrypted secrets in `infra-nixCfg-secrets`
+two agenix-encrypted secrets in `secrets`
 (`secrets/network/R1-wan1.age`, `secrets/network/R1-wan2.age`, each
 containing `username\npassword`), decrypted at deploy time and written over
 SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/network/openwrt/openwrt-r1.nix`'s
@@ -553,7 +553,7 @@ SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/network/openwrt/openwrt-r1.nix
 (`hosts/openwrt/R1/modules/wan-credentials.nix`) then applies them to live
 UCI on every `nix run .#r1-router <target>` deploy — no manual LuCI/`uci
 set` step needed once those two secrets exist. Create them first (from
-inside `infra-nixCfg-secrets`, in its devshell):
+inside `secrets`, in its devshell):
 
 ```bash
 ragenix -e secrets/network/R1-wan1.age
@@ -708,7 +708,7 @@ AP on 2.4 GHz channel 1 (if R0 is later flashed, pick a non-overlapping
 `br-lan` also keeps the kit's `192.168.1.99`, so a laptop with a static
 192.168.1.x on `lan2` can always reach R0.
 
-Secrets, all in `infra-nixCfg-secrets/secrets/network/`, pushed over SSH by
+Secrets, all in `secrets/secrets/network/`, pushed over SSH by
 `nix run .#r0-ont` and applied by hooks on R0. The UCI JSON stays
 secret-free:
 
@@ -725,7 +725,7 @@ executing, are in
 
 Deploy (LAN-only dumb AP, config-only for now):
 
-1. Create the two secrets and run `nix flake update infra-nixCfg-secrets`.
+1. Create the two secrets and run `nix flake update secrets`.
 2. Check the plan with `nix run .#r0-ont root@192.168.1.99 --diff` from a
    machine on R0's `lan2` with a 192.168.1.x address.
 3. Deploy R0: `nix run .#r0-ont root@192.168.1.99`. Its LAN moves to
@@ -754,7 +754,7 @@ TCP access to the T3 cache, not LAN management access.
 Wi-Fi 5/VHT and 802.11h disabled, and Bluetooth disabled on T1 to avoid
 2.4 GHz coexistence overhead on the single-radio combo dongle).
 The interface is named `r1ap0` by driver (`rtw88_8821cu`) rather than USB port.
-Its passphrase stays in `infra-nixCfg-secrets/secrets/homelab/t1-wled-ap.age`
+Its passphrase stays in `secrets/secrets/homelab/t1-wled-ap.age`
 and is decrypted by agenix to `/run/agenix/r1-ap` (readable by root when
 onboarding clients such as the ESP32 WLED controller).
 

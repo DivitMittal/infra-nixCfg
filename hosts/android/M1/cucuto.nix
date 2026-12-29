@@ -2,7 +2,7 @@
 # per-contact voice/ringtone routing for M1.
 # Applied by `nix run .#m1-cucuto -- --serial SERIAL plan|apply|dump`.
 #
-# Per-contact assignments live in `infra-nixCfg-secrets` (`flake.cucuto.contacts`)
+# Per-contact assignments live in `secrets` (`flake.cucuto.contacts`)
 # so personal contact names/keys stay out of this public repo.
 {
   pkgs,
@@ -157,5 +157,5 @@ in {
     };
   };
 
-  contacts = flake.inputs.infra-nixCfg-secrets.cucuto.contacts or {};
+  contacts = flake.inputs.secrets.cucuto.contacts or {};
 }

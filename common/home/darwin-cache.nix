@@ -12,7 +12,7 @@
 in {
   config = lib.mkIf hostPlatform.isDarwin {
     age.secrets.attic-darwin-pull = {
-      file = inputs.infra-nixCfg-secrets + "/secrets/homelab/attic-darwin-pull.age";
+      file = inputs.secrets + "/secrets/homelab/attic-darwin-pull.age";
       path = "${config.xdg.configHome}/nix/darwin-cache.netrc";
     };
 

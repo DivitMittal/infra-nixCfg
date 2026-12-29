@@ -88,7 +88,7 @@ prints nothing.
 
 ## Secrets
 
-Optional `secrets/network/R0-vendor.age` in `infra-nixCfg-secrets`. It
+Optional `secrets/network/R0-vendor.age` in `secrets`. It
 decrypts to JSON in the same node shape and is merged over `default.nix`:
 
 ```json

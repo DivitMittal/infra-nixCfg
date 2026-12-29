@@ -6,7 +6,7 @@
 }: {
   # agenix and its identity path come from _homelab/base.nix.
   age.secrets.k3s-token = {
-    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/k3s-token.age";
+    file = inputs.secrets + "/secrets/homelab/k3s-token.age";
     mode = "0400";
   };
 

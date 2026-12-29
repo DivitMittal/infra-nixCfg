@@ -15,7 +15,7 @@
 
   inherit (lib.evalModules {
     specialArgs = {
-      inputs.infra-nixCfg-secrets = "/nonexistent";
+      inputs.secrets = "/nonexistent";
       pkgs =
         lib.genAttrs ["coreutils" "curl" "darkhttpd" "gnused" "jq" "openssl"] mkProgram
         // {

@@ -17,7 +17,7 @@
   # };
 in {
   imports = [
-    inputs.infra-nixCfg-secrets.homeManagerConfigurations.tbAccounts
+    inputs.secrets.homeManagerConfigurations.tbAccounts
   ];
 
   programs.thunderbird = {

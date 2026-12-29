@@ -26,23 +26,23 @@
     pppoeRouter = mkRouter "pppoe";
 
     # Router root password (generated, not a human-chosen one).
-    r1Secret = inputs.infra-nixCfg-secrets + "/secrets/network/R1.age";
+    r1Secret = inputs.secrets + "/secrets/network/R1.age";
 
     # Real per-line PPPoE username+password, one two-line ("username\n
     # password") secret file per line: a real external secret we can't generate, decrypted
     # here at deploy time and injected onto R1 over SSH; it never touches
     # the Nix store or the declarative UCI JSON (which only ever contains
     # the CHANGEME placeholders from hosts/openwrt/R1/modules/network.nix).
-    # Neither secret exists yet in infra-nixCfg-secrets — create both
+    # Neither secret exists yet in secrets — create both
     # (secrets/network/R1-wan1.age, secrets/network/R1-wan2.age) before
     # the first real deploy.
-    r1Wan1Secret = inputs.infra-nixCfg-secrets + "/secrets/network/R1-wan1.age";
-    r1Wan2Secret = inputs.infra-nixCfg-secrets + "/secrets/network/R1-wan2.age";
+    r1Wan1Secret = inputs.secrets + "/secrets/network/R1-wan1.age";
+    r1Wan2Secret = inputs.secrets + "/secrets/network/R1-wan2.age";
 
     # One-time wgcf-generated WireGuard profile (secrets/network/R1-warp-profile.age
-    # in infra-nixCfg-secrets). Optional: if not yet created, deploy proceeds without
+    # in secrets). Optional: if not yet created, deploy proceeds without
     # it — 70-warp will log a soft skip and the interface remains unconfigured.
-    r1WarpProfileSecret = inputs.infra-nixCfg-secrets + "/secrets/network/R1-warp-profile.age";
+    r1WarpProfileSecret = inputs.secrets + "/secrets/network/R1-warp-profile.age";
 
     nuci = "${uci.nuci}/bin/nuci";
     mkCommand = {

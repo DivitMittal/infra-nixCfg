@@ -15,7 +15,7 @@ in {
     ...
   }: let
     myFlakeInputs = lib.concatStringsSep " " [
-      "infra-nixCfg-secrets"
+      "secrets"
       "Vim-Cfg"
       "Emacs-Cfg"
       "term-nixCfg"
@@ -223,7 +223,7 @@ in {
               REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
               # GitHub auth comes from ~/.netrc (agenix secret, common/home/age.nix)
               if ! grep -qs '^machine github.com' "$HOME/.netrc"; then
-                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (infra-nixCfg-secrets)"
+                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (secrets)"
               fi
               # Use the devshell's nvfetcher (flake-pinned nixpkgs) rather than
               # `nix run nixpkgs#nvfetcher`: registry nixpkgs-unstable has dropped x86_64-darwin.

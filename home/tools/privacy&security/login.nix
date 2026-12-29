@@ -15,7 +15,7 @@
   deferredLoginClis = [
     pkgs.bitwarden-cli
   ];
-  secretsPath = inputs.infra-nixCfg-secrets + "/secrets";
+  secretsPath = inputs.secrets + "/secrets";
   bwsToken = config.age.secrets."bitwarden/bws-token".path;
   ## Expose only keepassxc-cli (no KeePassXC.app / .desktop entry); GUI passkey
   ## handling lives in KeeForge (Darwin) and PassKeeZ (Linux).
@@ -471,7 +471,7 @@ in {
     projectId = lib.mkOption {
       type = lib.types.str;
       default = "";
-      description = "Bitwarden Secrets Manager project UUID holding MAIL_<alias> email app passwords. Set in infra-nixCfg-secrets, or per call with BWS_EMAIL_PROJECT_ID.";
+      description = "Bitwarden Secrets Manager project UUID holding MAIL_<alias> email app passwords. Set in secrets, or per call with BWS_EMAIL_PROJECT_ID.";
     };
     package = lib.mkOption {
       type = lib.types.package;

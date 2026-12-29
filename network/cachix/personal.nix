@@ -2,7 +2,7 @@
 #
 # This adopts the existing public cache. It never creates a second cache and
 # never manages tokens: the provider exposes neither token resources nor cache
-# updates. The token remains in infra-nixCfg-secrets.
+# updates. The token remains in secrets.
 _: {
   imports = [../_common/encryption.nix];
 

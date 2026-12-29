@@ -61,7 +61,7 @@ _: {
 
   # wgcf/WARP tunnel retired along with the Windows-side networking stack;
   # the profile and installer remain in utils/provision_l2_warp.sh and
-  # infra-nixCfg-secrets network/L2-warp-profile.age.
+  # secrets network/L2-warp-profile.age.
   # win.winget.packages."WireGuard.WireGuard" = {};
 
   windot = {

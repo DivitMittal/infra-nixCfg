@@ -24,7 +24,7 @@
   # The ntfy topic's full URL, e.g. https://ntfy.sh/<long random name>. Until
   # the secret exists the page works and nothing is sent.
   topicRel = "/secrets/homelab/MON1-ntfy.age";
-  hasTopic = builtins.pathExists (inputs.infra-nixCfg-secrets + topicRel);
+  hasTopic = builtins.pathExists (inputs.secrets + topicRel);
 
   # 1 up, 0 down, one series per check. A failed blackbox scrape has no
   # probe_success, only up == 0, and still has to count as down.
@@ -169,7 +169,7 @@ in {
 
   age.secrets = lib.mkIf hasTopic {
     "homelab/MON1-ntfy" = {
-      file = inputs.infra-nixCfg-secrets + topicRel;
+      file = inputs.secrets + topicRel;
       owner = "fleet-status";
       mode = "0400";
     };

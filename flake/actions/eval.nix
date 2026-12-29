@@ -142,6 +142,9 @@ in {
               # Checking the output path first avoids downloading an
               # already-cached closure. Off until the attic secrets exist.
               name = "Build and cache";
+              # Filling the cache is optional: a build that fails here must not
+              # turn a passing evaluation red. It still leaves a warning.
+              continue-on-error = true;
               "if" = "github.event_name == 'push' && github.ref == 'refs/heads/master' && runner.os != 'macOS' && steps.attic_setup.outputs.ready == 'true'";
               env.ATTR = "\${{ matrix.target.attr }}";
               run = ''
@@ -155,7 +158,10 @@ in {
                 fi
                 # fallback: build locally when attic serves 500s or truncated
                 # NARs instead of failing on a sick optional cache.
-                nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
+                if ! nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES; then
+                  echo "::warning title=Cache build failed::$ATTR evaluates but does not build; see this step's log"
+                  exit 1
+                fi
                 attic push -j 2 ${attic.remote}:${attic.cache} "$out" \
                   || echo "::warning::attic push failed; build succeeded but was not cached"
               '';

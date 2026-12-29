@@ -302,7 +302,6 @@
         "import-tree": "import-tree",
         "infra-nixCfg": "infra-nixCfg_3",
         "llm-agents": "llm-agents",
-        "lumen": "lumen",
         "nix-hermes-agent": "nix-hermes-agent",
         "nix-openclaw": "nix-openclaw",
         "nix-steipete-tools": "nix-steipete-tools",
@@ -322,11 +321,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798493160,
-        "narHash": "sha256-fhxiBDPxQ3+CRDYy4vgAmkkTj/UGDamSO3od6Ao7l6M=",
+        "lastModified": 1798573321,
+        "narHash": "sha256-+TUW7jMaHz1cid4vJ07oy5R2HG516ih17MKAE4Xpeig=",
         "owner": "DivitMittal",
         "repo": "ai-nixCfg",
-        "rev": "6b8a695324a636dfe99fbc94bb7dd24420c38e0c",
+        "rev": "e2aa6fcb7e50c0d959c0eea6edd30eb74f8bca92",
         "type": "github"
       },
       "original": {
@@ -1468,27 +1467,6 @@
         ]
       },
       "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "flake-utils_2": {
-      "inputs": {
-        "systems": [
-          "ai-nixCfg",
-          "systems"
-        ]
-      },
-      "locked": {
         "lastModified": 1794427683,
         "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
         "owner": "numtide",
@@ -1502,7 +1480,7 @@
         "type": "github"
       }
     },
-    "flake-utils_3": {
+    "flake-utils_2": {
       "inputs": {
         "systems": [
           "systems"
@@ -2290,28 +2268,6 @@
         "type": "github"
       }
     },
-    "lumen": {
-      "inputs": {
-        "flake-utils": "flake-utils",
-        "nixpkgs": [
-          "ai-nixCfg",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1789654557,
-        "narHash": "sha256-z5x/T522/hRK1dFforHzO8NjrxFHv9Cun4WiaaPOZmo=",
-        "owner": "jnsahaj",
-        "repo": "lumen",
-        "rev": "a8447c07577a58b4d5837803e50d9d54525cf3c7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jnsahaj",
-        "repo": "lumen",
-        "type": "github"
-      }
-    },
     "mac-app-util": {
       "inputs": {
         "cl-nix-lite": "cl-nix-lite",
@@ -2742,7 +2698,7 @@
     },
     "nix-openclaw": {
       "inputs": {
-        "flake-utils": "flake-utils_2",
+        "flake-utils": "flake-utils",
         "home-manager": [
           "ai-nixCfg",
           "home-manager"
@@ -4227,7 +4183,7 @@
         "firefox-nixCfg": "firefox-nixCfg",
         "flake-compat": "flake-compat_2",
         "flake-parts": "flake-parts_6",
-        "flake-utils": "flake-utils_3",
+        "flake-utils": "flake-utils_2",
         "git-hooks": "git-hooks_2",
         "home-manager": "home-manager_3",
         "home-manager-brew": "home-manager-brew",

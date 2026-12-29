@@ -9,7 +9,9 @@
       inherit
         (pkgs.brewCasks)
         pearcleaner # macOS all-in-one cleaner
-        hot # CPU temperature monitor for menubar
+        hiddenbar # hide menubar items
+        #hot # replaced on Intel by Hammerspoon thermals.lua (`smc`); kept on Apple Silicon below
+        #stats # replaced by Hammerspoon thermals.lua (temp, live clock, package power, RAM %)
         linearmouse # mouse/trackpad customization
         music-decoy # prevent macOS Music from auto-launching on media keys
         finetune # audio fine-tuning and volume control
@@ -22,18 +24,50 @@
         ;
       inherit
         (pkgs.customDarwin)
-        ccs-bar # CCS menu bar client — quota, cost and tier
-        Spaceman-bin # spaces in menubar for macOS (ruittenb fork)
-        menubar-dock # macOS dock in menubar
-        LiveWallpaperMacOS-bin # Live wallpaper for macOS
+        #Spaceman-bin # replaced by Hammerspoon spaceman.lua
+        menubar-dock-bin # macOS dock in menubar
+        displayplacer # display layout CLI: resolution, HiDPI scaling, rotation, arrangement
+        edid-decode # monitor EDID decoder (pipe in `ioreg -lw0` IODisplayEDID hex)
+        hidpi-override # add HiDPI sizes to displays lacking them (one-key-hidpi replacement)
+        iSMC # Apple SMC CLI (temperature, fans, battery, power, voltage, current; Intel + Apple Silicon)
         #MultiSoundChanger-bin # aggregate-output volume control in menubar
         #Iris-bin # Webcam mirror
         #LosslessSwitcher-bin # Lossless audio toggle in menubar
         ;
     }
     // lib.optionalAttrs hostPlatform.isx86_64 {
-      VoltageShift = pkgs.customDarwin.VoltageShift; # Intel-only undervolting CLI
       smc = pkgs.customDarwin.smc; # Intel-only SMC fan/temp reading CLI
+      ddcctl = pkgs.customDarwin.ddcctl; # external monitor brightness/volume/input over DDC (Intel)
+    }
+    // lib.optionalAttrs hostPlatform.isAarch64 {
+      inherit (pkgs) m1ddc; # external monitor brightness/volume/input over DDC (Apple Silicon)
+      inherit (pkgs.brewCasks) hot; # CPU temp monitor on Apple Silicon (no `smc` CLI)
     }
   );
+
+  ## Kept on Homebrew:
+  ## - keeforge lives in its own tap (not core homebrew-cask / pkgs.brewCasks)
+  ##   and ships an AuthenticationServices AutoFill/passkey extension that macOS
+  ##   registers from a real bundle in /Applications (not linkApps trampolines).
+  ##   Backed by ~/Sync/passkeys.kdbx (PassKeeZ on Linux, Keepass2Android on Android).
+  ## (wezterm@nightly is declared by term-nixCfg's wezterm module; fan control
+  ## moved to Hammerspoon thermals.lua + `smc` via hosts/darwin/L1/services/smc-fans-sudo.nix.)
+  homebrew.taps = [
+    {
+      name = "keeforge/tap";
+      repo = "https://github.com/KeeForge/homebrew-tap";
+    }
+  ];
+
+  homebrew.casks = [
+    # "macs-fan-control" # replaced by Hammerspoon thermals.lua + `smc` (hosts/darwin/L1/services/smc-fans-sudo.nix)
+    "keeforge/tap/keeforge" # KeePass client & macOS AutoFill/passkey credential provider
+  ];
+
+  homebrew.mas = [
+    # {
+    #   name = "Plash"; # website as desktop wallpaper
+    #   id = 1494023538;
+    # }
+  ];
 }

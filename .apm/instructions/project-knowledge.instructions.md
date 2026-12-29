@@ -1,5 +1,5 @@
 ---
-description: Project-wide knowledge base for the OS-nixCfg multi-platform Nix flake
+description: Project-wide knowledge base for the infra-nixCfg multi-platform Nix flake
 applyTo: "**"
 ---
 
@@ -30,22 +30,22 @@ Multi-platform Nix flake (flake-parts) covering darwin, NixOS/WSL, nix-on-droid,
 | Task              | Location                                     | Notes                                                    |
 | ----------------- | -------------------------------------------- | -------------------------------------------------------- |
 | Build/CI          | .github/workflows, flake/actions             | Cachix + magic-nix-cache; per-platform builds            |
-| Host add/modify   | flake/mkCfg.nix, hosts/\*                    | mkCfg class switch; scanPaths auto-import                |
+| Host add/modify   | flake/builders/mkCfg.nix, hosts/\*           | mkCfg class switch; scanPaths auto-import                |
 | Home modules      | home/\*, common/home                         | Drop-in via scanPaths; platform subdirs under gui/       |
 | Packages/overlays | overlays/custom.nix, pkgs/\*                 | packagesFromDirectoryRecursive; darwin binaries separate |
 | Scripts           | utils/\*.sh                                  | Shared functions in common.sh; tags successful builds    |
-| Secrets           | common/all/hostSpec.nix (from private input) | Needs infra-nixCfg-secrets + SSH key                     |
+| Secrets           | common/all/hostSpec.nix (from private input) | Needs secrets + SSH key                     |
 
 ## CODE MAP (key files)
 
-| Symbol/File | Type        | Location                | Role                                                     |
-| ----------- | ----------- | ----------------------- | -------------------------------------------------------- |
-| flake.nix   | flake entry | flake.nix               | Defines inputs (17+), perSystem, imports major dirs      |
-| mkCfg       | function    | flake/mkCfg.nix         | Universal builder for classes nixos/darwin/droid/home    |
-| scanPaths   | helper      | lib/custom.nix          | Auto-imports modules in dir (excludes default.nix)       |
-| hostSpec    | data        | common/all/hostSpec.nix | User/host identity pulled from secrets input             |
-| devshell    | config      | flake/devshells.nix     | Provides hms/hts, LSPs, formatters                       |
-| overlays    | overlay     | overlays/custom.nix     | Exposes pkgs.custom/customDarwin via recursive discovery |
+| Symbol/File | Type        | Location                 | Role                                                     |
+| ----------- | ----------- | ------------------------ | -------------------------------------------------------- |
+| flake.nix   | flake entry | flake.nix                | Defines inputs (17+), perSystem, imports major dirs      |
+| mkCfg       | function    | flake/builders/mkCfg.nix | Universal builder for classes nixos/darwin/droid/home    |
+| scanPaths   | helper      | lib/custom.nix           | Auto-imports modules in dir (excludes default.nix)       |
+| hostSpec    | data        | common/all/hostSpec.nix  | User/host identity pulled from secrets input             |
+| devshell    | config      | flake/dev/devshells.nix  | Provides hms/hts, LSPs, formatters                       |
+| overlays    | overlay     | overlays/custom.nix      | Exposes pkgs.custom/customDarwin via recursive discovery |
 
 ## CONVENTIONS
 
@@ -74,13 +74,13 @@ nix develop               # enter devshell (hms/hts available)
 hms -v --show-trace       # rebuild/switch home-manager
 hts -v --show-trace       # rebuild/switch host (nixos/darwin/droid)
 nix fmt                   # treefmt (alejandra, deadnix, statix, prettier, shfmt)
-nix flake check           # full flake checks
+nix flake check           # full flake checks (heavy: prefer CI eval, see ci-eval)
 ./utils/home_rebuild.sh   # home rebuild wrapper
 ./utils/hosts_rebuild.sh  # host rebuild wrapper
 ```
 
 ## NOTES
 
-- Secrets required: private input `infra-nixCfg-secrets` + age key at `${HOME}/.ssh/agenix/id_ed25519`.
+- Secrets required: private input `secrets` + age key at `${HOME}/.ssh/agenix/id_ed25519`.
 - CI uses Cachix (divitmittal) + Determinate magic-nix-cache.
 - Top complexity hotspots: home/tty/find/yazi/{yazi.nix,keymap.nix}, macOS defaults, starship prompt.

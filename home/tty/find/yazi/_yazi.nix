@@ -35,25 +35,30 @@ in {
     ## HTML Documents
     {
       url = "*.{html,htm}";
-      use = ["firefox" "chrome" "open" "edit" "editVS" "reveal"];
+      use = ["firefox" "chrome" "open" "edit" "reveal"];
     }
     ## Code
     {
       mime = "text/*";
-      use = ["edit" "editVS" "open" "reveal"];
+      use = ["edit" "open" "reveal"];
     }
     {
       mime = "application/json";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     {
       mime = "*/javascript";
-      use = ["edit" "editVS" "reveal"];
+      use = ["edit" "reveal"];
     }
     ## Media
+    # L1's mpv build can't decode HEIC, SVG or camera RAW, so these skip mpv.
+    {
+      url = "*.{heic,heif,svg,arw,cr2,cr3,dng,nef,orf,raf,rw2}";
+      use = lib.optionals hostPlatform.isDarwin ["preview"] ++ ["open" "reveal" "look"];
+    }
     {
       mime = "image/*";
-      use = lib.optionals hostPlatform.isDarwin ["nomacs"] ++ ["open" "reveal" "look"];
+      use = lib.optionals (has "mpv") ["view"] ++ ["open" "reveal" "look"];
     }
     {
       mime = "video/*";
@@ -67,7 +72,6 @@ in {
       mime = "application/pdf";
       use =
         lib.optionals (has "sioyek") ["sioyek"]
-        ++ lib.optionals (has "zathura") ["zathura"]
         ++ lib.optionals hostPlatform.isDarwin ["preview"]
         ++ ["reveal" "look"];
     }
@@ -79,22 +83,22 @@ in {
     ## Office Documents - Spreadsheets
     {
       url = "*.{xlsx,xls,ods}";
-      use = ["onlyoffice" "libreoffice" "excel" "reveal"];
+      use = [
+        "onlyoffice"
+        "libreoffice"
+        # "excel"
+        "reveal"
+      ];
     }
     ## Office Documents - Word
     {
       url = "*.{docx,odt}";
-      use = ["doxx" "word" "libreoffice" "onlyoffice" "reveal"];
+      use = ["doxx" "libreoffice" "onlyoffice" "reveal"];
     }
     ## Office Documents - Presentations
     {
       url = "*.{pptx,ppt,odp}";
-      use = ["powerpoint" "libreoffice" "onlyoffice" "reveal"];
-    }
-    ## Ableton Live Files
-    {
-      url = "*.{als,alp,adg,adv,agr,amxd}";
-      use = ["ableton" "reveal"];
+      use = ["libreoffice" "onlyoffice" "reveal"];
     }
     ## Reaper Project Files
     {
@@ -104,7 +108,7 @@ in {
     ## MIDI Files
     {
       url = "*.{mid,midi}";
-      use = ["guitarpro" "musescore" "ableton" "reveal"];
+      use = ["musescore" "reveal"];
     }
     ## archives
     {
@@ -152,46 +156,47 @@ in {
         {
           for = "unix";
           desc = "Edit via $EDITOR";
-          run = "$EDITOR \"$@\"";
+          run = "$EDITOR %s";
           block = true;
         }
         {
           for = "windows";
           desc = "Edit via $EDITOR";
-          run = "%EDITOR% \"%*\"";
+          run = "%EDITOR% %s";
           orphan = true;
           block = true;
         }
       ];
-      editVS = [
-        {
-          for = "unix";
-          desc = "Edit via VSCode";
-          run = "code \"$@\"";
-          block = true;
-        }
-        {
-          for = "windows";
-          desc = "Edit via VSCode";
-          run = "code \"%*\"";
-          orphan = true;
-        }
-      ];
+      # Disabled along with VS Code:
+      # editVS = [
+      #   {
+      #     for = "unix";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     block = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Edit via VSCode";
+      #     run = "code %s";
+      #     orphan = true;
+      #   }
+      # ];
       open = [
         {
           for = "linux";
           desc = "Default Open";
-          run = "xdg-open \"$@\"";
+          run = "xdg-open %s";
         }
         {
           for = "macos";
           desc = "Default Open";
-          run = "open \"$@\"";
+          run = "open %s";
         }
         {
           for = "windows";
           desc = "Default Open";
-          run = "start \"\" \"%1\"";
+          run = "start \"\" %s1";
           orphan = true;
         }
       ];
@@ -199,31 +204,51 @@ in {
         {
           for = "unix";
           desc = "Extract Here";
-          run = "ouch d \"$1\"";
+          run = "ouch d %s1";
         }
         {
           for = "windows";
           desc = "Extract Here";
-          run = "ouch d \"%1\"";
+          run = "ouch d %s1";
         }
       ];
       play = [
         {
           for = "linux";
           desc = "Play via mpv";
-          run = "mpv --force-window \"$@\"";
+          run = "mpv --force-window %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "Play via mpv";
-          run = "stolendata-mpv --force-window \"$@\"";
+          run = "stolendata-mpv --force-window %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "Play via mpv";
-          run = "mpv --force-window \"%1\"";
+          run = "mpv --force-window %s1";
+          orphan = true;
+        }
+      ];
+      view = [
+        {
+          for = "linux";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "macos";
+          desc = "View via mpv";
+          run = "stolendata-mpv --force-window --profile=image %s";
+          orphan = true;
+        }
+        {
+          for = "windows";
+          desc = "View via mpv";
+          run = "mpv --force-window --profile=image %s1";
           orphan = true;
         }
       ];
@@ -231,12 +256,12 @@ in {
         {
           for = "macos";
           desc = "Finder reveal";
-          run = "open -R \"$1\"";
+          run = "open -R %s1";
         }
         {
           for = "windows";
           desc = "Explorer reveal";
-          run = "explorer /select, \"%1\"";
+          run = "explorer /select, %s1";
           orphan = true;
         }
       ];
@@ -244,88 +269,60 @@ in {
         {
           for = "macos";
           desc = "QuickLook";
-          run = "qlmanage -p \"$@\"";
+          run = "qlmanage -p %s";
         }
       ];
       onlyoffice = [
         {
           for = "linux";
           desc = "OnlyOffice";
-          run = "onlyoffice-desktopeditors \"$@\"";
+          run = "onlyoffice-desktopeditors %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "OnlyOffice";
-          run = "open -a 'ONLYOFFICE' \"$@\"";
+          run = "open -a 'ONLYOFFICE' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "OnlyOffice";
-          run = "start \"\" \"ONLYOFFICE Desktop Editors.exe\" \"%*\"";
+          run = "start \"\" \"ONLYOFFICE Desktop Editors.exe\" %s";
           orphan = true;
         }
       ];
-      excel = [
-        {
-          for = "macos";
-          desc = "Microsoft Excel";
-          run = "open -a 'Microsoft Excel' \"$@\"";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Excel";
-          run = "start \"\" \"excel.exe\" \"%*\"";
-          orphan = true;
-        }
-      ];
-      word = [
-        {
-          for = "macos";
-          desc = "Microsoft Word";
-          run = "open -a 'Microsoft Word' \"$@\"";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft Word";
-          run = "start \"\" \"winword.exe\" \"%*\"";
-          orphan = true;
-        }
-      ];
-      powerpoint = [
-        {
-          for = "macos";
-          desc = "Microsoft PowerPoint";
-          run = "open -a 'Microsoft PowerPoint' \"$@\"";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Microsoft PowerPoint";
-          run = "start \"\" \"powerpnt.exe\" \"%*\"";
-          orphan = true;
-        }
-      ];
+      # excel = [
+      #   {
+      #     for = "macos";
+      #     desc = "Microsoft Excel";
+      #     run = "open -a 'Microsoft Excel' %s";
+      #     orphan = true;
+      #   }
+      #   {
+      #     for = "windows";
+      #     desc = "Microsoft Excel";
+      #     run = "start \"\" \"excel.exe\" %s";
+      #     orphan = true;
+      #   }
+      # ];
       doxx = [
         {
           for = "unix";
           desc = "Doxx TUI Word Viewer";
-          run = "${pkgs.doxx}/bin/doxx \"$@\"";
+          run = "${pkgs.doxx}/bin/doxx %s";
           block = true;
         }
         {
           for = "macos";
           desc = "Doxx TUI Word Viewer";
-          run = "${pkgs.doxx}/bin/doxx \"$@\"";
+          run = "${pkgs.doxx}/bin/doxx %s";
           block = true;
         }
         {
           for = "windows";
           desc = "Doxx TUI Word Viewer";
-          run = "doxx \"%*\"";
+          run = "doxx %s";
           block = true;
         }
       ];
@@ -333,19 +330,19 @@ in {
         {
           for = "linux";
           desc = "LibreOffice";
-          run = "libreoffice \"$@\"";
+          run = "libreoffice %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "LibreOffice";
-          run = "open -a 'LibreOffice' \"$@\"";
+          run = "open -a 'LibreOffice' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "LibreOffice";
-          run = "start \"\" \"soffice.exe\" \"%*\"";
+          run = "start \"\" \"soffice.exe\" %s";
           orphan = true;
         }
       ];
@@ -353,19 +350,19 @@ in {
         {
           for = "linux";
           desc = "Google Chrome";
-          run = "google-chrome \"$@\"";
+          run = "google-chrome %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "Google Chrome";
-          run = "open -a 'Google Chrome' \"$@\"";
+          run = "open -a 'Google Chrome' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "Google Chrome";
-          run = "start \"\" \"chrome.exe\" \"%*\"";
+          run = "start \"\" \"chrome.exe\" %s";
           orphan = true;
         }
       ];
@@ -373,33 +370,19 @@ in {
         {
           for = "linux";
           desc = "Mozilla Firefox";
-          run = "firefox \"$@\"";
+          run = "firefox %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "Mozilla Firefox";
-          run = "open -a 'Firefox' \"$@\"";
+          run = "open -a 'Firefox' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "Mozilla Firefox";
-          run = "start \"\" \"firefox.exe\" \"%*\"";
-          orphan = true;
-        }
-      ];
-      ableton = [
-        {
-          for = "macos";
-          desc = "Ableton Live";
-          run = "open -a 'Ableton Live 12 Suite' \"$@\"";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Ableton Live";
-          run = "start \"\" \"Ableton Live 12 Suite.exe\" \"%*\"";
+          run = "start \"\" \"firefox.exe\" %s";
           orphan = true;
         }
       ];
@@ -407,27 +390,13 @@ in {
         {
           for = "macos";
           desc = "Reaper";
-          run = "open -a 'REAPER' \"$@\"";
+          run = "open -a 'REAPER' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "Reaper";
-          run = "start \"\" \"reaper.exe\" \"%*\"";
-          orphan = true;
-        }
-      ];
-      guitarpro = [
-        {
-          for = "macos";
-          desc = "Guitar Pro 8";
-          run = "open -a 'Guitar Pro 8' \"$@\"";
-          orphan = true;
-        }
-        {
-          for = "windows";
-          desc = "Guitar Pro 8";
-          run = "start \"\" \"GuitarPro8.exe\" \"%*\"";
+          run = "start \"\" \"reaper.exe\" %s";
           orphan = true;
         }
       ];
@@ -435,19 +404,19 @@ in {
         {
           for = "linux";
           desc = "MuseScore";
-          run = "musescore \"$@\"";
+          run = "musescore %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "MuseScore";
-          run = "open -a 'MuseScore 4' \"$@\"";
+          run = "open -a 'MuseScore 4' %s";
           orphan = true;
         }
         {
           for = "windows";
           desc = "MuseScore";
-          run = "start \"\" \"MuseScore4.exe\" \"%*\"";
+          run = "start \"\" \"MuseScore4.exe\" %s";
           orphan = true;
         }
       ];
@@ -457,23 +426,14 @@ in {
         {
           for = "linux";
           desc = "Sioyek PDF Viewer";
-          run = "sioyek \"$@\"";
+          run = "sioyek %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "Sioyek PDF Viewer";
-          run = "sioyek \"$@\"";
+          run = "sioyek %s";
           orphan = true;
-        }
-      ];
-    }
-    // lib.optionalAttrs (has "zathura") {
-      zathura = [
-        {
-          for = "unix";
-          desc = "Zathura PDF Viewer";
-          run = "zathura \"$@\"";
         }
       ];
     }
@@ -482,13 +442,13 @@ in {
         {
           for = "linux";
           desc = "Calibre Ebook Viewer";
-          run = "ebook-viewer \"$@\"";
+          run = "ebook-viewer %s";
           orphan = true;
         }
         {
           for = "macos";
           desc = "Calibre Ebook Viewer";
-          run = "ebook-viewer \"$@\"";
+          run = "ebook-viewer %s";
           orphan = true;
         }
       ];
@@ -498,15 +458,7 @@ in {
         {
           for = "macos";
           desc = "Preview";
-          run = "open -a 'Preview' \"$@\"";
-          orphan = true;
-        }
-      ];
-      nomacs = [
-        {
-          for = "macos";
-          desc = "nomacs Image Viewer";
-          run = "nomacs \"$@\"";
+          run = "open -a 'Preview' %s";
           orphan = true;
         }
       ];

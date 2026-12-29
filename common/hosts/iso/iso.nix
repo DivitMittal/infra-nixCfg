@@ -1,4 +1,5 @@
 {
+  inputs,
   modulesPath,
   lib,
   ...
@@ -10,11 +11,17 @@ in {
   ];
 
   isoImage = {
-    squashfsCompression = "zstd";
+    # mkDefault: the Asahi installer module sets its own level for as-iso.
+    squashfsCompression = mkDefault "zstd";
     makeEfiBootable = mkDefault true;
     makeUsbBootable = mkDefault true;
   };
 
-  # Override root password for installation media
-  users.users.root.initialPassword = "nixos";
+  # Console root password: random, kept in secrets
+  # (users/installer-root.age; hash in users/installer-root-hash.nix).
+  users.users.root = {
+    initialPassword = lib.mkForce null;
+    initialHashedPassword = lib.mkForce null;
+    hashedPassword = lib.mkForce (import (inputs.secrets + "/secrets/users/installer-root-hash.nix"));
+  };
 }

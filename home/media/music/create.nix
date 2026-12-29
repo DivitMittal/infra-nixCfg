@@ -2,6 +2,7 @@
   pkgs,
   lib,
   inputs,
+  hostPlatform,
   ...
 }: {
   imports = [
@@ -9,7 +10,7 @@
   ];
 
   home.packages = lib.attrsets.attrValues {
-    librescore = lib.custom.mkPnpmDlxBin "dl-librescore" "dl-librescore@latest";
+    librescore = lib.custom.mkBunxBin "dl-librescore" "dl-librescore@latest";
   };
 
   programs.tidalcycles = {
@@ -21,7 +22,11 @@
     # SuperCollider configuration
     supercollider = {
       enable = true;
-      package = pkgs.brewCasks.supercollider;
+      # brewCasks only exists on darwin (brew-nix overlay).
+      package =
+        if hostPlatform.isDarwin
+        then pkgs.brewCasks.supercollider
+        else pkgs.supercollider;
     };
 
     # SuperDirt configuration

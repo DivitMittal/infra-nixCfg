@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# First-time bootstrap for an OS-nixCfg host.
+# First-time bootstrap for an infra-nixCfg host.
 #
 # Daily rebuilds go through utils/hosts_rebuild.sh (hts) and
 # utils/home_rebuild.sh (hms). Those assume their respective rebuild tool is
@@ -27,7 +27,7 @@ run_preflight_checks() {
 
   if [[ ! -f "$PWD/flake.nix" ]]; then
     red "No flake.nix in current directory ($PWD)."
-    yellow "cd into the OS-nixCfg repo root before running bootstrap."
+    yellow "cd into the infra-nixCfg repo root before running bootstrap."
     exit 1
   fi
   green "Repository root: $PWD"
@@ -51,11 +51,19 @@ run_preflight_checks() {
 
   if [[ ! -f "$HOME/.ssh/agenix/id_ed25519" ]]; then
     yellow "WARN: missing $HOME/.ssh/agenix/id_ed25519"
-    yellow "      Secrets from OS-nixCfg-secrets will not decrypt."
+    yellow "      Secrets from secrets will not decrypt."
     yellow "      Place your enrolled age/SSH key at that path, or expect"
     yellow "      activation to fail on modules that consume secrets."
   else
     green "agenix SSH key present at $HOME/.ssh/agenix/id_ed25519"
+  fi
+
+  if [[ ! -f "$HOME/.ssh/agenix/id_mlkem" ]]; then
+    yellow "WARN: missing post-quantum age identity $HOME/.ssh/agenix/id_mlkem"
+    yellow "      Create it with: age-keygen -pq -o ~/.ssh/agenix/id_mlkem"
+    yellow "      then add its age1pq1... recipient in secrets and rekey."
+  else
+    green "post-quantum age identity present at $HOME/.ssh/agenix/id_mlkem"
   fi
 
   echo
@@ -83,6 +91,8 @@ bootstrap_darwin() {
   if nix build --show-trace --accept-flake-config ".#darwinConfigurations.$HOST.system" &&
     sudo ./result/sw/bin/darwin-rebuild switch --flake ".#$HOST"; then
     post_rebuild_success "bootstrap"
+  else
+    exit $?
   fi
 }
 
@@ -97,6 +107,8 @@ bootstrap_nixos() {
   green "Running first nixos-rebuild switch for .#$HOST"
   if sudo nixos-rebuild switch --flake ".#$HOST" --show-trace --accept-flake-config; then
     post_rebuild_success "bootstrap"
+  else
+    exit $?
   fi
 }
 
@@ -112,6 +124,8 @@ bootstrap_droid() {
   green "Running first nix-on-droid switch for .#$HOST"
   if nix-on-droid switch --flake ".#$HOST" --show-trace; then
     post_rebuild_success "bootstrap"
+  else
+    exit $?
   fi
 }
 
@@ -131,11 +145,14 @@ bootstrap_home() {
     --show-trace \
     -b backup; then
     post_rebuild_success "bootstrap"
+  else
+    exit $?
   fi
 }
 
 main() {
   run_preflight_checks
+  refuse_stale_l1n_hostname "$HOST"
 
   local mode="${1:-host}"
   case "$mode" in

@@ -1,0 +1,44 @@
+[
+  {
+    "connectToHook": false,
+    "database": "global",
+    "name": "adb_wifi_enabled",
+    "value": "0"
+  },
+  {
+    "connectToHook": false,
+    "database": "secure",
+    "name": "development_settings_enabled",
+    "value": "0"
+  },
+  {
+    "connectToHook": false,
+    "database": "secure",
+    "name": "default_input_method",
+    "value": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
+  },
+  {
+    "connectToHook": false,
+    "database": "global",
+    "name": "selinux_status",
+    "value": "enforcing"
+  },
+  {
+    "connectToHook": false,
+    "database": "secure",
+    "name": "adb_enabled",
+    "value": "0"
+  },
+  {
+    "connectToHook": false,
+    "database": "global",
+    "name": "airplane_mode_on",
+    "value": "0"
+  },
+  {
+    "connectToHook": false,
+    "database": "global",
+    "name": "assisted_gps_enabled",
+    "value": "1"
+  }
+]

@@ -96,8 +96,8 @@
     '';
 in {
   imports = [
-    inputs.infra-nixCfg-secrets.homeManagerModules.rclone
-    inputs.infra-nixCfg-secrets.homeManagerConfigurations.rcloneAccounts
+    inputs.secrets.homeManagerModules.rclone
+    inputs.secrets.homeManagerConfigurations.rcloneAccounts
   ];
 
   home.packages = lib.attrsets.attrValues ({

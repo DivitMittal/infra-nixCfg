@@ -21,7 +21,10 @@
     "nixpkgs-2605".url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     import-tree.url = "github:vic/import-tree";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    systems.url = "github:nix-systems/default";
+    # Pinned: upstream dropped x86_64-darwin in c29398b5; an unpinned lock
+    # would silently strip x86_64-darwin outputs from projects initialized
+    # from this template.
+    systems.url = "github:nix-systems/default/da67096a3b9bf56a91d16901293e51ba5b49a27e";
     devshell = {
       url = "github:numtide/devshell";
       inputs.nixpkgs.follows = "nixpkgs-2605";
@@ -42,8 +45,8 @@
         git-hooks.follows = "git-hooks";
       };
     };
-    OS-nixCfg = {
-      url = "github:DivitMittal/OS-nixCfg";
+    infra-nixCfg = {
+      url = "github:DivitMittal/infra-nixCfg";
       flake = false;
     };
   };

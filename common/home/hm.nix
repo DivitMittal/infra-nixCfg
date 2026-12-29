@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  hostPlatform,
   ...
 }: {
   programs.home-manager.enable = true; # home-manager standalone
@@ -11,7 +12,9 @@
     username = lib.mkDefault config.hostSpec.username;
     homeDirectory = lib.mkDefault config.hostSpec.home;
     preferXdgDirectories = true;
-    enableNixpkgsReleaseCheck = true;
+    # x86_64-darwin builds packages from the nixpkgs-2605 pin on purpose (see
+    # flake/builders/mkCfg.nix), so the version mismatch there is expected.
+    enableNixpkgsReleaseCheck = hostPlatform.system != "x86_64-darwin";
     language.base = "en_US.UTF-8";
   };
 

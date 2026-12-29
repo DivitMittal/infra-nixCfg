@@ -49,59 +49,34 @@ in {
     package = pkgs.gitFull;
     lfs.enable = true;
 
-    settings = {
-      user = {
-        name = config.hostSpec.userFullName;
-        email = config.hostSpec.email.dev;
-      };
-      aliases = {
-        last = "log -1 HEAD";
-        graph = "log --graph --all --full-history --pretty=format:'%Cred%h%Creset %ad %s %C(yellow)%d%Creset %C(bold blue)<%an>%Creset' --date=short";
-        unstage = "restore --staged";
-        clean-U-dr = "clean -d -x f -n";
-        clean-U = "clean -d -x -f";
-      };
-      core = {
-        autocrlf = "false";
-        eol = "lf";
-        ignorecase = true;
-        filemode = false;
-        editor = "${config.home.sessionVariables.VISUAL}";
-        excludesfile = "${config.xdg.configHome}/git/ignore";
-        symlinks = true;
-      };
-      push = {
-        default = "simple";
-        followTags = true;
-      };
-      init = {
-        defaultBranch = "main";
-      };
-      fetch = {
-        prune = true;
-      };
-      pull = {
-        rebase = true;
-      };
-      grep = {
-        lineNumber = true;
-      };
-      help = {
-        autocorrect = "1";
-      };
-      merge = {
-        conflictstyle = "diff3";
-      };
-      color = {
-        ui = "auto";
-      };
-      http = {
-        sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
-      };
-    };
+    # Shared with Windows hosts via common/shared/git.nix.
+    settings = lib.mkMerge [
+      config.shared.git.settings
+      {
+        core = {
+          ignorecase = true;
+          filemode = false;
+          editor = "${config.home.sessionVariables.VISUAL}";
+          excludesfile = "${config.xdg.configHome}/git/ignore";
+        };
+        # Index v4, no trailing index hash, and the untracked cache. core.fsmonitor
+        # is left off: it only pays for itself in huge repos (slower at 800 files,
+        # faster at 50k) and runs a daemon per worktree. Enable it per repo.
+        feature.manyFiles = true;
+        fetch.writeCommitGraph = true;
+        http.sslCAInfo = "/etc/ssl/certs/ca-certificates.crt";
+      }
+      # SSH commit signing. This module is shared by every host, so gate it on
+      # the one that has the key: elsewhere a missing key would fail each commit.
+      (mkIf (config.hostSpec.hostName == "L1") {
+        gpg.format = "ssh";
+        gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
+        user.signingkey = "${config.home.homeDirectory}/.ssh/github/id_ed25519.pub";
+        commit.gpgsign = true;
+      })
+    ];
 
-    attributes = import ./_attributes.nix;
-    ignores = import ../_ignore.nix;
+    inherit (config.shared.git) attributes ignores;
   };
 
   programs.delta = {

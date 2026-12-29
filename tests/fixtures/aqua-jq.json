@@ -1,0 +1,32 @@
+{
+  "aqua": {
+    "package": "jqlang/jq",
+    "registryRef": "v4.155.1",
+    "tag": "jq-1.8.1"
+  },
+  "platforms": {
+    "aarch64-darwin": {
+      "format": "raw",
+      "hash": "sha256-qf4+ovht/HL2coQXUh7JBns0MncVKxFPTpjYyw4mNgM=",
+      "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-macos-arm64"
+    },
+    "aarch64-linux": {
+      "format": "raw",
+      "hash": "sha256-a8YvJZgTKO3Tz8/m/lGwc/LX53ENfvf82sKNTjhPw9Q=",
+      "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-arm64"
+    },
+    "x86_64-darwin": {
+      "format": "raw",
+      "hash": "sha256-6A2+DSoll+PBHEBPAzN7mB10tKhQS3BYbDVLdpenwn8=",
+      "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-macos-amd64"
+    },
+    "x86_64-linux": {
+      "format": "raw",
+      "hash": "sha256-AgRo3nU5znDvG86vfN4ujE8spsOvuEZCqrxcl9n8Kg0=",
+      "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64"
+    }
+  },
+  "pname": "jq",
+  "schemaVersion": 1,
+  "version": "1.8.1"
+}

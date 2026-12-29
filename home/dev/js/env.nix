@@ -1,19 +1,14 @@
 {
-  pkgs,
-  lib,
   config,
+  pkgs,
   ...
 }: {
-  home.packages = lib.attrsets.attrValues {
-    inherit (pkgs) pnpm;
+  home.sessionVariables = {
+    npm_config_cache = "${config.xdg.cacheHome}/npm";
+    npm_config_prefix = "${config.xdg.dataHome}/npm";
+    BUN_INSTALL = "${config.xdg.dataHome}/bun";
+    BUN_INSTALL_CACHE_DIR = "${config.xdg.cacheHome}/bun";
   };
-
-  home.sessionVariables.PNPM_HOME = "${config.home.homeDirectory}/.local/share/pnpm";
-  home.sessionPath = ["${config.home.sessionVariables.PNPM_HOME}"];
-
-  # Silence Node's noisy "File descriptor N opened/closed in unmanaged mode"
-  # warnings that surface when running one-off tools via `pnpm dlx`.
-  home.sessionVariables.NODE_OPTIONS = "--no-warnings";
 
   # npm configuration
   programs.npm = {

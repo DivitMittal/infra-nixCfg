@@ -1,9 +1,16 @@
 {
+  config,
   pkgs,
   lib,
   ...
-}: {
-  home.sessionVariables.EDITOR = "nvim";
+}: let
+  hasNvim = (config.programs.nvchad.enable or false) || config.programs.neovim.enable;
+in {
+  home.sessionVariables.EDITOR = lib.mkDefault (
+    if hasNvim
+    then "nvim"
+    else "vim"
+  );
 
   home.shellAliases = {
     ed = "${pkgs.ed}/bin/ed -v -p ':'";

@@ -7,6 +7,7 @@
   ...
 }: let
   inherit (lib) mkIf;
+  sources = pkgs.callPackage ../../../../pkgs/_sources/generated.nix {};
 in {
   programs.fish.functions = mkIf (config.programs.yazi.enable && config.programs.fish.enable) {
     y = {
@@ -25,7 +26,15 @@ in {
     getPlugin = src: pluginName: {${pluginName} = src + "/${pluginName}.yazi";};
   in {
     enable = true;
-    package = inputs.yazi.packages.${hostPlatform.system}.yazi;
+    package =
+      if hostPlatform.system == "x86_64-darwin"
+      then pkgs.yazi
+      else
+        inputs.yazi.packages.${hostPlatform.system}.yazi.override {
+          # Inherit optional tools (zoxide, fzf, rg, fd, ffmpeg, magick, etc.) from PATH
+          # rather than prefixing upstream's bundled copies; keeps only `file`.
+          runtimeDeps = _: [];
+        };
 
     enableFishIntegration = false;
     enableZshIntegration = false;
@@ -41,15 +50,7 @@ in {
         dark = "dracula";
       };
     };
-    flavors = let
-      officialFlavors = pkgs.fetchFromGitHub {
-        owner = "yazi-rs";
-        repo = "flavors";
-        rev = "9511cb09cadcbf57e39a46b06a52d00957177175";
-        hash = "sha256-3RR8mi7CcVMDMitdTdaonFmfAIkeOzWK/CVKQmomIhE=";
-      };
-    in
-      getPlugin officialFlavors "dracula";
+    flavors = getPlugin sources.yazi-flavors.src "dracula";
     plugins = let
       getOfficialPlugin = getPlugin inputs.yazi-plugins;
     in
@@ -64,12 +65,7 @@ in {
         (getOfficialPlugin "toggle-pane")
         (getOfficialPlugin "piper")
         {
-          ouch = pkgs.fetchFromGitHub {
-            owner = "ndtoan96";
-            repo = "ouch.yazi";
-            rev = "406ce6c13ec3a18d4872b8f64b62f4a530759b2c";
-            hash = "sha256-14x/bD0aD9hXONaqQD8Dt7rLBCMq7bkVLH6uCPOQ0C8=";
-          };
+          ouch = sources.yazi-ouch.src;
         }
       ];
   };

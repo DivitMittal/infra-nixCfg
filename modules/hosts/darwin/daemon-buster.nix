@@ -81,7 +81,8 @@
         "com.apple.intelligentroutingd" # Routes requests between local/cloud intelligence paths.
         "com.apple.proactived" # Proactive suggestions engine.
         "com.apple.proactiveeventtrackerd" # Tracks events used by proactive suggestions.
-        "com.apple.replayd" # Screen/interaction replay capture support for intelligence/debug features.
+        # NOTE: Do NOT disable `com.apple.replayd` — it is the ReplayKit / ScreenCaptureKit
+        # capture broker required for screenshots and screen sharing on macOS 15+/26.
         "com.apple.corespeechd" # Speech recognition runtime; used by Siri, Dictation, and third-party voice features.
         "com.apple.followupd" # Follow-up reminders and actionable items surfaced by on-device intelligence.
         "com.apple.spotlightknowledged" # Semantic knowledge graph powering Apple Intelligence and enhanced Spotlight suggestions; lives in CoreSpotlight.framework but its primary role is AI inference — basic file search (mds) works without it.
@@ -369,7 +370,7 @@
       ];
       system = [
         "com.apple.remotemanagementd" # System Remote Management / ARD daemon.
-        "com.apple.remoted" # Remote control protocol daemon.
+        "com.apple.remoted" # RemoteXPC transport; T2 Macs need it to reach bridgeOS, so carve it out there.
       ];
     };
 
@@ -425,7 +426,15 @@
 
     # WARNING: disabling metadata.mds breaks Finder search and many apps.
     # Default false for safety.
-    spotlight.system = ["com.apple.metadata.mds"]; # Core Spotlight metadata indexer; disabling breaks Finder/search/launcher workflows.
+    spotlight = {
+      user = [
+        "com.apple.Spotlight" # Spotlight search window and its menu bar item.
+        "com.apple.corespotlightd" # Index of content apps donate for search (CoreSpotlight).
+        "com.apple.corespotlightservice" # CoreSpotlight helper service.
+        "com.apple.managedcorespotlightd" # CoreSpotlight index for managed (MDM) app data.
+      ];
+      system = ["com.apple.metadata.mds"]; # Core Spotlight metadata indexer; disabling breaks Finder/search/launcher workflows.
+    };
 
     spellCheck.user = ["com.apple.applespell"]; # System spell-check service used by Cocoa text fields/apps.
 
@@ -503,17 +512,23 @@
     nEnable = toString (builtins.length enableSvcs);
   in ''
     echo "  [${domain}] disabling ${nDisable}, re-enabling ${nEnable}"
-    ${lib.concatMapStrings (svc: ''
-        echo "    - ${svc}"
-        launchctl bootout ${domain}/"${svc}" 2>/dev/null || true
-        launchctl disable ${domain}/"${svc}" || true
-      '')
-      disableSvcs}
-    ${lib.concatMapStrings (svc: ''
-        echo "    + ${svc}"
-        launchctl enable ${domain}/"${svc}" 2>/dev/null || true
-      '')
-      enableSvcs}
+    ${lib.optionalString (disableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
+      for daemon_buster_svc in ${lib.escapeShellArgs disableSvcs}; do
+        daemon_buster_target="${domain}/$daemon_buster_svc"
+        /bin/launchctl bootout "$daemon_buster_target" >/dev/null 2>&1 || true
+        if ! daemon_buster_err=$(/bin/launchctl disable "$daemon_buster_target" 2>&1); then
+          echo "    warning: failed to disable $daemon_buster_target''${daemon_buster_err:+: $daemon_buster_err}" >&2
+        fi
+      done
+    ''}
+    ${lib.optionalString (enableSvcs != []) ''
+      # shellcheck disable=SC2043 # a domain may list a single service
+      for daemon_buster_svc in ${lib.escapeShellArgs enableSvcs}; do
+        daemon_buster_target="${domain}/$daemon_buster_svc"
+        /bin/launchctl enable "$daemon_buster_target" >/dev/null 2>&1 || true
+      done
+    ''}
   '';
 in {
   # ── Options ───────────────────────────────────────────────────────────────────
@@ -564,13 +579,17 @@ in {
   };
 
   # ── Activation ────────────────────────────────────────────────────────────────
+  # Hook the built-in `postActivation` slot: nix-darwin silently ignores custom
+  # activation script names. `lib.mkAfter` orders this after default-priority
+  # hooks (e.g. TCC grants, service restarts), and every launchctl call is
+  # guarded because `postActivation` runs under `set -e -o pipefail`.
   config = mkIf cfg.enable {
-    system.activationScripts.daemonBuster.text = ''
-      echo "daemon-buster: configuring launchd service state…"
+    system.activationScripts.postActivation.text = lib.mkAfter ''
+      echo ">> daemon-buster: configuring launchd service state…"
       ${mkDomainScript "system"}
       ${mkDomainScript "user"}
       ${mkDomainScript "user205"}
-      echo "daemon-buster: done"
+      echo ">> daemon-buster: done"
     '';
   };
 }

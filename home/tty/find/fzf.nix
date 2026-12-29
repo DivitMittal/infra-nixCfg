@@ -8,6 +8,7 @@
   fd_opts = lib.strings.concatStringsSep " " ["--hidden"];
   delta_opts = lib.strings.concatStringsSep " " ["--paging=never"];
   inherit (lib) mkIf;
+  sources = pkgs.callPackage ../../../pkgs/_sources/generated.nix {};
 in {
   programs.fzf = {
     enable = true;
@@ -16,6 +17,8 @@ in {
     enableFishIntegration = false;
     enableZshIntegration = false;
     enableBashIntegration = false;
+    # 26.05 fzf (Intel Macs) is < 0.73, which HM requires for nushell integration
+    enableNushellIntegration = mkIf (lib.versionOlder config.programs.fzf.package.version "0.73.0") false;
 
     defaultCommand = "${pkgs.fd}/bin/fd ${fd_opts}";
 
@@ -23,7 +26,9 @@ in {
       "--multi"
       "--cycle"
       "--border"
-      "--height 50%"
+      "--height=30%"
+      "--layout=reverse"
+      "--info=inline"
       "--bind='right:select'"
       "--bind='left:deselect'"
       "--bind='tab:down'"
@@ -38,12 +43,7 @@ in {
     plugins = [
       {
         name = "fzf";
-        src = pkgs.fetchFromGitHub {
-          owner = "PatrickF1";
-          repo = "fzf.fish";
-          rev = "main";
-          hash = "sha256-H7HgYT+okuVXo2SinrSs+hxAKCn4Q4su7oMbebKd/7s=";
-        };
+        inherit (sources.fish-fzf) src;
       }
     ];
 

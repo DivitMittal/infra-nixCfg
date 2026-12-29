@@ -1,8 +1,8 @@
-name: OS-nixCfg
+name: infra-nixCfg
 version: 1.0.0
 description: Multi-platform Nix flake (darwin, NixOS/WSL, nix-on-droid, home-manager) with universal mkCfg builder
 author: DivitMittal
-license: MIT
+license: LicenseRef-HONCL-1.0
 target:
   - claude
   - codex
@@ -23,7 +23,7 @@ dependencies:
         - --context
         - claude-code
         - --project
-        - ~/OS-nixCfg
+        - ~/infra-nixCfg
     - name: nixos
       registry: false
       transport: stdio

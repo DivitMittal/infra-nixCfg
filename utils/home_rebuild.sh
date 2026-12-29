@@ -11,6 +11,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./common.sh
 source "$SCRIPT_DIR/common.sh"
 
+source "$SCRIPT_DIR/host_card.sh"
+refuse_stale_l1n_hostname "$(hostname)"
+card_rev=
+if [[ $(hostname -s) == L1 ]] && card_switch_flags "$@"; then
+  card_rev=$(card_revision)
+fi
 switch_args=$(build_switch_args "$@")
 
 green "====== REBUILDING & SWITCHING (HOME) ======"
@@ -23,8 +29,12 @@ fi
 
 echo $switch_args
 home-manager $switch_args
+status=$?
 
-# shellcheck disable=SC2181
-if [ $? -eq 0 ]; then
+if [ "$status" -eq 0 ]; then
+  if [[ -n $card_rev ]]; then
+    card_publish L1 "$card_rev" home || yellow "Could not publish host card"
+  fi
   post_rebuild_success "home"
 fi
+exit "$status"

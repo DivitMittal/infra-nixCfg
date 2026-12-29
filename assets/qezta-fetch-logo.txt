@@ -1,0 +1,21 @@
+               [35m\\   |[0m
+               [31m\[35m\\|[31my[91my[35mhdd[31md[35mddddhyy|/[0m
+            [35m\[31m\[35m\[31myd[35mdmm[31mN[35mNNNN[94mN[95mNN[91mN[95mN[35mNNmmdy/[0m
+         [35m\\  [90md[35mmNNNMMMMMMM[94mM[35mMM[94mMM[97mMMMN[95mN[35mNmdy[0m
+         [37m\y[35mdmNNMMM[37mM[35mMM[37mM[94mM[35mMM[95mMMM[94mM[95mM[94mMMMMMMN[35mNmdy[0m
+      [35m\\\smNNMMMMMMNNN[95mm[35mm[95mm[35mh[95mmmm[37mN[94mN[95mN[94mMMMMMM[95mN[35mNmh:[0m
+    [31m\[35m\[90m\[35mydmNMMMMMNNmmdhy|[95m| [37m| [95my[97my[35mdmmNN[95mM[94mMMM[95mM[35mNmd+[0m
+    [35m---dmNMMMMMNhd \ \ [95m|     /[97m/[35m/ydmN[95mMM[94mMM[95mM[35mNmd.[0m
+    [35m--hmNMMMMMNmh                +hmN[95mMM[94mM[95mMM[35mNmh[0m
+  [35m---ydmNMMMMNmdo-                [95ms[35md[95mm[91mNM[95mM[94mM[95mMNm[35md:[0m
+    [35m-ydNNMMMMNmh--                 [91my[95mm[91mNMM[94mM[95mMN[94mN[95md[35mo[0m
+  [35m---ydNNMMMMNmh--                 [91mym[95mN[91mMM[94mMMNNd[35mo[0m
+    [35m-ydmNMMMMNmo                  [91m-hm[95mN[91mM[95mM[94mMMNNd[95m:[0m
+    [35m--hmNMMMM[37mM[95mN[35mms/               [91m\hm[95mN[91mNM[97mM[94mMMNm[95mh[0m
+       [35md[31mm[35mNMMMM[95mMNmdy[35m/[91m/[95m/          [91mydmN[95mNM[97mM[94mMMNmd[95m:[0m
+      [35m/ydmNMMMMM[95mNNm[37md[95mhy[35m|[95m|    [91m|shdmNN[95mMM[97mM[94mMMNm[95mds[0m
+        [35mydmNN[91mM[35mMM[94mM[95mMN[94mN[91mN[35mmm[95mm[35md[91mddmmmNNN[95mMM[97mM[94mMMMNmd[95m:[0m
+         [35m/hdmNN[94mMM[97mM[94mMM[97mMM[95mM[91mMNNNMM[95mMM[97mMMM[94mMMMNmm[95mh[0m
+           [35m/hdm[34mN[94mNM[96mMMM[94mMMM[97mMMMM[94mMMMMMMNNmd[95mh:[0m
+             [35m/yhdm[34mm[94mNNNNNMMMNNNNNNmd[95mhs[0m
+                [35m//yhhddmmm[95mmmddhys[35m\[0m

@@ -81,7 +81,8 @@
         "com.apple.intelligentroutingd" # Routes requests between local/cloud intelligence paths.
         "com.apple.proactived" # Proactive suggestions engine.
         "com.apple.proactiveeventtrackerd" # Tracks events used by proactive suggestions.
-        "com.apple.replayd" # Screen/interaction replay capture support for intelligence/debug features.
+        # NOTE: Do NOT disable `com.apple.replayd` — it is the ReplayKit / ScreenCaptureKit
+        # capture broker required for screenshots and screen sharing on macOS 15+/26.
         "com.apple.corespeechd" # Speech recognition runtime; used by Siri, Dictation, and third-party voice features.
         "com.apple.followupd" # Follow-up reminders and actionable items surfaced by on-device intelligence.
         "com.apple.spotlightknowledged" # Semantic knowledge graph powering Apple Intelligence and enhanced Spotlight suggestions; lives in CoreSpotlight.framework but its primary role is AI inference — basic file search (mds) works without it.

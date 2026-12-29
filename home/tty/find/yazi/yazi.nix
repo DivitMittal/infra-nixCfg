@@ -27,13 +27,14 @@ in {
   in {
     enable = true;
     package =
-      (
-        if hostPlatform.system == "x86_64-darwin"
-        then lib.custom.withFlakeInputs inputs.yazi {nixpkgs = inputs.nixpkgs-2605;}
-        else inputs.yazi
-      ).packages.${
-        hostPlatform.system
-      }.yazi;
+      if hostPlatform.system == "x86_64-darwin"
+      then pkgs.yazi
+      else
+        inputs.yazi.packages.${hostPlatform.system}.yazi.override {
+          # Inherit optional tools (zoxide, fzf, rg, fd, ffmpeg, magick, etc.) from PATH
+          # rather than prefixing upstream's bundled copies; keeps only `file`.
+          runtimeDeps = _: [];
+        };
 
     enableFishIntegration = false;
     enableZshIntegration = false;

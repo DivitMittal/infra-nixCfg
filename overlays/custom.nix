@@ -144,6 +144,20 @@
         source = sources.zoxide-x86_64-darwin;
         stripPrefix = "";
       };
+      yazi = mkPrebuiltBin {
+        pname = "yazi";
+        source = sources.yazi-x86_64-darwin;
+        bins = ["yazi" "ya"];
+        isZip = true;
+        extraInstall = ''
+          install -Dm644 yazi-*/completions/yazi.fish "$out/share/fish/vendor_completions.d/yazi.fish"
+          install -Dm644 yazi-*/completions/ya.fish "$out/share/fish/vendor_completions.d/ya.fish"
+          install -Dm644 yazi-*/completions/_yazi "$out/share/zsh/site-functions/_yazi"
+          install -Dm644 yazi-*/completions/_ya "$out/share/zsh/site-functions/_ya"
+          install -Dm644 yazi-*/completions/yazi.bash "$out/share/bash-completion/completions/yazi"
+          install -Dm644 yazi-*/completions/ya.bash "$out/share/bash-completion/completions/ya"
+        '';
+      };
       carapace = mkPrebuiltBin {
         pname = "carapace";
         source = sources.carapace-x86_64-darwin;

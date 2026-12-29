@@ -508,6 +508,10 @@ src.github = "ajeetdsouza/zoxide"
 src.prefix = "v"
 fetch.url = "https://github.com/ajeetdsouza/zoxide/releases/download/v$ver/zoxide-$ver-x86_64-apple-darwin.tar.gz"
 
+[yazi-x86_64-darwin]
+src.github = "sxyazi/yazi"
+fetch.url = "https://github.com/sxyazi/yazi/releases/download/$ver/yazi-x86_64-apple-darwin.zip"
+
 [carapace-x86_64-darwin]
 src.github = "carapace-sh/carapace-bin"
 src.prefix = "v"

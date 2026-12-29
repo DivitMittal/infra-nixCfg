@@ -1532,6 +1532,21 @@
     },
     "version": "v0.7.2"
   },
+  "yazi-x86_64-darwin": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "yazi-x86_64-darwin",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-NuCQNvzERkiNh20Tml4wPyRDuCz7asffy0OJLW/m+iA=",
+      "type": "url",
+      "url": "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-apple-darwin.zip"
+    },
+    "version": "v26.9.1"
+  },
   "zerobrew-zb-aarch64": {
     "cargoLock": null,
     "date": null,

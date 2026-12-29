@@ -22,8 +22,8 @@
   # The kernel's names for USB NICs encode the USB port path
   # (enp3s0f3u4u2), so moving the adapter would rename it. These .link
   # files give both NICs fixed names by MAC instead.
-  # MACs live in the private infra-nixCfg-secrets (`homelab.macs`).
-  inherit (inputs.infra-nixCfg-secrets.homelab) macs;
+  # MACs live in the private secrets (`homelab.macs`).
+  inherit (inputs.secrets.homelab) macs;
   wanPhysIface = "wan0"; # USB RTL8153 adapter, cabled to the GN XPON
   wanMac = macs.T1-wan;
   lanPhysIface = "lan0"; # onboard Realtek (r8169), cabled to S1

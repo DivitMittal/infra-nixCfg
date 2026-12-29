@@ -42,7 +42,7 @@ T2 (x86_64, aarch64 via binfmt) and copy the closure instead:
 ```sh
 # 1. On T2, from a checkout of this repo (secrets input overridden with a local copy):
 nix build --impure .#nixOnDroidConfigurations.M1.activationPackage \
-  --override-input infra-nixCfg-secrets path:/path/to/infra-nixCfg-secrets
+  --override-input secrets path:/path/to/secrets
 # The fork pins a prebuilt proot (`proot-termux-static-...-launcher`) no cache
 # serves; first time only, `nix-store --export` it from the phone and import on T2.
 

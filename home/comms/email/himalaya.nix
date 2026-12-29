@@ -5,7 +5,7 @@
   ...
 }: {
   imports = [
-    inputs.infra-nixCfg-secrets.homeManagerConfigurations.himalayaAccounts
+    inputs.secrets.homeManagerConfigurations.himalayaAccounts
   ];
 
   # home-manager's module emits himalaya v2 config. OAuth2 is plain SASL

@@ -13,7 +13,7 @@
   # VICINAE_OVERRIDES file so it never enters the Nix store.
   spotifyClientId = "561a7e0b6be94efc8f25374180fbe62a";
   spotifyRedirectUri = "http://127.0.0.1:8989/login";
-  spotifySecretFile = inputs.infra-nixCfg-secrets + "/secrets/media/spotify-client-secret.age";
+  spotifySecretFile = inputs.secrets + "/secrets/media/spotify-client-secret.age";
   haveSpotifySecret = builtins.pathExists spotifySecretFile;
   spotifyOverridePath = "${config.xdg.configHome}/vicinae/spotify-secret.json";
   # Not inputs.vicinae.lib.<system>: that's built on vicinae's pinned nixpkgs,

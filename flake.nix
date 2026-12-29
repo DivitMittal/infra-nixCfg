@@ -156,9 +156,9 @@
         flake-utils.follows = "flake-utils";
       };
     };
-    infra-nixCfg-secrets = {
-      url = "git+ssh://git@github.com/DivitMittal/infra-nixCfg-secrets.git?ref=master";
-      #url = "path:/Users/div/Projects/Cfgs/infra-nixCfg-secrets";
+    secrets = {
+      url = "git+ssh://git@github.com/DivitMittal/secrets.git?ref=master";
+      #url = "path:/Users/div/Projects/Cfgs/secrets";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";

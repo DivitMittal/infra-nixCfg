@@ -91,7 +91,7 @@
         ## Drop private (git+ssh) inputs as defense-in-depth so unauthenticated
         ## `nix run github:...#tty` callers never see or fetch them.
         extraSpecialArgs = {
-          inputs = builtins.removeAttrs inputs ["infra-nixCfg-secrets" "quant-nixCfg"];
+          inputs = builtins.removeAttrs inputs ["secrets" "quant-nixCfg"];
           inherit self hostPlatform;
         };
         modules =

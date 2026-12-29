@@ -8,7 +8,7 @@
   lanAddress = "192.168.2.3";
   dir = "/var/lib/home-assistant";
   go2rtcDir = "/var/lib/go2rtc-xiaomi";
-  secret = name: inputs.infra-nixCfg-secrets + "/secrets/homelab/${name}.age";
+  secret = name: inputs.secrets + "/secrets/homelab/${name}.age";
   credentials = ["mqtt-home-assistant" "mqtt-wled-desk"];
   enabled = lib.all (name: builtins.pathExists (secret name)) credentials;
   tuyaLocal = pkgs.fetchFromGitHub {

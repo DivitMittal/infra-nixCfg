@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time: installs L2's Cloudflare WARP profile (a wgcf free account,
-# infra-nixCfg-secrets network/L2-warp-profile.age) into WireGuard for
+# secrets network/L2-warp-profile.age) into WireGuard for
 # Windows on L2's Windows boot slot, as the on-demand tunnel `warp`.
 # Currently unused: the WireGuard.WireGuard winget package is commented out
 # in hosts/win/L2/main.nix. Re-enable it there before running this.
@@ -26,7 +26,7 @@ ssh_identity="${L2_SSH_IDENTITY:-$HOME/.ssh/agenix/id_ed25519}"
 age_identity="${AGE_IDENTITY:-$HOME/.ssh/agenix/id_mlkem}"
 ssh_opts=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -i "$ssh_identity" -o IdentitiesOnly=yes)
 
-secrets="$(nix eval --raw --impure --expr '(builtins.getFlake (toString ./.)).inputs.infra-nixCfg-secrets.outPath')"
+secrets="$(nix eval --raw --impure --expr '(builtins.getFlake (toString ./.)).inputs.secrets.outPath')"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 age -d -i "$age_identity" -o "$tmp/warp.conf" "$secrets/secrets/network/L2-warp-profile.age"

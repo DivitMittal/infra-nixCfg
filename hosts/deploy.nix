@@ -13,9 +13,9 @@
   self,
   ...
 }: let
-  username = inputs.infra-nixCfg-secrets.user.username;
-  # Public VPS addresses/ports live in the private infra-nixCfg-secrets.
-  inherit (inputs.infra-nixCfg-secrets.network) vps;
+  username = inputs.secrets.user.username;
+  # Public VPS addresses/ports live in the private secrets.
+  inherit (inputs.secrets.network) vps;
   vpsPortOpts = host:
     lib.optionals (host.sshPort != 22) ["-p" (toString host.sshPort)];
 

@@ -9,7 +9,7 @@
   home = "/var/lib/attic-watch-store";
 in {
   age.secrets.attic-push-token = {
-    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/attic-push.age";
+    file = inputs.secrets + "/secrets/homelab/attic-push.age";
     mode = "0400";
   };
 

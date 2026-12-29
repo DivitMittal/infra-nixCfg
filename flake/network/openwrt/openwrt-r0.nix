@@ -26,7 +26,7 @@
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
     ont = uci.writeUci (self.openwrtConfigurations.R0 {inherit inputs;});
 
-    secret = name: inputs.infra-nixCfg-secrets + "/secrets/network/${name}";
+    secret = name: inputs.secrets + "/secrets/network/${name}";
     rootSecret = secret "R0.age";
     wifiPskSecret = secret "R0-wifi-psk.age";
 
@@ -72,7 +72,7 @@
           ${age} --decrypt -i "$age_identity" "$1" \
             | "$ssh" "''${ssh_opts[@]}" "$target" "umask 077 && cat > $2"
         else
-          echo "skipping $2: $1 not found (create it with ragenix in infra-nixCfg-secrets)" >&2
+          echo "skipping $2: $1 not found (create it with ragenix in secrets)" >&2
         fi
       }
 

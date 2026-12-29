@@ -102,7 +102,7 @@ volume. Suggested first configuration **after identification**:
     volumes.services = {
       enable = true;
       # Proposed private-input field; it must be populated from actual inventory.
-      device = inputs.infra-nixCfg-secrets.homelab.storage.T3.services.device;
+      device = inputs.secrets.homelab.storage.T3.services.device;
       fsType = "ext4"; # Replace only with the observed supported filesystem type.
       readOnly = true;
       # SMART remains disabled until bridge support and whole-disk ID are known.
@@ -138,7 +138,7 @@ backup = {
 };
 smart = {
   enable = true;
-  device = inputs.infra-nixCfg-secrets.homelab.storage.T3.services.smartDevice;
+  device = inputs.secrets.homelab.storage.T3.services.smartDevice;
   deviceType = "sat"; # Only after a read-only probe confirms bridge support.
 };
 ```

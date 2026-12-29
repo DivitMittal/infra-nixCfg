@@ -16,7 +16,7 @@ T2 still awaits installation and has not joined the cluster.
 ## Bootstrap and configuration
 
 1. The parent provisioning flow must create
-   `secrets/homelab/k3s-token.age` in `infra-nixCfg-secrets`, encrypted for the
+   `secrets/homelab/k3s-token.age` in `secrets`, encrypted for the
    bootstrap identity, and update the private input before CI evaluation.
    Use the same strong, randomly generated join token on both hosts. Do not
    put its plaintext in a Nix expression, command argument, or manifest.

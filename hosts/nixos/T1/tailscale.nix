@@ -14,11 +14,11 @@
   # created, T1 still runs tailscaled with the route advertised and can be
   # joined by hand (`tailscale up`); once it exists, joining is automatic.
   authKeyRel = "/secrets/homelab/T1-tailscale.age";
-  hasAuthKey = builtins.pathExists (inputs.infra-nixCfg-secrets + authKeyRel);
+  hasAuthKey = builtins.pathExists (inputs.secrets + authKeyRel);
 in {
   age.secrets = lib.mkIf hasAuthKey {
     "homelab/T1-tailscale" = {
-      file = inputs.infra-nixCfg-secrets + authKeyRel;
+      file = inputs.secrets + authKeyRel;
       mode = "0400";
     };
   };

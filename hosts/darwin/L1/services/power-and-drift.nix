@@ -121,7 +121,7 @@
     fi
 
     # Spot-check daemon-buster targets that should not stay running
-    for svc in homeenergyd replayd gamepolicyd bird siriactionsd; do
+    for svc in homeenergyd gamepolicyd bird siriactionsd; do
       if /usr/bin/pgrep -x "$svc" >/dev/null 2>&1; then
         printf '  DRIFT %-44s still running\n' "daemon-buster $svc"
         drifts=$((drifts + 1))

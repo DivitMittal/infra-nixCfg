@@ -116,7 +116,8 @@ jobs:
     - name: Evaluate
       run: nix eval --accept-flake-config --show-trace --raw .#.${{ matrix.target.attr
         }}.drvPath $LOCAL_OVERRIDES
-    - env:
+    - continue-on-error: true
+      env:
         ATTR: ${{ matrix.target.attr }}
       if: github.event_name == 'push' && github.ref == 'refs/heads/master' && runner.os
         != 'macOS' && steps.attic_setup.outputs.ready == 'true'
@@ -132,7 +133,10 @@ jobs:
         fi
         # fallback: build locally when attic serves 500s or truncated
         # NARs instead of failing on a sick optional cache.
-        nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES
+        if ! nix build --accept-flake-config --option fallback true --no-link ".#.$ATTR" $LOCAL_OVERRIDES; then
+          echo "::warning title=Cache build failed::$ATTR evaluates but does not build; see this step's log"
+          exit 1
+        fi
         attic push -j 2 homelab:infra "$out" \
           || echo "::warning::attic push failed; build succeeded but was not cached"
     strategy:

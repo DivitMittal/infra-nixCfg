@@ -26,7 +26,7 @@ ${XDG_STATE_HOME:-$HOME/.local/state}/infra-nixCfg/tofu/home-assistant
 
 Encrypt both the Long-Lived Access Token and a persistent state encryption
 passphrase (at least 32 random characters; retain it for state recovery) in the
-private `infra-nixCfg-secrets` repo:
+private `secrets` repo:
 
 - `secrets/homelab/home-assistant-token.age`
 - `secrets/homelab/home-assistant-state-passphrase.age`
@@ -35,14 +35,14 @@ private `infra-nixCfg-secrets` repo:
 # Example using the private secrets recipient:
 printf '%s' '<ha-long-lived-token>' \
   | age --encrypt --recipient '<recipient>' \
-  > /path/to/infra-nixCfg-secrets/secrets/homelab/home-assistant-token.age
+  > /path/to/secrets/secrets/homelab/home-assistant-token.age
 
 openssl rand -base64 36 \
   | age --encrypt --recipient '<recipient>' \
-  > /path/to/infra-nixCfg-secrets/secrets/homelab/home-assistant-state-passphrase.age
+  > /path/to/secrets/secrets/homelab/home-assistant-state-passphrase.age
 ```
 
-When those files exist in `infra-nixCfg-secrets`, `home-assistant-tf` decrypts
+When those files exist in `secrets`, `home-assistant-tf` decrypts
 them automatically at runtime using `~/.ssh/agenix/id_ed25519` (override with
 `HA_AGE_IDENTITY`) without writing plaintext to disk or stdout.
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
-# utils/fleet_status.sh and utils/fleet_notify.sh, against a canned Prometheus.
+# utils/fleet_{status,notify,screen}.sh, against a canned Prometheus.
 
 setup() {
   load helpers
-  REAL_TOOLS+=(comm date jq sed sort touch wc)
+  REAL_TOOLS+=(comm date jq sed sort stat touch wc)
   setup_sandbox
   export FLEET_PROMETHEUS=http://prom
   export RESPONSES="$BATS_TEST_TMPDIR/responses"
@@ -157,4 +157,42 @@ notify() {
   stub_notify "T3 is down"
   notify
   refute_logged "secret-topic"
+}
+
+# Draws the page of stub_prometheus and drops the colours and cursor codes.
+screen() {
+  run bash "$UTILS/fleet_screen.sh" "$PAGE"
+  plain=$(sed -E $'s/\e(\\[[?0-9]*[A-Za-z]|\\]P.{7})//g' <<<"$output")
+}
+
+@test "fleet-screen shows the page as it is when everything is up" {
+  PAGE="$BATS_TEST_TMPDIR/status.txt"
+  stub_prometheus 1
+  bash "$UTILS/fleet_status.sh" >"$PAGE"
+  screen
+  [ "$status" -eq 0 ]
+  [[ $plain == "$(cat "$PAGE")"*"log in: Alt+F2"* ]]
+  [[ $output != *$'\e[31m'* ]]
+}
+
+@test "fleet-screen marks what is down in red" {
+  PAGE="$BATS_TEST_TMPDIR/status.txt"
+  stub_prometheus 0
+  bash "$UTILS/fleet_status.sh" >"$PAGE" || true
+  screen
+  [[ $output == *$'\e[31mdown: T1'* ]]
+  [[ $output == *$'\e[31m  T1 '* ]]
+  [[ $output != *$'\e[31m  router'* ]]
+}
+
+@test "fleet-screen says when the page is old or missing" {
+  PAGE="$BATS_TEST_TMPDIR/status.txt"
+  screen
+  [ "$status" -eq 0 ]
+  assert_output_contains "no status page yet"
+  echo "all up" >"$PAGE"
+  touch -d "@$(($(date +%s) - 600))" "$PAGE"
+  screen
+  assert_output_contains "NOT UPDATED for 10 min"
+  assert_output_contains "all up"
 }

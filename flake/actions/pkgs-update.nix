@@ -52,7 +52,6 @@
               delete-branch = true;
               title = "chore(pkgs): refresh generated package sources";
               body = "Weekly automated refresh of nvfetcher-generated package sources via `pkgs-update`. This is independent of `flake.lock` updates.";
-              draft = true;
             };
           }
           {

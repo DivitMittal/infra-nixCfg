@@ -15,7 +15,7 @@
 
   inherit (lib.evalModules {
     specialArgs = {
-      inputs.infra-nixCfg-secrets = "/nonexistent";
+      inputs.secrets = "/nonexistent";
       pkgs =
         lib.genAttrs ["coreutils" "curl" "darkhttpd" "gnused" "jq" "openssl"] mkProgram
         // {
@@ -106,6 +106,13 @@ in {
   # Without the topic secret the page still works and nothing tries to send.
   testNothingIsSentWithoutATopic = {
     expr = lib.attrNames config.systemd.timers;
-    expected = ["fleet-status"];
+    expected = ["fleet-screen" "fleet-status"];
+  };
+
+  # The panel has 30 rows (console.nix). Beside the checks: two lines per list, the
+  # verdict, a blank, the login hint, the stale warning and the row the cursor ends on.
+  testPageFitsThePanel = {
+    expr = lib.length names + 2 * lib.length (lib.attrNames checks) + 5 <= 30;
+    expected = true;
   };
 }

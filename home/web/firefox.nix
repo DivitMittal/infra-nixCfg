@@ -6,7 +6,7 @@
   imports = [
     inputs.firefox-nixCfg.homeManagerModules.default
     # Secure-container hosts. The list stays in the private repo.
-    inputs.infra-nixCfg-secrets.homeManagerConfigurations.firefoxContainers
+    inputs.secrets.homeManagerConfigurations.firefoxContainers
   ];
 
   programs.firefox-nixCfg = {

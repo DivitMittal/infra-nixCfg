@@ -16,7 +16,7 @@
   # Needs en23 at 192.168.1.100/24 and Samba enabled on R0. Samba login
   # defaults to admin/1234; override with R0_SMB_USER / R0_SMB_PASS.
   #
-  # Secrets: secrets/network/R0-vendor.age in infra-nixCfg-secrets, optional.
+  # Secrets: secrets/network/R0-vendor.age in secrets, optional.
   # It decrypts to JSON with the same node shape as hosts/vendor/R0, e.g.
   #
   #   {
@@ -35,7 +35,7 @@
   perSystem = {pkgs, ...}: let
     config = pkgs.writeText "r0-vendor.json" (builtins.toJSON (import ../../../hosts/vendor/R0));
     python = pkgs.python3.withPackages (ps: [ps.pysmb]);
-    secret = inputs.infra-nixCfg-secrets + "/secrets/network/R0-vendor.age";
+    secret = inputs.secrets + "/secrets/network/R0-vendor.age";
     hasSecret = builtins.pathExists secret;
     command = pkgs.writeShellScript "r0-vendor" ''
       set -eu

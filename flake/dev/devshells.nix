@@ -15,7 +15,7 @@ in {
     ...
   }: let
     myFlakeInputs = lib.concatStringsSep " " [
-      "infra-nixCfg-secrets"
+      "secrets"
       "Vim-Cfg"
       "Emacs-Cfg"
       "term-nixCfg"
@@ -30,28 +30,7 @@ in {
     ];
     apm = customLib.mkApmBin pkgs;
     uci = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
-    # Intel Macs track the 26.05 pin (unstable dropped dix there, and its
-    # rustc is too old for nixploit), so pair it with a current stable Rust
-    # from rust-overlay instead of dropping tools.
     isIntelDarwin = system == "x86_64-darwin";
-    operatorPkgs =
-      if isIntelDarwin
-      then inputs.nixpkgs-2605.legacyPackages.${system}
-      else pkgs;
-    operatorRustPlatform =
-      if isIntelDarwin
-      then let
-        toolchain = (inputs.rust-overlay.lib.mkRustBin {} operatorPkgs).stable.latest.minimal;
-      in
-        operatorPkgs.makeRustPlatform {
-          cargo = toolchain;
-          rustc = toolchain;
-        }
-      else operatorPkgs.rustPlatform;
-    operatorTools = import ../../pkgs/operator-tools.nix {
-      pkgs = operatorPkgs;
-      rustPlatform = operatorRustPlatform;
-    };
 
     # forward / unforward / deploy commands for a nix-on-droid host reached over
     # ADB-forwarded SSH; pairs with the `<host>-adb` nodes in hosts/deploy.nix.
@@ -120,15 +99,6 @@ in {
       }
     ];
   in {
-    devshells.nix-tools = {
-      devshell = {
-        name = "infra-nix-tools";
-        packages =
-          [operatorPkgs.nh operatorPkgs.dix]
-          ++ lib.attrValues operatorTools;
-      };
-    };
-
     devshells.default = {
       devshell = rec {
         name = "infra-nixCfg";
@@ -253,7 +223,7 @@ in {
               REPO_ROOT="''${DEVSHELL_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
               # GitHub auth comes from ~/.netrc (agenix secret, common/home/age.nix)
               if ! grep -qs '^machine github.com' "$HOME/.netrc"; then
-                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (infra-nixCfg-secrets)"
+                echo "Warning: no github.com entry in ~/.netrc, you may hit rate limits. Add one with: agenix -e netrc.age (secrets)"
               fi
               # Use the devshell's nvfetcher (flake-pinned nixpkgs) rather than
               # `nix run nixpkgs#nvfetcher`: registry nixpkgs-unstable has dropped x86_64-darwin.

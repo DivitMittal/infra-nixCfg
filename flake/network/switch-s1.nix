@@ -40,7 +40,7 @@ in {
       name = "switch-S1";
       modules = [self.switchConfigurations.S1];
       script = ../../network/switch-S1/manage.py;
-      secretsRoot = inputs.infra-nixCfg-secrets + "/secrets";
+      secretsRoot = inputs.secrets + "/secrets";
       extraEnv = {
         TOFU_CLI_CONFIG = tplinkCliConfig;
       };

@@ -88,7 +88,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deferred-apps = {
-      url = "github:WitteShadovv/deferred-apps";
+      # Pinned: later launchers need bash 4, but macOS runs /bin/sh scripts with
+      # bash 3.2, so the first launch of every deferred CLI fails there.
+      url = "github:WitteShadovv/deferred-apps/071e17a0133f2c054617f1b35e8d3e1b64203b4c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -154,9 +156,9 @@
         flake-utils.follows = "flake-utils";
       };
     };
-    infra-nixCfg-secrets = {
-      url = "git+ssh://git@github.com/DivitMittal/infra-nixCfg-secrets.git?ref=master";
-      #url = "path:/Users/div/Projects/Cfgs/infra-nixCfg-secrets";
+    secrets = {
+      url = "git+ssh://git@github.com/DivitMittal/secrets.git?ref=master";
+      #url = "path:/Users/div/Projects/Cfgs/secrets";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";

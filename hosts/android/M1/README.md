@@ -76,10 +76,11 @@ nix run .#m1-rexpocket -- --serial SERIAL apply
 ```
 
 Declared hosts replace entries with the same ID. Hosts added by hand in the
-app are kept. Besides T3's LAN listener, `T3 (SSH)` (tailnet fallback), T2 and
-VPS0-2 are SSH hosts as `div`, which runs Rex. Nothing secret is declared: enter
-the password or private key on the phone and confirm the host-key fingerprint
-on first connect. Both are sealed/stored on the device and kept across
+app are kept. `L1` connects over HTTPS to L1's built-in Rex Tailscale node
+(`l1-rex.tail631d03.ts.net`) through M1's external Shellscaled tailnet. Besides
+T3's LAN listener, `T3 (SSH)` (tailnet fallback), T2 and VPS0-2 are SSH hosts
+as `div`, which runs Rex. Nothing secret is declared: enter the password or
+private key on the phone and confirm the host-key fingerprint on first connect. Both are sealed/stored on the device and kept across
 `apply` as long as the host's ID, address, port and user stay the same.
 Changing any of those clears them. Last probe from M1: T3 tailnet and VPS2
 answered SSH; T2 (LAN), VPS0 and VPS1 did not. T3's listener and firewall:
@@ -100,6 +101,26 @@ generates keys with the app's own binary if needed, names the device, adds L1
 and the `default` (Sync) folder, sets run conditions and restarts the service.
 `--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
 its local REST API and drops a stale `M1` entry (the old Nord's ID).
+
+### DAVx5
+
+`extensions.davx5` adds calendar and contact accounts to DAVx5 from the mail
+accounts Thunderbird uses. App passwords come from L1's `mail-pass` helper at run
+time. `check` needs no phone, shows what each account offers and fails when one lacks
+its calendars or contacts:
+
+```sh
+nix run .#m1-davx5 -- check
+nix run .#m1-davx5 -- --serial SERIAL plan
+nix run .#m1-davx5 -- --serial SERIAL apply --only ACCOUNT
+nix run .#m1-davx5 -- --serial SERIAL apply
+```
+
+`apply` opens DAVx5's login screen, filled in, for each account that is missing.
+Keep the phone unlocked and tap Login, then Finish. Collections start syncing by
+themselves, except Zoho's calendar, which needs one tick in DAVx5. Accounts already
+in DAVx5 are left alone. Accounts on OAuth
+(Google or Microsoft 365) have no app password and are not covered.
 
 ### EnforceDoze
 

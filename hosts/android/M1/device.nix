@@ -103,7 +103,8 @@ in {
     "io.github.codeg0blin.videowallpaper"
     # ShaderEditor: GLSL live wallpapers. Video Live Wallpaper replaced it.
     # "de.markusfisch.android.shadereditor"
-    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts are added in the app.
+    # DAVx5: CalDAV/CardDAV sync for Fossify Calendar and Contacts. Accounts and
+    # permissions: extensions.davx5.
     "at.bitfire.davdroid"
   ];
   # The Nix environment is Termux Launcher's Nix edition
@@ -155,17 +156,8 @@ in {
     "android.permission.ACCESS_LOCAL_NETWORK"
     "android.permission.POST_NOTIFICATIONS"
   ];
-  # DAVx5 writes the calendars and address books it syncs, in the background.
-  android.permissions."at.bitfire.davdroid".grant = [
-    "android.permission.READ_CALENDAR"
-    "android.permission.WRITE_CALENDAR"
-    "android.permission.READ_CONTACTS"
-    "android.permission.WRITE_CONTACTS"
-    "android.permission.POST_NOTIFICATIONS"
-  ];
   android.batteryOptimization.exempt = [
     "io.homeassistant.companion.android"
-    "at.bitfire.davdroid"
   ];
   # UniClipboard: joins the desk's shared clipboard space (home/tools/hid/uniclipboard.nix).
   # Pinned by URL: the repo's latest release rotates across desktop/ios/cli/android tags,
@@ -260,6 +252,16 @@ in {
   # apps.release."top.ltfan.notdeveloper".url = "https://github.com/xfqwdsj/IAmNotADeveloper/releases/download/1.7.0/notdeveloper-1.7.0.apk";
   # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
+
+  # OSS Document Scanner and CardWallet (monorepo: ossappscollective/OSS-DocumentScanner).
+  # Pinned by URL: the repo rotates latest releases across both apps/platforms and ships
+  # multi-ABI APKs; bump the android/github tags on updates. Both need HMA overrides in
+  # kernelsu/hma.nix so hidden-apps.json doesn't hide com.android.cameraextensions.
+  # Different signer than Play Store for documentscanner (one-time uninstall if migrating).
+  apps.release."com.akylas.documentscanner".url = "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk";
+  apps.release."com.akylas.cardwallet".url = "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk";
+  android.permissions."com.akylas.documentscanner".grant = ["android.permission.CAMERA"];
+  android.permissions."com.akylas.cardwallet".grant = ["android.permission.CAMERA"];
 
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
   apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.5/DuckUSB-zygisk-manager.apk";

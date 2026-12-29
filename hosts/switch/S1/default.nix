@@ -10,7 +10,7 @@ _: {
   variable.switch_s1_password = {
     type = "string";
     sensitive = true;
-    description = "Admin password for S1's Easy Smart web UI (infra-nixCfg-secrets: secrets/network/S1.age)";
+    description = "Admin password for S1's Easy Smart web UI (secrets: secrets/network/S1.age)";
   };
 
   provider.tplinkeasysmart = {

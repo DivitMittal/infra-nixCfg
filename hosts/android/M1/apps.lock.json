@@ -739,6 +739,26 @@
         "https://ftp.fau.de/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
         "https://ftp.gwdg.de/pub/android/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk"
       ]
+    },
+    "com.akylas.documentscanner": {
+      "versionCode": 170,
+      "versionName": "2.00.4.170",
+      "url": "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk",
+      "sha256": "7c71244aadab086d1b8e384668436ca23a9b2a376cb59e1fef20a12aa57c4c4f",
+      "signerSha256": [
+        "0d10aa10e03a7e769722be4388be63bd157a7b7bf196fb3cebab8737f96ca871"
+      ],
+      "source": "url:https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk"
+    },
+    "com.akylas.cardwallet": {
+      "versionCode": 93,
+      "versionName": "2.00.4.93",
+      "url": "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk",
+      "sha256": "bec300e2233ed7a23ce40f9c346532971e5403c9b66a9b78e227094750a1cf60",
+      "signerSha256": [
+        "0d10aa10e03a7e769722be4388be63bd157a7b7bf196fb3cebab8737f96ca871"
+      ],
+      "source": "url:https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk"
     }
   },
   "repoTimestamps": {

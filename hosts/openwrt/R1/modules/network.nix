@@ -113,7 +113,7 @@
           metric = toString (10 + n);
           # Placeholders only. wan-credentials.nix overwrites them with the
           # real per-line login, injected at deploy time from
-          # infra-nixCfg-secrets.
+          # secrets.
           username = "CHANGEME-line${toString n}-username";
           password = "CHANGEME-line${toString n}-password";
         }

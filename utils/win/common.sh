@@ -7,7 +7,7 @@
 #   WIN_DEPLOY_ROOT      Repo root path
 #   WIN_DEPLOY_REV       Pinned git commit SHA
 #   WIN_DEPLOY_SRC       Store path of pinned repo source
-#   WIN_DEPLOY_SECRETS   Store path of infra-nixCfg-secrets
+#   WIN_DEPLOY_SECRETS   Store path of secrets
 #   WIN_DEPLOY_QUANT     Store path of quant-nixCfg
 #   WIN_DEPLOY_WIN_USER  Windows username from winConfigurations.<attr>
 #   WIN_DEPLOY_WSL_USER  WSL default username from nixosConfigurations.<attr>
@@ -88,7 +88,7 @@ win_resolve_flake_meta() {
     # nix-store --export succeeds (a fresh rev otherwise fails as invalid).
     archive=$(nix "${nix_local_opts[@]}" flake archive --json "git+file://$root?rev=$rev")
     src=$(jq -r .path <<<"$archive")
-    secrets=$(jq -r '.inputs["infra-nixCfg-secrets"].path' <<<"$archive")
+    secrets=$(jq -r '.inputs["secrets"].path' <<<"$archive")
     # Also private, and the distro has no GitHub key: ship it like the secrets.
     quant=$(jq -r '.inputs["quant-nixCfg"].path' <<<"$archive")
   fi
@@ -102,7 +102,7 @@ win_resolve_flake_meta() {
     # Derive Windows and WSL usernames from the pinned flake so host configs stay
     # the single source of truth.
     meta=$(nix "${nix_local_opts[@]}" eval --json \
-      --override-input infra-nixCfg-secrets "path:$secrets" \
+      --override-input secrets "path:$secrets" \
       "path:$src#." \
       --apply "f: { winUser = f.winConfigurations.\"$win_attr\".config.win.user.name; wslUser = f.nixosConfigurations.\"$wsl_attr\".config.wsl.defaultUser; hasHome = f.homeConfigurations ? \"$wsl_attr\"; }")
     win_user=$(jq -r .winUser <<<"$meta")
@@ -119,7 +119,7 @@ win_resolve_flake_meta() {
   ssh_key="${WIN_DEPLOY_SSH_KEY:-$HOME/.ssh/agenix/id_ed25519}"
   ssh_opts=(-o BatchMode=yes -o ServerAliveInterval=15 -o StrictHostKeyChecking=accept-new -i "$ssh_key" -o IdentitiesOnly=yes)
   # The fresh distro has flakes off, and nixos-rebuild only takes --option.
-  nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input infra-nixCfg-secrets path:$secrets --override-input quant-nixCfg path:$quant"
+  nix_flags="--option experimental-features 'nix-command flakes' --option accept-flake-config false --option connect-timeout 3 --override-input secrets path:$secrets --override-input quant-nixCfg path:$quant"
 }
 
 win_export_meta() {

@@ -55,8 +55,9 @@ src.git = "https://github.com/t2linux/wiki.git"
 src.branch = "master"
 fetch.url = "https://raw.githubusercontent.com/t2linux/wiki/$ver/docs/tools/firmware.sh"
 
+# Held: 0.26 needs a newer Rust than nixpkgs-2605's 1.95, and L1 builds this one.
 [spotify-player]
-src.github = "aome510/spotify-player"
+src.manual = "v0.25.2"
 fetch.github = "aome510/spotify-player"
 
 [agevault]
@@ -506,6 +507,10 @@ fetch.url = "https://github.com/junegunn/fzf/releases/download/v$ver/fzf-$ver-da
 src.github = "ajeetdsouza/zoxide"
 src.prefix = "v"
 fetch.url = "https://github.com/ajeetdsouza/zoxide/releases/download/v$ver/zoxide-$ver-x86_64-apple-darwin.tar.gz"
+
+[yazi-x86_64-darwin]
+src.github = "sxyazi/yazi"
+fetch.url = "https://github.com/sxyazi/yazi/releases/download/$ver/yazi-x86_64-apple-darwin.zip"
 
 [carapace-x86_64-darwin]
 src.github = "carapace-sh/carapace-bin"

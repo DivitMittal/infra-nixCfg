@@ -144,6 +144,20 @@
         source = sources.zoxide-x86_64-darwin;
         stripPrefix = "";
       };
+      yazi = mkPrebuiltBin {
+        pname = "yazi";
+        source = sources.yazi-x86_64-darwin;
+        bins = ["yazi" "ya"];
+        isZip = true;
+        extraInstall = ''
+          install -Dm644 yazi-*/completions/yazi.fish "$out/share/fish/vendor_completions.d/yazi.fish"
+          install -Dm644 yazi-*/completions/ya.fish "$out/share/fish/vendor_completions.d/ya.fish"
+          install -Dm644 yazi-*/completions/_yazi "$out/share/zsh/site-functions/_yazi"
+          install -Dm644 yazi-*/completions/_ya "$out/share/zsh/site-functions/_ya"
+          install -Dm644 yazi-*/completions/yazi.bash "$out/share/bash-completion/completions/yazi"
+          install -Dm644 yazi-*/completions/ya.bash "$out/share/bash-completion/completions/ya"
+        '';
+      };
       carapace = mkPrebuiltBin {
         pname = "carapace";
         source = sources.carapace-x86_64-darwin;
@@ -213,6 +227,17 @@
       areofyl-fetch = (self.callPackage "${inputs.areofyl-fetch}/nix/package.nix" {}).overrideAttrs (old: {
         patches = (old.patches or []) ++ [./areofyl-fetch-info.patch];
       });
+      # lazyjj 0.6.1's `commander::files::tests::get_file_diff` insta snapshot
+      # predates jujutsu 0.48.0's hunk header context (`@@ -0,0 +1,1 @@ AAA`).
+      # nixpkgs-unstable already skips that test; only 26.05, paired here with the
+      # prebuilt jujutsu, still runs it. Elsewhere keep the cached build.
+      lazyjj =
+        if super.stdenv.hostPlatform.system == "x86_64-darwin"
+        then
+          super.lazyjj.overrideAttrs (_: {
+            doCheck = false;
+          })
+        else super.lazyjj;
       # nixpkgs' vicinae is Linux-only (meta.platforms has no darwin).
       # aarch64-darwin: vicinae's own flake package (cached at vicinae.cachix.org).
       # x86_64-darwin: vicinae's pinned nixpkgs has dropped that system and throws,

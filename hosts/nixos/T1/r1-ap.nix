@@ -12,11 +12,11 @@ in {
   age.secrets.r1-ap = {
     # Kept at the existing secrets-repo path so decryption works without a
     # separate secrets-repo rename.
-    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/t1-wled-ap.age";
+    file = inputs.secrets + "/secrets/homelab/t1-wled-ap.age";
     mode = "0400";
   };
   age.secrets.r1-ap-dhcp-hosts = {
-    file = inputs.infra-nixCfg-secrets + "/secrets/homelab/r1-ap-dhcp-hosts.age";
+    file = inputs.secrets + "/secrets/homelab/r1-ap-dhcp-hosts.age";
     owner = "dnsmasq";
   };
 

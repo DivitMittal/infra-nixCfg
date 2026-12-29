@@ -1,4 +1,4 @@
-# common/hosts/nixos/systemd-lint.nix through stub options, so no host is
+# common/{hosts/nixos,home}/systemd-lint.nix through stub options, so no host is
 # evaluated.
 {
   inputs,
@@ -43,10 +43,41 @@
     .config
     .warnings;
 
+  homeWarningsFor = user:
+    (lib.evalModules {
+      specialArgs = {
+        inherit inputs;
+        pkgs.systemd.version = "262.2";
+      };
+      modules = [
+        ../common/home/systemd-lint.nix
+        {
+          options = {
+            systemd.user = anything {};
+            warnings = mkOption {
+              type = types.listOf types.str;
+              default = [];
+            };
+          };
+          config.systemd.user =
+            {
+              enable = true;
+              services = {};
+              sockets = {};
+              timers = {};
+            }
+            // user;
+        }
+      ];
+    })
+    .config
+    .warnings;
+
   unit = settings:
     {
       enable = true;
       unitConfig = {};
+      aliases = [];
     }
     // settings;
   service = serviceConfig: unit {inherit serviceConfig;};
@@ -105,5 +136,56 @@ in {
       systemd.services.bad = service {Nope = 1;};
     });
     expected = 1;
+  };
+
+  testOrderingCyclesAreReported = {
+    expr = map (lib.hasInfix "ordering cycle") (warningsFor {
+      systemd.services = {
+        a = service {ExecStart = "/bin/a";} // {unitConfig.After = ["b.service"];};
+        b = service {ExecStart = "/bin/b";} // {unitConfig.After = ["a.service"];};
+      };
+    });
+    expected = [true];
+  };
+
+  testSocketsOnOneAddressAreReported = {
+    expr = map (lib.hasInfix "is also used by") (warningsFor {
+      systemd.sockets = lib.genAttrs ["a" "b"] (_: unit {socketConfig.ListenStream = "/run/x.sock";});
+    });
+    expected = [true true];
+  };
+
+  ## fstrim.timer starts a service that util-linux provides.
+  testPackagedServicesAreNotReportedAsMissing = {
+    expr = warningsFor {systemd.timers.fstrim = unit {timerConfig.OnCalendar = "weekly";};};
+    expected = [];
+  };
+
+  testHomeUnitsAreChecked = {
+    expr = map (lib.hasPrefix "user bad.service: [Service] ") (homeWarningsFor {
+      services = {
+        bad.Service = {
+          ExecStart = "/bin/true";
+          RestartSec = "5 secnds";
+        };
+        good = {
+          Unit.Documentation = [];
+          Service = {
+            ExecStart = "/bin/true";
+            Environment = ["A=b"];
+          };
+          Install.WantedBy = ["default.target"];
+        };
+      };
+    });
+    expected = [true];
+  };
+
+  testHomesWithoutSystemdAreSkipped = {
+    expr = homeWarningsFor {
+      enable = false;
+      services.bad.Service.Nope = 1;
+    };
+    expected = [];
   };
 }

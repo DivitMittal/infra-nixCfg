@@ -253,6 +253,16 @@ in {
   # ONLYOFFICE Documents: no GitHub release APK; vendor's stable direct-download link.
   apps.release."com.onlyoffice.documents".url = "https://download.onlyoffice.com/install/mobile/android/onlyoffice-documents.apk";
 
+  # OSS Document Scanner and CardWallet (monorepo: ossappscollective/OSS-DocumentScanner).
+  # Pinned by URL: the repo rotates latest releases across both apps/platforms and ships
+  # multi-ABI APKs; bump the android/github tags on updates. Both need HMA overrides in
+  # kernelsu/hma.nix so hidden-apps.json doesn't hide com.android.cameraextensions.
+  # Different signer than Play Store for documentscanner (one-time uninstall if migrating).
+  apps.release."com.akylas.documentscanner".url = "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk";
+  apps.release."com.akylas.cardwallet".url = "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk";
+  android.permissions."com.akylas.documentscanner".grant = ["android.permission.CAMERA"];
+  android.permissions."com.akylas.cardwallet".grant = ["android.permission.CAMERA"];
+
   # Companion UI for the duckusb_zygisk KernelSU module (granted root in kernelsu/root.nix).
   apps.release."com.strawing.duckusb.zygisk".url = "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.5/DuckUSB-zygisk-manager.apk";
 

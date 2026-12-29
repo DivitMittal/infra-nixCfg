@@ -121,6 +121,27 @@
       excludeSystemApps = true;
       excludeTargetInstallationSource = true;
     };
+    # Open-source scanners don't check for root; hidden-apps.json hides
+    # com.android.cameraextensions, which hangs CameraX (ui-cameraview) on a black
+    # screen for ~60s (ossappscollective/OSS-DocumentScanner#897).
+    "com.akylas.documentscanner" = {
+      profile = "listOnly";
+      applyTemplates = [];
+      applySettingTemplates = [];
+      excludeSystemApps = true;
+      hideInstallationSource = false;
+      hideSystemInstallationSource = false;
+      invertActivityLaunchProtection = false;
+    };
+    "com.akylas.cardwallet" = {
+      profile = "listOnly";
+      applyTemplates = [];
+      applySettingTemplates = [];
+      excludeSystemApps = true;
+      hideInstallationSource = false;
+      hideSystemInstallationSource = false;
+      invertActivityLaunchProtection = false;
+    };
   };
 
   apps = lib.importJSON ./hma/apps.json;

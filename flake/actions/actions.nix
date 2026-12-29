@@ -57,7 +57,17 @@
         name = "Install Nix";
         # v36 defaults to 2.36.0, which has no Intel macOS archive.
         uses = ghaPins.nixQuickInstall;
-        "with".nix_version = "2.35.6";
+        "with" = {
+          nix_version = "2.35.6";
+          # The default 15 s also counts the wait for a free download slot.
+          # With attic on T3 slow, lookups timed out by the thousand, Nix
+          # turned attic off for a minute at a time, and CI compiled packages
+          # (gmime, warpd) that cache.nixos.org already has.
+          nix_conf = ''
+            max-jobs = auto
+            connect-timeout = 60
+          '';
+        };
       }
       {
         name = "Magic Nix Cache(Use Github Actions Cache)";

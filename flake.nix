@@ -283,8 +283,9 @@
 
     ### Infra
     ## ssh divit@qezta.com terminal portfolio, run on T3's k3s as an OCI image
+    ## The Qezta repos are private: git+ssh, like `secrets`.
     qezta-ssh = {
-      url = "github:Qezta/ssh";
+      url = "git+ssh://git@github.com/Qezta/ssh.git?ref=main";
       #url = "git+file:///Users/div/Projects/qezta/ssh";
       inputs = {
         nixpkgs.follows = "nixpkgs";
@@ -309,12 +310,12 @@
     };
     # Marketing site. No package output; T3 builds adapter-static itself.
     qezta-site = {
-      url = "github:Qezta/site";
+      url = "git+ssh://git@github.com/Qezta/site.git?ref=main";
       flake = false;
     };
     # Static portfolio mirror with the chat route omitted.
     divit-ipfs = {
-      url = "github:Qezta/divit/c485ae8ce2b5e56faf2b2731fbc2498997d2cb87";
+      url = "git+ssh://git@github.com/Qezta/divit.git?ref=main&rev=c485ae8ce2b5e56faf2b2731fbc2498997d2cb87";
       flake = false;
     };
     deploy-rs = {

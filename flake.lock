@@ -929,16 +929,17 @@
       "locked": {
         "lastModified": 1795335922,
         "narHash": "sha256-3AzNYf7ZeujdndLVgc3mCP9TteIrznT/sriEXfYCNkA=",
-        "owner": "Qezta",
-        "repo": "divit",
+        "ref": "main",
         "rev": "c485ae8ce2b5e56faf2b2731fbc2498997d2cb87",
-        "type": "github"
+        "revCount": 71,
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/divit.git"
       },
       "original": {
-        "owner": "Qezta",
-        "repo": "divit",
+        "ref": "main",
         "rev": "c485ae8ce2b5e56faf2b2731fbc2498997d2cb87",
-        "type": "github"
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/divit.git"
       }
     },
     "doomdir": {
@@ -3311,11 +3312,11 @@
     },
     "nixpkgs_11": {
       "locked": {
-        "lastModified": 1798263493,
-        "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
+        "lastModified": 1798613536,
+        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
         "type": "github"
       },
       "original": {
@@ -3987,15 +3988,16 @@
       "locked": {
         "lastModified": 1798484887,
         "narHash": "sha256-A6UEcIX9RAtxpvTG8TQpBxklcv46gAZCH4zZoytdeTI=",
-        "owner": "Qezta",
-        "repo": "site",
+        "ref": "main",
         "rev": "9157f8138107896f844b208bf64004720a68ff33",
-        "type": "github"
+        "revCount": 104,
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/site.git"
       },
       "original": {
-        "owner": "Qezta",
-        "repo": "site",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/site.git"
       }
     },
     "qezta-ssh": {
@@ -4032,15 +4034,16 @@
       "locked": {
         "lastModified": 1798076342,
         "narHash": "sha256-Q2C3qqagogMzaW4XVZHxOVMu7duwvoekwAh3GW1iG0s=",
-        "owner": "Qezta",
-        "repo": "ssh",
+        "ref": "main",
         "rev": "2329178039f1fc1db72d697d9392625ae62969bb",
-        "type": "github"
+        "revCount": 32,
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/ssh.git"
       },
       "original": {
-        "owner": "Qezta",
-        "repo": "ssh",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/Qezta/ssh.git"
       }
     },
     "qmd": {

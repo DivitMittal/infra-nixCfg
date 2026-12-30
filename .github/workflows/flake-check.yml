@@ -109,6 +109,18 @@ jobs:
             end' flake.lock | tr '\n' ' ')
         echo "LOCAL_OVERRIDES=$overrides" >> "$GITHUB_ENV"
         echo "overrides: $overrides"
+    - continue-on-error: true
+      if: steps.attic_setup.outputs.ready == 'true'
+      name: Keep the pinned OpenWrt package lists in attic
+      run: |-
+        for lists in openwrt-package-lists immortalwrt-package-lists; do
+          if ! out=$(nix build --no-link --print-out-paths ".#$lists" $LOCAL_OVERRIDES); then
+            echo "::warning::$lists: a pinned list is neither upstream nor in attic; update the imagebuilder input"
+          elif ! attic push homelab:infra "$out"; then
+            echo "::warning::$lists: attic push failed"
+          fi
+        done
+      timeout-minutes: 10
     - name: Run nix flake check
       run: nix -vL flake check $LOCAL_OVERRIDES
     - if: '!cancelled()'

@@ -66,10 +66,36 @@
           EOF
         '';
       };
+
+      # The package lists an image is evaluated from, fetched with the same
+      # name and hash as the ImageBuilder does, so the store paths match.
+      # OpenWrt rewrites these lists in place, which leaves the pinned hashes
+      # unfetchable until upstream catches up; flake-check.yml keeps the pinned
+      # ones in attic.
+      packageLists = name: imagebuilder: let
+        openwrtLib = imagebuilder.lib;
+        cache = import (imagebuilder + "/cached-packages.nix") {
+          inherit openwrtLib;
+          inherit (commonArgs) target variant;
+          release = openwrtLib.latestRelease;
+        };
+        feeds =
+          lib.attrsets.attrValues cache.feeds
+          ++ [cache.corePackages]
+          ++ lib.lists.optional cache.kmodsSeparate cache.kmodPackages;
+        lists = map pkgs.fetchurl (lib.lists.unique (lib.lists.concatMap (feed: [feed.sourceInfo feed.sha256sums]) feeds));
+      in
+        pkgs.linkFarm name (map (list: {
+            name = baseNameOf (builtins.unsafeDiscardStringContext list.outPath);
+            path = list;
+          })
+          lists);
     in {
       packages = {
         "openwrt-r1-router" = inputs.openwrt-imagebuilder.lib.build commonArgs;
         "immortalwrt-r1-router" = inputs.immortalwrt-imagebuilder.lib.build commonArgs;
+        "openwrt-package-lists" = packageLists "openwrt-package-lists" inputs.openwrt-imagebuilder;
+        "immortalwrt-package-lists" = packageLists "immortalwrt-package-lists" inputs.immortalwrt-imagebuilder;
       };
     });
 }

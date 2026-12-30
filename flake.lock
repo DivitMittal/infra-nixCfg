@@ -3730,11 +3730,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798483487,
-        "narHash": "sha256-3tR6k9xcFFoOK92mfTJZv25e1nMHh40f2g2cv7Xzsec=",
+        "lastModified": 1798561476,
+        "narHash": "sha256-XpbSBWvED2DlZ1YA+EDUmv1IlCOMwuvs0kFS6z+Sb5I=",
         "owner": "astro",
         "repo": "nix-openwrt-imagebuilder",
-        "rev": "afca2e6a6472cd686a8e8d4832c8ffafc7751674",
+        "rev": "675c3b3e0aaf9030e2cb32b286a61867501d3aa1",
         "type": "github"
       },
       "original": {

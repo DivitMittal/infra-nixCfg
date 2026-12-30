@@ -5,6 +5,8 @@
 }: {
   flake.nixosConfigurations = let
     class = "nixos";
+    # Hosts with a graphical session opt in; headless ones leave this out.
+    desktop = [./_desktop/bluetooth.nix ./_desktop/desktop.nix];
     homelabT640 = [./_homelab/base.nix ./_homelab/t640.nix];
   in {
     WSL = mkCfg {
@@ -54,11 +56,13 @@
       inherit class;
       hostName = "L2";
       system = "x86_64-linux";
+      additionalModules = desktop;
     };
     L1N = mkCfg {
       inherit class;
       hostName = "L1N";
       system = "x86_64-linux";
+      additionalModules = desktop;
     };
     # ── home lab (hosts/README.md, "Home-lab bootstrap") ─────────────────
     # T1 router, T2 GUI/AI, T3 services: HP t640s. MON1: Lenovo S100.
@@ -72,7 +76,7 @@
       inherit class;
       hostName = "T2";
       system = "x86_64-linux";
-      additionalModules = homelabT640 ++ [./_homelab/agents.nix ./_homelab/wired-link.nix];
+      additionalModules = homelabT640 ++ desktop ++ [./_homelab/agents.nix ./_homelab/wired-link.nix];
     };
     T3 = mkCfg {
       inherit class;
@@ -90,6 +94,7 @@
       inherit class;
       hostName = "ASL1N";
       system = "aarch64-linux";
+      additionalModules = desktop;
     };
     VPS0 = mkCfg {
       inherit class;

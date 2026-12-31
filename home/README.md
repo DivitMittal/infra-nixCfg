@@ -50,7 +50,7 @@ Individual categories can be toggled independently (`cli`, `cad`, `creative`,
 - **`creative`**: `calibre`, `gimp`, `musescore`, `inmusic-software-center` (Darwin).
 - **`office`**: `libreoffice` (`onlyoffice` and `microsoft-excel` stay eager).
 - **`browsers`**: `tor-browser`, `mullvad-browser` (`firefox` and `chrome` stay eager).
-- **`wine`** (Darwin): `wine-staging`.
+- **`wine`** (Darwin): `wine-staging`, plus `soloist` on `x86_64-darwin`.
 
 Wrappers target the exact derivations selected at Home Manager evaluation time
 without retaining their closures in the profile (`gcRoot = false`,

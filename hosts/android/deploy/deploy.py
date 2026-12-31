@@ -23,7 +23,6 @@ STEPS = {
         ("keyboard", ["plan"], ["apply"]),
         ("accessibility", ["plan"], ["apply"]),
         ("aera-theme", ["plan"], ["apply"]),
-        ("syncthing", ["plan"], ["apply", "--pair-local", "L1"]),
         ("rexpocket", ["plan"], ["apply"]),
         ("enforcedoze", ["plan"], ["apply"]),
         ("vector", ["plan"], ["apply"]),

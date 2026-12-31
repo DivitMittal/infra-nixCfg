@@ -22,4 +22,6 @@
   "me.timschneeberger.rootlessjamesdsp"
   # Google Calculator (replaced by Fossify Calculator in device.nix).
   "com.google.android.calculator"
+  # Syncthing-Fork (replaced by headless Syncthing in nix-on-droid, hosts/droid/M1/syncthing.nix).
+  "com.github.catfriend1.syncthingfork"
 ]

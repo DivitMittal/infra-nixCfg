@@ -177,27 +177,6 @@ in {
       };
     };
 
-    # Syncthing-Fork without the onboarding wizard
-    # (`nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1`).
-    # Folder IDs must match the peers'. L1's "default" folder is ~/Sync.
-    syncthing = {
-      enable = true;
-      devices.L1.id = "PR66FUD-TEJB5XS-D7VZRPU-U6FVSZP-6NMHTSC-HZGA7E6-DQRD7LY-7SKJPQ4";
-      folders.default = {
-        label = "Sync";
-        path = "/storage/emulated/0/Sync";
-        devices = ["L1"];
-      };
-      settings = {
-        always_run_in_background = true; # start on boot, no app launch needed
-        broadcast_service_control = true; # lets the reconciler kick the service
-        run_on_wifi = true;
-        run_on_metered_wifi = true;
-        run_on_mobile_data = false;
-        respect_battery_saving = true;
-      };
-    };
-
     # UniClipboard (`nix run .#m1-uniclipboard -- --serial SERIAL plan|apply`).
     # Joins L1's desk space; the join itself is a one-time pairing (hosts/README.md).
     uniclipboard = {
@@ -224,7 +203,6 @@ in {
         "com.termux.launcher.nix"
         "org.telegram.messenger.web"
         "chat.simplex.app"
-        "com.github.catfriend1.syncthingfork"
         "io.heckel.ntfy" # instant delivery holds a connection open; Doze would cut it
         "app.uniclipboard.android"
       ];

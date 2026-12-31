@@ -35,16 +35,20 @@
 in
   if isDarwin
   then let
-    inherit ((import ../lib/deferred-darwin-app.nix {inherit pkgs;})) mkDeferredDarwinApp;
+    inherit ((import ../lib/deferred-darwin-app.nix {inherit pkgs;})) mkDeferredDarwinApp mkDeferredDarwinBin;
     # Use a tiny existing derivation as the pinned target to verify zero closure retention.
     stub = mkDeferredDarwinApp {
       package = pkgs.hello;
       appName = "Demo App";
       binLinks.demo-cli = "bin/hello";
     };
+    binStub = mkDeferredDarwinBin {
+      package = pkgs.hello;
+    };
   in
     assert !(builtins.elem pkgs.ncdu cliDeferred);
-    assert !(builtins.elem pkgs.hello [stub]);
+    assert !(builtins.elem pkgs.hello [stub binStub]);
+    assert lib.getExe binStub == "${binStub}/bin/hello";
       pkgs.runCommandLocal "tests-deferred-apps" {} ''
         test -x ${ncdu}/bin/ncdu
         test ! -e ${ncdu}/share/applications
@@ -56,6 +60,11 @@ in
         test -x "${stub}/bin/demo-cli"
         grep -Fq '${outPath pkgs.hello}' "${stub}/Applications/Demo App.app/Contents/MacOS/deferred-demo-app"
         grep -Fq '${outPath pkgs.hello}' "${stub}/bin/demo-cli"
+
+        test -x "${binStub}/bin/hello"
+        test ! -e "${binStub}/Applications"
+        grep -Fq '${outPath pkgs.hello}' "${binStub}/bin/hello"
+        ! grep -Fq 'display alert' "${binStub}/bin/hello"
         touch "$out"
       ''
   else let

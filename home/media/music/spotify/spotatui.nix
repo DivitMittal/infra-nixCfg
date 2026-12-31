@@ -5,12 +5,12 @@
   hostPlatform,
   ...
 }: let
-  # Keep spotatui on Apple Silicon alongside services.soloist. On x86_64-darwin
-  # soloist-bin works via Wine Staging, but upstream spotify/soloist#3 caps
-  # streams at 160 kbps Vorbis; leave x86_64-darwin on Spotify.app for lossless
-  # until #3 is fixed. Elsewhere spotatui falls back to librespot and hits the
+  # Enable spotatui on all Darwin hosts alongside services.soloist (native on
+  # aarch64-darwin; Windows soloist.exe via Wine Staging on x86_64-darwin,
+  # deferred through services.soloist.package when infra.lazyPackages.wine is
+  # enabled). Elsewhere spotatui falls back to librespot and hits the
   # "audio key error 0 1" block.
-  enable = hostPlatform.isDarwin && hostPlatform.isAarch64;
+  enable = hostPlatform.isDarwin;
   soloist = config.services.soloist;
 
   # spotatui reads the Soloist key from SPOTATUI_SOLOIST_API_KEY; the agenix

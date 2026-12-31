@@ -10,9 +10,10 @@
     # librespot streaming is refused by Spotify (audio key error 0 1), so on
     # darwin another client is the playback device:
     #   - aarch64-darwin: on-demand Spotify Soloist launchd agent (./soloist.nix)
-    #   - x86_64-darwin: soloist-bin works via Wine Staging, but stays off by
-    #     default until spotify/soloist#3 (160 kbps cap) is fixed; launch
-    #     Spotify.app hidden first so playback keeps lossless and doesn't 404.
+    #   - x86_64-darwin: on-demand Soloist (via Wine Staging) is also available,
+    #     but spotify/soloist#3 still caps streams at 160 kbps Vorbis; unless
+    #     Soloist is already running, launch Spotify.app hidden first so playback
+    #     keeps lossless and doesn't 404.
     package =
       if hostPlatform.isDarwin && hostPlatform.isx86_64
       then
@@ -23,7 +24,7 @@
           postBuild = ''
             rm $out/bin/spotify_player
             makeWrapper ${lib.getExe pkgs.custom.spotify-player} $out/bin/spotify_player \
-              --run 'pgrep -xq Spotify || { /usr/bin/open -gj -a Spotify; sleep 4; }'
+              --run 'pgrep -xq Spotify || pgrep -fq "soloist\.exe" || { /usr/bin/open -gj -a Spotify; sleep 4; }'
           '';
           inherit (pkgs.custom.spotify-player) meta;
         }

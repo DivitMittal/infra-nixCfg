@@ -19,11 +19,6 @@ _: {
   };
 
   win.files = {
-    ".config/wezterm/wezterm.lua".source = ./files/wezterm/wezterm.lua;
-    ".config/wezterm/options.lua".source = ./files/wezterm/options.lua;
-    ".config/wezterm/binds.lua".source = ./files/wezterm/binds.lua;
-    ".config/wezterm/smartSplits.lua".source = ./files/wezterm/smartSplits.lua;
-    ".config/wezterm/tabline.lua".source = ./files/wezterm/tabline.lua;
     ".config/tridactyl/tridactylrc".source = ./files/tridactyl/tridactylrc;
     ".config/whkdrc".source = ./files/whkdrc;
   };

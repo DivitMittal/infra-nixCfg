@@ -84,6 +84,15 @@ in
       cp ${./customize.sh} module/customize.sh
       cp -L ${configs}/*.json module/config/
       unzip -q ${zashboard} -d "$TMPDIR/ui"
+      # Default to daisyUI's pure black theme (AMOLED) in light and dark mode.
+      # Only the defaults change; a theme picked in the dashboard still wins.
+      substituteInPlace "$TMPDIR"/ui/dist/assets/index-*.js \
+        --replace-fail 'Y(`config/default-theme`,`light`)' 'Y(`config/default-theme`,`black`)' \
+        --replace-fail 'Y(`config/dark-theme`,`dark`)' 'Y(`config/dark-theme`,`black`)'
+      # Pure black surfaces too: daisyUI black keeps base-200/300 dark grey.
+      sed -i 's|content="#FFFFFF"|content="#000000"|; s|</head>|<style>[data-theme=black]{--color-base-200:#000;--color-base-300:#000}html,body{background:#000}</style></head>|' "$TMPDIR/ui/dist/index.html"
+      grep -q 'content="#000000"' "$TMPDIR/ui/dist/index.html"
+      grep -q 'color-base-200:#000' "$TMPDIR/ui/dist/index.html"
       mv "$TMPDIR/ui/dist" module/ui
       cp -r ${./webroot} module/webroot
       chmod -R u+w module

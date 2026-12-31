@@ -3,18 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>M1 per-app exits</title>
 <style>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  /* Pure black for AMOLED: unlit background, no grey surfaces. */
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  html, body { background: #000; color: #e6e6e6; }
   body { margin: 0; padding: 16px; max-width: 720px; }
   h1 { font-size: 1.25rem; margin: 0 0 12px; }
   h2 { font-size: 1rem; margin: 20px 0 8px; }
-  .card { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .card { background: #000; border: 1px solid #222; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   .row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
-  .ok { color: #2e7d32; } .bad { color: #c62828; } .muted { opacity: .7; }
+  .ok { color: #4caf50; } .bad { color: #ef5350; } .muted { color: #8a8a8a; }
   code, pre { font-family: ui-monospace, monospace; font-size: .85rem; }
   pre { white-space: pre-wrap; word-break: break-all; margin: 0; max-height: 240px; overflow: auto; }
-  button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #8886; background: #8882; margin: 4px 8px 4px 0; }
+  button { font: inherit; color: #e6e6e6; padding: 10px 14px; border-radius: 10px; border: 1px solid #333; background: #000; margin: 4px 8px 4px 0; }
+  button:active { background: #111; }
   ul { margin: 4px 0; padding-left: 20px; }
 </style>
 </head>

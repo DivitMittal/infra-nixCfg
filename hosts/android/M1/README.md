@@ -324,7 +324,20 @@ Avoid assigning the same app in MultiRoute: once in the TUN, its traffic
 leaves through the provider and MultiRoute's interface choice no longer applies.
 To pause and persist across reboot, run `adb -s SERIAL shell "su -c
 '/system/bin/sh /data/adb/modules/m1_exit/service.sh stop'"`. Remove
-`/data/adb/m1-exit/stop` as root and reboot to resume.
+`/data/adb/m1-exit/stop` as root and reboot to resume, or run `service.sh restart`.
+
+#### Status and dashboard
+
+- **KernelSU WebUI:** open m1_exit in the KernelSU manager. It shows whether
+  sing-box and the `m1exit` TUN are up, which providers are provisioned, the
+  package list per provider and the recent log. It can restart the core and open
+  the dashboard. It only reads app lists, so `apps.nix` stays the source of truth.
+- **Dashboard:** sing-box's Clash API listens on `127.0.0.1:9090` only, with an
+  offline zashboard at `http://127.0.0.1:9090/ui`. Use it for live connections,
+  per-app traffic and outbound status. The secret is generated on the phone into
+  root-only `/data/adb/m1-exit/api.json` and never enters Nix or Git. The WebUI's
+  **Open dashboard** button passes it along. Any local app that knows the secret
+  can control sing-box, so delete `api.json` and restart to rotate it.
 
 ### OhMyKeymint health
 

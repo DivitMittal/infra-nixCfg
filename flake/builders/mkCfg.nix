@@ -118,6 +118,7 @@
         ]
         ++ optionals (class == "nixos") [
           inputs.disko.nixosModules.disko
+          inputs.lanzaboote.nixosModules.lanzaboote
         ]
         ++ optionals (class == "darwin") [self.outputs.darwinModules.default]
         # The bundled uninstaller re-evaluates nix-darwin with its own release

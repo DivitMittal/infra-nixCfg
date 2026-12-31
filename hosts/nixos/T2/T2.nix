@@ -3,7 +3,7 @@
 # cores and RAM, not local inference; host tuning for that is in
 # hosts/nixos/_homelab/agents.nix, the agent CLIs come from ai-nixCfg via the
 # full home-manager profile (home/default.nix). The Sway session comes from
-# the shared desktop layer (common/hosts/nixos/desktop.nix lists T2).
+# the shared desktop layer (hosts/nixos/_desktop, picked in ../enum.nix).
 _: {
   # Vega 3 iGPU, for the Sway session.
   hardware.graphics.enable = true;

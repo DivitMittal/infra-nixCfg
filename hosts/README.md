@@ -18,6 +18,7 @@ hosts/
 ├── nixos/                      # NixOS systems
 │   ├── enum.nix
 │   ├── L2/                     # x86_64-linux desktop
+│   ├── _desktop/               # graphical session + Bluetooth: L2/L1N/T2/ASL1N
 │   ├── _homelab/               # shared by T1/T2/T3/MON1 (base.nix, t640.nix)
 │   ├── T1/                     # x86_64-linux HP t640 — edge router (ImmortalWrt VM)
 │   ├── L1N/                    # x86_64-linux NixOS on L1 (T2-chip MacBook)

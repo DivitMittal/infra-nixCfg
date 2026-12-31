@@ -38,7 +38,7 @@ while IFS= read -r f; do
   common/hosts/all/*) add "$nixos" && add "$darwin" ;;
   common/hosts/iso/* | hosts/iso/enum.nix) add "$iso" ;;
   common/hosts/netboot/* | hosts/netboot/*) add '^nixosConfigurations\.t1-netboot\.' ;;
-  hosts/nixos/enum.nix) add "$nixos" ;;
+  hosts/nixos/enum.nix | hosts/nixos/_desktop/*) add "$nixos" ;;
 
   # One host, plus the hosts that import it.
   hosts/nixos/_homelab/*) add "$homelab" ;;

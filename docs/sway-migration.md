@@ -49,7 +49,7 @@ fast Unix tools matches both the priorities and Sway's philosophy.
 - `tools.nix` — grim, slurp, satty, wl-clipboard, cliphist, brightnessctl, playerctl,
   wf-recorder, lxqt-policykit, with screenshot/clipboard keybinds.
 
-### System — `common/hosts/nixos/desktop.nix` (gated `hostName != "WSL"`)
+### System — `hosts/nixos/_desktop/desktop.nix` (picked per host in `hosts/nixos/enum.nix`)
 
 - `services.greetd` → `agreety --cmd sway`
 - `security.polkit.enable`, `security.pam.services.swaylock`

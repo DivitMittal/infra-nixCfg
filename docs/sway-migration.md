@@ -33,7 +33,7 @@ fast Unix tools matches both the priorities and Sway's philosophy.
   `noctalia.nix` removes the old desktop.
 - The nixos system (`hts`) and the standalone home-manager config (`hms`) are separate
   builds. The Sway HM stack applies via `hms`; greetd and the system desktop bits via `hts`.
-- `config.hostSpec.hostName` (set in `flake/mkCfg.nix`) gates the system desktop module off
+- `config.hostSpec.hostName` (set in `flake/builders/mkCfg.nix`) gates the system desktop module off
   the headless **WSL** host. WSL is dev-only and must never receive desktop config.
 
 ## Components

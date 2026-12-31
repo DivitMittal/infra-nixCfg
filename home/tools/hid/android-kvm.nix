@@ -1,6 +1,7 @@
 {
   inputs,
   hostPlatform,
+  lib,
   pkgs,
   ...
 }: {
@@ -8,7 +9,14 @@
 
   programs.android-kvm = {
     enable = true;
-    package = inputs.android-kvm.packages.${hostPlatform.system}.default;
+    package =
+      (
+        if hostPlatform.system == "x86_64-darwin"
+        then lib.custom.withFlakeInputs inputs.android-kvm {nixpkgs = inputs.nixpkgs-2605;}
+        else inputs.android-kvm
+      ).packages.${
+        hostPlatform.system
+      }.default;
     settings = {
       android-edge = "right";
       activation-pixels = 24;

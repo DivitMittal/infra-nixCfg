@@ -26,7 +26,7 @@ while IFS= read -r f; do
   # outputs these define (deploy nodes, devshells, topology, droid/android).
   *.md | *.adoc | docs/* | openspec/* | utils/* | .github/* | .git* | .claude/* | .serena/*) ;;
   hosts/droid/* | common/hosts/droid/* | common/hosts/droid-launcher/*) ;;
-  android/* | flake/android.nix) ;;
+  hosts/android/*) ;;
   hosts/switch/* | hosts/deploy.nix) ;;
   flake/devshells.nix | flake/formatters.nix | flake/checks.nix | flake/topology.nix) ;;
   hosts/win/* | common/hosts/win/* | flake/mkWinCfg.nix) ;;
@@ -42,8 +42,8 @@ while IFS= read -r f; do
 
   # One host, plus the hosts that import it.
   hosts/nixos/_homelab/*) add "$homelab" ;;
-  # T1 boots the T640 router image these build.
-  hosts/openwrt/* | flake/openwrt*.nix) add '^nixosConfigurations\.T1\.' ;;
+  # T1 boots the R1 router image these build.
+  hosts/openwrt/* | flake/network/openwrt/*) add '^nixosConfigurations\.T1\.' ;;
   # ASL1 imports L1's defaults, programs and services.
   hosts/darwin/L1/*) add '^darwinConfigurations\.(L1|ASL1)\.' ;;
   hosts/nixos/*/* | hosts/darwin/*/* | hosts/iso/*/*)
@@ -55,8 +55,8 @@ while IFS= read -r f; do
     esac
     ;;
 
-  # flake.nix, flake.lock, mkCfg, lib, overlays, pkgs, common/all, CI itself,
-  # and anything new.
+  # flake.nix, flake.lock, mkCfg, lib, overlays, pkgs, common/all, common/shared,
+  # CI itself, and anything new.
   *)
     echo ALL
     exit 0

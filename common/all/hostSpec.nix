@@ -1,7 +1,7 @@
 {inputs, ...}: {
-  imports = [inputs.infra-nixCfg-secrets.modules.hostSpec];
+  imports = [inputs.secrets.modules.hostSpec];
 
   hostSpec = {
-    inherit (inputs.infra-nixCfg-secrets.user) username userFullName handle email;
+    inherit (inputs.secrets.user) username userFullName handle email;
   };
 }

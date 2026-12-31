@@ -14,4 +14,8 @@
 # @raycast.author Linus Salzmann
 # @raycast.authorURL https://github.com/linus569
 
-killall -9 'AirDrop'
+if killall -9 'AirDrop' 2>/dev/null; then
+  echo "Killed AirDrop processes"
+else
+  echo "No AirDrop processes running"
+fi

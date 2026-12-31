@@ -1,37 +1,17 @@
 # Tailnet-wide resources belong here; host daemon settings stay with each host.
 _: {
+  imports = [../_common/encryption.nix];
+
   terraform = {
     required_version = ">= 1.10.0";
     required_providers.tailscale = {
       source = "tailscale/tailscale";
       version = "= 0.30.0";
     };
-    # State and saved plans contain generated credentials. Never allow plaintext.
-    encryption = {
-      key_provider.pbkdf2.state.passphrase = "\${var.state_passphrase}";
-      method.aes_gcm.state.keys = "\${key_provider.pbkdf2.state}";
-      state = {
-        method = "method.aes_gcm.state";
-        enforced = true;
-      };
-      plan = {
-        method = "method.aes_gcm.state";
-        enforced = true;
-      };
-    };
   };
   provider.tailscale = {};
 
   variable = {
-    state_passphrase = {
-      type = "string";
-      sensitive = true;
-      description = "State encryption passphrase supplied at runtime; retain it for recovery.";
-      validation = {
-        condition = "\${length(var.state_passphrase) >= 32}";
-        error_message = "Use a persistent state encryption passphrase of at least 32 characters.";
-      };
-    };
     base_policy = {
       type = "string";
       description = "Reviewed JSON export of the existing full tailnet policy; no empty default.";
@@ -47,8 +27,9 @@ _: {
     };
     enable_lan_dns = {
       type = "bool";
-      default = false;
-      description = "Opt in to .lan split DNS after checking existing resolver ownership.";
+      default = true;
+      # Enabled 2026-12-08: no prior .lan resolver existed, so nothing to import.
+      description = ".lan split DNS to the router via T1's subnet route (T2/T3 are LAN-only).";
     };
   };
 
@@ -91,6 +72,11 @@ _: {
       to = "tailscale_acl.personal";
       id = "acl";
     }
+    # Singleton; adopt the live settings so only declared fields change.
+    {
+      to = "tailscale_tailnet_settings.personal";
+      id = "tailnet_settings";
+    }
   ];
   resource = {
     tailscale_acl.personal = {
@@ -102,6 +88,24 @@ _: {
       scopes = ["auth_keys"];
       tags = ["tag:ci"];
       depends_on = ["tailscale_acl.personal"];
+    };
+    # Operator credential for this stack and device housekeeping. OAuth
+    # clients never expire, unlike API keys (90-day max), so the stack no
+    # longer locks itself out. Exported via `export-operator`.
+    tailscale_oauth_client.operator = {
+      description = "infra nixCfg operator";
+      scopes = ["all"];
+      depends_on = ["tailscale_acl.personal"];
+    };
+    # Hosts opt in with --accept-dns (L1, T1, M1); keep the tailnet switch
+    # declarative so it can't be silently turned off in the console.
+    tailscale_dns_preferences.personal = {
+      magic_dns = true;
+    };
+    # HTTPS certs (Let's Encrypt via *.ts.net) are required by `tailscale
+    # serve` style listeners, e.g. `rex server tailscale on` for Rexpocket.
+    tailscale_tailnet_settings.personal = {
+      https_enabled = true;
     };
     tailscale_tailnet_key.t1 = {
       count = "\${var.enable_t1_enrollment ? 1 : 0}";
@@ -119,6 +123,13 @@ _: {
       domain = "lan";
       nameservers = ["192.168.2.1"];
     };
+    # Private homelab names (hosts/openwrt/R1/modules/network.nix),
+    # never in the public qezta.com zone.
+    tailscale_dns_split_nameservers.lab = {
+      count = "\${var.enable_lan_dns ? 1 : 0}";
+      domain = "lab.qezta.com";
+      nameservers = ["192.168.2.1"];
+    };
   };
   output = {
     ci_client_id = {
@@ -127,6 +138,14 @@ _: {
     };
     ci_client_secret = {
       value = "\${tailscale_oauth_client.ci.key}";
+      sensitive = true;
+    };
+    operator_client_id = {
+      value = "\${tailscale_oauth_client.operator.id}";
+      sensitive = true;
+    };
+    operator_client_secret = {
+      value = "\${tailscale_oauth_client.operator.key}";
       sensitive = true;
     };
     t1_auth_key = {

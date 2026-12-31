@@ -1,4 +1,15 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
+  home.sessionVariables = {
+    npm_config_cache = "${config.xdg.cacheHome}/npm";
+    npm_config_prefix = "${config.xdg.dataHome}/npm";
+    BUN_INSTALL = "${config.xdg.dataHome}/bun";
+    BUN_INSTALL_CACHE_DIR = "${config.xdg.cacheHome}/bun";
+  };
+
   # npm configuration
   programs.npm = {
     enable = true;

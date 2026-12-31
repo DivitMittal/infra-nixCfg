@@ -68,14 +68,16 @@
     '';
   };
 in {
-  # NetworkManager already holds the lease, gateway and DNS on these boxes;
-  # the scripted dhcpcd from t640.nix's useDHCP default was a second DHCP
-  # client on the same port, doubling every route. useDHCP = false alone left
-  # dhcpcd.service in place, so disable it outright. Switching a live box over:
-  # make sure `nmcli device show` reports "connected" first, since NM can drop
-  # the link during activation and dhcpcd may be all that's left.
+  # NetworkManager holds the lease, gateway and DNS on T2/T3; the scripted
+  # dhcpcd from t640.nix's old useDHCP default was a second DHCP client on the
+  # same port, doubling every route. useDHCP = false alone left dhcpcd.service
+  # in place, so disable it outright. Switching a live box over: make sure
+  # `nmcli device show` reports "connected" first, since NM can drop the link
+  # during activation and dhcpcd may be all that's left.
+  networking.networkmanager.enable = true;
   networking.useDHCP = false;
   networking.dhcpcd.enable = false;
+  networking.firewall.interfaces.enp2s0f0.allowedTCPPorts = [9100]; # node_exporter, scraped by MON1
 
   # Provision a persistent profile before dhcpcd is removed. Importing its
   # live lease into NM leaves no reliable autoconnect policy after reboot.

@@ -6,11 +6,11 @@ _: {
   # unique identifier if your hostnames are not unique or don't reflect the
   # name you use to refer to that node.") — so a custom id IS supported.
   #
-  # T1 now takes over R1's old router role entirely (see flake/topology.nix
+  # T1 now takes over R1's old router role entirely (see flake/network/topology.nix
   # comment above nodes.r0), so register it under R1's old node id
   # ("router") instead of the default "T1". This means every existing
   # `physicalConnections = [{node = "router"; ...}]` reference on S1/ASL1/
-  # windows-host/L2-windows (flake/topology.nix) now resolves to T1
+  # windows-host/L2-windows (flake/network/topology.nix) now resolves to T1
   # automatically, with zero edits needed on those nodes' side.
   topology.id = "router";
 
@@ -38,7 +38,7 @@ _: {
 
       # LAN uplink to S1 (same physical role R1's old lan0 had). No
       # physicalConnections needed here — S1.port1 already declares this
-      # edge from its side (flake/topology.nix), and now resolves to this
+      # edge from its side (flake/network/topology.nix), and now resolves to this
       # node via the topology.id override above.
       lan0 = {
         network = "home";
@@ -55,18 +55,31 @@ _: {
         type = "wifi";
       };
 
-      # R1's old tailscale0 (hosts/openwrt/R1/modules/tailscale.nix) moves
+      # The bare-metal R1's old tailscale0 moves
       # here rather than to MON1 (the S100's new role): every other
       # Tailscale usage in this repo (home/tty/network/vpn.nix,
       # home/gui/vpn.nix) is a per-user client, but R1's was the one
       # router-level instance — advertising/exit-noding the whole home LAN
       # over Tailscale. That's a function of *being the router*, which
-      # transfers to T1 (and its T640 router VM) wholesale along with
+      # transfers to T1 (and its R1 router VM) wholesale along with
       # wan/lan0/wlan above.
       tailscale0 = {
         network = "tailnet";
         type = "virtual";
         virtual = true;
+      };
+    };
+
+    services = {
+      home-assistant = {
+        name = "Home Assistant";
+        icon = "services.home-assistant";
+        info = "http://192.168.2.3:8123";
+      };
+      mosquitto = {
+        name = "Mosquitto";
+        icon = "services.mosquitto";
+        info = "mqtt://192.168.2.3:1883";
       };
     };
   };

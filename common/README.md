@@ -7,6 +7,7 @@ Shared configuration layers applied uniformly across the fleet — the common ba
 ```
 common/
 ├── all/          # Universal configs for all platforms
+├── shared/       # Cross-evaluator option modules (shared.* for HM, nix-win, hosts, flake)
 ├── home/         # Common home-manager configs
 └── hosts/        # Common host/system configs
     ├── all/      # Universal host configs
@@ -31,13 +32,14 @@ flowchart TB
   L1 -. home class only .-> L4
 ```
 
-| Layer                             | Applies to                                         | Examples                                                      |
-| --------------------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| `common/all/`                     | every config (incl. droid via `hostSpec.nix` only) | nix daemon settings, garbage-collection, substituters         |
-| `common/hosts/all/`               | every host (not home, not droid)                   | shells, users, system packages                                |
-| `common/hosts/<class>/`           | one platform                                       | `darwin/misc.nix`, `nixos/networking.nix`, `droid/termux.nix` |
-| `hosts/<class>/<name>/`           | one specific host                                  | `nixos/L1N/disko.nix`, `darwin/L1/services/kanata.nix`        |
-| `common/home/` + `home/<domain>/` | every home-manager config                          | shells, editors, prompts, GUIs                                |
+| Layer                             | Applies to                                         | Examples                                                                         |
+| --------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `common/all/`                     | every config (incl. droid via `hostSpec.nix` only) | nix daemon settings, garbage-collection, substituters                            |
+| `common/shared/`                  | every config (incl. `nix-win` and `flake/`)        | `shared.*` option layers (`fastfetch`, `git`, `lanMouse`, `starship`, `vicinae`) |
+| `common/hosts/all/`               | every host (not home, not droid)                   | shells, users, system packages                                                   |
+| `common/hosts/<class>/`           | one platform                                       | `darwin/misc.nix`, `nixos/networking.nix`, `droid/termux.nix`                    |
+| `hosts/<class>/<name>/`           | one specific host                                  | `nixos/L1N/disko.nix`, `darwin/L1/services/kanata.nix`                           |
+| `common/home/` + `home/<domain>/` | every home-manager config                          | shells, editors, prompts, GUIs                                                   |
 
 ## Usage
 

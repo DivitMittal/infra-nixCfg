@@ -1,10 +1,17 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  hostPlatform,
+  ...
+}: {
   programs.newsboat = {
     enable = true;
     package = pkgs.stable.newsboat;
 
     autoReload = true;
-    browser = "open";
+    browser =
+      if hostPlatform.isDarwin
+      then "open"
+      else "xdg-open";
 
     urls = [
       {

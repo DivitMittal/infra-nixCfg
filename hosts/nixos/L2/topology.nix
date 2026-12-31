@@ -1,6 +1,6 @@
 _: {
   # L2 registers itself (it's a nixosConfiguration), so it must not also be
-  # declared by hand in flake/topology.nix: the two definitions conflict.
+  # declared by hand in flake/network/topology.nix: the two definitions conflict.
   topology.self = {
     # name defaults to config.networking.hostName
 

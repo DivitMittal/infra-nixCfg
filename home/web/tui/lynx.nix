@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   home.packages = with pkgs; [lynx];
 
   home.file.".lynxrc".text = ''
@@ -40,7 +44,7 @@
     # bookmark_file specifies the name and location of the default bookmark
     # file into which the user can paste links for easy access at a later
     # date.
-    bookmark_file=lynx_bookmarks.html
+    bookmark_file=${config.xdg.dataHome}/lynx/bookmarks.html
 
     # If case_sensitive_searching is "on" then when the user invokes a search
     # using the 's' or '/' keys, the search performed will be case sensitive
@@ -113,7 +117,7 @@
 
     # cookie_file specifies the file from which to read persistent cookies.
     # The default is ~/.lynx_cookies.
-    cookie_file=
+    cookie_file=${config.xdg.stateHome}/lynx/cookies
 
     # cookie_loose_invalid_domains, cookie_strict_invalid_domains, and
     # cookie_query_invalid_domains are comma-delimited lists of which domains

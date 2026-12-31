@@ -1,4 +1,5 @@
 {
+  inputs,
   modulesPath,
   lib,
   ...
@@ -16,6 +17,11 @@ in {
     makeUsbBootable = mkDefault true;
   };
 
-  # Override root password for installation media
-  users.users.root.initialPassword = "nixos";
+  # Console root password: random, kept in secrets
+  # (users/installer-root.age; hash in users/installer-root-hash.nix).
+  users.users.root = {
+    initialPassword = lib.mkForce null;
+    initialHashedPassword = lib.mkForce null;
+    hashedPassword = lib.mkForce (import (inputs.secrets + "/secrets/users/installer-root-hash.nix"));
+  };
 }

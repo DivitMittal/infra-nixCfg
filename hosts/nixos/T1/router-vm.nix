@@ -1,6 +1,6 @@
 # T1's second role: host the multi-PPPoE OpenWrt/ImmortalWrt router as a
 # hand-rolled qemu-kvm VM (see hosts/README.md for the full write-up and
-# `flake/openwrt-images.nix` for the image build). This is genuinely new
+# `flake/network/openwrt/openwrt-images.nix` for the image build). This is genuinely new
 # territory for this repo — no existing systemd-networkd/qemu precedent to
 # reuse — so it's flagged here for extra review scrutiny, same as
 # `disko.nix`'s "confirm before relying on it" note below.
@@ -22,8 +22,8 @@
   # The kernel's names for USB NICs encode the USB port path
   # (enp3s0f3u4u2), so moving the adapter would rename it. These .link
   # files give both NICs fixed names by MAC instead.
-  # MACs live in the private infra-nixCfg-secrets (`homelab.macs`).
-  inherit (inputs.infra-nixCfg-secrets.homelab) macs;
+  # MACs live in the private secrets (`homelab.macs`).
+  inherit (inputs.secrets.homelab) macs;
   wanPhysIface = "wan0"; # USB RTL8153 adapter, cabled to the GN XPON
   wanMac = macs.T1-wan;
   lanPhysIface = "lan0"; # onboard Realtek (r8169), cabled to S1
@@ -31,6 +31,39 @@
 
   wanMacvtap = "wan-mvtap";
   lanMacvtap = "lan-mvtap";
+
+  # --- Phone tethering as extra WANs (hosts/README.md, "Phone tethering") --
+  # Ethernet tethering: the phone (USB-C Ethernet adapter) sits on any S1/S2
+  # port and runs its own DHCP server on the flat LAN segment. The guest's
+  # LAN NIC can't lease from it: a bridge-mode macvtap only receives unicast
+  # for its own MAC, and br-lan is the LAN *server*. So the guest gets a third
+  # NIC on lan0 with its own MAC, used only as a DHCP client towards the phone.
+  phoneMacvtap = "phone-mvtap";
+
+  # USB tethering: the front USB 3.0 port is handed to the guest via qemu's
+  # usb-host, which re-attaches automatically whenever a device shows up, so
+  # replugging the phone or toggling tethering (the phone re-enumerates with a
+  # new product ID) needs nothing on the host.
+  # Pin by port once known: plug the phone into the front port, then on T1
+  # `lsusb -t` shows "Bus 00N" and the port chain (e.g. "2" or "1.3").
+  #   frontUsbPort = { bus = 2; port = "2"; };
+  # While null, any device from the vendors below is passed through on any
+  # port instead (the USB WAN NIC is Realtek 0bda, so it is never matched).
+  frontUsbPort = null;
+  phoneUsbVendorIds = [
+    "0x18d1" # Google (Pixel and AOSP tethering)
+    "0x04e8" # Samsung
+    "0x2717" # Xiaomi
+    "0x22d9" # OPPO / Realme
+    "0x2a70" # OnePlus
+    "0x22b8" # Motorola
+    "0x2d95" # vivo
+    "0x12d1" # Huawei
+  ];
+  usbHostArgs =
+    if frontUsbPort != null
+    then "-device usb-host,bus=xhci.0,hostbus=${toString frontUsbPort.bus},hostport=${frontUsbPort.port}"
+    else lib.concatMapStringsSep " " (v: "-device usb-host,bus=xhci.0,vendorid=${v}") phoneUsbVendorIds;
   # systemd's device units for the physical NICs. The runtime-created
   # macvtaps get no udev tag after a re-plug, so bind to their parents.
   uplinkDevices =
@@ -44,21 +77,21 @@
   # Static rather than DHCP so T1 stays reachable while the guest is down.
   lanHostIface = "lan-host";
   lanHostAddress = "192.168.2.3/24";
-  routerLanAddress = "192.168.2.1"; # T640 guest, hosts/openwrt/T640/modules/network.nix
+  routerLanAddress = "192.168.2.1"; # R1 guest, hosts/openwrt/R1/modules/network.nix
 
   # VM defaults to ImmortalWrt (more actively maintained fork). Both
-  # `openwrt-t640-router` and `immortalwrt-t640-router` are always built by
-  # flake/openwrt-images.nix — switching images is this one line.
-  routerImagePackage = self.packages.${pkgs.stdenv.hostPlatform.system}.immortalwrt-t640-router;
+  # `openwrt-r1-router` and `immortalwrt-r1-router` are always built by
+  # flake/network/openwrt/openwrt-images.nix — switching images is this one line.
+  routerImagePackage = self.packages.${pkgs.stdenv.hostPlatform.system}."immortalwrt-r1-router";
 
   stateDir = "/var/lib/openwrt-router";
   diskImage = "${stateDir}/disk.img";
   # Stamp file records which store path the current disk.img was extracted
   # from, so ExecStartPre only re-extracts when the built image actually
-  # changes (e.g. after switching openwrt-t640-router <-> immortalwrt-t640-router,
+  # changes (e.g. after switching openwrt-r1-router <-> immortalwrt-r1-router,
   # or a rebuild with a different baked-in package set — see
-  # flake/openwrt-images.nix; ongoing UCI config is deployed separately via
-  # `nix run .#t640-router`, not baked into the image).
+  # flake/network/openwrt/openwrt-images.nix; ongoing UCI config is deployed separately via
+  # `nix run .#r1-router`, not baked into the image).
   sourceStamp = "${stateDir}/disk.img.source";
 
   prepareDiskScript = pkgs.writeShellScript "openwrt-router-vm-prepare-disk" ''
@@ -91,9 +124,11 @@
 
     wanIfindex=$(cat /sys/class/net/${wanMacvtap}/ifindex)
     lanIfindex=$(cat /sys/class/net/${lanMacvtap}/ifindex)
+    phoneIfindex=$(cat /sys/class/net/${phoneMacvtap}/ifindex)
 
     exec {wanFd}<>"/dev/tap$wanIfindex"
     exec {lanFd}<>"/dev/tap$lanIfindex"
+    exec {phoneFd}<>"/dev/tap$phoneIfindex"
 
     # q35, not microvm: microvm has no PCI bus by default and its qboot
     # firmware can't be relied on to boot a raw OpenWrt disk image.
@@ -102,6 +137,7 @@
     # eth1, the stock generic-x86 layout (br-lan on eth0, wan on eth1), so a
     # fresh image is reachable on the LAN before nuci has touched it. Each
     # NIC reuses its macvtap's MAC: macvtap drops frames for any other MAC.
+    # The phone NIC comes third, so it is eth2 in the guest.
     exec ${pkgs.qemu_kvm}/bin/qemu-system-x86_64 \
       -enable-kvm \
       -M q35 \
@@ -112,6 +148,10 @@
       -device virtio-net-pci,netdev=lan,mac=$(cat /sys/class/net/${lanMacvtap}/address) \
       -netdev tap,id=wan,fd=$wanFd \
       -device virtio-net-pci,netdev=wan,mac=$(cat /sys/class/net/${wanMacvtap}/address) \
+      -netdev tap,id=phone,fd=$phoneFd \
+      -device virtio-net-pci,netdev=phone,mac=$(cat /sys/class/net/${phoneMacvtap}/address) \
+      -device qemu-xhci,id=xhci \
+      ${usbHostArgs} \
       -drive file=${lib.escapeShellArg diskImage},if=virtio,format=raw \
       -nographic \
       -serial mon:stdio
@@ -145,7 +185,7 @@ in {
         };
         # passthru, not bridge: a bridge-mode macvtap only accepts frames for
         # its own MAC, so the guest's per-line PPPoE macvlans (distinct MACs,
-        # hosts/openwrt/T640/modules/network.nix) would never see replies.
+        # hosts/openwrt/R1/modules/network.nix) would never see replies.
         # passthru hands the guest the whole NIC; the host has no WAN presence.
         macvtapConfig.Mode = "passthru";
       };
@@ -153,6 +193,16 @@ in {
         netdevConfig = {
           Name = lanMacvtap;
           Kind = "macvtap";
+        };
+        macvtapConfig.Mode = "bridge";
+      };
+      "25-${phoneMacvtap}" = {
+        netdevConfig = {
+          Name = phoneMacvtap;
+          Kind = "macvtap";
+          # Fixed so the guest's dnsmasq can refuse it a LAN lease
+          # (phoneWanMac in hosts/openwrt/R1/modules/network.nix).
+          MACAddress = "02:00:00:00:01:01";
         };
         macvtapConfig.Mode = "bridge";
       };
@@ -172,7 +222,7 @@ in {
       "25-${lanPhysIface}" = {
         matchConfig.Name = lanPhysIface;
         networkConfig = {
-          MACVTAP = [lanMacvtap];
+          MACVTAP = [lanMacvtap phoneMacvtap];
           MACVLAN = [lanHostIface];
         };
       };
@@ -194,6 +244,7 @@ in {
       "interface-name:${lanPhysIface}"
       "interface-name:${wanMacvtap}"
       "interface-name:${lanMacvtap}"
+      "interface-name:${phoneMacvtap}"
       "interface-name:${lanHostIface}"
     ];
 
@@ -202,7 +253,7 @@ in {
     # these four so only systemd-networkd manages them — the physical
     # uplinks are passed through to the guest and shouldn't get a host-side
     # DHCP lease, and the macvtap devices are unaddressed passthrough taps.
-    interfaces = lib.genAttrs [wanPhysIface lanPhysIface wanMacvtap lanMacvtap lanHostIface] (_: {useDHCP = false;});
+    interfaces = lib.genAttrs [wanPhysIface lanPhysIface wanMacvtap lanMacvtap phoneMacvtap lanHostIface] (_: {useDHCP = false;});
 
     # Silence the nixpkgs networking module's own recommendation: with
     # `systemd.network.enable = true` (needed for the macvtap netdevs above)
@@ -211,6 +262,8 @@ in {
     # NetworkManager doesn't manage, instead of leaving that ambiguous
     # between networkd and legacy dhcpcd.
     useNetworkd = true;
+    # node_exporter (hosts/nixos/_homelab/base.nix), scraped by MON1 over LAN.
+    firewall.interfaces.${lanHostIface}.allowedTCPPorts = [9100];
   };
 
   systemd.services.openwrt-router-vm = {

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>M1 per-app exits</title>
+<style>
+  /* Pure black for AMOLED: unlit background, no grey surfaces. */
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  html, body { background: #000; color: #e6e6e6; }
+  body { margin: 0; padding: 16px; max-width: 720px; }
+  h1 { font-size: 1.25rem; margin: 0 0 12px; }
+  h2 { font-size: 1rem; margin: 20px 0 8px; }
+  .card { background: #000; border: 1px solid #222; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+  .ok { color: #4caf50; } .bad { color: #ef5350; } .muted { color: #8a8a8a; }
+  code, pre { font-family: ui-monospace, monospace; font-size: .85rem; }
+  pre { white-space: pre-wrap; word-break: break-all; margin: 0; max-height: 240px; overflow: auto; }
+  button { font: inherit; color: #e6e6e6; padding: 10px 14px; border-radius: 10px; border: 1px solid #333; background: #000; margin: 4px 8px 4px 0; }
+  button:active { background: #111; }
+  ul { margin: 4px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<h1>M1 per-app exits</h1>
+<div class="card">
+  <div class="row"><span>sing-box</span><b id="core">…</b></div>
+  <div class="row"><span>TUN interface</span><b id="tun">…</b></div>
+  <div class="row"><span>Active providers</span><b id="active">…</b></div>
+  <div class="row"><span>Version</span><span id="version" class="muted">…</span></div>
+</div>
+<button id="restart">Restart</button>
+<button id="dashboard">Open dashboard</button>
+<button id="refresh">Refresh</button>
+<p class="muted">App lists come from <code>kernelsu/exit/apps.nix</code>. Change them there and redeploy with <code>m1-ksu</code>.</p>
+<h2>Routing</h2>
+<div class="card" id="routes">…</div>
+<h2>Recent log</h2>
+<div class="card"><pre id="log">…</pre></div>
+<script>
+const MOD = "/data/adb/modules/m1_exit";
+const STATE = "/data/adb/m1-exit";
+let seq = 0;
+// KernelSU WebUI bridge: ksu.exec(cmd, optionsJson, callbackName) calls back (errno, stdout, stderr).
+function sh(cmd) {
+  return new Promise((resolve) => {
+    if (typeof ksu === "undefined") return resolve({ errno: 1, stdout: "", stderr: "Open this page from the KernelSU manager." });
+    const cb = "m1exit_cb_" + seq++;
+    window[cb] = (errno, stdout, stderr) => { delete window[cb]; resolve({ errno, stdout, stderr }); };
+    ksu.exec(cmd, "{}", cb);
+  });
+}
+const $ = (id) => document.getElementById(id);
+const set = (id, text, cls) => { $(id).textContent = text; $(id).className = cls || ""; };
+
+async function refresh() {
+  const pid = await sh(`p=$(cat ${STATE}/pid 2>/dev/null) && kill -0 "$p" 2>/dev/null && echo "$p"`);
+  set("core", pid.errno === 0 ? `running (pid ${pid.stdout.trim()})` : "stopped", pid.errno === 0 ? "ok" : "bad");
+  const tun = await sh("ip -brief addr show m1exit 2>/dev/null");
+  set("tun", tun.stdout.trim() ? "up" : "down", tun.stdout.trim() ? "ok" : "bad");
+  const prov = await sh(`for f in ${STATE}/*.json; do b=\${f##*/}; case $b in api.json) ;; *) echo \${b%.json};; esac; done 2>/dev/null`);
+  const active = prov.stdout.split("\n").filter((p) => p && p !== "*");
+  set("active", active.length ? active.join(", ") : "none provisioned", active.length ? "" : "bad");
+  set("version", (await sh(`${MOD}/sing-box version | head -1`)).stdout.trim(), "muted");
+
+  // Package lists per provider, read from the Nix-generated config for all providers.
+  const cfg = await sh(`ls ${MOD}/config/*.json | awk '{ print length, $0 }' | sort -n | tail -1 | cut -d' ' -f2- | xargs cat`);
+  const routes = $("routes"); routes.textContent = "";
+  try {
+    for (const rule of JSON.parse(cfg.stdout).route.rules) {
+      const div = document.createElement("div");
+      const on = active.includes(rule.outbound);
+      div.innerHTML = `<b>${rule.outbound}</b> <span class="${on ? "ok" : "muted"}">${on ? "active" : "not provisioned"}</span>`;
+      const ul = document.createElement("ul");
+      for (const p of rule.package_name) { const li = document.createElement("li"); li.textContent = p; ul.append(li); }
+      div.append(ul); routes.append(div);
+    }
+  } catch (e) { routes.textContent = "Could not read the module config."; }
+  set("log", (await sh(`tail -n 40 ${STATE}/sing-box.log 2>/dev/null; tail -n 5 ${STATE}/check.log 2>/dev/null`)).stdout || "(empty)");
+}
+
+$("refresh").onclick = refresh;
+$("restart").onclick = async () => {
+  set("core", "restarting…");
+  await sh(`sh ${MOD}/service.sh restart`);
+  setTimeout(refresh, 3000);
+};
+$("dashboard").onclick = async () => {
+  const secret = (await sh(`sed -n 's/.*"secret": *"\\([^"]*\\)".*/\\1/p' ${STATE}/api.json`)).stdout.trim();
+  const url = `http://127.0.0.1:9090/ui/#/setup?hostname=127.0.0.1&port=9090&label=M1&disableUpgradeCore=1&disableTunMode=1&secret=${encodeURIComponent(secret)}`;
+  await sh(`am start -a android.intent.action.VIEW -d '${url}'`);
+};
+refresh();
+</script>
+</body>
+</html>

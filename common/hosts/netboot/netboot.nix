@@ -1,4 +1,5 @@
 {
+  inputs,
   config,
   lib,
   modulesPath,
@@ -25,6 +26,21 @@ in {
   users.groups."${config.hostSpec.username}" = {};
 
   system.stateVersion = "26.11";
+
+  # Same as nixpkgs' netboot.nix, plus an explicit `symlinks`. Upstream leaves
+  # that argument out, so callPackage fills it with the `symlinks` package and
+  # make-initrd-ng fails to parse its JSON. Drop this once nixpkgs passes it.
+  system.build.netbootRamdisk = lib.mkForce (pkgs.makeInitrdNG {
+    inherit (config.boot.initrd) compressor compressorArgs;
+    prepend = ["${config.system.build.initialRamdisk}/initrd"];
+    symlinks = {};
+    contents = [
+      {
+        source = config.system.build.squashfsStore;
+        target = "/nix-store.squashfs";
+      }
+    ];
+  });
 
   # VARIANT_ID=installer in /etc/os-release is how nixos-anywhere recognises
   # a NixOS installer and skips its kexec step. Without it, nixos-anywhere
@@ -56,10 +72,21 @@ in {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "prohibit-password";
+      # Post-quantum hybrid KEX only (see common/hosts/nixos/ssh-pq.nix).
+      KexAlgorithms = [
+        "mlkem768x25519-sha256"
+        "sntrup761x25519-sha512"
+        "sntrup761x25519-sha512@openssh.com"
+      ];
     };
   };
   users.users.root.openssh.authorizedKeys.keys = [sshPubKey];
 
-  # Console access for the PXE-booted report/rescue environment.
-  users.users.root.initialPassword = "nixos";
+  # Console root password: random, kept in secrets
+  # (users/installer-root.age; hash in users/installer-root-hash.nix).
+  users.users.root = {
+    initialPassword = lib.mkForce null;
+    initialHashedPassword = lib.mkForce null;
+    hashedPassword = lib.mkForce (import (inputs.secrets + "/secrets/users/installer-root-hash.nix"));
+  };
 }

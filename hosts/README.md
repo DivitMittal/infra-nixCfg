@@ -4,6 +4,9 @@ Per-host configuration inventory for the fleet. Each platform directory
 contains an `enum.nix` that enumerates the platform's hosts via `mkCfg`, plus
 one subdirectory per host.
 
+For hosts with a spare GPU and working IOMMU isolation, see
+[Windows 11 GPU passthrough](windows-gpu-vm.md).
+
 ## Structure
 
 ```
@@ -38,12 +41,9 @@ hosts/
 ├── netboot/                    # PXE/TFTP netboot images (RAM-resident, minimal)
 │   ├── enum.nix
 │   └── t1-netboot/              # x86_64-linux — facter report + install source for T1
-├── openwrt/                    # OpenWrt router configurations
+├── openwrt/                    # OpenWrt configurations: R1 (router VM on T1), R0 (LAN-only AP/switch)
 │   ├── enum.nix
-│   ├── R1/                      # historical/rollback router config (superseded by T640, no longer deployed)
-│   │   ├── default.nix         # primary configuration
-│   │   └── modules/            # auto-imported UCI modules
-│   └── T640/                    # multi-PPPoE router VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
+│   └── R1/                     # router: ImmortalWrt VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
 │       ├── default.nix         # primary configuration
 │       └── modules/            # auto-imported UCI modules
 └── switch/                     # Terraform-managed (terranix) switches
@@ -60,7 +60,7 @@ TP-Link Easy Smart switch managed via
 [terraform-provider-tplink-easysmart](https://github.com/lucavb/terraform-provider-tplink-easysmart).
 Each host is registered in `hosts/switch/enum.nix` under
 `flake.switchConfigurations.<name>` and compiled to `config.tf.json` by
-`flake/terranix.nix`.
+`flake/network/switch-s1.nix`.
 
 Unlike the NixOS-style hosts above, these aren't `mkCfg`-generated systems —
 there's nothing to activate on the switch itself, so `terraform`/`tofu` runs
@@ -72,19 +72,14 @@ nix run .#switch-S1 -- apply
 ```
 
 The admin password is decrypted at run time from
-`infra-nixCfg-secrets/secrets/network/S1.age` (declared in that repo's
+`secrets/secrets/network/S1.age` (declared in that repo's
 `secrets/manifest.nix`, same convention as every other secret consumed via
-`common/home/age.nix`) using the `~/.ssh/agenix/id_ed25519` identity, and
-exported as `TF_VAR_switch_s1_password` — it is never stored in this repo.
+`common/home/age.nix`) using the `~/.ssh/agenix/id_mlkem` (fallback `id_ed25519`) identity with `age`,
+and exported as `TF_VAR_switch_s1_password` — it is never stored in this repo.
 State lives outside the repo, in
-`$XDG_STATE_HOME/os-nixcfg/terraform/switch-S1`.
+`$XDG_STATE_HOME/infra-nixCfg/tofu/switch-S1`.
 
-`secrets/network/R1.age` is a symlink to `secrets/network/S1.age` — R1's OpenWrt
-root password (set over SSH during `nix run .#openwrt-ont <target>`, see
-`flake/openwrt.nix`) intentionally shares S1's admin password, one
-ciphertext for both.
-
-To create the secret itself (from inside `infra-nixCfg-secrets`, after entering
+To create the secret itself (from inside `secrets`, after entering
 its devshell so `ragenix`/`RULES` are set up):
 
 ```bash
@@ -160,7 +155,7 @@ If `hostname` still shows `T2` after the switch, reboot. After that, `hts` and
 Secrets and keys:
 
 - The hostname comes from `hostSpec.hostName` (`common/hosts/all/misc.nix`).
-  `infra-nixCfg-secrets` has no entries keyed by `T2` or `L1N`. Its
+  `secrets` has no entries keyed by `T2` or `L1N`. Its
   `homelab.disks` and `homelab.facter` cover only T1, T3 and MON1, so the
   rename changes no secret lookups for this machine.
 - Home Manager agenix decrypts with the user key
@@ -241,27 +236,27 @@ bootstrap-remote <host> --target root@203.0.113.10 --build-on auto --check
   `aarch64-linux`, boots via UEFI GRUB installed as removable media, uses OCI
   DHCPv4 matched by its NIC's MAC, and its disko layout targets the stable OCI
   by-id path of its boot volume. Both values live in the private
-  `infra-nixCfg-secrets` (`homelab.macs.VPS0`, `homelab.disks.VPS0`).
+  `secrets` (`homelab.macs.VPS0`, `homelab.disks.VPS0`).
 - `VPS1` is the Mumbai KVM VPS. It uses static private IPv4
-  `10.10.10.51/24` and is reached for deploys through public NAT at
-  `148.113.8.216:20041`.
-- `VPS2` is the Germany KVM VPS. It is IPv6-only at
-  `2a0e:97c0:3e3:34d::1/64` with gateway `fe80::1` on `eth0`.
+  `10.10.10.51/24` and is reached for deploys through public NAT
+  (`network.vps.VPS1` in secrets).
+- `VPS2` is the Germany KVM VPS. It is IPv6-only (`/64` from `network.vps.VPS2`) with gateway `fe80::1` on `eth0`.
 
 `VPS1` and `VPS2` disko layouts target `/dev/sda`; `VPS0` targets its OCI by-id
 disk. For an Oracle Ubuntu image, bootstrap through the `ubuntu` user only after
 confirming passwordless sudo works.
 
 ```bash
-# VPS0's by-id disk path: homelab.disks.VPS0 in infra-nixCfg-secrets
-bootstrap-remote VPS0 --target ubuntu@80.225.249.202 --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --check
-bootstrap-remote VPS0 --target ubuntu@80.225.249.202 --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --yes-destroy-disk
+# VPS0's by-id disk path: homelab.disks.VPS0 in secrets
+# Addresses/ports: network.vps.<host> in secrets
+bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --check
+bootstrap-remote VPS0 --target ubuntu@<VPS0-address> --disk /dev/disk/by-id/scsi-<VPS0-volume-id> --yes-destroy-disk
 
-bootstrap-remote VPS1 --target root@148.113.8.216 --port 20041 --check
-bootstrap-remote VPS1 --target root@148.113.8.216 --port 20041 --yes-destroy-disk
+bootstrap-remote VPS1 --target root@<VPS1-address> --port <VPS1-sshPort> --check
+bootstrap-remote VPS1 --target root@<VPS1-address> --port <VPS1-sshPort> --yes-destroy-disk
 
-bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --check
-bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --yes-destroy-disk
+bootstrap-remote VPS2 --target root@<VPS2-address> --check
+bootstrap-remote VPS2 --target root@<VPS2-address> --yes-destroy-disk
 ```
 
 ### Home lab: roles and bring-up order
@@ -271,7 +266,42 @@ bootstrap-remote VPS2 --target root@2a0e:97c0:3e3:34d::1 --yes-destroy-disk
 | T1   | HP t640, lowest spec + USB 3 NIC | Edge router: ImmortalWrt VM (DMZ; PPPoE optional)    | host `192.168.2.3`, router `.1` |
 | T2   | HP t640, highest spec            | Sway GUI + API-backed AI agents + k3s worker         | DHCP, `T2.lan`                  |
 | T3   | HP t640, medium spec             | k3s server + RSSHub `:31200`, SSH portfolio `:30022` | DHCP, `T3.lan`                  |
-| MON1 | Lenovo S100 (Atom, 2 GiB)        | Prometheus `:9090`, Grafana `:3000`, panel on tty1   | DHCP, `MON1.lan`                |
+| MON1 | Lenovo S100 (Atom, 2 GiB)        | Status page `:80`, Grafana `:3000`, blackbox probes  | DHCP, `MON1.lan`                |
+
+Household services live on T1. Lab applications live on T3 and can use T2 as a
+k3s worker. MON1 monitors the hosts independently. Keep home automation under
+T1's systemd so it can start and recover independently of the k3s control plane.
+
+#### Home Assistant on T1
+
+`T1/home-assistant.nix` declares the digest-pinned Home Assistant `2026.11.2`
+container (compatible with E1's Companion app `2026.11.1`), Mosquitto, MQTT
+topic permissions, and persistent storage. The stack is enabled once the
+pinned private flake input contains both `secrets/homelab/mqtt-home-assistant.age`
+and `secrets/homelab/mqtt-wled-desk.age`. MON1 probes `http://192.168.2.3:8123`
+through blackbox. Keep TCP 8123 and 1883 off WAN port forwards.
+
+1. Open `http://192.168.2.3:8123` on the trusted LAN and create the owner account.
+2. Add the MQTT integration using broker `192.168.2.3:1883` and username
+   `home-assistant`. Enter the decrypted client password at onboarding.
+3. Connect the WLED ESP32 to T1's dedicated `R1` 2.4 GHz AP (`192.168.50.0/24`)
+   and add WLED in Home Assistant using its leased IP. The container uses a
+   bridged network and multicast does not cross the routed subnet, so use manual
+   setup for the native WLED integration and MQTT for discovery, sensor
+   telemetry, and optional MQTT light control. In WLED MQTT settings, use the
+   same broker (`192.168.2.3:1883`) with username `wled-desk` and device topic
+   `wled/desk`. Leave the firmware's discovery prefix as `homeassistant`.
+   Check that temperature and humidity update after the ESP32 restarts.
+4. Keep Home Assistant backups off T1. Nix owns the base YAML. Onboarding,
+   integration credentials, UI automations, and history persist under
+   `/var/lib/home-assistant`. MQTT persistence is under `/var/lib/mosquitto`.
+
+On T1, check the services with
+`systemctl status podman-home-assistant mosquitto`. For Kubernetes practice,
+use the lab workloads on T3. Start with
+`sudo k3s kubectl -n rsshub get deployments,pods,services,pvc -o wide` and
+`sudo k3s kubectl -n rsshub logs deployment/rsshub --tail=30`, then trace
+those objects back to [the Nix manifest](nixos/T3/rsshub.nix).
 
 All four share `hosts/nixos/_homelab/base.nix` (key-only SSH, node-exporter
 for MON1 to scrape); the t640s also share `_homelab/t640.nix` (systemd-boot,
@@ -284,22 +314,25 @@ into `t1-netboot` (it's a generic image, so any of them can boot it), run
 
 Host identifiers that shouldn't be public (the facter report with its
 component serials, NIC MACs, disk by-id paths) go in the **private**
-`infra-nixCfg-secrets` under `homelab` (`flake/homelab.nix` there, with
+`secrets` under `homelab` (`flake/homelab.nix` there, with
 reports at `homelab/facter/<host>.json`), and this repo reads them from
-`inputs.infra-nixCfg-secrets.homelab`. Hosts without a report fall back to
+`inputs.secrets.homelab`. Hosts without a report fall back to
 `_homelab/facter-placeholder.json` (`{}`, facter off).
 
 Bring them up in this order, because each step needs the one before it:
 
 1. **T1** — until the router is up, nothing else gets a `.lan` name or
    internet. On R0, set the DMZ host to `192.168.1.254`, then run
-   `nix run .#t640-router root@192.168.2.1` from a machine wired to S1. That
-   needs `secrets/network/T640.age` (the generated root password) in
-   `infra-nixCfg-secrets`; see "WAN modes" for later switching to PPPoE.
-2. **MON1** — so you can watch the rest come up. The built-in panel shows node
-   and probe status on tty1. Use Alt+F2 for local login and Alt+F1 to return to
-   the board. The Grafana admin password is
+   `nix run .#r1-router root@192.168.2.1` from a machine wired to S1. That
+   needs `secrets/network/R1.age` (the generated root password) in
+   `secrets`; see "WAN modes" for later switching to PPPoE.
+2. **MON1** — so you can watch the rest come up. The Grafana admin password is
    generated on first start: `ssh root@MON1.lan cat /var/lib/grafana-secrets/admin-password`.
+   The status page is `http://mon1.lab.qezta.com` (LAN and tailnet; `/status.txt`
+   for terminals, `/status.json` for programs), and the built-in panel shows it
+   on tty1. Log in there with Alt+F2; Alt+F1 goes back. For ntfy alerts and the dead
+   man's switch, put a topic's full URL (`https://ntfy.sh/<long random name>`) in
+   `secrets/homelab/MON1-ntfy.age` in secrets, encrypted for MON1.
 3. **T3**, then **T2** — the k3s server must be available before its worker
    joins. See [the k3s runbook](../docs/homelab-k3s.md) for token provisioning,
    workload placement, storage, and backup requirements. T1 stays outside
@@ -311,6 +344,46 @@ measured from S1's per-port counters on 2026-11-19, so re-measure after
 recabling. Neither switch is fully monitorable: S1 (Easy Smart) has no SNMP,
 so MON1 only pings it and probes its web UI, and S2 can't be monitored at all.
 
+### M1 (phone) on Ethernet
+
+M1 joins the LAN through its USB-C Ethernet adapter (Realtek, built into the
+kernel). The router reserves `192.168.2.7` for the adapter's MAC
+(`homelab.macs.M1-eth`), so `deploy .#M1` works as soon as it's plugged in.
+That depends on a few things outside this flake:
+
+- sshd starts at boot from `~/.termux/boot/sshd` (`common/hosts/droid/ssh.nix`),
+  which needs the `com.termux.launcher.nix.boot` add-on installed and opened
+  once.
+- Android must not stop the app in the background: keep it on the battery
+  allowlist (`adb shell dumpsys deviceidle whitelist +com.termux.launcher.nix`).
+- Turn off "Mobile data always active" so Ethernet carries the traffic:
+  `adb shell settings put global mobile_data_always_on 0`. Android already
+  prefers Ethernet once it passes the internet check through R1.
+
+Without Ethernet, use the USB route: `adb forward tcp:18022 tcp:8022`, then
+`deploy .#M1-adb` (or `ssh M1-adb` if you have a matching SSH alias). If your
+workstation cannot build `aarch64-linux`, copy the inputs over and build on
+the phone. The copy command below assumes that SSH alias is configured:
+
+```sh
+HOME_ON_PHONE=/data/data/com.termux.launcher.nix/files/home
+meta=$(nix flake archive --json --dry-run .)
+nix copy --no-check-sigs --to "ssh-ng://M1-adb?remote-program=$HOME_ON_PHONE/.nix-profile/bin/nix-daemon" \
+  "$(jq -r .path <<<"$meta")" "$(jq -r '.inputs["secrets"].path' <<<"$meta")"
+# on the phone:
+nix build --impure "path:<archived source>#nixOnDroidConfigurations.M1.activationPackage" && ./result/activate
+```
+
+`--impure` is required: nix-on-droid's own modules call `builtins.storePath`,
+which `nix-on-droid switch` also builds around with `--impure`. Only the flake
+source and `secrets` are copied: every other input is public and
+the phone downloads it compressed, which is far faster than `nix flake archive
+--to` pushing all of them uncompressed over adb.
+
+For a nix-android controller while Ethernet occupies the USB-C port, the
+`adb-tcp-on` shortcut enables a persistent ADB listener. Use it only on a
+trusted LAN with authorized ADB keys, and run `adb-tcp-off` when finished.
+
 ### T1 (HP t640 thin client) — PXE/facter bootstrap
 
 `T1` is a diskless-by-default thin client bootstrapped over PXE. Unlike the VPS
@@ -318,7 +391,7 @@ hosts, it has no known-good `hardware-configuration.nix`: hardware detection
 comes from [nixos-facter](https://github.com/nix-community/nixos-facter)
 (`hardware.facter.reportPath` in `hosts/nixos/_homelab/base.nix`, module
 upstreamed into nixpkgs). Until a host's report is in
-`infra-nixCfg-secrets` (`homelab.facter.<host>`), it gets a `{}` placeholder
+`secrets` (`homelab.facter.<host>`), it gets a `{}` placeholder
 and `hardware.facter.enable` stays off, so evaluation is safe before you've
 touched the hardware.
 
@@ -373,10 +446,10 @@ booted over the network.
    ssh root@<target-ip> cat /tmp/facter.json > <host>-facter.json
    ```
 
-   Add the report to **`infra-nixCfg-secrets`** as
+   Add the report to **`secrets`** as
    `homelab/facter/<host>.json`, register it under `homelab.facter` in that
    repo's `flake/homelab.nix` (with the host's NIC MACs and disk by-id
-   path), then `nix flake update infra-nixCfg-secrets` here. Don't commit it
+   path), then `nix flake update secrets` here. Don't commit it
    to this public repo.
 
 3. Confirm the target disk (`lsblk` from the PXE shell — `hosts/nixos/_homelab/t640.nix`
@@ -412,22 +485,21 @@ netdevs) + systemd service definition.
 The router VM's config is split the same way as everything else in this
 repo:
 
-- **Imagebuilder** (`flake/openwrt-images.nix`) builds a minimal bootable
-  base image — `openwrt-t640-router` / `immortalwrt-t640-router` — with the
+- **Imagebuilder** (`flake/network/openwrt/openwrt-images.nix`) builds a minimal bootable
+  base image — `openwrt-r1-router` / `immortalwrt-r1-router` — with the
   multi-PPPoE-related packages (`kmod-macvlan`, `mwan3`, `luci-app-mwan3`,
   `kmod-pppoe`, `ppp-mod-pppoe`, ...) baked in, so a fresh boot is
   immediately capable offline. It does not configure any UCI itself.
-- **nuci** (`hosts/openwrt/T640/`, deployed via `flake/openwrt-t640.nix`)
+- **nuci** (`hosts/openwrt/R1/`, deployed via `flake/network/openwrt/openwrt-r1.nix`)
   owns all ongoing declarative config — the multi-PPPoE WAN interfaces,
   `mwan3` balanced policy, and moving the LAN to `192.168.2.1` —
-  pushed post-boot the same way R1's config is (`nix run .#t640-router
-<target>`, see `hosts/openwrt/R1`/`flake/openwrt.nix` for the pattern this
-  mirrors). This replaced an earlier one-shot `uci-defaults` script that
+  pushed post-boot (`nix run .#r1-router <target>`). This replaced an
+  earlier one-shot `uci-defaults` script that
   used to be baked into the image at build time.
 
 The VM attaches the LAN NIC first, so the guest sees `eth0` = LAN and `eth1` =
 WAN, which matches a stock x86 image. The image bakes in one setting, the LAN
-address `192.168.2.1` (a `uci-defaults` file in `flake/openwrt-images.nix`).
+address `192.168.2.1` (a `uci-defaults` file in `flake/network/openwrt/openwrt-images.nix`).
 A stock `192.168.1.1` LAN would overlap R0's `192.168.1.0/24` on the WAN side
 in DMZ mode, so even a fresh guest answers at `192.168.2.1`. The T1 host keeps its own LAN address,
 `192.168.2.3`, on a `lan-host` macvlan, so you can still SSH in while the
@@ -441,14 +513,14 @@ via `ip link` and adjust before relying on this.
 #### Building both images
 
 ```bash
-nix build .#openwrt-t640-router
-nix build .#immortalwrt-t640-router
+nix build .#openwrt-r1-router
+nix build .#immortalwrt-r1-router
 ```
 
 Both are `x86_64-linux`-only outputs (the upstream ImageBuilders only support
 an `x86_64-linux` builder host — build these from a Linux machine or a
 Linux remote builder, not from macOS directly). `router-vm.nix` defaults to
-booting `immortalwrt-t640-router`; switch to `openwrt-t640-router` by
+booting `immortalwrt-r1-router`; switch to `openwrt-r1-router` by
 changing the one `routerImagePackage` line.
 
 #### VM service lifecycle
@@ -467,25 +539,25 @@ router VM up across crashes/kernel panics inside the guest.
 
 #### Entering real PPPoE credentials
 
-The declarative UCI config (`hosts/openwrt/T640/modules/network.nix`)
+The declarative UCI config (`hosts/openwrt/R1/modules/network.nix`)
 intentionally does **not** bake real PPPoE credentials into the Nix store or
 this repo, matching this project's existing no-secrets-in-store convention
 — it only ever contains clearly-commented `CHANGEME` placeholders.
 
-Real per-line credentials are injected the same way R1's root password and
-Wi-Fi-backup PSK are: two agenix-encrypted secrets in `infra-nixCfg-secrets`
-(`secrets/network/T640-wan1.age`, `secrets/network/T640-wan2.age`, each
+Real per-line credentials are injected the same way R1's root password is:
+two agenix-encrypted secrets in `secrets`
+(`secrets/network/R1-wan1.age`, `secrets/network/R1-wan2.age`, each
 containing `username\npassword`), decrypted at deploy time and written over
-SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/openwrt-t640.nix`'s
+SSH to `/etc/nuci/wan{1,2}-credentials` by `flake/network/openwrt/openwrt-r1.nix`'s
 `set_wan_credentials` step. A `nuci` reconcile.d hook
-(`hosts/openwrt/T640/modules/wan-credentials.nix`) then applies them to live
-UCI on every `nix run .#t640-router <target>` deploy — no manual LuCI/`uci
+(`hosts/openwrt/R1/modules/wan-credentials.nix`) then applies them to live
+UCI on every `nix run .#r1-router <target>` deploy — no manual LuCI/`uci
 set` step needed once those two secrets exist. Create them first (from
-inside `infra-nixCfg-secrets`, in its devshell):
+inside `secrets`, in its devshell):
 
 ```bash
-ragenix -e secrets/network/T640-wan1.age
-ragenix -e secrets/network/T640-wan2.age
+ragenix -e secrets/network/R1-wan1.age
+ragenix -e secrets/network/R1-wan2.age
 ```
 
 If you'd rather enter credentials manually instead (e.g. before the secrets
@@ -516,20 +588,150 @@ uci commit mwan3
 mwan3 restart
 ```
 
+#### Phone tethering as extra WANs
+
+A phone can join the router as an additional uplink in two ways, usable
+separately or both at once. Both are declared in every WAN mode and sit in
+mwan3 next to the primary WAN(s), so nothing needs redeploying to use them:
+
+| Way                | Plug in                                        | Guest interface      |
+| ------------------ | ---------------------------------------------- | -------------------- |
+| Ethernet tethering | phone's USB-C Ethernet adapter, any S1/S2 port | `phone_eth` (`eth2`) |
+| USB tethering      | phone straight into T1's front USB 3.0 port    | `phone_usb` (`usb0`) |
+
+- **Ethernet:** the phone runs its own DHCP server on the flat LAN wire. The
+  guest has a third NIC (`phone-mvtap`, MAC `02:00:00:00:01:01`) on `lan0`
+  that only DHCPs from the phone. The router's dnsmasq ignores that MAC, but
+  other LAN devices may still get an answer from the phone's DHCP server
+  while tethering is on, so prefer the USB way for long sessions.
+- **USB:** T1 passes the phone through to the guest with qemu `usb-host`,
+  matched by common phone vendor IDs. Pin it to the front port instead by
+  setting `frontUsbPort` in `hosts/nixos/T1/router-vm.nix` (read bus/port from
+  `lsusb -t` with the phone plugged in).
+
+Policy: `balanced` by default. Each uplink that passes its `track_ip` probes
+(1.1.1.1, 8.8.8.8, 9.9.9.9) carries connections in proportion to its weight
+(primary 3, phones 2). Balancing is per connection, so parallel downloads get
+faster, a single stream does not. When R0 or the line goes down, its probes
+fail and everything moves to the phone(s) within about 15 s. To keep the
+phones idle until the primary fails, use the `failover` policy:
+
+```sh
+uci set mwan3.default_rule.use_policy='failover'
+uci commit mwan3 && mwan3 restart
+```
+
+(or change `default_rule` in `network.nix` to make it permanent).
+Check with `mwan3 status`. Requires the T1 host rebuild (new NIC and USB
+passthrough, restarts the VM) and a router deploy.
+
 #### WAN modes: DMZ (default) and PPPoE
 
-`hosts/openwrt/T640` takes a `wanMode`, the same pattern R1 used:
+`hosts/openwrt/R1` takes a `wanMode`:
 
-| Mode    | R0 setup                              | WAN on the T640 guest                            | Deploy                                 |
-| ------- | ------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `dmz`   | Router mode, DMZ host `192.168.1.254` | static `192.168.1.254/24`, gateway `192.168.1.1` | `nix run .#t640-router <target>`       |
-| `pppoe` | Bridge mode                           | two PPPoE lines balanced by mwan3                | `nix run .#t640-router-pppoe <target>` |
+| Mode    | R0 setup                              | WAN on the R1 guest                              | Deploy                               |
+| ------- | ------------------------------------- | ------------------------------------------------ | ------------------------------------ |
+| `dmz`   | Router mode, DMZ host `192.168.1.254` | static `192.168.1.254/24`, gateway `192.168.1.1` | `nix run .#r1-router <target>`       |
+| `pppoe` | Bridge mode                           | two PPPoE lines balanced by mwan3                | `nix run .#r1-router-pppoe <target>` |
 
-DMZ mode needs only `secrets/network/T640.age`. In this mode, R0 still
+DMZ mode needs only `secrets/network/R1.age`. In this mode, R0 still
 NATs, so the home LAN sits behind double NAT (fine for normal use; port
-forwards must be opened on the T640 only, since R0's DMZ forwards everything).
-PPPoE mode also needs the two `T640-wan{1,2}.age` credentials above. Deploying
+forwards must be opened on the R1 only, since R0's DMZ forwards everything).
+PPPoE mode also needs the two `R1-wan{1,2}.age` credentials above. Deploying
 one mode over the other converts the router declaratively.
+
+R0 is the Excitel ONT on the unlocked vendor firmware (see "R0 (ONT)"
+below). It dials PPPoE itself and also relays PPPoE (`BridgeInterface`), so
+both `dmz` and `pppoe` work against it. Excitel allows one session per
+account, so R1 dialing the same account through the relay kicks R0 off.
+
+#### Cloudflare WARP (ad hoc, off by default)
+
+`hosts/openwrt/R1/modules/warp.nix` declares a WireGuard interface
+`warp` from a free WARP account made with `wgcf` (no Cloudflare Zero Trust).
+The profile lives in `secrets/network/R1-warp-profile.age` and is pushed
+on every `nix run .#r1-router <target>` deploy. The interface is
+configured but left down, so normal routing is unchanged.
+
+```sh
+ssh root@192.168.2.1 ifup warp     # all internet traffic via WARP
+ssh root@192.168.2.1 ifdown warp   # back to the normal WAN
+```
+
+### R0 (ONT)
+
+R0 is an EcoNet T2122A ONT on Excitel EPON. It boots
+the unlocked vendor image from its slave bank; stock Excitel
+`T2122-V1.32EXU` is on main. Settings are declared in `hosts/vendor/R0`:
+
+```sh
+nix run .#r0-vendor              # diff
+nix run .#r0-vendor -- apply     # converge tcapi values, restart the hook
+nix run .#r0-vendor -- hook      # REQUIRED after every R0 reboot
+nix run .#r0-vendor -- hook-status
+```
+
+Excitel only accepts PPPoE from stock's base + 2 MAC (kept in
+`R0-vendor.age`, `_wan`). The
+unlocked build picks another, so without the hook R0 has fiber but no
+internet (`CHAP authentication failed`). Banks, backups, recovery, and the
+full story are in [hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+#### OpenWrt config (future, not deployed)
+
+`hosts/openwrt/R0` was built for the first unit, a GX/Titanium T2122A
+(EcoNet EN7528, 2x GbE, MT7603 + MT7663 Wi-Fi), now retired. It targets the
+OpenWrt port from
+[unlocked-GX-Titatnium-2122A](https://github.com/itsundef/unlocked-GX-Titatnium-2122A/blob/main/docs/OPENWRT-PORT.md)
+on the slave bank, with a vendor image on the main bank as the fallback.
+What is actually flashed, where the pre-change dump is, and the steps from
+the current boot to this config are in
+[hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+GPON/PON on OpenWrt was abandoned (the `econet-xpon` driver never brings the
+fiber up), so `hosts/openwrt/R0` is now a LAN-only dumb AP + switch with no
+WAN. It is kept for future use and is not deployed. OpenWrt is still on the
+Titanium's slave bank; the current R0 has no OpenWrt.
+
+| Port / radio    | Bridge   | Goes to                                |
+| --------------- | -------- | -------------------------------------- |
+| `lan1`          | `br-lan` | cabled to T1; home LAN                 |
+| `lan2`          | `br-lan` | S2, home LAN; management `192.168.2.9` |
+| 2.4 GHz + 5 GHz | `br-lan` | home LAN Wi-Fi, leases from R1         |
+
+R1 is the only router and R0's gateway/DNS (`192.168.2.1`). R0 runs no
+firewall, DHCP, DNS or RA: it is a dumb AP, everything bridges into a single
+`br-lan`. Its radios replace the old ISP Wi-Fi: one SSID, every client on
+`192.168.2.0/24`. T1's RTL8821CU adapter is left for the dedicated IoT/WLED
+AP on 2.4 GHz channel 1 (if R0 is later flashed, pick a non-overlapping
+2.4 GHz channel in `hosts/openwrt/R0/modules/wifi.nix`).
+`br-lan` also keeps the kit's `192.168.1.99`, so a laptop with a static
+192.168.1.x on `lan2` can always reach R0.
+
+Secrets, all in `secrets/secrets/network/`, pushed over SSH by
+`nix run .#r0-ont` and applied by hooks on R0. The UCI JSON stays
+secret-free:
+
+- `R0.age`: root password (the kit ships an empty one).
+- `R0-wifi-psk.age`: the Wi-Fi passphrase. Keep the old one so existing
+  clients reconnect by themselves.
+
+(There is no `R0-gpon.age` any more; R0 does no GPON.)
+
+The deploy below is only relevant if the config is ever put on the device.
+The live flash state, and the rule against rewriting the bank the ONT is
+executing, are in
+[hosts/openwrt/R0/PROCESS.md](openwrt/R0/PROCESS.md).
+
+Deploy (LAN-only dumb AP, config-only for now):
+
+1. Create the two secrets and run `nix flake update secrets`.
+2. Check the plan with `nix run .#r0-ont root@192.168.1.99 --diff` from a
+   machine on R0's `lan2` with a 192.168.1.x address.
+3. Deploy R0: `nix run .#r0-ont root@192.168.1.99`. Its LAN moves to
+   `192.168.2.9`; `lan1` + `lan2` + both radios bridge into `br-lan`.
+4. Cable `lan1` and `lan2` into the home LAN switches.
+5. Check: `ssh root@192.168.2.9 'brctl show; iw dev'`.
 
 ### T1 Tailscale (subnet router)
 
@@ -544,6 +746,31 @@ are declared through Terranix/OpenTofu. Follow [the tailnet setup guide](../docs
 for existing-policy adoption, encrypted state, enrollment and verification.
 Linux remote clients must enable subnet-route acceptance. CI is granted only
 TCP access to the T3 cache, not LAN management access.
+
+### T1 dedicated access point (R1)
+
+`hosts/nixos/T1/r1-ap.nix` runs T1's RTL8821CU USB adapter as a 2.4 GHz,
+20 MHz WPA2-PSK/CCMP AP with SSID `R1` on channel 1 (`countryCode = "IN"`,
+Wi-Fi 5/VHT and 802.11h disabled, and Bluetooth disabled on T1 to avoid
+2.4 GHz coexistence overhead on the single-radio combo dongle).
+The interface is named `r1ap0` by driver (`rtw88_8821cu`) rather than USB port.
+Its passphrase stays in `secrets/secrets/homelab/t1-wled-ap.age`
+and is decrypted by agenix to `/run/agenix/r1-ap` (readable by root when
+onboarding clients such as the ESP32 WLED controller).
+
+The AP gateway is `192.168.50.1/24`, with DHCP leases `.20` through `.99` and
+DNS pointed at R1 (`192.168.2.1`). `hosts/openwrt/R1/modules/r1-ap.nix` adds a
+static route (`r1_ap`) on R1 for `192.168.50.0/24` via T1 (`192.168.2.3`),
+allowing LAN clients and Home Assistant to reach AP clients (such as WLED's
+HTTP/JSON API and MQTT) without double NAT. Use the leased IP for Home
+Assistant; multicast discovery does not automatically cross the routed subnet.
+Wi-Fi carries control and MQTT traffic; HyperHDR continues to use USB Adalight.
+
+Verify `systemctl status hostapd dnsmasq`, `iw dev r1ap0 info`, the DHCP lease
+in `/var/lib/dnsmasq/dnsmasq.leases`, and `ip route show 192.168.50.0/24` on R1
+(`192.168.2.1`). An enabled AP and a working route do not prove a client has
+associated: check the lease and WLED's `/json/info` endpoint before reporting
+client connectivity.
 
 ### Firmware/UEFI/BIOS updates (fwupd)
 
@@ -670,7 +897,7 @@ L1 (`192.168.2.4`, wired USB adapter) is the centre of the desk. L2 Windows
 through L2's bottom edge or T2's right edge to return to L1. The emergency
 release shortcut on all three machines is **Ctrl+Shift+Esc**.
 
-`lib/lan-mouse.nix` declares the peers, layout, certificate fingerprint
+`common/shared/lan-mouse.nix` declares the peers, layout, certificate fingerprint
 allowlists and Windows task settings for all three machines.
 `home/tools/hid/lan-mouse.nix` consumes those settings and manages desktop
 startup. Linux builds enable layer-shell capture and
@@ -702,7 +929,7 @@ does not enable automatic login or change the password.
 L2's Windows boot gets its part through nix-win (`win-deploy L2`), from
 `hosts/win/L2/lan-mouse.nix`. That module installs the v0.11.0 Windows release
 to `%LOCALAPPDATA%\lan-mouse\bin` and writes
-`%LOCALAPPDATA%\lan-mouse\config.toml` from `lib/lan-mouse.nix`. Inspect the
+`%LOCALAPPDATA%\lan-mouse\config.toml` from `common/shared/lan-mouse.nix`. Inspect the
 settings with `nix eval --json .#lanMouse.windows.L2`.
 
 `hosts/win/L2/desk.nix` turns each `desk.daemons` entry (Lan Mouse and
@@ -745,31 +972,30 @@ respond, check the app's Local Network permission and L2's daemon log for a
 connection attempt at the time of the test.
 
 Certificate replacement requires updating
-the public fingerprint in `lib/lan-mouse.nix` and reapplying the affected
+the public fingerprint in `common/shared/lan-mouse.nix` and reapplying the affected
 configurations. Private PEM keys stay on their respective machines.
 
 ### Desk clipboard sharing (UniClipboard)
 
-L1, T2 and L2's Windows boot share one encrypted UniClipboard space.
-`home/tools/hid/uniclipboard.nix` runs `uniclip run` as a LaunchAgent on L1
-and as a user service bound to `sway-session.target` on T2, so T2 only syncs
-while its Sway session runs. On L1 it also retires the LaunchAgent that
-`uniclip service start` writes, which pins a single store path.
-`hosts/win/L2/uniclipboard.nix` ships the Windows CLI through nix-win to
+L1, T2, L2's Windows boot and M1 share one UniClipboard (Unic v2) clipboard.
+M1 installs the Android app (`app.uniclipboard.android`) through
+`hosts/android/M1/device.nix`; `extensions.uniclipboard` sets its switches.
+`home/tools/hid/uniclipboard.nix` runs `unicd` as a LaunchAgent on L1 and as
+a user service bound to `sway-session.target` on T2, so T2 only syncs while
+its Sway session runs. Activation turns telemetry off in the profile's
+`config.toml` and, on L1, retires login entries written by `unic service
+enable` (or v1's `uniclip service start`), which pin a single store path.
+`hosts/win/L2/uniclipboard.nix` ships `unic.exe`/`unicd.exe` through nix-win to
 `%LOCALAPPDATA%\uniclipboard\bin` and declares its `desk.daemons` entry, so
 it gets the same task and firewall handling as Lan Mouse. Its log is
 `%LOCALAPPDATA%\uniclipboard\daemon.log`. Keep other `win.files` for L2 off
 the `appdata-local` root (use `home` with an `AppData/Local/...` path):
 nix-win silently drops `win.packages` on a root that `win.files` also uses.
 
-Membership lives in each device's profile, not in Nix. L1 sponsors the space;
-its passphrase is in L1's login Keychain under `uniclipboard-space`. To add a
-device, run `uniclip space invite` on L1, then on the new device:
-
-```sh
-uniclip space join --code <code> --passphrase '<passphrase>' --device-name <name>
-```
-
-Read the passphrase on L1 with `security find-generic-password -s
-uniclipboard-space -w`. Check the result with `uniclip member list` on
-both sides, and a round trip with `uniclip send --text test` and `uniclip get`.
+Pairings live in each device's profile, not in Nix, and v1 (`uniclip`)
+pairings do not carry over. On a new host run `unic init --fresh --name <host>`
+once (or `unic migrate` to import v1 history). To pair, run `unic device add`
+on a paired device (it prints a 6-digit code and QR), then `unic pair <code>`
+on the new one, or "Devices > Pairing code" in the Android app. Compare the
+fingerprint on both sides and approve. Check with `unic device list --refresh`
+and a round trip with `unic send --to <device> test`.

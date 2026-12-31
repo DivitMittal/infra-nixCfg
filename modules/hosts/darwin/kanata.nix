@@ -56,7 +56,8 @@ in {
 
   config = mkIf cfg.enable {
     launchd.daemons.kanata = {
-      script = "sudo --preserve-env " + "${lib.strings.concatStringsSep " " command}";
+      # launchd daemons already run as root, so no sudo and no sudoers rule.
+      command = lib.escapeShellArgs command;
       serviceConfig = {
         EnvironmentVariables = cfg.environment;
         StandardOutPath = /tmp/org.nixos.kanata.out.log;
@@ -71,7 +72,7 @@ in {
     };
 
     launchd.daemons.karabiner-daemon = {
-      script = "sudo " + karabinerDaemon;
+      command = karabinerDaemon;
       serviceConfig = {
         RunAtLoad = true;
         KeepAlive = {
@@ -81,15 +82,5 @@ in {
         Nice = -19;
       };
     };
-
-    # security.sudo.extraConfig = ''
-    #   ALL ALL=(ALL) NOPASSWD: ${lib.strings.concatStringsSep " " command}
-    # '';
-    environment.etc."sudoers.d/kanata".source = pkgs.runCommand "sudoers-kanata" {} ''
-      cat <<EOF >"$out"
-      ALL ALL=(ALL) NOPASSWD:SETENV: ${lib.strings.concatStringsSep " " command}
-      ALL ALL=(ALL) NOPASSWD: ${karabinerDaemon}
-      EOF
-    '';
   };
 }

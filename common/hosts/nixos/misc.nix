@@ -9,7 +9,9 @@
 in {
   programs.nix-ld.enable = true;
 
-  system.stateVersion = mkDefault "26.11";
+  # Installer media supply their own mkDefault (1000). Keep this fallback
+  # below that but above the option declaration's default (1500).
+  system.stateVersion = lib.mkOverride 1100 "26.11";
 
   # Enable building aarch64 packages for nix-on-droid deployment
   # Uses QEMU user-mode emulation via binfmt_misc

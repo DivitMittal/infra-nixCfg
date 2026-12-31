@@ -1,5 +1,5 @@
 # MON1 — Lenovo S100 (Intel Atom, 2 GiB RAM), formerly the OpenWrt router
-# "R1" (its UCI config stays in hosts/openwrt/R1 as a rollback reference).
+# "R1" (the name now belongs to the router VM on T1).
 # Now the home lab's monitoring node; see monitoring.nix. It sits off the
 # router on purpose, so it can still alert when T1 is down.
 _: {
@@ -12,10 +12,12 @@ _: {
     efiInstallAsRemovable = true;
   };
 
-  # NetworkManager (common layer) holds the lease; dhcpcd on top of it was a
-  # second client on the same port.
+  # NetworkManager holds the wired lease; dhcpcd on top of it was a second
+  # client on the same port.
+  networking.networkmanager.enable = true;
   networking.useDHCP = false;
   networking.dhcpcd.enable = false;
+  networking.firewall.interfaces.enp1s0.allowedTCPPorts = [9100]; # node_exporter
   networking.networkmanager.ensureProfiles.profiles.homelab-wired = {
     connection = {
       id = "homelab-wired";

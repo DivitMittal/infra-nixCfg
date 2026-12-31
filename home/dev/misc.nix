@@ -1,16 +1,22 @@
 {
+  config,
   pkgs,
   lib,
   hostPlatform,
   inputs,
   ...
-}: {
+}: let
+  customPkgs = inputs.ai-nixCfg.packages.${hostPlatform.system};
+  deferCli = config.infra.lazyPackages.cli;
+  deferredClis =
+    [pkgs.tokei]
+    ## Meta's Muse Code agent CLI/TUI (proprietary release binary)
+    ++ lib.optional (lib.elem hostPlatform.system pkgs.custom.muse-code-bin.meta.platforms) pkgs.custom.muse-code-bin;
+in {
   home.packages =
     lib.attrsets.attrValues {
       inherit
         (pkgs)
-        ## General
-        tokei
         ## Programming Languages
         #tree-sitter
         ## java
@@ -18,35 +24,18 @@
         ## lua
         lua
         ;
-      leetcode-tui = let
-        upstream = inputs.leetcode-tui.packages.${hostPlatform.system}.default;
-      in
-        if hostPlatform.isLinux
-        then
-          upstream.override (old: {
-            pkgs = old.pkgs.extend (_final: prev: {
-              defaultCrateOverrides =
-                prev.defaultCrateOverrides
-                // {
-                  onig_sys = attrs: let
-                    previous = (prev.defaultCrateOverrides.onig_sys or (_: {})) attrs;
-                  in
-                    previous
-                    // {
-                      # Bundled Oniguruma uses pre-C23 ANYARGS callbacks; GCC 15
-                      # defaults to C23, where empty parameter lists mean void.
-                      CFLAGS = lib.concatStringsSep " " (lib.filter (flag: flag != "") [
-                        (previous.CFLAGS or (attrs.CFLAGS or ""))
-                        "-std=gnu17"
-                      ]);
-                    };
-                };
-            });
-          })
-        else upstream;
     }
+    ++ lib.optionals (!deferCli) deferredClis
+    # Prebuilt leetcode-tui binary (x86_64-linux only), packaged in ai-nixCfg as leetui.
+    ++ lib.optional (hostPlatform.system == "x86_64-linux") customPkgs.leetui
+    ## muse.ai personal agent client (nikships/muse-cli)
+    ++ [pkgs.custom.muse-cli]
+    ## Grok Bot agents/groups/messages CLI (gbot)
+    ++ [pkgs.custom.grok-bot-cli]
     ++ lib.optionals hostPlatform.isDarwin [
       pkgs.xcodes
       (lib.custom.mkZbxBin "unxip")
     ];
+
+  programs.deferredApps.cliPackages = lib.optionals deferCli deferredClis;
 }

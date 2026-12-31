@@ -1,26 +1,31 @@
+# The built-in panel shows the status page (fleet-screen in status.nix) on tty1.
+# Logins are on tty2 to tty6: Alt+F2, and Alt+F1 to come back.
+#
 # The S100 reached tty1 with fb0 in FB_BLANK_POWERDOWN even though its lid was
-# open, the panel was connected and agetty was healthy. Wake that panel and
-# enlarge the font so mon1-status (monitoring.nix) is readable on the lid.
-# tty1 is the board; tty2-tty6 stay logins. No desktop browser.
+# open and the panel was connected, so wake it at boot and keep it awake. No
+# desktop browser.
 {pkgs, ...}: {
+  # 10x20 makes 102 columns by 30 rows on the 1024x600 panel. The page needs 94
+  # columns; tests/mon1-monitoring.nix counts its rows.
+  console.font = "${pkgs.terminus_font}/share/consolefonts/ter-u20b.psf.gz";
+
+  # logind starts autovt@ on the console it finds active, so mask both.
+  systemd.services."getty@tty1".enable = false;
+  systemd.services."autovt@tty1".enable = false;
+
+  # Started by the framebuffer itself: the display driver can load after the rest
+  # of the boot, and a unit that only checked for fb0 would then be skipped.
+  services.udev.extraRules = ''
+    ACTION!="remove", SUBSYSTEM=="graphics", KERNEL=="fb0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="mon1-console-display.service"
+  '';
   systemd.services.mon1-console-display = {
-    description = "Wake MON1's local panel for the status board";
-    wantedBy = ["multi-user.target"];
-    before = ["mon1-status.service"];
+    description = "Wake MON1's built-in panel";
     after = ["systemd-vconsole-setup.service"];
-    unitConfig.ConditionPathExists = "/sys/class/graphics/fb0/blank";
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    path = [pkgs.util-linux pkgs.kbd];
+    serviceConfig.Type = "oneshot";
+    path = [pkgs.util-linux];
     script = ''
       printf '0' > /sys/class/graphics/fb0/blank
-      # 12x24 fits a 1024x600 panel (about 25 rows) and is readable across a desk.
-      setfont -C /dev/tty1 ${pkgs.terminus_font}/share/consolefonts/ter-u24n.psf.gz || true
-      # Some framebuffer drivers do not support the VESA power ioctls.
-      setterm --term linux --blank 0 < /dev/tty1 > /dev/tty1
-      setterm --term linux --powersave off --powerdown 0 < /dev/tty1 > /dev/tty1 || true
+      setterm --term linux --blank 0 --powersave off --powerdown 0 < /dev/tty1 > /dev/tty1
     '';
   };
 }

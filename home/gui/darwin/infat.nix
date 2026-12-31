@@ -4,8 +4,7 @@
   ...
 }: let
   homeApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
-  vscodePath = "${homeApps}/Visual Studio Code.app";
-  nomacsPath = "${homeApps}/nomacs.app";
+  # vscodePath = "${homeApps}/Visual Studio Code.app";
   mpvPath = "${homeApps}/mpv.app";
 in {
   programs.infat = {
@@ -21,16 +20,17 @@ in {
 
       types = {
         plain-text = "TextEdit";
-        sourcecode = vscodePath;
-        "c-source" = vscodePath;
-        "cpp-source" = vscodePath;
-        "objc-source" = vscodePath;
-        shell = vscodePath;
-        makefile = vscodePath;
+        # Disabled along with VS Code:
+        # sourcecode = vscodePath;
+        # "c-source" = vscodePath;
+        # "cpp-source" = vscodePath;
+        # "objc-source" = vscodePath;
+        # shell = vscodePath;
+        # makefile = vscodePath;
 
         # Image types
-        image = nomacsPath;
-        "raw-image" = nomacsPath;
+        image = mpvPath;
+        "raw-image" = "Preview"; # mpv has no camera RAW decoder
 
         # Media types
         audio = mpvPath;

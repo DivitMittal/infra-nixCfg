@@ -1,0 +1,364 @@
+diff --git a/fetch.c b/fetch.c
+index f6aeeaa..ecc03ee 100644
+--- a/fetch.c
++++ b/fetch.c
+@@ -48,9 +48,13 @@ enum h_alignment {
+   H_ALIGN_RIGHT
+ };
+ 
++static int focus_events = 0; // asked the terminal to report focus
++
+ static void cleanup(void) {
+   if (termios_saved)
+     tcsetattr(STDIN_FILENO, TCSANOW, &orig_termios);
++  if (focus_events)
++    printf("\033[?1004l");
+   printf("\033[?1002l\033[?1006l\033[?25h");
+   fflush(stdout);
+ }
+@@ -163,7 +167,7 @@ static int skip_ansi(const char *p) {
+   if (p[0] != '\033' || p[1] != '[')
+     return 0;
+   int i = 2;
+-  while (p[i] && ((p[i] >= '0' && p[i] <= '9') || p[i] == ';'))
++  while (p[i] >= 0x20 && p[i] <= 0x3f)
+     i++;
+   if (p[i])
+     i++; // skip the final letter
+@@ -176,7 +180,11 @@ static void sanitize_text(char *text) {
+   const char *p = text;
+   while (*p) {
+     int a = skip_ansi(p);
+-    int len = a && p[a - 1] == 'm' ? a : printable_utf8_len(p);
++    if (a && p[a - 1] != 'm') {
++      p += a;
++      continue;
++    }
++    int len = a ? a : printable_utf8_len(p);
+     if (!len) {
+       p++;
+       continue;
+@@ -1012,6 +1020,7 @@ static int depth_user_set = 0;
+ static int config_solid_edges = 0;
+ static char config_logo_outer[32] = "";
+ static char config_logo_inner[32] = "";
++static int config_fastfetch = 0; // info from fastfetch, re-run every n seconds
+ #define MAX_EXTRA_DISKS 8
+ static char extra_disks[MAX_EXTRA_DISKS][128];
+ static int extra_disk_count = 0;
+@@ -1128,6 +1137,12 @@ static void load_config(void) {
+       parse_integer("height", val, 1, MAX_HEIGHT, &config_height);
+       continue;
+     }
++    if (strncmp(line, "fastfetch=", 10) == 0) {
++      char *val = line + 10;
++      strip_inline_hint(val);
++      parse_integer("fastfetch", val, 0, 86400, &config_fastfetch);
++      continue;
++    }
+     if (strncmp(line, "size=", 5) == 0) {
+       char *val = line + 5;
+       strip_inline_hint(val);
+@@ -4170,6 +4185,138 @@ static void get_alignment_padding(int* vertical, int* horizontal) {
+   }
+ }
+ 
++// --- fastfetch=<seconds>: info lines taken from fastfetch's own output ---
++// Runs the user's fastfetch config without its logo, so both tools print the
++// same lines. Refreshes are read without blocking, so the logo keeps spinning.
++static char ff_out[32768], ff_text[32768]; // being read / last complete run
++static size_t ff_len = 0;
++static int ff_fd = -1;
++static pid_t ff_pid = -1;
++
++static void ff_start(void) {
++  int out[2];
++  if (ff_fd >= 0 || pipe(out) < 0)
++    return;
++  ff_pid = fork();
++  if (ff_pid == 0) {
++    int null_fd = open("/dev/null", O_RDWR);
++    dup2(null_fd, STDIN_FILENO);
++    dup2(out[1], STDOUT_FILENO);
++    dup2(null_fd, STDERR_FILENO);
++    close(out[0]);
++    close(out[1]);
++    execlp("fastfetch", "fastfetch", "--logo", "none", "--pipe", "false",
++           (char *)NULL);
++    _exit(127);
++  }
++  close(out[1]);
++  if (ff_pid < 0) {
++    close(out[0]);
++    return;
++  }
++  ff_fd = out[0];
++  ff_len = 0;
++}
++
++// Collect output for up to timeout_ms. Returns 1 once a run has succeeded.
++static int ff_read(int timeout_ms) {
++  struct pollfd pfd = {.fd = ff_fd, .events = POLLIN};
++  while (ff_fd >= 0 && poll(&pfd, 1, timeout_ms) > 0) {
++    char drop[512];
++    size_t room = sizeof(ff_out) - 1 - ff_len;
++    ssize_t n = read(ff_fd, room ? ff_out + ff_len : drop,
++                     room ? room : sizeof(drop));
++    if (n < 0 && errno == EINTR)
++      continue;
++    if (n > 0) {
++      if (room)
++        ff_len += n;
++      continue;
++    }
++    int status = -1;
++    close(ff_fd);
++    ff_fd = -1;
++    while (waitpid(ff_pid, &status, 0) < 0 && errno == EINTR) {}
++    ff_out[ff_len] = '\0';
++    if (status != 0 || ff_len == 0)
++      return 0;
++    memcpy(ff_text, ff_out, ff_len + 1);
++    return 1;
++  }
++  return 0;
++}
++
++// Add one line, word-wrapped to max_cols with its color carried over.
++static void ff_add_wrapped(char *line, int max_cols) {
++  char color[64] = "";
++  while (max_cols > 0 && visible_width(line) > max_cols) {
++    char *brk = NULL, head[MAX_LINE_LEN], rest[MAX_LINE_LEN];
++    char next[sizeof(color)] = "", brk_color[sizeof(color)] = "";
++    snprintf(next, sizeof(next), "%s", color);
++    int w = 0;
++    for (char *p = line; *p && w <= max_cols;) {
++      int a = skip_ansi(p);
++      if (a) {
++        int reset = a == 3 || (a == 4 && p[2] == '0');
++        size_t used = reset ? 0 : strlen(next);
++        if (used + a < sizeof(next))
++          snprintf(next + used, sizeof(next) - used, "%.*s", reset ? 0 : a, p);
++        p += a;
++        continue;
++      }
++      if (*p == ' ' && w > 0) {
++        brk = p;
++        memcpy(brk_color, next, sizeof(next));
++      }
++      p += utf8_char_len((unsigned char)*p);
++      w++;
++    }
++    if (!brk)
++      break; // one long word: left to the normal clipping
++    snprintf(head, sizeof(head), "%.*s\033[0m", (int)(brk - line), line);
++    snprintf(rest, sizeof(rest), "%s%s", brk_color, brk + 1);
++    memcpy(color, brk_color, sizeof(color));
++    add_line(head);
++    snprintf(line, MAX_LINE_LEN, "%s", rest);
++  }
++  add_line(line);
++}
++
++// Rebuild fetch_lines from the last run, wrapped to the space beside the logo,
++// or to the full width when the terminal only fits them below it.
++static void ff_layout(void) {
++  int max_cols = term_cols - ANIM_WIDTH - GAP;
++  if (max_cols < 50)
++    max_cols = term_cols - GAP - 50 < 20 ? term_cols : 50;
++
++  fetch_line_count = 0;
++  for (const char *p = ff_text; *p;) {
++    char line[MAX_LINE_LEN];
++    size_t len = strcspn(p, "\n"), n = 0;
++    for (size_t i = 0; i < len && n + 8 < sizeof(line);) {
++      int a = skip_ansi(p + i);
++      if (a && p[i + a - 1] == 'G') { // display.key.width: jump to a column
++        line[n] = '\0';
++        for (int w = visible_width(line); w < atoi(p + i + 2) - 1; w++)
++          if (n + 8 < sizeof(line))
++            line[n++] = ' ';
++      }
++      if (a) {
++        if (p[i + a - 1] == 'm' && n + a < sizeof(line)) {
++          memcpy(line + n, p + i, a);
++          n += a;
++        }
++        i += a;
++      } else {
++        line[n++] = p[i++];
++      }
++    }
++    line[n] = '\0';
++    ff_add_wrapped(line, max_cols);
++    p += len + (p[len] == '\n');
++  }
++}
++
+ int main(int argc, char **argv) {
+   char distro[64] = "";
+   const char *logo_name = NULL;
+@@ -4499,7 +4646,14 @@ int main(int argc, char **argv) {
+   for (int i = 0; i < F_COUNT; i++)
+     field_line[i] = -1;
+ 
+-  if (show_info) {
++  if (show_info && config_fastfetch > 0) {
++    ff_start();
++    if (ff_read(10000))
++      ff_layout();
++    else
++      config_fastfetch = 0; // no usable fastfetch: gather the fields below
++  }
++  if (show_info && !config_fastfetch) {
+     if (config_show_title)
+       gather_title();
+     for (int i = 0; i < field_count; i++) {
+@@ -4522,7 +4676,7 @@ int main(int argc, char **argv) {
+     }
+     current_field = -1;
+   }
+-  if (config_box)
++  if (config_box && !config_fastfetch)
+     box_wrap_lines();
+   apply_layout(show_info);
+ 
+@@ -4573,10 +4727,12 @@ int main(int argc, char **argv) {
+   if (!benchmark && tcgetattr(STDIN_FILENO, &orig_termios) == 0) {
+     termios_saved = 1;
+     struct termios raw = orig_termios;
+-    raw.c_lflag &= ~(ICANON | ECHO);
++    // Ctrl-C is a key like any other: as a signal it would also interrupt the
++    // shell, which is still starting when fetch is its greeting.
++    raw.c_lflag &= ~(ICANON | ECHO | ISIG);
+     raw.c_cc[VMIN] = 0;
+     raw.c_cc[VTIME] = 0;
+-    tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
++    tcsetattr(STDIN_FILENO, TCSANOW, &raw); // keep what was typed ahead
+   }
+ 
+   if (!benchmark) {
+@@ -4584,6 +4740,15 @@ int main(int argc, char **argv) {
+     fflush(stdout);
+   }
+ 
++  // Without a time limit, stand still while the terminal reports that it has
++  // lost focus. One that never reports focus just keeps spinning.
++  focus_events = termios_saved && max_frames == 0 && duration == 0;
++  int paused = 0;
++  if (focus_events) {
++    printf("\033[?1004h");
++    fflush(stdout);
++  }
++
+   int mouse_dragging = 0;
+   int mouse_last_x = 0, mouse_last_y = 0;
+   float drag_vx = 0.0f, drag_vy = 0.0f;
+@@ -4623,13 +4788,13 @@ int main(int argc, char **argv) {
+       if (ibuf_len == 0) {
+         // Check how many bytes are pending before reading.
+         // Mouse escapes are at least 9 bytes (\033[<0;1;1M).
+-        // A single pending byte is a regular keypress — exit
++        // Anything shorter is a regular keypress — exit
+         // without consuming it so the shell gets it.
+         int avail = 0;
+         ioctl(STDIN_FILENO, FIONREAD, &avail);
+         if (avail <= 0) break;
+-        if (avail == 1) {
+-          // Almost certainly a keypress, not a mouse event.
++        if (avail < (focus_events ? 3 : 9)) {
++          // Too short for a focus or mouse event: a keypress.
+           // Leave it in the buffer for the shell.
+           should_break = 1;
+           break;
+@@ -4652,7 +4817,12 @@ int main(int argc, char **argv) {
+       while (i < ibuf_len) {
+         if (ibuf[i] == '\033') {
+           if (i + 2 >= ibuf_len) break;
+-          if (ibuf[i+1] == '[' && ibuf[i+2] == '<') {
++          if (ibuf[i+1] == '[' && (ibuf[i+2] == 'I' || ibuf[i+2] == 'O')) {
++            if (paused && ibuf[i+2] == 'I' && show_info && config_fastfetch)
++              ff_start(); // the info is as old as the pause
++            paused = ibuf[i+2] == 'O';
++            i += 3;
++          } else if (ibuf[i+1] == '[' && ibuf[i+2] == '<') {
+             int j = i + 3;
+             int btn = 0, mx = 0, my = 0;
+             while (j < ibuf_len && ibuf[j] >= '0' && ibuf[j] <= '9')
+@@ -4709,12 +4879,31 @@ int main(int argc, char **argv) {
+       if (should_break) break;
+     }
+     if (should_break) break;
++    if (paused && rendered_frames > 0 && !term_resized) {
++      // Sleep until focus, a key or a resize; stop if the terminal is gone.
++      pfd.revents = 0;
++      poll(&pfd, 1, -1);
++      if (pfd.revents & (POLLHUP | POLLERR | POLLNVAL)) break;
++      continue;
++    }
++    if (show_info && config_fastfetch) {
++      if (ff_read(0)) {
++        int old_count = fetch_line_count;
++        ff_layout();
++        if (fetch_line_count != old_count)
++          term_resized = 1;
++      }
++      if (frame > 0 && frame % (20ULL * config_fastfetch) == 0)
++        ff_start();
++    }
+     // Handle terminal resize: recompute the same layout as startup
+     if (term_resized) {
+       term_resized = 0;
+       get_term_size(&term_rows, &term_cols);
+       int old_h = render_height, old_w = anim_width;
+       int old_stacked = layout_stacked, old_clip = info_clip_cols;
++      if (show_info && config_fastfetch)
++        ff_layout();
+       apply_layout(show_info);
+       if (render_height != old_h || anim_width != old_w ||
+           layout_stacked != old_stacked || info_clip_cols != old_clip) {
+@@ -4919,14 +5108,17 @@ int main(int argc, char **argv) {
+ 
+       int fi = i - fetch_start;
+       if (!layout_stacked && fi >= 0 && fi < fetch_line_count &&
+-          p + GAP + 4 < end) {
++          p + GAP + 8 < end) {
++        // Erase before the text: after a line that ends in the last column,
++        // the erase would take its last character with it.
+         memset(p, ' ', GAP); p += GAP;
++        memcpy(p, clr_seq, 3); p += 3;
+         p = emit_clipped(p, end, fetch_lines[fi], info_clip_cols);
++      } else if (p + 8 < end) {
++        memcpy(p, clr_seq, 3); p += 3;
+       }
+ 
+-      // Erase to end of line + newline
+       if (p + 8 >= end) break;
+-      memcpy(p, clr_seq, 3); p += 3;
+       *p++ = '\n';
+     }
+     if (layout_stacked && stacked_info_rows > 0) {
+@@ -4935,8 +5127,8 @@ int main(int argc, char **argv) {
+         *p++ = '\n';
+       }
+       for (int i = 0; i < stacked_info_rows && p + 16 < end; i++) {
+-        p = emit_clipped(p, end, fetch_lines[i], info_clip_cols);
+         memcpy(p, clr_seq, 3); p += 3;
++        p = emit_clipped(p, end, fetch_lines[i], info_clip_cols);
+         *p++ = '\n';
+       }
+     }
+@@ -4963,7 +5155,12 @@ int main(int argc, char **argv) {
+         if (remaining <= 0) break;
+         if (remaining < 0.05) delay = (unsigned int)(remaining * 1e6);
+       }
+-      usleep(delay);
++      // A key ends the wait early, so it reaches the shell at once.
++      if (termios_saved)
++        poll(&(struct pollfd){.fd = STDIN_FILENO, .events = POLLIN}, 1,
++             (int)(delay / 1000));
++      else
++        usleep(delay);
+     }
+   }
+ 

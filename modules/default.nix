@@ -10,9 +10,9 @@
     # Individual modules for selective importing
     discordo = import ./home/discordo.nix;
     glow = import ./home/glow.nix;
-    ov = import ./home/ov.nix;
+    qezta-wall = import ./home/qezta-wall.nix;
+    soloist = import ./home/soloist.nix;
     spotatui = import ./home/spotatui.nix;
-    spotifyd = import ./home/spotifyd.nix;
     warpd = import ./home/warpd.nix;
     wiki-tui = import ./home/wiki-tui.nix;
   };
@@ -25,6 +25,5 @@
     daemon-buster = import ./hosts/darwin/daemon-buster.nix;
     kanata = import ./hosts/darwin/kanata.nix;
     kanata-tray = import ./hosts/darwin/kanata-tray.nix;
-    spotifyd = import ./hosts/darwin/spotifyd.nix;
   };
 }

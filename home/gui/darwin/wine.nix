@@ -1,17 +1,16 @@
 {
+  config,
   pkgs,
   hostPlatform,
   lib,
   ...
 }: let
-  ## Gcenx's unsigned build; Homebrew disabled every wine cask on 2026-09-01
-  ## (fails_gatekeeper_check), but brew-nix still fetches it and a nix store
-  ## copy carries no quarantine xattr, so Gatekeeper doesn't block it
-  wineApp = pkgs.brewCasks."wine@staging";
+  deferWine = config.infra.lazyPackages.wine;
+
+  wineApp = pkgs.customDarwin.wine-staging;
   wineBin = "${wineApp}/Applications/Wine Staging.app/Contents/Resources/wine/bin";
 
-  ## brew-nix only exposes a `wine@staging` launcher; put the CLI tools
-  ## (wine, winecfg, wineserver, ...) on PATH as exec wrappers
+  ## Put the CLI tools (wine, winecfg, wineserver, ...) on PATH as exec wrappers.
   wine-staging = pkgs.symlinkJoin {
     name = "wine-staging-${wineApp.version}";
     paths = [wineApp];
@@ -22,6 +21,35 @@
       done
     '';
   };
+
+  # Wine 11+ ships unified WoW64 (`wine` only, no `wine64`).
+  wineCliNames = [
+    "wine"
+    "wineboot"
+    "winecfg"
+    "wineconsole"
+    "winedbg"
+    "winefile"
+    "winemine"
+    "winepath"
+    "wineserver"
+    "msiexec"
+    "regedit"
+    "regsvr32"
+  ];
 in {
-  home.packages = lib.optionals hostPlatform.isDarwin [wine-staging];
+  home.sessionVariables.WINEPREFIX = lib.mkIf hostPlatform.isDarwin "${config.xdg.dataHome}/wineprefixes/default";
+
+  home.packages = lib.optionals hostPlatform.isDarwin [
+    (
+      if deferWine
+      then
+        lib.custom.mkDeferredDarwinApp pkgs {
+          package = wineApp;
+          appName = "Wine Staging";
+          binLinks = lib.genAttrs wineCliNames (bin: "Applications/Wine Staging.app/Contents/Resources/wine/bin/${bin}");
+        }
+      else wine-staging
+    )
+  ];
 }

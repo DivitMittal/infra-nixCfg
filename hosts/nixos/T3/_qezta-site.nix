@@ -1,8 +1,7 @@
 # Static qezta.com build. Not a module: the leading underscore keeps
 # import-tree from evaluating it. qezta-endpoints.nix imports it.
 #
-# Qezta/site exports no package. The lockfile is pnpm 9.0, fetched with this
-# nixpkgs' pnpm (11.9.0 when the hash was taken, fetcherVersion 3).
+# The adjacent Bun lockfile was migrated from the pinned upstream lock.
 {
   pkgs,
   src,
@@ -12,32 +11,24 @@ pkgs.stdenv.mkDerivation {
   version = "0.0.1";
   inherit src;
 
-  nativeBuildInputs = [
-    pkgs.nodejs
-    pkgs.pnpmConfigHook
-    pkgs.pnpm
-  ];
+  nativeBuildInputs = [pkgs.bun pkgs.nodejs];
 
-  pnpmDeps = pkgs.fetchPnpmDeps {
-    inherit src;
+  bunDeps = import ./_bun-site-deps.nix {
+    inherit pkgs src;
     pname = "qezta-site";
-    version = "0.0.1";
-    inherit (pkgs) pnpm;
-    fetcherVersion = 3;
-    hash = "sha256-TfzYZ2JocnvBoH32wFuoFSVPC2fbV4ifJRIimrBIQyM=";
+    lockfile = ./_qezta-site.bun.lock;
+    hashes = {
+      x86_64-linux = "sha256-ZVFGj9l7m+bYy23yniYLvfAej6iVuD/68SA2K1+N+dI=";
+      x86_64-darwin = "sha256-ouj0hGPynxSKFDwtA+paz0oZQv4xrY8bexcIrrne0Q4=";
+    };
   };
 
+  # The fallback 404 page always uses absolute /_app paths, which break under
+  # an /ipns/<key>/ prefix, and nginx here falls back to index.html instead.
   postPatch = ''
     substituteInPlace svelte.config.js \
-      --replace-fail 'adapter: adapter({ precompress: true })' 'adapter: adapter({ precompress: true }),
+      --replace-fail "adapter: adapter({ precompress: true, fallback: '404.html' })" 'adapter: adapter({ precompress: true }),
     paths: { relative: true }'
-    substituteInPlace src/app.html \
-      --replace-fail 'href="/favicon.ico"' 'href="favicon.ico"' \
-      --replace-fail 'href="/cursor_trail_vertex.glsl"' 'href="cursor_trail_vertex.glsl"' \
-      --replace-fail 'href="/cursor_trail_fragment.glsl"' 'href="cursor_trail_fragment.glsl"' \
-      --replace-fail 'src="/cursor_trail.js"' 'src="cursor_trail.js"'
-    substituteInPlace src/routes/+page.svelte \
-      --replace-fail 'const logoSrc = "/qezta.gif";' 'const logoSrc = "qezta.gif";'
     substituteInPlace src/routes/+layout.svelte \
       --replace-fail "import { injectAnalytics } from '@vercel/analytics/sveltekit';" "" \
       --replace-fail "import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';" "" \
@@ -47,7 +38,10 @@ pkgs.stdenv.mkDerivation {
 
   buildPhase = ''
     runHook preBuild
-    pnpm run build
+    cp -R "$bunDeps" node_modules
+    chmod -R u+w node_modules
+    patchShebangs node_modules
+    bun run build
     runHook postBuild
   '';
 

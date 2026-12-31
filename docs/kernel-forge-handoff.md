@@ -33,8 +33,8 @@ Use these terms instead:
 
 Important existing integration points:
 
-- `flake/mkCfg.nix` appends `additionalModules` last, so Kernel Forge can deliberately override earlier host defaults.
-- `flake/mkCfg.nix` already exposes `pkgs.master` and `pkgs.stable`, useful for master/latest kernel selection and stable comparison.
+- `flake/builders/mkCfg.nix` appends `additionalModules` last, so Kernel Forge can deliberately override earlier host defaults.
+- `flake/builders/mkCfg.nix` already exposes `pkgs.master` and `pkgs.stable`, useful for master/latest kernel selection and stable comparison.
 - `hosts/nixos/enum.nix` already uses `additionalModules` for explicit per-host opt-ins such as agenix modules.
 - `common/hosts/nixos/` is auto-imported for all NixOS hosts and ISOs; do not put aggressive Kernel Forge behavior there.
 - `overlays/custom.nix` and `pkgs/custom/` already support local package conventions.

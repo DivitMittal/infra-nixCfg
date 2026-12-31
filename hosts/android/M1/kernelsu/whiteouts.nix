@@ -3,7 +3,8 @@
 # `m1-ksu apply` writes the list and runs nuke.sh; reboot to apply.
 # Removing an entry unhides the path (del-app apps then reinstall only after a reset).
 [
-  # Lock Screen Magazine, HeyTap Documents and YouTube Music installers (also in uninstall.nix).
+  # Lock Screen Magazine, HeyTap Documents and YouTube Music installers. The first two are
+  # also in uninstall.nix; YouTube Music stays installed, this only stops a reset reinstall.
   "/my_stock/del-app/Pictorial"
   "/my_stock/del-app/OplusDocumentsReader"
   "/my_product/del-app-pre/YTMusic_del"

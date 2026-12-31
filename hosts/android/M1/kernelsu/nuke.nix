@@ -81,4 +81,6 @@
   "com.oplus.matrix"
   # O Roaming (Redtea soft-SIM travel data store, /product/app/SoftsimRedteaRoaming).
   "com.redteamobile.roaming"
+  # OnePlus auto-installer config (installs partner apps after setup). Nuked on the phone.
+  "android.autoinstalls.config.oneplus"
 ]

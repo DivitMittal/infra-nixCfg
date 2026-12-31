@@ -3,39 +3,12 @@
   fetchurl,
   fetchFromGitHub,
 }: {
-  BattOpt = {
-    pname = "BattOpt";
-    version = "2.0.4";
-    src = fetchurl {
-      url = "https://github.com/js4jiang5/BattOpt/releases/download/v2.0.4/BattOpt_v2.0.4.dmg";
-      sha256 = "sha256-5JbKFZOmj/3kyZ8EYIuUC+JU4z7TAdLmq7mxuaGdkvc=";
-    };
-  };
-  Crisp = {
-    pname = "Crisp";
-    version = "v1.8.2";
-    src = fetchFromGitHub {
-      owner = "didriksg";
-      repo = "Crisp";
-      rev = "v1.8.2";
-      fetchSubmodules = false;
-      sha256 = "sha256-P9Kjs4yPxnBcZO44r1V2/tjoOe9m0r73a6aedUSfbhw=";
-    };
-  };
   Iris = {
     pname = "Iris";
     version = "v0.3.1";
     src = fetchurl {
       url = "https://github.com/ahmetb/Iris/releases/download/v0.3.1/Iris-v0.3.1.zip";
       sha256 = "sha256-QEEN9mEXXO0ONitiT6SH86nd28iRbZ3yctTKDZIlKNg=";
-    };
-  };
-  LiveWallpaperMacOS = {
-    pname = "LiveWallpaperMacOS";
-    version = "V2.3";
-    src = fetchurl {
-      url = "https://github.com/thusvill/LiveWallpaperMacOS/releases/download/V2.3/LiveWallpaper.dmg";
-      sha256 = "sha256-GW6tSVCrRo8Dx/s6gyRjsWC0dxFIw8J28GBSqrnfaIo=";
     };
   };
   LosslessSwitcher = {
@@ -68,23 +41,11 @@
   };
   Spaceman = {
     pname = "Spaceman";
-    version = "1.30.4";
+    version = "1.30.6";
     src = fetchurl {
-      url = "https://github.com/ruittenb/Spaceman/releases/download/v1.30.4/Spaceman-1.30.4.dmg";
-      sha256 = "sha256-A7v2jswErZ/epD1SST5vPnv0WAlk21OURvh1rxUFwAQ=";
+      url = "https://github.com/ruittenb/Spaceman/releases/download/v1.30.6/Spaceman-1.30.6.dmg";
+      sha256 = "sha256-0gQXFVeyTDWlsptd5t8NoV6etT1xCO9IDEY5QdtKyIY=";
     };
-  };
-  VoltageShift = {
-    pname = "VoltageShift";
-    version = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-    src = fetchFromGitHub {
-      owner = "asepms92";
-      repo = "VoltageShift";
-      rev = "4fef84ffe10b7e79c4d6efa043e7873820590bd0";
-      fetchSubmodules = false;
-      sha256 = "sha256-GKWBEuuq/vPquGx4vYUI2uEf3uXEo+6uJrDVYnfYg3Q=";
-    };
-    date = "2025-09-19";
   };
   agevault = {
     pname = "agevault";
@@ -107,18 +68,50 @@
   };
   beads-x86_64-darwin = {
     pname = "beads-x86_64-darwin";
-    version = "1.4.0";
+    version = "1.4.2";
     src = fetchurl {
-      url = "https://github.com/steveyegge/beads/releases/download/v1.4.0/beads_1.4.0_darwin_amd64.tar.gz";
-      sha256 = "sha256-u/c8wTycQKtaKYxHrWEWbjaFWzMWiQIf8loQ1LIpRNU=";
+      url = "https://github.com/steveyegge/beads/releases/download/v1.4.2/beads_1.4.2_darwin_amd64.tar.gz";
+      sha256 = "sha256-z7/f+KeMupuVF33BCQ0NyV+bfdZY0SP8lCPEyD+Vuus=";
     };
   };
   bun-x86_64-darwin = {
     pname = "bun-x86_64-darwin";
-    version = "bun-v1.4.5";
+    version = "bun-v1.5.0";
     src = fetchurl {
-      url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-x64-baseline.zip";
-      sha256 = "sha256-+wEhc5p+gOdRG2v+TSEWQitIuhigE6yt7wxCU0jpWJE=";
+      url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64-baseline.zip";
+      sha256 = "sha256-SmgMZ8JTTq1GRUbvMvVBp03mVZeQ/5h24CnpN9DfxOw=";
+    };
+  };
+  bws-aarch64-darwin = {
+    pname = "bws-aarch64-darwin";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-apple-darwin-2.1.0.zip";
+      sha256 = "sha256-nLHBxuYWTYOy4zmIO6ArTLs3GIzppISxzoJJRDFj4GY=";
+    };
+  };
+  bws-aarch64-linux = {
+    pname = "bws-aarch64-linux";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-aarch64-unknown-linux-musl-2.1.0.zip";
+      sha256 = "sha256-6w8a5h0cO3QkTShBIzJ24Fx36L5NoZftkPxiSDhwBeE=";
+    };
+  };
+  bws-x86_64-darwin = {
+    pname = "bws-x86_64-darwin";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-apple-darwin-2.1.0.zip";
+      sha256 = "sha256-b2JrOXE2iQKvG5hHwCeRobRmaWnXVh4gR2gc3teZdTc=";
+    };
+  };
+  bws-x86_64-linux = {
+    pname = "bws-x86_64-linux";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_64-unknown-linux-musl-2.1.0.zip";
+      sha256 = "sha256-9Z7hUOQrghKNQ3CH6brJIAU8a/3cuWDSDOk4blrJu6Y=";
     };
   };
   carapace-x86_64-darwin = {
@@ -148,6 +141,18 @@
       url = "https://github.com/tuna-f1sh/cyme/releases/download/v3.1.0/cyme-v3.1.0-universal-apple-darwin.tar.gz";
       sha256 = "sha256-VJKEyc5S0NhNeMbAJYAcVJBJaQ/5zONm8iMrOHC5+zQ=";
     };
+  };
+  ddcctl = {
+    pname = "ddcctl";
+    version = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+    src = fetchFromGitHub {
+      owner = "kfix";
+      repo = "ddcctl";
+      rev = "06c7ab6eba5b1c903678f8113a92cef990acaf90";
+      fetchSubmodules = false;
+      sha256 = "sha256-ICi7bZoDig8NVBZmcFlprnwSTQnnD+e+/wHak3vvnsk=";
+    };
+    date = "2022-11-29";
   };
   diskwatch-aarch64-darwin = {
     pname = "diskwatch-aarch64-darwin";
@@ -181,6 +186,17 @@
       sha256 = "sha256-nOhoi7IcwyrSvSbAnl6UqBpKPWNME5Fhk4RixF/bctI=";
     };
   };
+  displayplacer = {
+    pname = "displayplacer";
+    version = "v1.4.0";
+    src = fetchFromGitHub {
+      owner = "jakehilborn";
+      repo = "displayplacer";
+      rev = "v1.4.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-BYq8lrS8yE9ARCdAvZxiuC/2vRv6uha++WwKfM37gC0=";
+    };
+  };
   dmgwiz = {
     pname = "dmgwiz";
     version = "v1.1.1";
@@ -202,36 +218,101 @@
   };
   dolt-x86_64-darwin = {
     pname = "dolt-x86_64-darwin";
-    version = "v2.8.5";
+    version = "v2.9.1";
     src = fetchurl {
-      url = "https://github.com/dolthub/dolt/releases/download/v2.8.5/dolt-darwin-amd64.tar.gz";
-      sha256 = "sha256-yG5X1DfUujPAiP/5j3wQObIWXYOH7MTivtsQCq8VVuQ=";
+      url = "https://github.com/dolthub/dolt/releases/download/v2.9.1/dolt-darwin-amd64.tar.gz";
+      sha256 = "sha256-pDpPCc64vR2s1bRnJ8XrXyDhX2O3Ygomu0Egux4GafY=";
+    };
+  };
+  ente-cli-aarch64-darwin = {
+    pname = "ente-cli-aarch64-darwin";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-arm64.tar.gz";
+      sha256 = "sha256-602PFcaXDEkmnoj+8Xj96Asx9iwtxTtKB0WfCctNksk=";
+    };
+  };
+  ente-cli-aarch64-linux = {
+    pname = "ente-cli-aarch64-linux";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-arm64.tar.gz";
+      sha256 = "sha256-KAImxcs566V+2NVpi3HRDuFIgK/1whzoo5qVnlAAibU=";
+    };
+  };
+  ente-cli-x86_64-darwin = {
+    pname = "ente-cli-x86_64-darwin";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-macos-amd64.tar.gz";
+      sha256 = "sha256-uKGKKU+C+MHROpBSrXurPZpugsWXR4WB6h0OSJRXOcY=";
+    };
+  };
+  ente-cli-x86_64-linux = {
+    pname = "ente-cli-x86_64-linux";
+    version = "0.4.10";
+    src = fetchurl {
+      url = "https://github.com/ente-io/ente/releases/download/ente-cli-v0.4.10/ente-cli-v0.4.10-linux-amd64.tar.gz";
+      sha256 = "sha256-Gsz1RWp1utiZ6gIpsU6A1HqGgOhnYsY3brpt/EhOHMg=";
     };
   };
   fabric-ai-x86_64-darwin = {
     pname = "fabric-ai-x86_64-darwin";
-    version = "v1.4.617";
+    version = "v1.4.668";
     src = fetchurl {
-      url = "https://github.com/danielmiessler/fabric/releases/download/v1.4.617/fabric_Darwin_x86_64.tar.gz";
-      sha256 = "sha256-qj4+LKQaNq1ysQKIaQRvxyWTn9obd7tjcGhrAkDu0ig=";
+      url = "https://github.com/danielmiessler/fabric/releases/download/v1.4.668/fabric_Darwin_x86_64.tar.gz";
+      sha256 = "sha256-Kc1clKv/C/zGWROGIdnZQCN3n+9GQFfJOyxIhedHOak=";
+    };
+  };
+  fish-fifc = {
+    pname = "fish-fifc";
+    version = "v0.3.4";
+    src = fetchFromGitHub {
+      owner = "gazorby";
+      repo = "fifc";
+      rev = "v0.3.4";
+      fetchSubmodules = false;
+      sha256 = "sha256-huBcOdjiRztGyqcMX4vnrr8lLjtWBcCYvBLXr1JNNQs=";
+    };
+  };
+  fish-fzf = {
+    pname = "fish-fzf";
+    version = "v12.0";
+    src = fetchFromGitHub {
+      owner = "PatrickF1";
+      repo = "fzf.fish";
+      rev = "v12.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-sbGV1mqLWyXMDssw5tHMx1v4OF+rLLkhCzumWok5wWY=";
+    };
+  };
+  fish-puffer = {
+    pname = "fish-puffer";
+    version = "v1.1.0";
+    src = fetchFromGitHub {
+      owner = "nickeb96";
+      repo = "puffer-fish";
+      rev = "v1.1.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-MdeegvBu/AqvaMu0g1UHKBvfb6SHUiTUiA62h87r/Xg=";
     };
   };
   fzf-x86_64-darwin = {
     pname = "fzf-x86_64-darwin";
-    version = "0.76.0";
+    version = "0.77.0";
     src = fetchurl {
-      url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-darwin_amd64.tar.gz";
-      sha256 = "sha256-vZvag5uMMXhF8+EXXPBh7Fwt3yCikhGzeFqGZTiBS7o=";
+      url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-darwin_amd64.tar.gz";
+      sha256 = "sha256-krAyw2mxFwyxG7Z5SyJYfFtflSaxmdYcA/ZHOM85OkY=";
     };
   };
   get-apple-firmware = {
     pname = "get-apple-firmware";
-    version = "d4b023f93741d122f997d8f5ff3bb55b49cb6a0c";
+    version = "1dea948877502aa81bae3490eae4a0a8adbc5bbd";
     src = fetchurl {
-      url = "https://raw.githubusercontent.com/t2linux/wiki/d4b023f93741d122f997d8f5ff3bb55b49cb6a0c/docs/tools/firmware.sh";
+      url = "https://raw.githubusercontent.com/t2linux/wiki/1dea948877502aa81bae3490eae4a0a8adbc5bbd/docs/tools/firmware.sh";
       sha256 = "sha256-wcHYqiW7XwieRszQ2XOPwTv714T0maqSRGbGkPBZlh4=";
     };
-    date = "2026-12-15";
+    date = "2026-12-24";
   };
   glow-x86_64-darwin = {
     pname = "glow-x86_64-darwin";
@@ -239,6 +320,14 @@
     src = fetchurl {
       url = "https://github.com/charmbracelet/glow/releases/download/v3.1.0/glow_3.1.0_Darwin_x86_64.tar.gz";
       sha256 = "sha256-pOR9w7AXVY2dpbbHSQjmzLU1wT2Xn+rKG/yToczN3ng=";
+    };
+  };
+  grok-bot-cli = {
+    pname = "grok-bot-cli";
+    version = "0.12.5";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/grok-bot-cli/-/grok-bot-cli-0.12.5.tgz";
+      sha256 = "sha256-qUpMdT5wrEA7uAVFFQ7Ss0Dt3dBwKHhKmiwu80oYA5M=";
     };
   };
   hyperhdr-aarch64 = {
@@ -267,10 +356,10 @@
   };
   instabox = {
     pname = "instabox";
-    version = "0.8.824";
+    version = "0.8.909";
     src = fetchurl {
-      url = "https://registry.npmjs.org/instabox/-/instabox-0.8.824.tgz";
-      sha256 = "sha256-3b+KPhZjZyTwBE8bmhfP+Imw31vXQEMSjbs978eaaFc=";
+      url = "https://registry.npmjs.org/instabox/-/instabox-0.8.909.tgz";
+      sha256 = "sha256-A6pxLbQ71apr1qVhLyKYaFbAwuMwr+PjP3YaEMpNRbQ=";
     };
   };
   jujutsu-x86_64-darwin = {
@@ -315,18 +404,26 @@
   };
   lan-mouse-windows-x86_64 = {
     pname = "lan-mouse-windows-x86_64";
-    version = "0.11.0";
+    version = "0.12.0";
     src = fetchurl {
-      url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-windows-x86_64.zip";
-      sha256 = "sha256-+U9Om8bmTF+X9JfmSR889HjIDysqPhPYjqGM6lgcBqA=";
+      url = "https://github.com/feschber/lan-mouse/releases/download/v0.12.0/lan-mouse-windows-x86_64.zip";
+      sha256 = "sha256-nCgjD8zbmE2jZ+m5URCdG8Jey30Pmy2jsy8f+iQAWHE=";
+    };
+  };
+  lan-mouse-x86_64-darwin = {
+    pname = "lan-mouse-x86_64-darwin";
+    version = "0.12.0";
+    src = fetchurl {
+      url = "https://github.com/feschber/lan-mouse/releases/download/v0.12.0/lan-mouse-macos-intel.zip";
+      sha256 = "sha256-Xd+BrCD/zAxv174C+apRds+B7gR5q8SHub7o9BGKRJY=";
     };
   };
   lan-mouse-x86_64-linux = {
     pname = "lan-mouse-x86_64-linux";
-    version = "v0.11.0";
+    version = "v0.12.0";
     src = fetchurl {
-      url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-linux-x86_64";
-      sha256 = "sha256-xD0hHsGvPq6gzVhaxcQVd2AANVw/y5dC+iUT8y2rVbo=";
+      url = "https://github.com/feschber/lan-mouse/releases/download/v0.12.0/lan-mouse-linux-x86_64";
+      sha256 = "sha256-javFf44N6HdrqCFF204TskRznIMcaCLUbkKdFqeAmbo=";
     };
   };
   launchdeck-aarch64 = {
@@ -363,47 +460,47 @@
   };
   menubar-dock = {
     pname = "menubar-dock";
-    version = "v4.8.13";
+    version = "v4.8.15";
     src = fetchurl {
-      url = "https://github.com/EthanSK/Menu-Bar-Dock/releases/download/v4.8.13/Menu-Bar-Dock-v4.8.13.zip";
-      sha256 = "sha256-zkxOwLDA0uevZ2YU04nRrjFPCJN2w4XqR4aAMSdifgE=";
+      url = "https://github.com/EthanSK/Menu-Bar-Dock/releases/download/v4.8.15/Menu-Bar-Dock-v4.8.15.zip";
+      sha256 = "sha256-e3nN1E0bOASjo29UuxewSDMpOSU5h0MBDBXdAhEEDjU=";
     };
   };
   moviebox-tui-aarch64-linux = {
     pname = "moviebox-tui-aarch64-linux";
-    version = "0.1.31";
+    version = "0.1.32";
     src = fetchurl {
-      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.31/MovieBox_Linux_arm64.tar.gz";
-      sha256 = "sha256-Y4WCG4v22CIFIxL+RgB8tNBWPsrTcLi00S4Qlzw3l8g=";
+      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.32/MovieBox_Linux_arm64.tar.gz";
+      sha256 = "sha256-gcVtMSmu8vYHlF0AflMEkRdwTbKfufScOznSAQseUAA=";
     };
   };
   moviebox-tui-darwin = {
     pname = "moviebox-tui-darwin";
-    version = "0.1.31";
+    version = "0.1.32";
     src = fetchurl {
-      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.31/MovieBox_macOS_Universal.tar.gz";
-      sha256 = "sha256-4V/WnNbctRIIWzUqrtkC5hAG0ZzXpi0K+xutI/enY5U=";
+      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.32/MovieBox_macOS_Universal.tar.gz";
+      sha256 = "sha256-jblAYOgybz+a73Rvjm1skk3eCaFGbNzMSVrSRFGH/ZM=";
     };
   };
   moviebox-tui-x86_64-linux = {
     pname = "moviebox-tui-x86_64-linux";
-    version = "0.1.31";
+    version = "0.1.32";
     src = fetchurl {
-      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.31/MovieBox_Linux_x64.tar.gz";
-      sha256 = "sha256-Dcl434C+dEdJTfMIC1isL0fwFtg31gt71h1CxvZ8juA=";
+      url = "https://github.com/mesamirh/MovieBox-Tui/releases/download/v0.1.32/MovieBox_Linux_x64.tar.gz";
+      sha256 = "sha256-KKLPyjqMEbXHQs3ixNTxjvQXR0RdH1wcifYbsFctfuk=";
     };
   };
   mutt = {
     pname = "mutt";
-    version = "1de8f24112fbf3153cca3d668f4cd867d20b4356";
+    version = "386ba6e5895f97001fd9488285b9ff9cecba765f";
     src = fetchFromGitHub {
       owner = "muttmua";
       repo = "mutt";
-      rev = "1de8f24112fbf3153cca3d668f4cd867d20b4356";
+      rev = "386ba6e5895f97001fd9488285b9ff9cecba765f";
       fetchSubmodules = false;
-      sha256 = "sha256-LE3IheGdkULmYHPRwPA8ksmeoSJdeRqfYzR0VQW/EgU=";
+      sha256 = "sha256-qwE/JIreFKcPGm6JDFOIDDfUdGtfaFi8z4TN5crVngs=";
     };
-    date = "2026-12-10";
+    date = "2026-12-26";
   };
   nchat-aarch64-darwin = {
     pname = "nchat-aarch64-darwin";
@@ -507,10 +604,10 @@
   };
   rex-windows-x86_64 = {
     pname = "rex-windows-x86_64";
-    version = "0.1.1-912";
+    version = "0.1.1-955";
     src = fetchurl {
-      url = "https://dl.superlogical.com/public/rex-win32/preview/Rex-0.1.1-912-x64.exe";
-      sha256 = "sha256-/e/YjGB94HaGCJJwz84KEpAsp5EiXYvIpq6XSU9G4WI=";
+      url = "https://dl.superlogical.com/public/rex-win32/preview/Rex-0.1.1-955-x64.exe";
+      sha256 = "sha256-sOQxf/lseqskM8cpDONTB4n9Ai505Qy4+lGpdNwWkBk=";
     };
   };
   ripgrep-x86_64-darwin = {
@@ -531,42 +628,42 @@
   };
   scrcpy-x86_64-darwin = {
     pname = "scrcpy-x86_64-darwin";
-    version = "v5.1";
+    version = "v5.2";
     src = fetchurl {
-      url = "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-macos-x86_64-v5.1.tar.gz";
-      sha256 = "sha256-VKazGExy1vsaDdp8sfOMxsg+p28djV/yIf4aaHCir5M=";
+      url = "https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-macos-x86_64-v5.2.tar.gz";
+      sha256 = "sha256-Uqvke0L4UdBRTBI/7mlz55c2A6T5+mHtrcd6rHENrsw=";
     };
   };
   simplex-chat-cli-aarch64-darwin = {
     pname = "simplex-chat-cli-aarch64-darwin";
-    version = "7.1.7";
+    version = "7.1.10";
     src = fetchurl {
-      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.7/simplex-chat-macos-aarch64";
-      sha256 = "sha256-pfm6f5fv5vhqqcSGh6h7oS8N+Hyn+LWIzXzuERlYOMo=";
+      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.10/simplex-chat-macos-aarch64";
+      sha256 = "sha256-xBJC+Rx11pdTnfqUqzIzUzZHfGmaclTCP3ZGEFQtd3o=";
     };
   };
   simplex-chat-cli-aarch64-linux = {
     pname = "simplex-chat-cli-aarch64-linux";
-    version = "7.1.7";
+    version = "7.1.10";
     src = fetchurl {
-      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.7/simplex-chat-ubuntu-24_04-aarch64";
-      sha256 = "sha256-fwrSWP6ca3ol8hk27unPVyzmh95YXT5KUFfA5eqUa6U=";
+      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.10/simplex-chat-ubuntu-24_04-aarch64";
+      sha256 = "sha256-X4KNNyhbwRIyHVHosxAEH6RXmGMjtEaqDOoEYxQm2kQ=";
     };
   };
   simplex-chat-cli-x86_64-darwin = {
     pname = "simplex-chat-cli-x86_64-darwin";
-    version = "7.1.7";
+    version = "7.1.10";
     src = fetchurl {
-      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.7/simplex-chat-macos-x86-64";
-      sha256 = "sha256-+zjK71souXuwCerhjW85ZizhuJu4blXza/c8FwWHfGw=";
+      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.10/simplex-chat-macos-x86-64";
+      sha256 = "sha256-m0UGbOPCW5KsiAJhgP/4CDFdhAzJ6Qmgck1g413zZy0=";
     };
   };
   simplex-chat-cli-x86_64-linux = {
     pname = "simplex-chat-cli-x86_64-linux";
-    version = "7.1.7";
+    version = "7.1.10";
     src = fetchurl {
-      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.7/simplex-chat-ubuntu-24_04-x86_64";
-      sha256 = "sha256-gyZ80arQ6r32K0MdlqdzK6bxQEfmT07at61JYy9uyyc=";
+      url = "https://github.com/simplex-chat/simplex-chat/releases/download/v7.1.10/simplex-chat-ubuntu-24_04-x86_64";
+      sha256 = "sha256-u/uLaR7MLMvgj6JipwSQY0Y1gW8Rg6qhmtRKhFDnue4=";
     };
   };
   smcFanControl = {
@@ -581,6 +678,22 @@
     };
     date = "2026-12-05";
   };
+  spotatui-aarch64-darwin = {
+    pname = "spotatui-aarch64-darwin";
+    version = "0.50.0";
+    src = fetchurl {
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-aarch64.tar.gz";
+      sha256 = "sha256-ipDbYAX3lhf+NNT/CTUWrM5wQHjxFtlyK+hbBmf+m9o=";
+    };
+  };
+  spotatui-x86_64-darwin = {
+    pname = "spotatui-x86_64-darwin";
+    version = "0.50.0";
+    src = fetchurl {
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-x86_64.tar.gz";
+      sha256 = "sha256-wUQBSrOCYTwT/5aM+70mLAmSW18ZEFKEnPLXbGQx4mA=";
+    };
+  };
   spotify-player = {
     pname = "spotify-player";
     version = "v0.25.2";
@@ -594,10 +707,10 @@
   };
   starship-x86_64-darwin = {
     pname = "starship-x86_64-darwin";
-    version = "v1.28.0";
+    version = "v1.28.1";
     src = fetchurl {
-      url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-vU7KnBWTj4SAAujIezPVpusV1BJuIASUgrvRGGYjpVw=";
+      url = "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-2Int5k5q38Aww8CWuodvNqwvnMv2XnepdUFyDrswD34=";
     };
   };
   tccutil = {
@@ -613,42 +726,42 @@
   };
   uniclipboard-cli-aarch64-darwin = {
     pname = "uniclipboard-cli-aarch64-darwin";
-    version = "2.5.1-build.2";
+    version = "2.9.0-build.1";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-darwin-arm64-2.5.1-build.2.tgz";
-      sha256 = "sha256-BIwUzJGLsXXhxlmoIl6SkN9wexelCbWTMhTnGnBMukY=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.9.0-build.1/uniclipboard-cli-darwin-arm64-2.9.0-build.1.tgz";
+      sha256 = "sha256-o1D8xouunGKTe6ybpa7bVjaYWaf3dGXuig8jFuOBpG0=";
     };
   };
   uniclipboard-cli-aarch64-linux = {
     pname = "uniclipboard-cli-aarch64-linux";
-    version = "2.5.1-build.2";
+    version = "2.9.0-build.1";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-linux-arm64-2.5.1-build.2.tgz";
-      sha256 = "sha256-LzA2h9EGpRkrKXb7RauKoYD9sY5giyl/+pqYX+mJ9xI=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.9.0-build.1/uniclipboard-cli-linux-arm64-2.9.0-build.1.tgz";
+      sha256 = "sha256-J+JgDcRxfHK2/llm36l8DxBp8Fmdc5mEDPB1BSqEuic=";
     };
   };
   uniclipboard-cli-x86_64-darwin = {
     pname = "uniclipboard-cli-x86_64-darwin";
-    version = "2.5.1-build.2";
+    version = "2.9.0-build.1";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-darwin-x64-2.5.1-build.2.tgz";
-      sha256 = "sha256-Hvxq7TiJ7v7277+1rMZr3SGKVNvP+avaSiQTBw0eCNc=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.9.0-build.1/uniclipboard-cli-darwin-x64-2.9.0-build.1.tgz";
+      sha256 = "sha256-VMAEDtFCEzJ0ZD+pYdfKYiwQ2n2pDLFT/G4lXogz8z8=";
     };
   };
   uniclipboard-cli-x86_64-linux = {
     pname = "uniclipboard-cli-x86_64-linux";
-    version = "2.5.1-build.2";
+    version = "2.9.0-build.1";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-linux-x64-2.5.1-build.2.tgz";
-      sha256 = "sha256-GYBbQtIb3z2sxNP0gptCgy4hr7zzc/uVYnqsCIuUp8k=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.9.0-build.1/uniclipboard-cli-linux-x64-2.9.0-build.1.tgz";
+      sha256 = "sha256-w5tXs4qCcFGC7aIrAm3h4uq47C85nWmghzGYyZjzLz0=";
     };
   };
   uniclipboard-cli-x86_64-windows = {
     pname = "uniclipboard-cli-x86_64-windows";
-    version = "2.5.1-build.2";
+    version = "2.9.0-build.1";
     src = fetchurl {
-      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.5.1-build.2/uniclipboard-cli-win32-x64-2.5.1-build.2.tgz";
-      sha256 = "sha256-0o5RA+27AqalQT/RMXCAg3t3WMmhtzO+sIT19fk+RWY=";
+      url = "https://github.com/UniClipboard/UniClipboard/releases/download/cli/v2.9.0-build.1/uniclipboard-cli-win32-x64-2.9.0-build.1.tgz";
+      sha256 = "sha256-yC7cfWUVt/i1AapNnnELAND25TQQJb+T+Vh2PM6xPFE=";
     };
   };
   uv-x86_64-darwin = {
@@ -659,36 +772,12 @@
       sha256 = "sha256-B/257ixH91ppCqESSZpHeV0W9NTGAD4fsDnRKaf3X0U=";
     };
   };
-  wacli-aarch64-darwin = {
-    pname = "wacli-aarch64-darwin";
-    version = "0.28.0";
+  veil-windows-x86_64 = {
+    pname = "veil-windows-x86_64";
+    version = "0.1.2";
     src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_arm64.tar.gz";
-      sha256 = "sha256-mOy1rI39fBLMYtTO0l4V9D/qxg3ztOZUZGvSO5Tq3sM=";
-    };
-  };
-  wacli-aarch64-linux = {
-    pname = "wacli-aarch64-linux";
-    version = "0.28.0";
-    src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_arm64.tar.gz";
-      sha256 = "sha256-PNF4G3CYC3jg8QhrEf7SjbYZMxGHDM8RGFIKbYfuFSE=";
-    };
-  };
-  wacli-x86_64-darwin = {
-    pname = "wacli-x86_64-darwin";
-    version = "0.28.0";
-    src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_darwin_amd64.tar.gz";
-      sha256 = "sha256-C6pemXz1vrMBN57EQj6s36mnDTg9S8dv+wYwECjO9go=";
-    };
-  };
-  wacli-x86_64-linux = {
-    pname = "wacli-x86_64-linux";
-    version = "0.28.0";
-    src = fetchurl {
-      url = "https://github.com/openclaw/wacli/releases/download/v0.28.0/wacli_0.28.0_linux_amd64.tar.gz";
-      sha256 = "sha256-zaaI5zgcBHx8stStHc7bj1LJGtMIbqil86eiunfwHh0=";
+      url = "https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe";
+      sha256 = "sha256-OMai6vvL8Aicuc1Mh/OIzOLY2nM5vdIsacmoB7Dge8U=";
     };
   };
   warpd = {
@@ -713,6 +802,37 @@
       sha256 = "sha256-AtyRHS3mbemHXErpRONUOWVyVDkVKw96uluzKz5t8K4=";
     };
     date = "2022-04-12";
+  };
+  yazi-flavors = {
+    pname = "yazi-flavors";
+    version = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+    src = fetchFromGitHub {
+      owner = "yazi-rs";
+      repo = "flavors";
+      rev = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+      fetchSubmodules = false;
+      sha256 = "sha256-RmFlZbveaR0Z1lBRtj6k2u/zH5M1yGnyyDXw/MRziI0=";
+    };
+    date = "2026-12-16";
+  };
+  yazi-ouch = {
+    pname = "yazi-ouch";
+    version = "v0.7.2";
+    src = fetchFromGitHub {
+      owner = "ndtoan96";
+      repo = "ouch.yazi";
+      rev = "v0.7.2";
+      fetchSubmodules = false;
+      sha256 = "sha256-t1kUo4+YODeTG9d5Yq/vxElcmRHIebC5TRv+uDGG88c=";
+    };
+  };
+  yazi-x86_64-darwin = {
+    pname = "yazi-x86_64-darwin";
+    version = "v26.9.1";
+    src = fetchurl {
+      url = "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-apple-darwin.zip";
+      sha256 = "sha256-NuCQNvzERkiNh20Tml4wPyRDuCz7asffy0OJLW/m+iA=";
+    };
   };
   zerobrew-zb-aarch64 = {
     pname = "zerobrew-zb-aarch64";
@@ -744,6 +864,38 @@
     src = fetchurl {
       url = "https://github.com/lucasgelfond/zerobrew/releases/download/v0.4.2/zbx-darwin-x64";
       sha256 = "sha256-RQ8gefqL8+V9uhm1hwmm/tEvhQpi+k/deAHGrbcwBH0=";
+    };
+  };
+  zlib-cli-aarch64-darwin = {
+    pname = "zlib-cli-aarch64-darwin";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_arm64.tar.gz";
+      sha256 = "sha256-rjeRgQOE/5TsnqeP8wi4pc2dqB7WMZSE1lsoaveIPjU=";
+    };
+  };
+  zlib-cli-aarch64-linux = {
+    pname = "zlib-cli-aarch64-linux";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_arm64.tar.gz";
+      sha256 = "sha256-NxbfelaXVCPoNeNiQsf3ouXe95OUItbJfpKRMNiUipY=";
+    };
+  };
+  zlib-cli-x86_64-darwin = {
+    pname = "zlib-cli-x86_64-darwin";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_darwin_x86_64.tar.gz";
+      sha256 = "sha256-/qG2uYG2sAv6vpGmTtUWc9S2xhP54ym0m6nRlw7u3Zk=";
+    };
+  };
+  zlib-cli-x86_64-linux = {
+    pname = "zlib-cli-x86_64-linux";
+    version = "0.0.19";
+    src = fetchurl {
+      url = "https://github.com/heartleo/zlib/releases/download/v0.0.19/zlib_0.0.19_linux_x86_64.tar.gz";
+      sha256 = "sha256-PBxK1UL6CbySC1VtqX3yMm1Wi0UzCC4PwyWSoDR/Sco=";
     };
   };
   zoxide-x86_64-darwin = {

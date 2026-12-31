@@ -31,4 +31,8 @@
   "com.slideindex.app"
   # LSPosed Start (Play): quick-settings tile that opens the Vector manager via su.
   "merbah3266.lsposed.start"
+  # LightningDSP: rootful AIDL audio DSP manager (talks to ldspctl / ldsp.control).
+  "com.lightning.dsp"
+  # AA Next (Vector module, vector/scopes.nix): granted root on the phone.
+  "io.github.rushiranpise.aanext"
 ]

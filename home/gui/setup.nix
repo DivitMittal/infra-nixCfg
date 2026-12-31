@@ -19,6 +19,7 @@
       ./quant.nix
       ./video.nix
       ./vpn.nix
+      ./wallpaper.nix
     ]
     ++ lib.lists.optionals hostPlatform.isDarwin [(inputs.import-tree ./darwin)]
     ++ lib.lists.optionals hostPlatform.isLinux [

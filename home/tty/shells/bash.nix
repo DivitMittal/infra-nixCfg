@@ -2,9 +2,8 @@
   programs.bash = {
     enable = true;
 
-    sessionVariables.BADOTDIR = "${config.xdg.configHome}/bash";
     historyControl = ["ignoreboth"];
-    historyFile = "${config.programs.bash.sessionVariables.BADOTDIR}/.bash_history";
+    historyFile = "${config.xdg.configHome}/bash/.bash_history";
     historyIgnore = [
       "ls"
       "cd"

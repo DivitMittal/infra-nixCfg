@@ -5,9 +5,13 @@
 # Switches inside WaEnhancer, InstaEclipse and Telgami are extensions.vector,
 # applied by `m1-vector`. The other modules' own settings are not managed.
 {
-  # The installed consumer build hooks both clients and shares one prefs file.
-  # The separate WaEnhancer-Business APK is not installed.
+  # The consumer build hooks both clients and shares one prefs file.
   "com.wmods.wppenhacer" = ["com.whatsapp" "com.whatsapp.w4b"];
+  # WaEnhancer Business is installed but disabled: both builds would hook WhatsApp Business.
+  # To use it, uncomment this and drop com.whatsapp.w4b from the consumer build's scope.
+  # "com.wmods.wppenhacer.w4b" = ["android" "com.whatsapp.w4b"];
+  # AA Next hooks Android Auto.
+  "io.github.rushiranpise.aanext" = ["android" "com.google.android.projection.gearhead"];
   "ps.reso.instaeclipse" = ["com.instagram.android"];
   # The Nord used Cherrygram. M1 uses Telegram's official direct-download APK.
   "com.aoya.telegami" = ["org.telegram.messenger.web"];
@@ -18,9 +22,9 @@
   "io.github.alienware377.purpletvrevive" = ["tv.twitch.android.app"];
   "org.matrix.chromext" = ["io.github.jqssun.helium"];
   "com.golda.patchertiktok" = ["com.zhiliaoapp.musically" "com.ss.android.ugc.trill"];
-  # Bilibili Innocent Lab 1.2.5 supports official Bilibili 8.84.0 to 9.23.0.
+  # Bilibili Innocent Lab 1.2.6 supports official Bilibili 8.84.0 to 9.23.0.
   "com.Bilibili_Innocent_Lab.xposedmodule" = ["tv.danmaku.bili"];
-  # MultiRoute 1.16.2 META-INF/xposed/scope.list, needs root too (not granted here).
+  # MultiRoute 1.20.0 META-INF/xposed/scope.list, needs root too (not granted here).
   # Upstream also lists the AOSP com.android.networkstack{,.tethering} names; M1 ships
   # only the Google mainline modules, and m1-ksu does not filter absent packages.
   "io.github.linoleic.multiroute" = [
@@ -99,10 +103,7 @@
   "app.mauri.cucuto" = ["android"];
   "com.slideindex.app" = ["android" "com.android.phone" "com.android.providers.telephony"];
   "ymg.pwcca.facebookgoodies" = ["com.facebook.katana"];
-  # Open in-app browser links externally, scoped to MacroDroid (was Tasker).
-  "com.fuck.iab" = ["com.arlosoft.macrodroid"];
   "eu.hxreborn.amznkiller" = ["in.amazon.mShop.android.shopping"];
-  "eu.hxreborn.phdp" = ["com.android.systemui"];
   "io.github.kvmy666.duostatusbar" = ["com.android.systemui"];
   "io.github.tophtab.lspstore" = ["io.github.tophtab.lspstore"];
   "io.github.mangi.eta" = ["android" "com.android.systemui" "com.google.android.googlequicksearchbox"];
@@ -133,6 +134,13 @@
   # "top.ltfan.notdeveloper" = ["atws.app" "com.csam.icici.bank.imobile"];
   # Core Patch N: weakens Android's package-install protections system-wide.
   # "org.lsposed.corepatch" = ["android"];
-  # Blackout 0.38 (sideloaded, no public release to pin). Scope as found on the device.
-  "com.umutk.blackout" = ["com.moonshot.kimichat" "com.umutk.blackout"];
+  # Blackout 0.38 (sideloaded, no public release to pin).
+  # Native dark-grey apps get AMOLED grey->black + built-in recolor only (no fd_apps/smart_apps).
+  "com.umutk.blackout" = [
+    "com.android.vending"
+    "com.anthropic.claude"
+    "com.moonshot.kimichat"
+    "com.openai.chatgpt"
+    "com.umutk.blackout"
+  ];
 }

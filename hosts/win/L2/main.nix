@@ -31,12 +31,10 @@ _: {
     gh.bucket = "main"; # Windows-side git auth
     winfetch.bucket = "main";
 
-    # Desktop tools
-    autohotkey.bucket = "extras";
+    # Desktop tools (autohotkey managed by TLTR-userspace in common/hosts/win/tltr-userspace.nix)
     espanso.bucket = "main";
     powertoys.bucket = "extras";
     windhawk.bucket = "extras";
-    lively.bucket = "extras";
     trafficmonitor.bucket = "extras";
     files-np.bucket = "nonportable";
     hwinfo.bucket = "extras";
@@ -63,7 +61,7 @@ _: {
 
   # wgcf/WARP tunnel retired along with the Windows-side networking stack;
   # the profile and installer remain in utils/provision_l2_warp.sh and
-  # infra-nixCfg-secrets network/L2-warp-profile.age.
+  # secrets network/L2-warp-profile.age.
   # win.winget.packages."WireGuard.WireGuard" = {};
 
   windot = {

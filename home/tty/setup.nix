@@ -1,5 +1,4 @@
 {
-  hostPlatform,
   inputs,
   lib,
   ...
@@ -10,5 +9,6 @@
     ./cliproxyapi.nix
   ];
 
-  services.kolu.enable = lib.mkIf (hostPlatform.isDarwin && hostPlatform.isx86_64) (lib.mkForce false);
+  # Keep zellij config in term-nixCfg intact, but disable it here to avoid building it.
+  programs.zellij.enable = lib.mkForce false;
 }

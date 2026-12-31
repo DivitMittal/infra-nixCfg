@@ -49,7 +49,8 @@
         fastfetch.bucket = "main";
         dark.bucket = "main";
         onlyoffice-desktopeditors.bucket = "extras";
-        localsend.bucket = "extras";
+        # localsend.bucket = "extras"; # replaced by croc
+        croc.bucket = "main"; # file transfer
 
         # ── Fonts ────────────────────────────────────────────────────────────
         "Cascadia-Code".bucket = "nerd-fonts";
@@ -66,7 +67,8 @@
     # `override: "--silent"` on VS Code is already covered unconditionally.
     packages = {
       "Microsoft.WindowsTerminal" = {};
-      "Microsoft.VisualStudioCode" = {};
+      # Disabled: VS Code is no longer used.
+      # "Microsoft.VisualStudioCode" = {};
       "Microsoft.VCRedist.2015+.x64" = {};
       "Microsoft.VCRedist.2015+.x86" = {};
       "Microsoft.DotNet.Runtime.8" = {};

@@ -6,7 +6,7 @@
       type = "virtual";
       virtual = true;
       # The extractor would otherwise render the public IPv6 (kept in
-      # infra-nixCfg-secrets) into the publicly committed topology SVG.
+      # secrets) into the publicly committed topology SVG.
       addresses = lib.mkForce ["public IPv6"];
     };
   };

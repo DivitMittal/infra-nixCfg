@@ -17,6 +17,10 @@
     "${home}/Applications/Lan Mouse Desktop.app"
     # Developer ID signed, but a bare executable, which ALF only trusts when listed.
     "${pkgs.custom.uniclipboard-cli-bin}/bin/unicd"
+    # Receives L2's RTP L24 audio stream (UDP 192.168.2.4:40124).
+    # List both wrapper and wrapped binary because Nix wraps gst-launch-1.0.
+    "${pkgs.gst_all_1.gstreamer.bin}/bin/gst-launch-1.0"
+    "${pkgs.gst_all_1.gstreamer.bin}/bin/.gst-launch-1.0-wrapped"
   ];
 in {
   networking.applicationFirewall = {

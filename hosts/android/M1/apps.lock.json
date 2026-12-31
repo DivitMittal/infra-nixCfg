@@ -1,6 +1,6 @@
 {
   "abi": "arm64-v8a",
-  "lockedAt": 1797890906,
+  "lockedAt": 1798399780,
   "packages": {
     "juloo.keyboard2": {
       "versionCode": 58,
@@ -39,21 +39,21 @@
       ]
     },
     "com.akylas.enforcedoze": {
-      "versionCode": 88,
-      "versionName": "1.10.4",
-      "url": "https://f-droid.org/repo/com.akylas.enforcedoze_88.apk",
-      "sha256": "ef5611f9aa02b393b902c848d1caefb630c60571af03c79ec5b4174726ea1669",
+      "versionCode": 91,
+      "versionName": "1.10.7",
+      "url": "https://f-droid.org/repo/com.akylas.enforcedoze_91.apk",
+      "sha256": "1351cd8aef1c03d4039e468401c150e93b92ea4e78c872a9ae90181a88379b29",
       "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
       "signerSha256": [
         "50c3301e181970be7d50b4cd51e44060db6876ebf6adb02e48336db4048e5757"
       ],
       "preferredSigner": "50c3301e181970be7d50b4cd51e44060db6876ebf6adb02e48336db4048e5757",
-      "size": 2894216,
+      "size": 2911134,
       "mirrors": [
-        "https://fdroid.tetaneutral.net/fdroid/repo/com.akylas.enforcedoze_88.apk",
-        "https://ftp.agdsn.de/fdroid/repo/com.akylas.enforcedoze_88.apk",
-        "https://ftp.fau.de/fdroid/repo/com.akylas.enforcedoze_88.apk",
-        "https://ftp.gwdg.de/pub/android/fdroid/repo/com.akylas.enforcedoze_88.apk"
+        "https://fdroid.tetaneutral.net/fdroid/repo/com.akylas.enforcedoze_91.apk",
+        "https://ftp.agdsn.de/fdroid/repo/com.akylas.enforcedoze_91.apk",
+        "https://ftp.fau.de/fdroid/repo/com.akylas.enforcedoze_91.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/com.akylas.enforcedoze_91.apk"
       ]
     },
     "io.heckel.ntfy": {
@@ -72,6 +72,24 @@
         "https://ftp.agdsn.de/fdroid/repo/io.heckel.ntfy_63.apk",
         "https://ftp.fau.de/fdroid/repo/io.heckel.ntfy_63.apk",
         "https://ftp.gwdg.de/pub/android/fdroid/repo/io.heckel.ntfy_63.apk"
+      ]
+    },
+    "at.bitfire.davdroid": {
+      "versionCode": 405240100,
+      "versionName": "4.5.24.1-ose",
+      "url": "https://f-droid.org/repo/at.bitfire.davdroid_405240100.apk",
+      "sha256": "613c687e3e69a07509aac20daabc3a30bb6cf5bdc40cdddb77ae310f10ae7b8c",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707"
+      ],
+      "preferredSigner": "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707",
+      "size": 18458581,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/at.bitfire.davdroid_405240100.apk",
+        "https://ftp.agdsn.de/fdroid/repo/at.bitfire.davdroid_405240100.apk",
+        "https://ftp.fau.de/fdroid/repo/at.bitfire.davdroid_405240100.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/at.bitfire.davdroid_405240100.apk"
       ]
     },
     "chat.simplex.app": {
@@ -93,16 +111,6 @@
         "f5c5a2bb5443f9e391315475362ab4b9c8bbb5768bf8630502019b1fbe8f3807"
       ],
       "source": "github:darshanparajuli/LogcatReader"
-    },
-    "com.github.catfriend1.syncthingfork": {
-      "versionCode": 2020002,
-      "versionName": "2.2.0.2",
-      "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2.apk",
-      "sha256": "259881bc8fde7f378e97f5b5c37e3d89ad4b3cc2c0a0d06d79644c300b0898be",
-      "signerSha256": [
-        "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa"
-      ],
-      "source": "github:researchxxl/syncthing-android"
     },
     "com.github.howeyc.crocgui": {
       "versionCode": 48,
@@ -135,14 +143,14 @@
       "source": "github:kitsumed/ShizuCallRecorder"
     },
     "com.rosan.installer.x.revived": {
+      "versionCode": 1553,
+      "versionName": "26.09",
+      "url": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/download/26.09/InstallerX-Revived-online-26.09.apk",
       "sha256": "fe7ac4737885a0426042222e27ed0a637e481e72c742ebe09142fd51448ae85b",
       "signerSha256": [
         "48260df784f9b4901a17a8a74aa676dcde3ba7a26bbb59f9832420cc8a6b3e8e"
       ],
-      "source": "github:wxxsfxyzm/InstallerX-Revived",
-      "url": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/download/26.09/InstallerX-Revived-online-26.09.apk",
-      "versionCode": 1553,
-      "versionName": "26.09"
+      "source": "github:wxxsfxyzm/InstallerX-Revived"
     },
     "com.yeapguy.volumescroll": {
       "versionCode": 3,
@@ -165,24 +173,24 @@
       "source": "github:thetwom/Tuner"
     },
     "io.github.a092devs.nexfusion": {
-      "versionCode": 145,
-      "versionName": "5.1.35",
-      "url": "https://github.com/a092devs/NexFusion/releases/download/5.1.35/NexFusion-5.1.35.apk",
-      "sha256": "ddd2337d0cc9cad8ddc1176721fe48c7b11301d72ee16e0b32114715139428a4",
+      "versionCode": 150,
+      "versionName": "5.1.40",
+      "url": "https://github.com/a092devs/NexFusion/releases/download/5.1.40/NexFusion-5.1.40.apk",
+      "sha256": "84cb1d4801f9fc709ae4d6de70f64fbee303cd22f9835fd8e0305cd738404567",
       "signerSha256": [
         "440acf4a66bcf0230717a62fa9782f7eea4c59a99332a1a04ef50989677ee2e3"
       ],
       "source": "github:a092devs/NexFusion"
     },
     "io.github.chimio.inxlocker": {
+      "versionCode": 75,
+      "versionName": "1.6",
+      "url": "https://github.com/Chimioo/InxLocker/releases/download/75-1.6/InxLocker_1.6.75.apk",
       "sha256": "7fe76dfd1dfaab05a5eaf59f52848b744c46d8e6c1f06cbb1e08219e51ac84d8",
       "signerSha256": [
         "d9806e80c00e9aefb7b24e666b98bae44e9ba445893863999feee025ac61cbf1"
       ],
-      "source": "github:Chimioo/InxLocker",
-      "url": "https://github.com/Chimioo/InxLocker/releases/download/75-1.6/InxLocker_1.6.75.apk",
-      "versionCode": 75,
-      "versionName": "1.6"
+      "source": "github:Chimioo/InxLocker"
     },
     "io.github.jqssun.helium": {
       "versionCode": 815411274,
@@ -195,20 +203,20 @@
       "source": "github:jqssun/android-titanium-browser"
     },
     "io.github.mangi.eta": {
-      "versionCode": 2026121601,
-      "versionName": "4.0.2",
-      "url": "https://github.com/Mangi-11/Eta/releases/download/v4.0.2/Eta-v4.0.2.apk",
-      "sha256": "d8c4c2c967e7d736731b04f3fd9732571e6b559bc3df03a4cacd2cb8a59836e8",
+      "versionCode": 2026122601,
+      "versionName": "4.0.3",
+      "url": "https://github.com/Mangi-11/Eta/releases/download/v4.0.3/Eta-v4.0.3.apk",
+      "sha256": "f880b40745854b79a9fe47db5d38b33f63ac3b91905603a6cdb004906f44bd6c",
       "signerSha256": [
         "5a781524e6a87d7c8929846052f2933c2378e238c5408f7527f67525bdcd1a87"
       ],
       "source": "github:Mangi-11/Eta"
     },
     "me.leaver.rexpocket": {
-      "versionCode": 58,
-      "versionName": "0.3.10",
-      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.3.10/RexPocket-0.3.10.apk",
-      "sha256": "46436273e67a63134bcb592e9de86bafd4d552c95dc2b084d89d7285c7778939",
+      "versionCode": 60,
+      "versionName": "0.3.12",
+      "url": "https://github.com/leizhiyuan/rexpocket/releases/download/v0.3.12/RexPocket-0.3.12.apk",
+      "sha256": "4a63d3b027048db7d86eafe0d81fb07c657fdd160e3d7192d810d550c77ceef3",
       "signerSha256": [
         "da17b9d921a0ab419eeafba7a461e5044702a0bd26d10cd128a3c37da783f076"
       ],
@@ -244,6 +252,56 @@
       ],
       "source": "github:FossifyOrg/Gallery"
     },
+    "org.fossify.clock": {
+      "versionCode": 10,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Clock/releases/download/1.6.0/clock-10-foss-release.apk",
+      "sha256": "43cf9f0ec45f1f1ff2df47286622e5b8f3acedaeb07b7f7641b5243dbedca079",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Clock"
+    },
+    "org.fossify.calendar": {
+      "versionCode": 25,
+      "versionName": "1.12.2",
+      "url": "https://github.com/FossifyOrg/Calendar/releases/download/1.12.2/calendar-25-foss-release.apk",
+      "sha256": "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calendar"
+    },
+    "org.fossify.voicerecorder": {
+      "versionCode": 22,
+      "versionName": "1.7.5",
+      "url": "https://github.com/FossifyOrg/Voice-Recorder/releases/download/1.7.5/voicerecorder-22-foss-release.apk",
+      "sha256": "4327681aa24a272d85b900344009ea9f4c04f2414e18eb2686c7ebf332a22d78",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Voice-Recorder"
+    },
+    "org.fossify.math": {
+      "versionCode": 10,
+      "versionName": "1.4.0",
+      "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.4.0/calculator-10-foss-release.apk",
+      "sha256": "7c5443c22d6d62c67dfe80df33ea9161ff0fa440f92590bcb45d7008b57613ed",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Calculator"
+    },
+    "org.fossify.contacts": {
+      "versionCode": 13,
+      "versionName": "1.6.0",
+      "url": "https://github.com/FossifyOrg/Contacts/releases/download/1.6.0/contacts-13-foss-release.apk",
+      "sha256": "6a89be96b5ec39f5e2b11bd61dc7031f4b88261b324ab13af5743fbc62f0cddb",
+      "signerSha256": [
+        "affdb124d3f4720c2f98dbca9eacba0514fba4306e20a2786c861c3c0d6ff292"
+      ],
+      "source": "github:FossifyOrg/Contacts"
+    },
     "org.joinmastodon.android": {
       "versionCode": 198,
       "versionName": "2.13.7",
@@ -275,24 +333,24 @@
       "source": "url:https://github.com/mauriciabad/cucuto/releases/download/v1.0.1/cucuto-1.0.1.apk"
     },
     "app.uniclipboard.android": {
-      "versionCode": 244,
-      "versionName": "3.6.0",
-      "url": "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk",
-      "sha256": "b08770ee1c1fc113cb07411a35cc6cd70a0ec53328ef6800cfc6468af2523327",
+      "versionCode": 264,
+      "versionName": "3.8.0",
+      "url": "https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.8.0-build.264/unic-android-3.8.0-264-arm64-v8a.apk",
+      "sha256": "1fbf6fb4178cb11c2399a03b62792f7a9e2d95c3f1c74e9b3c5f6e93c632f48e",
       "signerSha256": [
         "743578a9932abe04e37865a3d5e4c54fb7f7ede27b69c88e7603453993d0dc22"
       ],
-      "source": "url:https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.6.0-build.244/unic-android-3.6.0-244-arm64-v8a.apk"
+      "source": "url:https://github.com/UniClipboard/UniClipboard/releases/download/android/v3.8.0-build.264/unic-android-3.8.0-264-arm64-v8a.apk"
     },
     "com.Bilibili_Innocent_Lab.xposedmodule": {
-      "versionCode": 26,
-      "versionName": "1.2.5",
-      "url": "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk",
-      "sha256": "2eb28106b271f3698e83a723057bdd11185699d9024fea8973b0310e447eb010",
+      "versionCode": 27,
+      "versionName": "1.2.6",
+      "url": "https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.6/Bilibili_Innocent_Lab-v1.2.6-5b879af9.apk",
+      "sha256": "2a692040d6b0d0292f8a867da990d2f057b541199965eb590853c073500164ef",
       "signerSha256": [
         "fdf9c245a204881a40034275c8cfa06832aa625b6cbc57832284d558c13ee5b1"
       ],
-      "source": "url:https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.5/Bilibili_Innocent_Lab-v1.2.5-f1176eb0.apk"
+      "source": "url:https://github.com/jichuo1/Bilibili_Innocent_Lab/releases/download/v1.2.6/Bilibili_Innocent_Lab-v1.2.6-5b879af9.apk"
     },
     "com.aoya.telegami": {
       "versionCode": 30304,
@@ -305,24 +363,14 @@
       "source": "url:https://github.com/aoya111/Telegami/releases/download/v3.3.4/Telegami-3.3.4-30304.apk"
     },
     "com.eltavine.duckdetector": {
-      "versionCode": 1168,
-      "versionName": "2026.12.05-e239af0646b3",
-      "url": "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk",
-      "sha256": "1f75f962110858c02bc3ef3e2ce8462d4a082bb564ad4624ee9fc49e708cefd2",
+      "versionCode": 1236,
+      "versionName": "2026.12.28-d67555f7424f",
+      "url": "https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-27-d67555f7/Duck.Detector-nightly-2026-12-27-d67555f7.apk",
+      "sha256": "403715182d2f0b4d3edf61acd803b61f7971a0deff8c9d2d45a82e3a373a6dab",
       "signerSha256": [
         "1dc8172888f96aba54a0a2fe419a67d524c67cb2ce84a206ba36606f47368e35"
       ],
-      "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-04-e239af06/Duck.Detector-nightly-2026-12-04-e239af06.apk"
-    },
-    "com.fuck.iab": {
-      "versionCode": 71,
-      "versionName": "1.8.5",
-      "url": "https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk",
-      "sha256": "f48ee84e7a83466e8f9547122151306fd63875d788e2254a3cb2f783dc20ed5d",
-      "signerSha256": [
-        "037461246f670a9bf3beb562464201f24ea9a44b594257c18bde11748021601c"
-      ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/com.fuck.iab/releases/download/71-1.8.5/app-arm64-v8a-release.apk"
+      "source": "url:https://github.com/eltavine/Duck-Detector-Refactoring/releases/download/nightly-2026-12-27-d67555f7/Duck.Detector-nightly-2026-12-27-d67555f7.apk"
     },
     "com.golda.patchertiktok": {
       "versionCode": 54,
@@ -365,24 +413,24 @@
       "source": "url:https://github.com/reveny/Android-Native-Root-Detector/releases/download/v7.7.0/native-root-detector-v7.7.0.apk"
     },
     "com.slideindex.app": {
-      "versionCode": 95,
-      "versionName": "1.95.0",
-      "url": "https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk",
-      "sha256": "f0278a16529435e856195a5e4abecd593f9e68f4be447ecbb0a2073b5330ddb9",
+      "versionCode": 101,
+      "versionName": "1.99.7",
+      "url": "https://github.com/qpst4/XGesture/releases/download/v1.99.7/xgesture-1.99.7-full.apk",
+      "sha256": "afbbeebea4dfabe2c2de2c809f4a3eb43a9dc0a3fb8f7e933277bd466ffcf9bf",
       "signerSha256": [
         "a93b5cdc8f20ce79b21775f6a07c5d57be2c1027b21dceb4bd8a2276b8aed70b"
       ],
-      "source": "url:https://github.com/qpst4/XGesture/releases/download/v1.95.0/xgesture-1.95.0-full.apk"
+      "source": "url:https://github.com/qpst4/XGesture/releases/download/v1.99.7/xgesture-1.99.7-full.apk"
     },
     "com.strawing.duckusb.zygisk": {
-      "versionCode": 36,
-      "versionName": "2.2.0",
-      "url": "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk",
-      "sha256": "15f95b287f43d71d404633483fc5fd9b807483784add17b49d636e0371e91373",
+      "versionCode": 41,
+      "versionName": "2.2.5",
+      "url": "https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.5/DuckUSB-zygisk-manager.apk",
+      "sha256": "2ad23a16db8ac950b8e66191c2708b0eefa1a5aeb67e9732bd68df849316afd1",
       "signerSha256": [
         "89a8bef3d2bf55ddbd170356491f87821a966315f2be2c2cdc12fdb9443a088f"
       ],
-      "source": "url:https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.0/DuckUSB-zygisk-manager.apk"
+      "source": "url:https://github.com/Bouteillepleine/DuckUSB/releases/download/zygisk-v2.2.5/DuckUSB-zygisk-manager.apk"
     },
     "com.tencent.mm": {
       "versionCode": 3240,
@@ -396,13 +444,13 @@
     },
     "com.termux.launcher.nix": {
       "versionCode": 1020,
-      "versionName": "2.0.0-pre.12",
-      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk",
-      "sha256": "f68f3a1cb7823d978e786b24558d7f0332648042c6feb60a231019d66730b428",
+      "versionName": "2.0.0-pre.14",
+      "url": "https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.14/termux-app_v2.0.0-pre.14_nix_arm64-v8a.apk",
+      "sha256": "8a6314d394d5fa2ae2fc949f428f1dfc9f1e14c480779090e42514549b3ba1c7",
       "signerSha256": [
         "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
       ],
-      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.12/termux-app_v2.0.0-pre.12_nix_nix_arm64-v8a.apk"
+      "source": "url:https://github.com/PickleHik3/termux-launcher/releases/download/nix-v2.0.0-pre.14/termux-app_v2.0.0-pre.14_nix_arm64-v8a.apk"
     },
     "com.termux.launcher.nix.api": {
       "versionCode": 1004,
@@ -435,14 +483,34 @@
       "source": "url:https://github.com/PickleHik3/termux-styling/releases/download/nix-v0.32.3/termux-styling-app_nix-v0.32.3+github.release_com.termux.launcher.nix.apk"
     },
     "com.wmods.wppenhacer": {
-      "versionCode": 170,
-      "versionName": "1.7.0 (88F9E7DC)",
-      "url": "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk",
-      "sha256": "3d88cbf606124b5dea0afb6127311555cebd5ac58cfc2418e773037b6196f6e1",
+      "versionCode": 172,
+      "versionName": "1.7.2 (A99E1771)",
+      "url": "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-1.7.2.A99E1771.apk",
+      "sha256": "af0b10f00c90346c49324bd760230d702afac758a33ec9151830809ad5ad086b",
       "signerSha256": [
         "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
       ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/170-1.7.0_%2888F9E7DC%29/WaEnhancer-1.7.0.88F9E7DC.apk"
+      "source": "url:https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-1.7.2.A99E1771.apk"
+    },
+    "com.wmods.wppenhacer.w4b": {
+      "versionCode": 172,
+      "versionName": "1.7.2 (A99E1771)",
+      "url": "https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-Business-1.7.2.A99E1771.apk",
+      "sha256": "fca420fd93543d0544e67cda818847403f8c82a33302afb6c60227e1dfb5d3c2",
+      "signerSha256": [
+        "524556f5a54c23d30dbb73f88897c97ec59eba85debd72108d86e1636c161881"
+      ],
+      "source": "url:https://github.com/Xposed-Modules-Repo/com.wmods.wppenhacer/releases/download/172-1.7.2_%28A99E1771%29/WaEnhancer-Business-1.7.2.A99E1771.apk"
+    },
+    "io.github.rushiranpise.aanext": {
+      "versionCode": 15,
+      "versionName": "1.2.0",
+      "url": "https://github.com/rushiranpise/aa-next/releases/download/v1.2.0/app-release.apk",
+      "sha256": "b30fb6ee5c7b241bf7af10e91005dbaac8e68b32fd63239660092805ca55b57d",
+      "signerSha256": [
+        "d0b8b3d81755af9b3f7e5d0114ce813e5f1edc4dc90684c635646d0077345376"
+      ],
+      "source": "github:rushiranpise/aa-next"
     },
     "eu.hxreborn.amznkiller": {
       "versionCode": 260402,
@@ -464,16 +532,6 @@
       ],
       "source": "url:https://github.com/hxreborn/cleanshare/releases/download/v3.4.0/app-release.apk"
     },
-    "eu.hxreborn.phdp": {
-      "versionCode": 212000,
-      "versionName": "2.12.0",
-      "url": "https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk",
-      "sha256": "2d592f6c72a4e416fb0e49cfaca7438138b706f4b26a8188f39a6d6fcf09feb6",
-      "signerSha256": [
-        "32b98dc709a7ee15fae073493a1aeca5d428316cc0d8b8f878eed64ba37f3297"
-      ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/eu.hxreborn.phdp/releases/download/212000-2.12.0/phdp-v2.12.0-release.apk"
-    },
     "io.ente.auth.independent": {
       "versionCode": 1158,
       "versionName": "4.4.27",
@@ -485,14 +543,14 @@
       "source": "url:https://github.com/ente-io/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27.apk"
     },
     "io.github.alienware377.purpletvrevive": {
-      "versionCode": 41,
-      "versionName": "1.8.7-twitch31.7.0",
-      "url": "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk",
-      "sha256": "b4502442af8dc64936dfec52e36c56783abc5861a097856837717bdb1e7b970d",
+      "versionCode": 45,
+      "versionName": "1.9.3-twitch31.7.0",
+      "url": "https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.9.3-twitch31.7.0/purpletv-revive-1.9.3-module-twitch31.7.0.apk",
+      "sha256": "d44d5b34444d2ea4f7298aba98c4fb129adfb81245f8ca6105201437588cdff2",
       "signerSha256": [
         "81ed47a64ba527af008d203054e3b5d8f9af7de1cf99537c3cbdf1a01443bd19"
       ],
-      "source": "url:https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.8.7-twitch31.7.0/purpletv-revive-1.8.7-module-twitch31.7.0.apk"
+      "source": "url:https://github.com/alienware377/PurpleTV-ReVive/releases/download/v1.9.3-twitch31.7.0/purpletv-revive-1.9.3-module-twitch31.7.0.apk"
     },
     "io.github.kvmy666.duostatusbar": {
       "versionCode": 160,
@@ -505,14 +563,14 @@
       "source": "url:https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/download/160-2.2.5/DuoStatusBar-2.2.5.apk"
     },
     "io.github.linoleic.multiroute": {
-      "versionCode": 10356,
-      "versionName": "1.16.2",
-      "url": "https://github.com/Linoleic/MultiRoute/releases/download/10356-1.16.2/MultiRoute-10356-1.16.2.apk",
-      "sha256": "5ec9cf1dc24526b527225bd7e4e783e63b12e1b774c7cd3106df9985e6159c64",
+      "versionCode": 10479,
+      "versionName": "1.20.0",
+      "url": "https://github.com/Linoleic/MultiRoute/releases/download/10479-1.20.0/MultiRoute-10479-1.20.0.apk",
+      "sha256": "49731898249c9ad45ae2e74045638bd5ebb795842e7fd349289d16d252856c6f",
       "signerSha256": [
         "17ba5fc2424388d53380eb2dfbf761852ed764169ae77c994b9ea074449900a5"
       ],
-      "source": "url:https://github.com/Linoleic/MultiRoute/releases/download/10356-1.16.2/MultiRoute-10356-1.16.2.apk"
+      "source": "url:https://github.com/Linoleic/MultiRoute/releases/download/10479-1.20.0/MultiRoute-10479-1.20.0.apk"
     },
     "io.github.revenge.xposed": {
       "versionCode": 1904,
@@ -525,14 +583,14 @@
       "source": "url:https://github.com/revenge-mod/revenge-xposed/releases/download/1904/app-release.apk"
     },
     "io.github.tophtab.lspstore": {
-      "versionCode": 11208,
-      "versionName": "1.12.8",
-      "url": "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk",
-      "sha256": "57ac856810f0d707b80c3dea583c748c620e540b72eb05ed317595363aea8490",
+      "versionCode": 11501,
+      "versionName": "1.15.1",
+      "url": "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11501-1.15.1/LSP-Store-1.15.1.apk",
+      "sha256": "37540859c7b0b6559e59895f11fa35835a8595e8f5691597607847f4560e17ba",
       "signerSha256": [
         "b733f85831f27656fbbf0c424b0a76ceef74dd7ac3261423b0311dc6c8804fcb"
       ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11208-1.12.8/LSP-Store-1.12.8.apk"
+      "source": "url:https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/download/11501-1.15.1/LSP-Store-1.15.1.apk"
     },
     "io.github.vvb2060.keyattestation": {
       "versionCode": 198,
@@ -544,35 +602,45 @@
       ],
       "source": "url:https://github.com/vvb2060/KeyAttestation/releases/download/v1.8.4/KeyAttestation-v1.8.4.apk"
     },
-    "keepass2android.keepass2android_nonet": {
+    "io.homeassistant.companion.android": {
+      "versionCode": 26808,
+      "versionName": "2026.12.3-full",
+      "url": "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk",
+      "sha256": "46c50b57b969e825c57f177cafcbf488087dd6bb1161539f1c32a0081faa74b8",
+      "signerSha256": [
+        "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a"
+      ],
+      "source": "url:https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk"
+    },
+    "keepass2android.keepass2android": {
       "versionCode": 257,
       "versionName": "1.16-r2",
-      "url": "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk",
-      "sha256": "02523d4e574ac9f09f8738183e5cf46a16034be544e201ad98e01c690c1fb64b",
+      "url": "https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk",
+      "sha256": "99e6deed1410d656194453887b95cecfdc42d931c4e87579ced7d24dd5b9bf0f",
       "signerSha256": [
         "0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939"
       ],
-      "source": "url:https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android_nonet-Signed-arm64.apk"
+      "source": "url:https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-arm64.apk"
     },
     "moe.shizuku.privileged.api": {
-      "versionCode": 3511,
-      "versionName": "Shizuku+ 13.7.0.r3511",
-      "url": "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3511/Shizuku+-Drop-In-13.7.0.r3511.apk",
-      "sha256": "d6dd8121b0c469c685fbf6660652a2ee7d893eee86275d95c805272d5d9d57a9",
+      "versionCode": 3601,
+      "versionName": "Shizuku+ 13.7.0.r3601",
+      "url": "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3601/Shizuku+-Drop-In-13.7.0.r3601.apk",
+      "sha256": "8fb61b1762fd94cb61a21284e6a7bf81f02d94629dbceaa08b4669556b509993",
       "signerSha256": [
         "317c5ecad91285fc0f3cfd2c91775825d57541a6db253e94b15413264d055b80"
       ],
-      "source": "url:https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3511/Shizuku+-Drop-In-13.7.0.r3511.apk"
+      "source": "url:https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3601/Shizuku+-Drop-In-13.7.0.r3601.apk"
     },
     "one.dot.rex": {
-      "versionCode": 2612114,
-      "versionName": "1.9.4.261211",
-      "url": "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk",
-      "sha256": "0c7a69d41e7e362d9997a2a8ef8a6b2fc501b5a92acd3018463cd3ad7cd028a2",
+      "versionCode": 2612256,
+      "versionName": "1.9.6.261225",
+      "url": "https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612256-1.9.6.261225/Re.X-1.9.6.apk",
+      "sha256": "aaa3a8fb57511ffa813e07d7c5a60a14b4cd1d8504359c6b7947b55fee5e7f5a",
       "signerSha256": [
         "0ff9c9d08e92fbaa948643f73ed2b0a422e44f7a7f2c709d2323be57b5be3c09"
       ],
-      "source": "url:https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612114-1.9.4.261211/Re.X-1.9.4.apk"
+      "source": "url:https://github.com/Xposed-Modules-Repo/one.dot.rex/releases/download/2612256-1.9.6.261225/Re.X-1.9.6.apk"
     },
     "org.koreader.launcher": {
       "versionCode": 119462,
@@ -625,27 +693,65 @@
       "source": "url:https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse/releases/download/20-0.8.2-L/InstaEclipse-0.8.2.apk"
     },
     "tv.danmaku.bili": {
-      "versionCode": 9240300,
-      "versionName": "9.24.0",
+      "versionCode": 9250300,
+      "versionName": "9.25.0",
       "url": "https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk",
-      "sha256": "640808d91a9b8c51efe9056a984cddba3a67a99e2509dce52eb6b91dc0c1d09d",
+      "sha256": "016e71d1abb729ab648f8b55638ab3a3e9c94260f2fdf121ddab941e976ecb4f",
       "signerSha256": [
         "93ba270f5521139ecafe4bb638ac5b1198bc548f62d9fd8f8580a079faf5910e"
       ],
       "source": "url:https://dl.hdslb.com/mobile/latest/android64/iBiliPlayer-bili.apk"
     },
     "ymg.pwcca.facebookgoodies": {
-      "versionCode": 37,
-      "versionName": "1.5.5",
-      "url": "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk",
-      "sha256": "07fb7e5a550050108fe41b17d19e1fb03a803e655bc598d02ec8191bd6758cf0",
+      "versionCode": 38,
+      "versionName": "1.5.6",
+      "url": "https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.6/FacebookGoodies-1.5.6.apk",
+      "sha256": "ef2bcd5d4d1eb9caf151d434f4dd7fb00058b09604cb00cdd97ce090e5ccb287",
       "signerSha256": [
         "72762d6490a95d3ca5acb773df7a26d13e609f9c629e2bfe4e93f3602012989a"
       ],
-      "source": "url:https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.5/FacebookGoodies-1.5.5.apk"
+      "source": "url:https://github.com/YMGPwcca/FacebookGoodies/releases/download/v1.5.6/FacebookGoodies-1.5.6.apk"
+    },
+    "io.github.codeg0blin.videowallpaper": {
+      "versionCode": 10,
+      "versionName": "1.3.0",
+      "url": "https://f-droid.org/repo/io.github.codeg0blin.videowallpaper_10.apk",
+      "sha256": "17747c6c76412c3b4bd4bb46cad1821db3301f1db740bd69ced9f065a1d96362",
+      "repoFingerprint": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
+      "signerSha256": [
+        "4de2f00e611deff44e22c66feced58a582d36f3bdb283d625e66b41469ee42f5"
+      ],
+      "preferredSigner": "4de2f00e611deff44e22c66feced58a582d36f3bdb283d625e66b41469ee42f5",
+      "size": 5019152,
+      "mirrors": [
+        "https://fdroid.tetaneutral.net/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.agdsn.de/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.fau.de/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk",
+        "https://ftp.gwdg.de/pub/android/fdroid/repo/io.github.codeg0blin.videowallpaper_10.apk"
+      ]
+    },
+    "com.akylas.documentscanner": {
+      "versionCode": 170,
+      "versionName": "2.00.4.170",
+      "url": "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk",
+      "sha256": "7c71244aadab086d1b8e384668436ca23a9b2a376cb59e1fef20a12aa57c4c4f",
+      "signerSha256": [
+        "0d10aa10e03a7e769722be4388be63bd157a7b7bf196fb3cebab8737f96ca871"
+      ],
+      "source": "url:https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.documentscanner/android/github/2.00.4/170/app-arm64-v8a-release.apk"
+    },
+    "com.akylas.cardwallet": {
+      "versionCode": 93,
+      "versionName": "2.00.4.93",
+      "url": "https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk",
+      "sha256": "bec300e2233ed7a23ce40f9c346532971e5403c9b66a9b78e227094750a1cf60",
+      "signerSha256": [
+        "0d10aa10e03a7e769722be4388be63bd157a7b7bf196fb3cebab8737f96ca871"
+      ],
+      "source": "url:https://github.com/ossappscollective/OSS-DocumentScanner/releases/download/com.akylas.cardwallet/android/github/2.00.4/93/app-arm64-v8a-release.apk"
     }
   },
   "repoTimestamps": {
-    "https://f-droid.org/repo": 1797797630992
+    "https://f-droid.org/repo": 1798305018932
   }
 }

@@ -24,17 +24,6 @@
     ...
   }:
     lib.attrsets.optionalAttrs (system == "x86_64-linux") (let
-      openwrtCatalogHashes = import ./_openwrt-catalog-hashes.nix;
-      # Release feed indexes can change in place after ImageBuilder's cache
-      # was generated. Refresh only the verified indexes; package downloads
-      # retain their individual checksum verification.
-      openwrtFetchurl = args:
-        pkgs.fetchurl (
-          args
-          // lib.optionalAttrs (builtins.hasAttr (args.url or "") openwrtCatalogHashes) {
-            hash = openwrtCatalogHashes.${args.url};
-          }
-        );
       commonArgs = {
         inherit pkgs;
         target = "x86";
@@ -79,11 +68,7 @@
       };
     in {
       packages = {
-        "openwrt-r1-router" = inputs.openwrt-imagebuilder.lib.build (commonArgs
-          // {
-            release = "25.12.6";
-            fetchurl = openwrtFetchurl;
-          });
+        "openwrt-r1-router" = inputs.openwrt-imagebuilder.lib.build commonArgs;
         "immortalwrt-r1-router" = inputs.immortalwrt-imagebuilder.lib.build commonArgs;
       };
     });

@@ -22,7 +22,7 @@ stdenvNoCC.mkDerivation {
   meta = {
     description = "Yara-Rules/rules community ruleset for malware hunting";
     homepage = "https://github.com/Yara-Rules/rules";
-    license = lib.licenses.mit;
+    license = lib.licenses.gpl2Only;
     platforms = lib.platforms.all;
   };
 }

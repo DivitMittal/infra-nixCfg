@@ -9,7 +9,7 @@
   # one we can generate), so they never land in git or the declarative UCI
   # JSON (which only ever contains the CHANGEME placeholders from
   # network.nix). flake/network/openwrt/openwrt-r1.nix's `set_wan_credentials` decrypts
-  # them from infra-nixCfg-secrets at deploy time and writes each line's
+  # them from secrets at deploy time and writes each line's
   # "username\npassword" into a root-only file over SSH — this hook then
   # reads those files and applies them to live UCI.
   uci.files = lib.optionals (wanMode == "pppoe") [

@@ -5,7 +5,7 @@
   ...
 }: {
   imports = [
-    inputs.infra-nixCfg-secrets.homeManagerConfigurations.aercAccounts
+    inputs.secrets.homeManagerConfigurations.aercAccounts
   ];
 
   programs.aerc = {

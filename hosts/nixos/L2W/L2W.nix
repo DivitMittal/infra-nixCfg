@@ -40,35 +40,12 @@
     '';
   };
 
-  # The Linux side of L2's Windows/WSL split (see common/hosts/win/packages.nix):
-  # language toolchains and CLI/TUI tools, which were previously scoop installs
-  # on Windows.
-  environment.systemPackages = with pkgs; [
-    # Toolchains
-    nodejs
-    bun
-    uv
-    python3
-    rustup
-
-    # CLI and TUI tools
-    ripgrep
-    fd
-    fzf
-    jq
-    lazygit
-    yazi
-    zoxide
-    neovim
-    gh
-    croc
-    ouch
-    ffmpeg
-
-    # Coding agents
-    claude-code
-    codex
-  ];
+  # Most toolchains, CLIs, and coding agents for L2's Windows/WSL split
+  # (common/hosts/win/packages.nix) come from homeConfigurations.L2W
+  # (profiles.ttyDev + ai-nixCfg: nodejs, bun, uv, cargo/rustc, nvchad,
+  # unfree ouch, ffmpeg, yazi, claude-code, codex, etc.). Keep python3 at the
+  # system level because home/dev/python/python.nix ships uv without python3 on PATH.
+  environment.systemPackages = [pkgs.python3];
 
   # The distro was imported from the NixOS-WSL 26.05 tarball.
   system.stateVersion = "26.05";

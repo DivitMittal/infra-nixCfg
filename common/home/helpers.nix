@@ -23,11 +23,13 @@ in
       ++ lib.attrsets.attrValues {
         inherit
           (pkgs)
+          dix
           nurl
           nix-melt
           nix-tree
           cachix
           ;
+        inherit (pkgs.custom) cade rom;
       };
     programs.nix-index = {
       enable = true;

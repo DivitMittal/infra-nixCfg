@@ -26,10 +26,7 @@ in {
         ;
     }
     ++ lib.optionals (!deferCli) deferredClis
-    # leetcode-tui's flake uses darwin.apple_sdk_11_0 (removed even from the
-    # 26.05 nixpkgs Intel Macs are pinned to) and its cargo build needs
-    # oniguruma against current nixpkgs. The release binary, published for
-    # x86_64-linux only, is packaged in ai-nixCfg as leetui.
+    # Prebuilt leetcode-tui binary (x86_64-linux only), packaged in ai-nixCfg as leetui.
     ++ lib.optional (hostPlatform.system == "x86_64-linux") customPkgs.leetui
     ## muse.ai personal agent client (nikships/muse-cli)
     ++ [pkgs.custom.muse-cli]

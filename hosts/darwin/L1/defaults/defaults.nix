@@ -11,13 +11,15 @@
       NSTableViewDefaultSizeMode = 3; # 1 = Small, 2 = Medium, 3 = Large (sidebar icons)
       ## Windows
       NSAutomaticWindowAnimationsEnabled = false;
+      NSWindowResizeTime = 0.001;
+      NSScrollAnimationEnabled = false;
       NSWindowShouldDragOnGesture = true;
       ## UI
       _HIHideMenuBar = false;
       AppleInterfaceStyle = "Dark";
       AppleIconAppearanceTheme = "RegularDark";
       AppleInterfaceStyleSwitchesAutomatically = false;
-      #AppleFontSmoothing = 2;
+      AppleFontSmoothing = 0; # Off: thinner text. CGFontRenderingFontSmoothingDisabled no longer has any effect.
       ## Keyboard
       ApplePressAndHoldEnabled = false;
       InitialKeyRepeat = 15; # First key repeat delay, default is 15 (225 ms); 1 = 15ms
@@ -48,10 +50,10 @@
     dock = {
       ## Autohide
       autohide = true;
-      autohide-delay = 0.175;
-      autohide-time-modifier = 1.5;
+      autohide-delay = 0.0;
+      autohide-time-modifier = 0.0;
       ## Mission Control
-      expose-animation-duration = 1.5;
+      expose-animation-duration = 0.1;
       expose-group-apps = false;
       ## UI
       mouse-over-hilite-stack = true;
@@ -63,8 +65,8 @@
       launchanim = false;
       tilesize = 20;
       largesize = 64;
-      magnification = true;
-      mineffect = "genie";
+      magnification = false;
+      mineffect = "scale";
       ## Items
       persistent-apps = [];
       static-only = true; # only open apps
@@ -128,10 +130,13 @@
       AppleHighlightColor = "1.000000 0.733333 0.721569 Red";
       AppleMenuBarFontSize = "large";
       NSConvolutionOverride1 = 1.0;
+      QLPanelAnimationDuration = 0;
     };
 
     ## Accessibility
     "com.apple.universalaccess" = {
+      reduceTransparency = true;
+      reduceMotion = true;
       contrast = "0.04";
       cursorIsCustomized = 1;
       cursorFill = {

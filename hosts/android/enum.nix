@@ -10,22 +10,24 @@
   withSystem,
   ...
 }: let
-  extended = system: host:
+  extended = system: host: extraModules:
     withSystem system ({pkgs, ...}:
       inputs.nix-android.lib.mkDevice {
         inherit system;
-        modules = [
-          inputs.nix-android-extensions.androidModules.default
-          ../../modules/hosts/android/uniclipboard.nix
-          (./. + "/${host}/device.nix")
-          (./. + "/${host}/extensions.nix")
-          {
-            _module.args = {
-              inherit pkgs;
-              flake = {inherit self inputs;};
-            };
-          }
-        ];
+        modules =
+          [
+            inputs.nix-android-extensions.androidModules.default
+            ../../modules/hosts/android/uniclipboard.nix
+            (./. + "/${host}/device.nix")
+            (./. + "/${host}/extensions.nix")
+            {
+              _module.args = {
+                inherit pkgs;
+                flake = {inherit self inputs;};
+              };
+            }
+          ]
+          ++ extraModules;
         lockFile = ./. + "/${host}/apps.lock.json";
       });
   e1 = extraModules:
@@ -35,13 +37,13 @@
       lockFile = ./E1/apps.lock.json;
     };
 in {
-  flake.androidConfigurations.M1 = extended "x86_64-darwin" "M1";
+  flake.androidConfigurations.M1 = extended "x86_64-darwin" "M1" [];
 
   # Echo Show 5, plugged into T2 by USB; T2 is its controller.
   flake.androidConfigurations.E1 = e1 [];
 
   # Boox C69 HD, managed over USB from L1. Confirm its ABI before adding APKs.
-  flake.androidConfigurations.B1 = extended "x86_64-darwin" "B1";
+  flake.androidConfigurations.B1 = extended "x86_64-darwin" "B1" [];
 
   perSystem = {
     system,
@@ -49,7 +51,33 @@ in {
     lib,
     ...
   }: let
-    devices = map (host: (extended system host).config.extensions) ["M1" "B1"];
+    deploy = host: let
+      prefix = lib.toLower host;
+      name = "${prefix}-deploy";
+      packages = self.packages.${system};
+      tools = {
+        M1 = ["android" "ksu" "keyboard" "rexpocket" "enforcedoze" "vector" "titanium" "nexfusion" "morphe" "koreader" "accessibility" "aera-theme"];
+        B1 = ["device" "magisk" "keyboard" "syncthing" "koreader"];
+        E1 = ["android"];
+      };
+      toolArg = key: let
+        pkg =
+          {
+            android = "android-rebuild";
+            koreader = "${prefix}-koreader-deploy";
+          }.${
+            key
+          } or "${prefix}-${key}";
+      in "--tool ${key}=${lib.getExe' packages.${pkg} pkg}";
+    in
+      pkgs.writeShellApplication {
+        inherit name;
+        text = ''
+          exec ${pkgs.python3}/bin/python3 -B ${./deploy/deploy.py} --device ${host} \
+            ${lib.concatMapStringsSep " " toolArg tools.${host}} "$@"
+        '';
+      };
+    devices = map (host: (extended system host []).config.extensions) ["M1" "B1"];
     collect = key: lib.foldl' (acc: device: acc // device.${key}) {} devices;
   in
     lib.mkMerge [
@@ -70,6 +98,28 @@ in {
         checks =
           collect "checks"
           // {
+            # The real packs need FLACs that only exist on the controllers, so
+            # check M1's manifest with packs built from placeholder audio.
+            m1-cucuto =
+              (extended system "M1" [
+                ({
+                  lib,
+                  pkgs,
+                  flake,
+                  ...
+                }: {
+                  extensions.cucuto.packs =
+                    lib.mkForce
+                    (import ./M1/cucuto.nix {
+                      inherit pkgs flake;
+                      placeholderAudio = true;
+                    }).packs;
+                })
+              ]).config.extensions.checks.m1-cucuto;
+            android-deploy = pkgs.runCommand "android-deploy-tests" {nativeBuildInputs = [pkgs.python3];} ''
+              python3 -B -m unittest discover -s ${./deploy}
+              touch "$out"
+            '';
             e1-twrp = pkgs.runCommand "e1-twrp-tests" {nativeBuildInputs = [pkgs.python3];} ''
               python3 -B -m unittest discover -s ${./E1/recovery} -p test_twrp.py
               touch "$out"
@@ -103,6 +153,9 @@ in {
           '';
       })
       (lib.attrsets.optionalAttrs (builtins.elem system ["aarch64-darwin" "x86_64-darwin" "x86_64-linux"]) {
+        packages.m1-deploy = deploy "M1";
+        packages.b1-deploy = deploy "B1";
+        packages.e1-deploy = deploy "E1";
         # aarch64-darwin (ASL1) and x86_64-linux (T2, E1's controller) get the
         # CLI straight from upstream. nix-android's own flake restricts its
         # `systems` to x86_64-linux/aarch64-darwin, so x86_64-darwin (L1) has no

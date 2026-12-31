@@ -11,4 +11,8 @@ _: {
   # Lan Mouse's wlroots backend needs a keyboard keymap even when the desk
   # has no physical input devices attached to this box.
   programs.ydotool.enable = true;
+
+  # Lan Mouse peer listener (common/shared/lan-mouse.nix); Home Manager cannot
+  # open NixOS firewall ports directly.
+  networking.firewall.interfaces.enp2s0f0.allowedUDPPorts = [4242];
 }

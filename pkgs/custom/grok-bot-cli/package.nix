@@ -5,19 +5,14 @@
 {
   lib,
   stdenvNoCC,
-  fetchurl,
+  sources,
   makeWrapper,
   nodejs_22,
   ...
 }:
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation {
   pname = "grok-bot-cli";
-  version = "0.12.5";
-
-  src = fetchurl {
-    url = "https://registry.npmjs.org/grok-bot-cli/-/grok-bot-cli-${version}.tgz";
-    hash = "sha512-NkEvKmbCaPf3T4zvRVyqcS1ONgwcLSskec0zhn7thzOuoHhASgg/gIn/vMAF6P+WQ8P4RjSXzrXVCcgSxlcysg==";
-  };
+  inherit (sources.grok-bot-cli) version src;
 
   nativeBuildInputs = [makeWrapper];
 

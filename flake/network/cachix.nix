@@ -1,23 +1,12 @@
-{inputs, ...}: {
-  perSystem = {pkgs, ...}: let
-    configuration = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../../network/cachix/personal.nix];
-    };
-    command = pkgs.writeShellApplication {
+{inputs, ...}: let
+  mkTofuApp = import ./_mkTofuApp.nix;
+in {
+  perSystem = {pkgs, ...}:
+    mkTofuApp {
+      inherit inputs pkgs;
       name = "cachix-personal";
-      runtimeInputs = [pkgs.opentofu pkgs.python3 pkgs.rage];
-      text = ''
-        export CACHIX_TF_CONFIG=${configuration}
-        export CACHIX_TF_LOCK=${../../network/cachix/.terraform.lock.hcl}
-        exec python3 ${../../network/cachix/manage.py} "$@"
-      '';
+      modules = [../../network/cachix/personal.nix];
+      script = ../../network/cachix/manage.py;
+      lockFile = ../../network/cachix/.terraform.lock.hcl;
     };
-  in {
-    packages.cachix-personal-tf = configuration;
-    apps.cachix-personal = {
-      type = "app";
-      program = "${command}/bin/cachix-personal";
-    };
-  };
 }

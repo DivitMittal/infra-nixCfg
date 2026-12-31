@@ -28,7 +28,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   meta = {
     description = "Lossless audio output device switcher for macOS";
     homepage = "https://github.com/vincentneo/LosslessSwitcher";
-    license = lib.licenses.mit;
+    license = lib.licenses.gpl3Only;
     platforms = lib.platforms.darwin;
     maintainers = with lib.maintainers; [DivitMittal];
     sourceProvenance = with lib.sourceTypes; [binaryNativeCode];

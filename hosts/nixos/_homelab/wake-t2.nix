@@ -7,7 +7,7 @@
   inputs,
   ...
 }: let
-  t2Mac = inputs.infra-nixCfg-secrets.homelab.macs.T2;
+  t2Mac = inputs.secrets.homelab.macs.T2;
 in {
   environment.systemPackages = [
     (pkgs.writeShellApplication {

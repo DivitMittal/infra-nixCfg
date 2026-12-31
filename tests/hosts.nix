@@ -15,9 +15,8 @@
   installerDirs = hostDirs "iso" ++ hostDirs "netboot";
 
   ## System-only hosts with no home-manager profile, on purpose:
-  ## T1 is the home-lab router appliance; L2W is the NixOS-WSL evaluator
-  ## inside L2's Windows install (L2 itself carries the home config).
-  systemOnly = ["T1" "L2W"];
+  ## T1 is the home-lab router appliance.
+  systemOnly = ["T1"];
 
   sorted = lib.sort lib.lessThan;
   missingFrom = attrs: names: lib.filter (n: !(attrs ? ${n})) names;

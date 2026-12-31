@@ -1,8 +1,4 @@
-{
-  inputs,
-  lib,
-  ...
-}: {
+{inputs, ...}: {
   imports = [
     inputs.nixos-hardware.nixosModules.apple-t2
   ];
@@ -12,5 +8,6 @@
   boot.kernelModules = ["kvm-intel"];
   boot.extraModulePackages = [];
 
-  networking.useDHCP = lib.mkDefault true;
+  networking.useDHCP = false;
+  networking.dhcpcd.enable = false;
 }

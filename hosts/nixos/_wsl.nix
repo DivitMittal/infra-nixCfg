@@ -5,9 +5,8 @@
   lib,
   ...
 }: {
-  # Windows manages networking in WSL2; NetworkManager has no interfaces to
-  # bring online and NetworkManager-wait-online fails on switch.
-  networking.networkmanager.enable = lib.mkForce false;
+  # Windows manages networking and filtering in WSL2.
+  networking.firewall.enable = false;
   networking.nameservers = [];
 
   wsl = {

@@ -144,6 +144,20 @@
         source = sources.zoxide-x86_64-darwin;
         stripPrefix = "";
       };
+      yazi = mkPrebuiltBin {
+        pname = "yazi";
+        source = sources.yazi-x86_64-darwin;
+        bins = ["yazi" "ya"];
+        isZip = true;
+        extraInstall = ''
+          install -Dm644 yazi-*/completions/yazi.fish "$out/share/fish/vendor_completions.d/yazi.fish"
+          install -Dm644 yazi-*/completions/ya.fish "$out/share/fish/vendor_completions.d/ya.fish"
+          install -Dm644 yazi-*/completions/_yazi "$out/share/zsh/site-functions/_yazi"
+          install -Dm644 yazi-*/completions/_ya "$out/share/zsh/site-functions/_ya"
+          install -Dm644 yazi-*/completions/yazi.bash "$out/share/bash-completion/completions/yazi"
+          install -Dm644 yazi-*/completions/ya.bash "$out/share/bash-completion/completions/ya"
+        '';
+      };
       carapace = mkPrebuiltBin {
         pname = "carapace";
         source = sources.carapace-x86_64-darwin;
@@ -206,6 +220,24 @@
             ];
           };
       });
+      # areofyl/fetch, plus a `fastfetch=<seconds>` config key: its info lines come
+      # from fastfetch's own output (the user's fastfetch config, minus the logo)
+      # instead of fetch's built-in fields, so the two can't drift apart.
+      # Used by home/tty/ascii/fetch.nix.
+      areofyl-fetch = (self.callPackage "${inputs.areofyl-fetch}/nix/package.nix" {}).overrideAttrs (old: {
+        patches = (old.patches or []) ++ [./areofyl-fetch-info.patch];
+      });
+      # lazyjj 0.6.1's `commander::files::tests::get_file_diff` insta snapshot
+      # predates jujutsu 0.48.0's hunk header context (`@@ -0,0 +1,1 @@ AAA`).
+      # nixpkgs-unstable already skips that test; only 26.05, paired here with the
+      # prebuilt jujutsu, still runs it. Elsewhere keep the cached build.
+      lazyjj =
+        if super.stdenv.hostPlatform.system == "x86_64-darwin"
+        then
+          super.lazyjj.overrideAttrs (_: {
+            doCheck = false;
+          })
+        else super.lazyjj;
       # nixpkgs' vicinae is Linux-only (meta.platforms has no darwin).
       # aarch64-darwin: vicinae's own flake package (cached at vicinae.cachix.org).
       # x86_64-darwin: vicinae's pinned nixpkgs has dropped that system and throws,
@@ -244,17 +276,19 @@
                 -e 's/\b(radius|[A-Za-z]+Radius)(: *)[0-9.]+ *$/\1\20/' \
                 -e 's/\b(radius|[A-Za-z]+Radius)(: *)([A-Za-z_.]+\.)?(height|width|_controlHeight) *\/ *2 *$/\1\20/'
 
-              # macOS screenshots: Vicinae already falls back to scanning
-              # `com.apple.screencapture location` (~/Pictures/Screenshots) when
-              # Spotlight is off, but gates every file on the Spotlight xattr
-              # `com.apple.metadata:kMDItemIsScreenCapture`. When a dedicated
-              # screenshot folder (not ~/Desktop) is configured, accept any valid
-              # image/video in it (readFiles already validates via QImageReader/MIME).
+              # Use the dedicated capture folder directly. A failed synchronous
+              # Spotlight query otherwise marks even a successful scan as an error.
+              # Keep Spotlight and the capture xattr filter for the shared Desktop.
               if [ -f src/server/src/services/screenshots/macos/macos-screenshot-provider.mm ]; then
                 substituteInPlace src/server/src/services/screenshots/macos/macos-screenshot-provider.mm \
                   --replace-fail \
+                    'const auto directory = screenshotDirectory();' \
+                    'const auto directory = screenshotDirectory();
+                    if (QDir(directory) != QDir(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)))
+                      return readFiles({}, directory, false);' \
+                  --replace-fail \
                     'if (hasCaptureAttribute(file.absoluteFilePath())) {' \
-                    'if (directory != QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) || hasCaptureAttribute(file.absoluteFilePath())) {'
+                    'if (folder != QDir(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)) || hasCaptureAttribute(file.absoluteFilePath())) {'
               fi
             '';
         });

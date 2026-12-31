@@ -12,9 +12,9 @@
 }: let
   # Optional access token (for reserved topics on ntfy.sh or a self-hosted
   # server with auth). Create it with
-  # `agenix -e secrets/comms/ntfy-token.age` in infra-nixCfg-secrets; until
+  # `agenix -e secrets/comms/ntfy-token.age` in secrets; until
   # then the CLI works anonymously.
-  secretFile = inputs.infra-nixCfg-secrets + "/secrets/comms/ntfy-token.age";
+  secretFile = inputs.secrets + "/secrets/comms/ntfy-token.age";
   haveSecret = builtins.pathExists secretFile;
 
   # NTFY_TOKEN is read by both `ntfy publish` and `ntfy subscribe`. The

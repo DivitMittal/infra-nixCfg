@@ -15,7 +15,7 @@
   inherit (homelab.r0) ssid;
 
   # Kept clear of T1's own USB adapter (RTL8821CU, hosts/nixos/T1), which
-  # runs the T1-WLED AP on 2.4 GHz channel 6: R0 takes 1 and the low 5 GHz
+  # runs the R1 AP on 2.4 GHz channel 6: R0 takes 1 and the low 5 GHz
   # block. Both radios sit in the same room, so overlapping channels would
   # halve each other's airtime.
   channels = {

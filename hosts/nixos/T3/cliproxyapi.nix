@@ -3,7 +3,7 @@
 #
 # OAuth state stays in /var/lib/cliproxyapi/auth and provider keys
 # (secrets/<provider-name>-api-key) in /var/lib/cliproxyapi/secrets. The LAN
-# client key and the management key come from agenix (infra-nixCfg-secrets
+# client key and the management key come from agenix (secrets
 # homelab/cliproxyapi-*.age). None of them belong in git.
 {
   config,
@@ -17,7 +17,7 @@
   secretDir = "${stateDir}/secrets";
   configFile = "${stateDir}/config.yaml";
   package = inputs.ai-nixCfg.packages.${pkgs.stdenvNoCC.hostPlatform.system}.cliproxyapi-plus;
-  secretFile = name: inputs.infra-nixCfg-secrets + "/secrets/homelab/${name}.age";
+  secretFile = name: inputs.secrets + "/secrets/homelab/${name}.age";
   agenixSecret = name: {
     file = secretFile name;
     owner = "div";

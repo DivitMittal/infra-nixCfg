@@ -23,7 +23,6 @@
   fakeBin = name: pkgs.writeShellScriptBin name "";
   kanataPkg = fakeBin "kanata";
   trayPkg = fakeBin "kanata-tray";
-  spotifydPkg = fakeBin "spotifyd";
 
   defaults = evalDarwin {};
 
@@ -37,25 +36,28 @@
         // extra;
     };
 
-  tray = evalDarwin {
-    services.kanata-tray = {
-      enable = true;
-      package = trayPkg;
-      environment.KANATA_RSCROLL = "1";
+  trayWith = environment:
+    evalDarwin {
+      services.kanata-tray = {
+        enable = true;
+        package = trayPkg;
+        inherit environment;
+      };
     };
-  };
+  tray = trayWith {KANATA_RSCROLL = "1";};
 
-  spotifyd = evalDarwin {
-    services.spotify-daemon = {
-      enable = true;
-      package = spotifydPkg;
-      settings.global.bitrate = 320;
-    };
-  };
-
-  buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.daemonBuster.text;
-  disables = domain: svc: script: contains "launchctl disable ${domain}/\"${svc}\"" script;
-  enables = domain: svc: script: contains "launchctl enable ${domain}/\"${svc}\"" script;
+  buster = cfg: (evalDarwin {system.daemonBuster = {enable = true;} // cfg;}).system.activationScripts.postActivation.text;
+  ## Each loop is `for daemon_buster_svc in <services>; do` over one domain; a
+  ## disable loop opens with bootout, a re-enable loop with enable.
+  busterServices = verb: domain: script:
+    lib.concatMap (
+      m:
+        if lib.isList m && lib.elemAt m 1 == domain && lib.elemAt m 2 == verb
+        then lib.splitString " " (lib.elemAt m 0)
+        else []
+    ) (builtins.split "for daemon_buster_svc in ([^;]*); do[[:space:]]+daemon_buster_target=\"([^$]*)/[$]daemon_buster_svc\"[[:space:]]+/bin/launchctl (bootout|enable)" (plain script));
+  disables = domain: svc: script: lib.elem svc (busterServices "bootout" domain script);
+  enables = domain: svc: script: lib.elem svc (busterServices "enable" domain script);
   ## Store-path context must be dropped before regex matching.
   plain = builtins.unsafeDiscardStringContext;
   contains = needle: haystack: lib.hasInfix (plain needle) (plain haystack);
@@ -68,17 +70,17 @@ in {
   };
 
   testKanataRunsPackageBinary = {
-    expr = contains "${lib.getExe kanataPkg} --nodelay" (kanata {}).launchd.daemons.kanata.script;
+    expr = contains "${lib.getExe kanataPkg} --nodelay" (kanata {}).launchd.daemons.kanata.command;
     expected = true;
   };
 
   testKanataWithoutConfigOmitsCfgFlag = {
-    expr = contains "--cfg" (kanata {}).launchd.daemons.kanata.script;
+    expr = contains "--cfg" (kanata {}).launchd.daemons.kanata.command;
     expected = false;
   };
 
   testKanataWithConfigPassesCfgFlag = {
-    expr = matches ".*--cfg /nix/store/[a-z0-9]+-kanata\\.kbd.*" (kanata {config = "(defsrc caps)";}).launchd.daemons.kanata.script;
+    expr = matches ".*--cfg /nix/store/[a-z0-9]+-kanata\\.kbd.*" (kanata {config = "(defsrc caps)";}).launchd.daemons.kanata.command;
     expected = true;
   };
 
@@ -92,9 +94,10 @@ in {
     expected = "bar";
   };
 
-  testKanataInstallsSudoersRule = {
+  ## The daemon already runs as root, so it must not open a sudo path.
+  testKanataInstallsNoSudoersRule = {
     expr = (kanata {}).environment.etc ? "sudoers.d/kanata";
-    expected = true;
+    expected = false;
   };
 
   ## ── kanata-tray ───────────────────────────────────────────────────────────
@@ -103,14 +106,22 @@ in {
     expected = false;
   };
 
-  testKanataTrayRunsTrayBinary = {
-    expr = tray.launchd.user.agents.kanata-tray.command;
-    expected = "sudo --preserve-env ${trayPkg}/bin/kanata-tray";
+  testKanataTrayRunsRootLauncher = {
+    expr = matches "/usr/bin/sudo -n /nix/store/[a-z0-9]+-kanata-tray-root" tray.launchd.user.agents.kanata-tray.command;
+    expected = true;
   };
 
-  testKanataTrayPassesEnvironment = {
-    expr = tray.launchd.user.agents.kanata-tray.environment;
-    expected = {KANATA_RSCROLL = "1";};
+  ## The environment is baked into the launcher, so changing it changes the
+  ## launcher's store path, and nothing is left for the caller to inject.
+  testKanataTrayBakesEnvironmentIntoLauncher = {
+    expr = {
+      launcherChanges = tray.launchd.user.agents.kanata-tray.command != (trayWith {}).launchd.user.agents.kanata-tray.command;
+      agentEnvironment = tray.launchd.user.agents.kanata-tray.environment;
+    };
+    expected = {
+      launcherChanges = true;
+      agentEnvironment = {};
+    };
   };
 
   testKanataTrayInstallsSudoersRule = {
@@ -118,20 +129,9 @@ in {
     expected = true;
   };
 
-  ## ── spotify-daemon ────────────────────────────────────────────────────────
-  testSpotifyDaemonDisabledByDefault = {
-    expr = defaults.launchd.user.agents ? spotify-daemon;
-    expected = false;
-  };
-
-  testSpotifyDaemonRunsPackageBinaryWithConfig = {
-    expr = matches "${lib.escapeRegex (lib.getExe spotifydPkg)} --no-daemon --config-path /nix/store/[a-z0-9]+-spotifyd\\.toml" spotifyd.launchd.user.agents.spotify-daemon.script;
-    expected = true;
-  };
-
   ## ── daemon-buster ─────────────────────────────────────────────────────────
   testDaemonBusterDisabledByDefault = {
-    expr = defaults.system.activationScripts ? daemonBuster && defaults.system.activationScripts.daemonBuster.text != "";
+    expr = contains "daemon-buster:" defaults.system.activationScripts.postActivation.text;
     expected = false;
   };
 
@@ -205,7 +205,7 @@ in {
         extra.disable.user = ["com.apple.dprivacyd"];
       };
     in
-      lib.length (lib.filter (l: l == "launchctl disable gui/501/\"com.apple.dprivacyd\" || true") (map lib.trim (lib.splitString "\n" s)));
+      lib.count (svc: svc == "com.apple.dprivacyd") (busterServices "bootout" "gui/501" s);
     expected = 1;
   };
 }

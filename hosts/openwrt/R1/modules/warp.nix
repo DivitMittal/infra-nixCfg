@@ -27,8 +27,8 @@
   #
   # Regenerating the account (one-time setup was done 2026-11-28):
   #   nix run nixpkgs#wgcf -- register --accept-tos && nix run nixpkgs#wgcf -- generate
-  #   then in infra-nixCfg-secrets: ragenix -e secrets/network/R1-warp-profile.age
-  #   (paste wgcf-profile.conf), nix flake update infra-nixCfg-secrets here,
+  #   then in secrets: ragenix -e secrets/network/R1-warp-profile.age
+  #   (paste wgcf-profile.conf), nix flake update secrets here,
   #   and redeploy with nix run .#r1-router root@192.168.2.1.
   isDmz = wanMode == "dmz";
 in {

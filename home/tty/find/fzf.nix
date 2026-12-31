@@ -8,6 +8,7 @@
   fd_opts = lib.strings.concatStringsSep " " ["--hidden"];
   delta_opts = lib.strings.concatStringsSep " " ["--paging=never"];
   inherit (lib) mkIf;
+  sources = pkgs.callPackage ../../../pkgs/_sources/generated.nix {};
 in {
   programs.fzf = {
     enable = true;
@@ -25,7 +26,9 @@ in {
       "--multi"
       "--cycle"
       "--border"
-      "--height 50%"
+      "--height=30%"
+      "--layout=reverse"
+      "--info=inline"
       "--bind='right:select'"
       "--bind='left:deselect'"
       "--bind='tab:down'"
@@ -40,12 +43,7 @@ in {
     plugins = [
       {
         name = "fzf";
-        src = pkgs.fetchFromGitHub {
-          owner = "PatrickF1";
-          repo = "fzf.fish";
-          rev = "main";
-          hash = "sha256-H7HgYT+okuVXo2SinrSs+hxAKCn4Q4su7oMbebKd/7s=";
-        };
+        inherit (sources.fish-fzf) src;
       }
     ];
 

@@ -7,6 +7,7 @@
   ...
 }: let
   desk = config.shared.lanMouse;
+  sources = pkgs.callPackage ../../../pkgs/_sources/generated.nix {};
   hostName = config.hostSpec.hostName;
   # L2 here is the separate NixOS boot; its Windows boot uses the exported spec.
   deskHost = builtins.elem hostName ["L1" "T2"];
@@ -16,12 +17,9 @@
   upstreamApp =
     if hostPlatform.system == "x86_64-darwin"
     then
-      pkgs.runCommand "lan-mouse-0.11.0" {
+      pkgs.runCommand "lan-mouse-${sources.lan-mouse-x86_64-darwin.version}" {
         nativeBuildInputs = [pkgs.unzip];
-        src = pkgs.fetchurl {
-          url = "https://github.com/feschber/lan-mouse/releases/download/v0.11.0/lan-mouse-macos-intel.zip";
-          hash = "sha256-0kw4zPUAYatxCCYAPBnRDhJDQV/6GPQh1EmLK4WMi2Q=";
-        };
+        inherit (sources.lan-mouse-x86_64-darwin) src;
         meta.mainProgram = "lan-mouse";
       } ''
         mkdir -p "$out/Applications" "$out/bin"
@@ -32,8 +30,8 @@
       # The upstream flake's cargo build panics (exit 101) on current
       # nixpkgs, so use the release binary instead (same version as L2
       # Windows). Only x86_64-linux is tracked; aarch64 still builds.
-      pkgs.runCommand "lan-mouse-0.11.0" {
-        src = (pkgs.callPackage ../../../pkgs/_sources/generated.nix {}).lan-mouse-x86_64-linux.src;
+      pkgs.runCommand "lan-mouse-${lib.removePrefix "v" sources.lan-mouse-x86_64-linux.version}" {
+        inherit (sources.lan-mouse-x86_64-linux) src;
         meta.mainProgram = "lan-mouse";
       } ''
         install -Dm555 "$src" "$out/bin/lan-mouse"
@@ -70,6 +68,14 @@
       <string>Share mouse and keyboard with L2 and T2 on the local network.</string>
     </dict></plist>
   '';
+  # Exit active Hammerspoon pseudo-modifier eventtaps on capture so HEAD-inserted
+  # CGEventTaps on macOS desk hosts do not swallow keys bound for remote peers.
+  hsExitModals = ''PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"; command -v hs >/dev/null && hs -c 'if WindowModifier then WindowModifier:exit() end; if PointerModifier then PointerModifier:exit() end' || true'';
+  baseSettings = desk.settingsFor (
+    if deskHost
+    then hostName
+    else ""
+  );
 in {
   imports = [inputs.lan-mouse.homeManagerModules.default];
 
@@ -78,11 +84,11 @@ in {
     inherit package;
     systemd = hostPlatform.isLinux;
     launchd = hostPlatform.isDarwin;
-    settings = desk.settingsFor (
-      if deskHost
-      then hostName
-      else ""
-    );
+    settings =
+      baseSettings
+      // lib.optionalAttrs (hostPlatform.isDarwin && deskHost) {
+        clients = map (c: c // {enter_hook = hsExitModals;}) baseSettings.clients;
+      };
   };
 
   systemd.user.services.lan-mouse = lib.mkIf hostPlatform.isLinux {

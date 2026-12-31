@@ -14,7 +14,7 @@
 #
 # Regenerating the account (one-time setup was done 2026-12-09):
 #   nix run nixpkgs-2605#wgcf -- register --accept-tos && ... generate
-#   then in infra-nixCfg-secrets (PQ recipient, see secrets/pqkey.nix):
+#   then in secrets (PQ recipient, see secrets/pqkey.nix):
 #     network/L1-warp.wg-private.age  <- PrivateKey from wgcf-profile.conf
 #     network/L1-warp-account.age     <- wgcf-account.toml
 #   and update address/publicKey below if they changed.
@@ -30,7 +30,7 @@
   user = config.hostSpec.username;
   agenixDir = "${config.users.users.${user}.home}/.ssh/agenix";
 in {
-  imports = [inputs.agenix.darwinModules.default];
+  imports = [inputs.ragenix.darwinModules.default];
 
   config = lib.mkIf (config.hostSpec.hostName == "L1" && config.exitVpn.provider == "warp") {
     # Secrets are PQ (mlkem768x25519) encrypted, which needs age >= 1.3; the
@@ -38,7 +38,7 @@ in {
     # (only root and the user can), avoiding a second recipient to rekey.
     age.identityPaths = ["${agenixDir}/id_mlkem" "${agenixDir}/id_ed25519"];
     age.secrets."warp-L1.wg-private" = {
-      file = inputs.infra-nixCfg-secrets + "/secrets/network/L1-warp.wg-private.age";
+      file = inputs.secrets + "/secrets/network/L1-warp.wg-private.age";
       owner = "root";
       group = "wheel";
       mode = "0400";

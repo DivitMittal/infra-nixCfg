@@ -5,9 +5,11 @@
   hostPlatform,
   ...
 }: let
-  # spotatui's Soloist engine needs Spotify's Soloist binary, which exists for
-  # Apple Silicon only. Elsewhere spotatui would fall back to librespot and
-  # hit the "audio key error 0 1" block, so keep it off there.
+  # Keep spotatui on Apple Silicon alongside services.soloist. On x86_64-darwin
+  # soloist-bin works via Wine Staging, but upstream spotify/soloist#3 caps
+  # streams at 160 kbps Vorbis; leave x86_64-darwin on Spotify.app for lossless
+  # until #3 is fixed. Elsewhere spotatui falls back to librespot and hits the
+  # "audio key error 0 1" block.
   enable = hostPlatform.isDarwin && hostPlatform.isAarch64;
   soloist = config.services.soloist;
 

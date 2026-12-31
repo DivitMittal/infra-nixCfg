@@ -15,13 +15,14 @@
       inherit version;
       src = pkgs.fetchurl {inherit urls sha256;};
     });
-  mullvadBrowser =
-    pinCask pkgs.brewCasks.mullvad-browser "16.0.4"
-    [
-      "https://github.com/mullvad/mullvad-browser/releases/download/16.0.4/mullvad-browser-macos-16.0.4.dmg"
-      "https://cdn.mullvad.net/browser/16.0.4/mullvad-browser-macos-16.0.4.dmg"
-    ]
-    "1134f4f0ee5054a92355414014d07f662d45cca9c3e676a9219ea219dd038a08";
+  # Mullvad Browser is unused for now.
+  # mullvadBrowser =
+  #   pinCask pkgs.brewCasks.mullvad-browser "16.0.4"
+  #   [
+  #     "https://github.com/mullvad/mullvad-browser/releases/download/16.0.4/mullvad-browser-macos-16.0.4.dmg"
+  #     "https://cdn.mullvad.net/browser/16.0.4/mullvad-browser-macos-16.0.4.dmg"
+  #   ]
+  #   "1134f4f0ee5054a92355414014d07f662d45cca9c3e676a9219ea219dd038a08";
   torBrowser =
     pinCask pkgs.brewCasks.tor-browser "16.0.4"
     [
@@ -34,22 +35,22 @@ in {
     lib.optionals hostPlatform.isDarwin (
       if deferBrowsers
       then [
-        (lib.custom.mkDeferredDarwinApp pkgs {
-          package = mullvadBrowser;
-          appName = "Mullvad Browser";
-        })
+        # (lib.custom.mkDeferredDarwinApp pkgs {
+        #   package = mullvadBrowser;
+        #   appName = "Mullvad Browser";
+        # })
         (lib.custom.mkDeferredDarwinApp pkgs {
           package = torBrowser;
           appName = "Tor Browser";
         })
       ]
       else [
-        mullvadBrowser
+        # mullvadBrowser
         torBrowser
       ]
     )
     ++ lib.optionals (!deferBrowsers && hostPlatform.system == "x86_64-linux") [
-      pkgs.mullvad-browser
+      # pkgs.mullvad-browser
       pkgs.tor-browser
     ]
     ++ lib.optionals (!deferBrowsers && hostPlatform.system == "i686-linux") [
@@ -58,10 +59,10 @@ in {
 
   programs.deferredApps.extraApps = lib.mkIf (hostPlatform.isLinux && deferBrowsers) (
     lib.optionalAttrs (hostPlatform.system == "x86_64-linux") {
-      mullvad-browser = {
-        package = pkgs.mullvad-browser;
-        categories = ["Network" "WebBrowser"];
-      };
+      # mullvad-browser = {
+      #   package = pkgs.mullvad-browser;
+      #   categories = ["Network" "WebBrowser"];
+      # };
       tor-browser = {
         package = pkgs.tor-browser;
         categories = ["Network" "WebBrowser"];

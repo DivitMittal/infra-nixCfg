@@ -24,6 +24,26 @@
         home = inputs.home-manager.lib.homeManagerConfiguration;
         iso = nixos;
         netboot = nixos;
+        # Takes neither pkgs nor lib, so both go in through the module system;
+        # otherwise it would import a second nixpkgs without this flake's config
+        # and overlays.
+        system-manager = {
+          pkgs,
+          lib,
+          modules,
+          specialArgs,
+        }:
+          inputs.system-manager.lib.makeSystemConfig {
+            specialArgs = specialArgs // {inherit lib;};
+            modules =
+              modules
+              ++ [
+                {
+                  nixpkgs.hostPlatform = system;
+                  _module.args.pkgs = lib.mkForce pkgs;
+                }
+              ];
+          };
       };
       inherit (ctx.pkgs.stdenvNoCC) hostPlatform;
       inherit (lib.attrsets) optionalAttrs mergeAttrsList;
@@ -103,7 +123,9 @@
         ]
         ++ optionals (class != "droid") [(inputs.import-tree (commonDir + "/all"))]
         ++ optionals (class == "droid") [(commonDir + "/all/hostSpec.nix")]
-        ++ optionals (class != "home" && class != "droid") [(inputs.import-tree (commonDir + "/hosts/all"))]
+        # hosts/all sets NixOS and nix-darwin options (hostname, fonts, shells)
+        # that system-manager leaves to the host's own distribution.
+        ++ optionals (!(builtins.elem class ["home" "droid" "system-manager"])) [(inputs.import-tree (commonDir + "/hosts/all"))]
         ++ optionals (class == "home") [
           (inputs.import-tree (commonDir + "/home"))
           self.outputs.homeManagerModules.default

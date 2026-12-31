@@ -25,6 +25,7 @@
   darwin = self.darwinConfigurations;
   droid = self.nixOnDroidConfigurations;
   home = self.homeConfigurations;
+  systemManager = self.systemConfigs;
   nodes = self.deploy.nodes;
 
   ## colima-arm reuses hosts/nixos/colima (hostName = "colima").
@@ -54,6 +55,11 @@ in {
     expected = [];
   };
 
+  testEverySystemManagerHostDirHasConfiguration = {
+    expr = missingFrom systemManager (hostDirs "system-manager");
+    expected = [];
+  };
+
   testEveryIsoHostDirHasConfiguration = {
     expr = missingFrom nixos (hostDirs "iso");
     expected = [];
@@ -80,9 +86,14 @@ in {
     expected = [];
   };
 
+  testEverySystemManagerConfigurationHasHostDir = {
+    expr = missingFrom (lib.genAttrs (hostDirs "system-manager") (_: null)) (lib.attrNames systemManager);
+    expected = [];
+  };
+
   testHostNamesAreUniqueAcrossClasses = {
     expr = let
-      all = lib.attrNames nixos ++ lib.attrNames darwin ++ lib.attrNames droid;
+      all = lib.attrNames nixos ++ lib.attrNames darwin ++ lib.attrNames droid ++ lib.attrNames systemManager;
     in
       lib.length all == lib.length (lib.unique all);
     expected = true;
@@ -107,7 +118,12 @@ in {
 
   ## ── deploy-rs ─────────────────────────────────────────────────────────────
   testDeploySystemNodesTargetExistingConfigurations = {
-    expr = lib.filter (n: !(nixos ? ${configOfNode n} || droid ? ${configOfNode n})) systemNodes;
+    expr = lib.filter (n: !(nixos ? ${configOfNode n} || droid ? ${configOfNode n} || systemManager ? ${configOfNode n})) systemNodes;
+    expected = [];
+  };
+
+  testEverySystemManagerHostHasDeployNode = {
+    expr = missingFrom nodes (lib.attrNames systemManager);
     expected = [];
   };
 

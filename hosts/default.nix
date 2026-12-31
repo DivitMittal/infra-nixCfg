@@ -8,6 +8,7 @@ _: {
     ./netboot/enum.nix
     ./openwrt/enum.nix
     ./switch/enum.nix
+    ./system-manager/enum.nix
     ./win/enum.nix
     ./deploy.nix
   ];

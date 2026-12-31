@@ -46,10 +46,14 @@ hosts/
 │   └── R1/                     # router: ImmortalWrt VM guest running on T1 (hosts/nixos/T1/router-vm.nix)
 │       ├── default.nix         # primary configuration
 │       └── modules/            # auto-imported UCI modules
-└── switch/                     # Terraform-managed (terranix) switches
+├── switch/                     # Terraform-managed (terranix) switches
+│   ├── enum.nix
+│   └── S1/                      # TP-Link TL-SG105E, mgmt 192.168.2.2
+│       └── default.nix         # terranix module (VLANs, PVIDs, ...)
+└── system-manager/             # non-NixOS Linux (numtide/system-manager)
     ├── enum.nix
-    └── S1/                      # TP-Link TL-SG105E, mgmt 192.168.2.2
-        └── default.nix         # terranix module (VLANs, PVIDs, ...)
+    ├── Linux1/                 # generic x86_64-linux host
+    └── VPS3/                   # LXC VPS, where NixOS can't be installed
 ```
 
 ## Switch Configurations (terranix)
@@ -166,6 +170,44 @@ Secrets and keys:
   `T2`, so filesystems and the systemd-boot setup stay the same.
 - `T2.lan` and SSH `known_hosts` entries for `T2` now mean the t640. Remove any
   stale MacBook entry on other machines (`ssh-keygen -R T2.lan`).
+
+## Non-NixOS Linux (system-manager)
+
+`hosts/system-manager/` is for systemd Linux machines that keep their own
+distribution, for example an LXC VPS that can't boot NixOS.
+[system-manager](https://github.com/numtide/system-manager) adds packages,
+systemd units, tmpfiles and `/etc` entries on top and leaves the kernel, boot
+loader, disks and package manager alone. It is Linux-only: the Macs stay on
+nix-darwin.
+
+`mkCfg` gives these hosts `common/all` (the fleet's Nix settings and `hostSpec`),
+`common/hosts/system-manager` and `hosts/system-manager/<host>`, but not
+`common/hosts/all`, whose options exist only on NixOS and nix-darwin.
+
+1. Install Nix on the target as root, system-wide. A per-user Nix or
+   nix-portable does not work: units and `/etc` links point into the real
+   `/nix/store`.
+
+   ```bash
+   curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install
+   ```
+
+2. Deploy from any machine, Intel Macs included; the target does the building.
+   The node name is the SSH host name, so add it to `~/.ssh/config` or pass the
+   address. A deploy whose units fail, or that cuts SSH, rolls back to the
+   previous one.
+
+   ```bash
+   deploy .#VPS3 --hostname 203.0.113.10
+   ```
+
+Activation replaces `/etc/nix/nix.conf` with the fleet's settings and leaves the
+accounts in `/etc/passwd` alone. To remove everything it added and put the
+original `nix.conf` back, run `/nix/var/nix/profiles/system/bin/deactivate` on
+the host.
+
+Distributions other than Ubuntu and Debian also need
+`system-manager.allowAnyDistro = true;` in the host module.
 
 ## Remote NixOS Bootstrap
 

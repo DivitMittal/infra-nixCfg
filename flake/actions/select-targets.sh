@@ -15,6 +15,7 @@ darwin='^darwinConfigurations\.'
 home='^homeConfigurations\.'
 iso='^nixosConfigurations\.(iso|l1n-iso|as-iso)\.'
 homelab='^nixosConfigurations\.(T1|T2|T3|MON1)\.'
+system_manager='^systemConfigs\.'
 
 patterns=()
 add() { patterns+=("$1"); }
@@ -39,6 +40,7 @@ while IFS= read -r f; do
   common/hosts/iso/* | hosts/iso/enum.nix) add "$iso" ;;
   common/hosts/netboot/* | hosts/netboot/*) add '^nixosConfigurations\.t1-netboot\.' ;;
   hosts/nixos/enum.nix) add "$nixos" ;;
+  common/hosts/system-manager/* | hosts/system-manager/*) add "$system_manager" ;;
 
   # One host, plus the hosts that import it.
   hosts/nixos/_homelab/*) add "$homelab" ;;

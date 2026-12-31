@@ -112,16 +112,6 @@
       ],
       "source": "github:darshanparajuli/LogcatReader"
     },
-    "com.github.catfriend1.syncthingfork": {
-      "versionCode": 2020002,
-      "versionName": "2.2.0.2",
-      "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2.apk",
-      "sha256": "259881bc8fde7f378e97f5b5c37e3d89ad4b3cc2c0a0d06d79644c300b0898be",
-      "signerSha256": [
-        "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa"
-      ],
-      "source": "github:researchxxl/syncthing-android"
-    },
     "com.github.howeyc.crocgui": {
       "versionCode": 48,
       "versionName": "11.5.2",

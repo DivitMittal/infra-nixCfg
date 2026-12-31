@@ -26,9 +26,13 @@ class SequenceTest(unittest.TestCase):
         ran = []
         deploy.run("M1", "apply", "SERIAL", "/repo", tools_for("M1"), lambda argv: ran.append(argv) or 0)
         self.assertEqual(ran[0], ["/tools/android", "switch", "--flake", "/repo#M1", "--serial", "SERIAL"])
-        syncthing = next(argv for argv in ran if argv[0].endswith("syncthing"))
-        self.assertIn("--pair-local", syncthing)
+        self.assertNotIn("/tools/syncthing", [argv[0] for argv in ran])
         self.assertNotIn("apply", ran[-1])
+
+    def test_b1_apply_pairs_syncthing_with_l1(self):
+        ran = []
+        deploy.run("B1", "apply", "SERIAL", ".", tools_for("B1"), lambda argv: ran.append(argv) or 0)
+        self.assertIn(["/tools/syncthing", "apply", "--pair-local", "L1", "--serial", "SERIAL"], ran)
 
     def test_e1_has_only_android_settings(self):
         ran = []

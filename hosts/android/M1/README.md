@@ -86,21 +86,12 @@ Changing any of those clears them. Last probe from M1: T3 tailnet and VPS2
 answered SSH; T2 (LAN), VPS0 and VPS1 did not. T3's listener and firewall:
 [docs/rex.md](../../../docs/rex.md).
 
-### Syncthing-Fork
+### Syncthing
 
-`extensions.syncthing` replaces the onboarding wizard: `android-rebuild switch`
-grants its permissions (all-files access, notifications, local network,
-battery), then
-
-```sh
-nix run .#m1-syncthing -- --serial SERIAL plan
-nix run .#m1-syncthing -- --serial SERIAL apply --pair-local L1
-```
-
-generates keys with the app's own binary if needed, names the device, adds L1
-and the `default` (Sync) folder, sets run conditions and restarts the service.
-`--pair-local L1` then adds the phone's (new) device ID to L1's Syncthing over
-its local REST API and drops a stale `M1` entry (the old Nord's ID).
+Nix-on-Droid runs headless Syncthing as UID `10062`, with private state in
+`~/.local/state/syncthing`. The `default` folder shared with L1 remains at
+`/storage/emulated/0/Sync`. Android deployment does not install or pair a
+sync app. Keep `com.termux.launcher.nix` on the Doze allowlist.
 
 ### DAVx5
 

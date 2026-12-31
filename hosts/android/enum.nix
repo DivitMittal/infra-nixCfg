@@ -56,7 +56,7 @@ in {
       name = "${prefix}-deploy";
       packages = self.packages.${system};
       tools = {
-        M1 = ["android" "ksu" "keyboard" "syncthing" "rexpocket" "enforcedoze" "vector" "titanium" "nexfusion" "morphe" "koreader" "accessibility" "aera-theme"];
+        M1 = ["android" "ksu" "keyboard" "rexpocket" "enforcedoze" "vector" "titanium" "nexfusion" "morphe" "koreader" "accessibility" "aera-theme"];
         B1 = ["device" "magisk" "keyboard" "syncthing" "koreader"];
         E1 = ["android"];
       };

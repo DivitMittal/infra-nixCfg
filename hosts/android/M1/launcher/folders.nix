@@ -68,7 +68,6 @@
   sync = {
     title = "Sync";
     apps = [
-      "com.github.catfriend1.syncthingfork"
       "app.uniclipboard.android"
       "com.github.howeyc.crocgui"
       "io.heckel.ntfy"

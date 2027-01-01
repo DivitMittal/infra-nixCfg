@@ -1,6 +1,21 @@
 <div id="top">
     <div align="center">
-        <img alt='An abstract image of a donut-like object' title='Qezta' height=250 width=250 src='https://qezta.com/qezta.webp' style="position: relative; top: 0; right: 0;" /><sup>™</sup>
+<pre title="Qezta">
+         ___+===--:..           &nbsp;
+     __*%%%%%%@@@@%*=---_       &nbsp;
+   _+%@%%%@%%######%@%#=---     &nbsp;
+  +##%%%#%#*``````=+###@#=-=_   &nbsp;
+ +@@#@#*%`          `+++#%++%_  &nbsp;
+ #%*%@+%`             +*+%%*%#  &nbsp;
+:+++%%+#.            _+++++=**- &nbsp;
+ -==%%=*=        `\_'\+*++=++\_ &nbsp;
+ `--*@#=**__    _\_=+*=-=+***_  &nbsp;
+  `:-#@%**+++*+*=+=#-:+**+-```|\_
+    `:-+#%@%#%**-*+-#+-:=*%*_   &nbsp;
+       `-=*##%#+*:%--#+ `-=#%#_ &nbsp;
+            ````` |  `*_   ``+#_™
+                       `       `\
+</pre>
         <h1 align='center'>infra-nixCfg</h1>
         <p>The Qezta torus logo, including its animated version, is a trademark of Qezta (OPC) Pvt. Ltd.</p>
         <strong>Multi-evaluator Nix monorepo. Typed lowering and heterogeneous convergence across firmware, L2 to L7, orchestration, userland and external control planes.</strong>

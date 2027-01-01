@@ -4,11 +4,16 @@
 #   nix run .#render-workflows
 # Or commit to trigger the pre-commit hook if enabled.
 jobs:
-  build-and-release-iso:
+  build-iso:
+    environment:
+      name: dev
+    name: Build ${{ matrix.entry.target }}
+    needs:
+    - prepare
     permissions:
       contents: write
       id-token: write
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.entry.runner }}
     steps:
     - name: Checkout repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -107,50 +112,170 @@ jobs:
             end' flake.lock | tr '\n' ' ')
         echo "LOCAL_OVERRIDES=$overrides" >> "$GITHUB_ENV"
         echo "overrides: $overrides"
-    - name: Build iso
-      run: nix -vL build --accept-flake-config .#nixosConfigurations.iso.config.system.build.isoImage
-        --show-trace -o result-iso $LOCAL_OVERRIDES
-    - name: Build l1n-iso
-      run: nix -vL build --accept-flake-config .#nixosConfigurations.l1n-iso.config.system.build.isoImage
-        --show-trace -o result-l1n-iso $LOCAL_OVERRIDES
+    - name: Free disk space on Linux runner
+      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+    - env:
+        TARGET: ${{ matrix.entry.target }}
+      id: build
+      name: Build ISO and checksum
+      run: |-
+        set -euo pipefail
+        nix -vL build --accept-flake-config ".#nixosConfigurations.$TARGET.config.system.build.isoImage" --show-trace -o "result-$TARGET" $LOCAL_OVERRIDES
+
+        iso_file=$(find "result-$TARGET/iso" -name "*.iso" | head -1)
+        if [[ -z "$iso_file" ]]; then
+          echo "::error::No ISO produced for $TARGET"
+          exit 1
+        fi
+        iso_name=$(basename "$iso_file")
+        iso_size=$(stat -Lc%s "$iso_file")
+        sha_file="$iso_name.sha256"
+        (cd "$(dirname "$iso_file")" && sha256sum "$iso_name") > "$sha_file"
+
+        {
+          echo "iso_file=$iso_file"
+          echo "iso_name=$iso_name"
+          echo "iso_size=$iso_size"
+          echo "sha_file=$sha_file"
+        } >> "$GITHUB_OUTPUT"
+        echo "Built $iso_name ($iso_size bytes)"
     - env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        ISO_FILE: ${{ steps.build.outputs.iso_file }}
+        ISO_NAME: ${{ steps.build.outputs.iso_name }}
         R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
         R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      name: Upload iso to Cloudflare R2
+        SHA_FILE: ${{ steps.build.outputs.sha_file }}
+        TAG: ${{ needs.prepare.outputs.tag }}
+      if: inputs.upload_r2
+      name: Upload ISO to Cloudflare R2
       run: |-
-        ISO_FILE=$(find result-iso/iso -name "*.iso" | head -1)
-        ISO_NAME=$(basename "$ISO_FILE")
-        aws s3 cp "$ISO_FILE" "s3://$R2_BUCKET/${GITHUB_REF_NAME}/$ISO_NAME" \
-          --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+        set -euo pipefail
+        aws s3 cp "$ISO_FILE" "s3://$R2_BUCKET/$TAG/$ISO_NAME" \
+          --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+        aws s3 cp "$SHA_FILE" "s3://$R2_BUCKET/$TAG/$ISO_NAME.sha256" \
+          --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
     - env:
-        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-        R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      name: Upload l1n-iso to Cloudflare R2
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        ISO_FILE: ${{ steps.build.outputs.iso_file }}
+        ISO_NAME: ${{ steps.build.outputs.iso_name }}
+        ISO_SIZE: ${{ steps.build.outputs.iso_size }}
+        SHA_FILE: ${{ steps.build.outputs.sha_file }}
+        TAG: ${{ needs.prepare.outputs.tag }}
+        UPLOAD_R2: ${{ inputs.upload_r2 }}
+      name: Upload assets to GitHub Release
       run: |-
-        ISO_FILE=$(find result-l1n-iso/iso -name "*.iso" | head -1)
-        ISO_NAME=$(basename "$ISO_FILE")
-        aws s3 cp "$ISO_FILE" "s3://$R2_BUCKET/${GITHUB_REF_NAME}/$ISO_NAME" \
-          --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-    - name: Build as-iso
-      run: nix -vL build --accept-flake-config .#nixosConfigurations.as-iso.config.system.build.isoImage
-        --show-trace -o result-as-iso $LOCAL_OVERRIDES
-    - env:
-        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-        R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      name: Upload as-iso to Cloudflare R2
-      run: |-
-        ISO_FILE=$(find result-as-iso/iso -name "*.iso" | head -1)
-        ISO_NAME=$(basename "$ISO_FILE")
-        aws s3 cp "$ISO_FILE" "s3://$R2_BUCKET/${GITHUB_REF_NAME}/$ISO_NAME" \
-          --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+        set -euo pipefail
+        # GitHub Releases enforces a strict 2 GiB (2147483648 bytes) per-asset cap.
+        max_bytes=2147483648
+        if (( ISO_SIZE >= max_bytes )); then
+          if [[ "$UPLOAD_R2" == "true" ]]; then
+            echo "::warning::$ISO_NAME is $ISO_SIZE bytes (>= 2 GiB); uploading checksum only to GitHub Release"
+            gh release upload "$TAG" "$SHA_FILE" --clobber
+            exit 0
+          fi
+          echo "::error::$ISO_NAME is $ISO_SIZE bytes (>= 2 GiB GitHub Releases per-asset limit). Re-run with upload_r2=true or shrink the ISO."
+          exit 1
+        fi
+
+        gh release upload "$TAG" "$ISO_FILE" "$SHA_FILE" --clobber
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.prepare.outputs.targets) }}
     timeout-minutes: 90
+  prepare:
+    outputs:
+      tag: ${{ steps.select.outputs.tag }}
+      targets: ${{ steps.select.outputs.targets }}
+    permissions:
+      contents: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+    - env:
+        COMMIT_SHA: ${{ github.sha }}
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        TAG_INPUT: ${{ inputs.tag }}
+        TARGETS_INPUT: ${{ inputs.targets }}
+      id: select
+      name: Validate tag, select targets, and ensure draft release exists
+      run: |-
+        set -euo pipefail
+        if [[ ! "$TAG_INPUT" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+          echo "::error::Invalid release tag '$TAG_INPUT'"
+          exit 1
+        fi
+
+        case "$TARGETS_INPUT" in
+          all)
+            targets='[{"target":"iso","runner":"ubuntu-latest"},{"target":"l1n-iso","runner":"ubuntu-latest"},{"target":"as-iso","runner":"ubuntu-24.04-arm"}]'
+            ;;
+          iso|l1n-iso)
+            targets=$(jq -cn --arg t "$TARGETS_INPUT" '[{target:$t,runner:"ubuntu-latest"}]')
+            ;;
+          as-iso)
+            targets='[{"target":"as-iso","runner":"ubuntu-24.04-arm"}]'
+            ;;
+          *)
+            echo "::error::Unknown ISO target '$TARGETS_INPUT'"
+            exit 1
+            ;;
+        esac
+
+        # Create a draft release upfront so parallel matrix jobs can upload
+        # directly with --clobber without racing on release creation.
+        if ! gh release view "$TAG_INPUT" >/dev/null 2>&1; then
+          gh release create "$TAG_INPUT" \
+            --target "$COMMIT_SHA" \
+            --title "$TAG_INPUT" \
+            --draft \
+            --generate-notes
+        fi
+
+        echo "tag=$TAG_INPUT" >> "$GITHUB_OUTPUT"
+        echo "targets=$targets" >> "$GITHUB_OUTPUT"
+    timeout-minutes: 5
+  publish:
+    needs:
+    - prepare
+    - build-iso
+    permissions:
+      contents: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+    - env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ needs.prepare.outputs.tag }}
+      name: Publish GitHub Release
+      run: |-
+        set -euo pipefail
+        gh release edit "$TAG" --draft=false
+    timeout-minutes: 5
 'on':
-  push:
-    tags:
-    - iso*
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. iso-2027-01-02)
+        required: true
+        type: string
+      targets:
+        default: all
+        description: ISO target(s) to build
+        options:
+        - all
+        - iso
+        - l1n-iso
+        - as-iso
+        required: true
+        type: choice
+      upload_r2:
+        default: false
+        description: Also upload built ISOs to Cloudflare R2
+        required: false
+        type: boolean

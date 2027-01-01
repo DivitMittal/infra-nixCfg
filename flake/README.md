@@ -67,6 +67,7 @@ Everything here is auto-imported via `import-tree ./flake`, so subdirectories ar
   - flake-lock-update.nix - Dependency updates
   - home-build.nix - Home-manager builds
   - nixos-build.nix - NixOS build actions
+  - openwrt-lock.nix - Regenerates the OpenWrt package locks
   - topology-build.nix - Topology generation
 
 ## Adding Modules

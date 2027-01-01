@@ -523,6 +523,19 @@ Linux remote builder, not from macOS directly). `router-vm.nix` defaults to
 booting `immortalwrt-r1-router`; switch to `openwrt-r1-router` by
 changing the one `routerImagePackage` line.
 
+The packages come from `flake/network/openwrt/{openwrt,immortalwrt}.lock.json`,
+because OpenWrt rewrites a release's package lists in place and the hashes the
+ImageBuilders pin go stale within days. Refresh both locks after changing the
+image's package list, or to pick up newer packages:
+
+```bash
+nix run .#openwrt-lock   # x86_64-linux; or run the openwrt-lock workflow
+```
+
+It checks the release keys' signatures on the lists and every package against
+its signed list. T1 re-extracts R1's disk when the ImmortalWrt image changes, so
+run `nix run .#r1-router` after switching T1 to a refreshed image.
+
 #### VM service lifecycle
 
 ```bash

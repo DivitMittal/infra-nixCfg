@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 RAMP = ".:-=+*#%@"  # inside the shape, by brightness
 EDGE = " .:-_'`/\\|"  # on its outline, by shape
 GLYPHS = " " + "".join(sorted(set(RAMP + EDGE) - {" "}))
-SIZES = (24, 34, 44, 58, 96)  # columns
+SIZES = (24, 34, 40, 96)  # columns
 LAST = 126  # last frame of the forward pass
 STEPS = 158  # 10 fps
 SX, SY = 10, 20  # samples per cell

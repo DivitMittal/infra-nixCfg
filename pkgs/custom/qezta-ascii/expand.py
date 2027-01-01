@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 FPS = 10
-FETCH = (24, 34, 44, 58)
+FETCH = (24, 34, 40)
 # Ice from white to dark, then red from pink to dark.
 COLORS = ("f2fbff", "bfe8f9", "8fdcf6", "5bb6da", "2c86ab", "17607d", "ff9db8", "ff3d74", "ff0052", "c4003f", "84002c")
 ANSI = (97, 97, 96, 96, 36, 36, 97, 91, 91, 31, 31)
@@ -84,7 +84,7 @@ def main():
     for cols in FETCH:
         frames = (text(glyphs, cells, truecolor) for cells in loops[cols])
         (args.out / f"fetch/{cols}.txt").write_text("\f".join(frames))
-    still = text(glyphs.translate(RELIEF), loops[44][0], lambda color, _: f"\x1b[{ANSI[color]}m")
+    still = text(glyphs.translate(RELIEF), loops[40][0], lambda color, _: f"\x1b[{ANSI[color]}m")
     (args.out / "fetch/logo.txt").write_text(still)
 
 

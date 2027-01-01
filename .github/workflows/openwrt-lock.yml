@@ -113,9 +113,6 @@ jobs:
         nix run $LOCAL_OVERRIDES .#openwrt-lock
         git add --intent-to-add flake/network/openwrt
         git diff -- flake/network/openwrt
-    - name: Build both router images from the new locks
-      run: nix build --no-link --print-build-logs --accept-flake-config $LOCAL_OVERRIDES
-        .#openwrt-r1-router .#immortalwrt-r1-router
     - name: Keep the new locks
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:

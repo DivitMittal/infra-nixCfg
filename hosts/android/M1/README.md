@@ -385,6 +385,30 @@ app and `termux-launcher.xml` for the launcher's keyboard. To change one, push i
 `nix flake update TLTR` here, then apply. The app splits the layout itself in landscape.
 `STYLE` in [keyboard.py](keyboard/keyboard.py) sets the flat black look and key height.
 
+### Local voice typing
+
+On L1 (Intel macOS), with the launcher API running on M1 and Unexpected Keyboard selected:
+
+```sh
+nix run .#m1-voice -- --serial SERIAL
+```
+
+This builds a standalone auxiliary IME, signs it on L1 and grants it microphone access.
+If Whisper ACFT Base is missing, the launcher starts the catalog download. Rerun after it
+finishes. Back up `$XDG_DATA_HOME/m1-voice` (default `~/.local/share/m1-voice`) privately:
+Android requires the same signing key for upgrades. No model, API token or signing key
+is stored in Git or baked into the APK. The IME receives a private copy of the launcher's
+API token, which is not limited to speech. Rerun after rotating it or changing the port.
+
+Swipe up on Enter, choose **M1 Local Voice** if prompted, tap **Record**, speak, then
+**Stop**. Audio is capped at 30 seconds and uploaded only to the launcher's loopback
+`/v1/audio/transcriptions` endpoint. **Cancel** discards a take. Password fields are
+excluded. To check offline behavior, repeat in airplane mode in a blank note. If Android
+filters the voice list, try selecting M1 Local Voice directly from the input picker.
+Google voice typing remains available separately. To remove the bridge, switch back to
+Unexpected Keyboard and run `adb -s SERIAL uninstall dev.divit.localvoice`. This leaves
+Whisper installed for the launcher.
+
 ## Recovery (`recovery/`)
 
 Edit [recovery/theme.nix](recovery/theme.nix) to set AERA's native preset, six-digit

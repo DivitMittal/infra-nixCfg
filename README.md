@@ -224,7 +224,7 @@ Typed extensions are factored out into
 
 | Repository                                                                      | Concern                                                                                                                                            |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `secrets` (private)                                                | age ciphertext, identifiers, hardware reports                                                                                                      |
+| `secrets` (private)                                                             | age ciphertext, identifiers, hardware reports                                                                                                      |
 | [nix-android-extensions](https://github.com/DivitMittal/nix-android-extensions) | Root, hook-framework and shared-storage state for nix-android                                                                                      |
 | [forge-tofu](https://github.com/DivitMittal/forge-tofu)                         | Multi-forge repository and environment governance, OpenTofu and [Terragrunt](https://terragrunt.com/)                                              |
 | [ai-nixCfg](https://github.com/DivitMittal/ai-nixCfg)                           | Agent CLIs, [MCP](https://modelcontextprotocol.io/) servers, model gateways                                                                        |

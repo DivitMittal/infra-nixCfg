@@ -34,7 +34,7 @@ Multi-platform Nix flake (flake-parts) covering darwin, NixOS/WSL, nix-on-droid,
 | Home modules      | home/\*, common/home                         | Drop-in via scanPaths; platform subdirs under gui/       |
 | Packages/overlays | overlays/custom.nix, pkgs/\*                 | packagesFromDirectoryRecursive; darwin binaries separate |
 | Scripts           | utils/\*.sh                                  | Shared functions in common.sh; tags successful builds    |
-| Secrets           | common/all/hostSpec.nix (from private input) | Needs secrets + SSH key                     |
+| Secrets           | common/all/hostSpec.nix (from private input) | Needs secrets + SSH key                                  |
 
 ## CODE MAP (key files)
 

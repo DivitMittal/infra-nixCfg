@@ -1,18 +1,16 @@
-{
-  self,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: let
+  logo = "${pkgs.custom.qezta-ascii}/fetch";
+in {
   # https://github.com/areofyl/fetch: the animated ASCII logo, and the default
   # greeting. fastfetch (./fastfetch.nix) keeps the image logo. Also imported by
-  # common/hosts/droid-launcher, so it takes nothing beyond pkgs, lib and self.
+  # common/hosts/droid-launcher, so it takes nothing beyond pkgs.
   #
   # Installed from overlays/custom.nix rather than through upstream's
   # home-manager module, which can't take a patched package.
   home.packages = [pkgs.areofyl-fetch];
 
   xdg.configFile."fetch/config".text = ''
-    # Info lines are fastfetch's own output, re-read every 5 s while spinning.
+    # Info lines are fastfetch's own output, re-read every 5 s while it plays.
     # Change them in the fastfetch config, not here.
     fastfetch=5
 
@@ -27,6 +25,14 @@
     ip
     label_color=magenta
 
+    # The logo with moving spikes: the largest size that fits beside the info.
+    frames=${logo}/58.txt
+    frames=${logo}/44.txt
+    frames=${logo}/34.txt
+    frames=${logo}/24.txt
+    fps=10
+
+    # Only used when none fits, and logo.txt spins instead.
     light=top-left
     spin=xy
     depth=2.0
@@ -34,7 +40,7 @@
     logo_inner=white
   '';
 
-  # Spins until a key is pressed; the key itself lands in the prompt. fish calls
+  # Plays until a key is pressed; the key itself lands in the prompt. fish calls
   # its greeting after config.fish, so the shell behind is ready by then, and
   # direnv is loaded meanwhile (the prompt's own hook then finds it cached).
   # It pauses while the terminal reports that its window is unfocused.
@@ -52,9 +58,6 @@
     fetch
   '';
 
-  # ASCII rendition of assets/qezta.png (fastfetch's logo). Glyphs follow
-  # fetch's own relief weights so the torus spins with real depth; regenerate:
-  #   nix shell nixpkgs#python3Packages.pillow -c \
-  #     python3 utils/qezta_fetch_logo.py assets/qezta.png > assets/qezta-fetch-logo.txt
-  xdg.configFile."fetch/logo.txt".source = self + "/assets/qezta-fetch-logo.txt";
+  # The same logo as a still, in the characters fetch builds its relief from.
+  xdg.configFile."fetch/logo.txt".source = "${logo}/logo.txt";
 }

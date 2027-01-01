@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate assets/qezta-fetch-logo.txt from assets/qezta.png.
 
-16-colour SGR, plain ASCII glyphs, read by areofyl/fetch (home/tty/ascii/
-fetch.nix) and by the Windows fastfetch/winfetch configs
-(common/hosts/win/_qezta-logo.nix).
+16-colour SGR, plain ASCII glyphs, read by the Windows fastfetch/winfetch
+configs (common/hosts/win/_qezta-logo.nix) and the spinning loop in
+pkgs/custom/qezta-spin. areofyl/fetch has its own, from pkgs/custom/qezta-ascii.
 
 Why not chafa: areofyl/fetch turns each glyph into a height for its spinning
 3D relief (char_weight_utf8 in fetch.c).  chafa's '@' and '$' are not in that

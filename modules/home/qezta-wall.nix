@@ -15,8 +15,8 @@ in {
     package = mkPackageOption pkgs "qezta-wall" {default = ["custom" "qezta-wall"];};
     loop = mkOption {
       type = types.path;
-      default = pkgs.custom.qezta-spin;
-      defaultText = lib.literalExpression "pkgs.custom.qezta-spin";
+      default = "${pkgs.custom.qezta-ascii}/wall.qwl";
+      defaultText = lib.literalExpression ''"''${pkgs.custom.qezta-ascii}/wall.qwl"'';
       description = "The {file}`.qwl` loop to play.";
     };
   };

@@ -1,5 +1,6 @@
-# Live wallpaper: the spinning ASCII Qezta logo, on macOS and Sway.
-# L2's Windows boot plays the same loop with Veil (common/hosts/win/wallpaper.nix).
+# Live wallpaper: the ASCII Qezta logo with moving spikes, on macOS and Sway.
+# L2's Windows boot still plays the older spinning one with Veil
+# (common/hosts/win/wallpaper.nix).
 {
   lib,
   hostPlatform,

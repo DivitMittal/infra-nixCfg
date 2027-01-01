@@ -4,8 +4,9 @@
   environment,
   ...
 }: {
-  # Regenerates the OpenWrt package locks with their signatures checked, for
-  # hosts that can't run `nix run .#openwrt-lock` (it needs x86_64-linux).
+  # Regenerates the OpenWrt package locks with their signatures checked and
+  # builds the images from them, for hosts that can't run
+  # `nix run .#openwrt-lock` (it needs x86_64-linux).
   # Commits nothing: the new locks are an artifact, and the log shows the diff.
   flake.actions-nix.workflows.".github/workflows/openwrt-lock.yml" = {
     on = {
@@ -33,6 +34,10 @@
               git add --intent-to-add flake/network/openwrt
               git diff -- flake/network/openwrt
             '';
+          }
+          {
+            name = "Build both router images from the new locks";
+            run = "nix build --no-link --print-build-logs --accept-flake-config $LOCAL_OVERRIDES .#openwrt-r1-router .#immortalwrt-r1-router";
           }
           {
             name = "Keep the new locks";

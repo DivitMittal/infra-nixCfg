@@ -66,10 +66,116 @@
           EOF
         '';
       };
+
+      imagebuilders = {
+        openwrt = inputs.openwrt-imagebuilder;
+        immortalwrt = inputs.immortalwrt-imagebuilder;
+      };
+
+      # OpenWrt rewrites a release's package lists in place, so the hashes the
+      # imagebuilders pin stop resolving within days and evaluation, which
+      # parses those lists, fails with them. Each <name>.lock.json holds the
+      # list entries this image installs instead, so evaluating fetches nothing.
+      # Run `nix run .#openwrt-lock` after changing `packages` above, or to
+      # move to a newer release.
+      router = name: let
+        lock = lib.importJSON (./. + "/${name}.lock.json");
+        locked = imagebuilders.${name}.lib.extend (_: _: {
+          getCachedRelease = _: _: {
+            targets.${commonArgs.target}.${commonArgs.variant} = lock.cache;
+          };
+        });
+      in
+        locked.build (commonArgs // {inherit (lock) release;});
+
+      # Release keys that sign packages.adb, from apk/ in
+      # https://github.com/immortalwrt/keyring (a fork of OpenWrt's keyring).
+      signingKeys = lib.mapAttrs (name: key:
+        pkgs.writeTextDir "${name}-25.12.pem" ''
+          -----BEGIN PUBLIC KEY-----
+          ${key}
+          -----END PUBLIC KEY-----
+        '') {
+        openwrt = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAECqruC4JU7pfpnkQuueBaT29I1dFx\nXbc7xYsY5R2+r3Hg3SO3B2QLpMaghA9Uzx/E2PGaNkYe24uPPg/n7Q9Jeg==";
+        immortalwrt = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHWuRPmchzSKwenEyU7Og06A7Fi5s\nkJ2yc3B/0+CboE4Gd2DLuJGdq2E7qX8fqyb2+EJgwmBUadshKA0hET7EjA==";
+      };
+
+      lockArgs = pkgs.writeText "openwrt-lock-args.json" (builtins.toJSON {
+        inherit (commonArgs) target variant profile packages;
+      });
+
+      lockRelease = name: imagebuilder: ''
+        lock ${name} ${imagebuilder.lib.latestRelease} ${imagebuilder} \
+          ${lib.getExe imagebuilder.packages.${system}.release2nix} ${signingKeys.${name}}
+      '';
     in {
       packages = {
-        "openwrt-r1-router" = inputs.openwrt-imagebuilder.lib.build commonArgs;
-        "immortalwrt-r1-router" = inputs.immortalwrt-imagebuilder.lib.build commonArgs;
+        "openwrt-r1-router" = router "openwrt";
+        "immortalwrt-r1-router" = router "immortalwrt";
+
+        "openwrt-lock" = pkgs.writeShellApplication {
+          name = "openwrt-lock";
+          runtimeInputs = [pkgs.apk-tools pkgs.coreutils pkgs.jq pkgs.nix pkgs.prettier];
+          text = ''
+            export NIX_CONFIG="extra-experimental-features = nix-command"
+            export SSL_CERT_FILE="''${SSL_CERT_FILE:-${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt}"
+            out=flake/network/openwrt
+            if [ ! -d "$out" ]; then
+              echo "run this from the root of the repository" >&2
+              exit 1
+            fi
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+
+            lock() {
+              local name=$1 release=$2 imagebuilder=$3 release2nix=$4 keys=$5
+              local dir="$work/$name" list base hash store_name url file path names
+              mkdir -p "$dir"/root/{etc/apk,lib/apk/db}
+
+              "$release2nix" -o "$dir/cache" "$release" ${commonArgs.target}/${commonArgs.variant}
+              nix-instantiate --eval --strict --json --expr "
+                import ${./_lock.nix} (builtins.fromJSON (builtins.readFile ${lockArgs}) // {
+                  lib = import ${inputs.nixpkgs}/lib;
+                  imagebuilder = $imagebuilder;
+                  cachePath = $dir/cache;
+                  release = \"$release\";
+                })" > "$dir/lock.json"
+
+              # Every list must carry the release key's signature, and every
+              # package must be the one its signed list names: apk fetch copies
+              # a package only if it matches. Nix downloads them, because it
+              # resumes the transfers OpenWrt's server keeps cutting off.
+              jq -c '.cache | .corePackages, .kmods[], .feeds.feeds[]' "$dir/lock.json" > "$dir/lists"
+              while read -r list; do
+                base=$(jq -r .baseUrl <<< "$list")
+                echo "verifying $base" >&2
+                rm -rf "$dir"/{signed,verified}
+                mkdir "$dir"/{signed,verified}
+                jq -r '.baseUrl as $base
+                  | (.sourceInfo | [.hash, .name, .url, "packages.adb"]),
+                    (.packages[] | ["sha256:" + .sha256, (.filename | gsub("~"; "-")), $base + .filename, .filename])
+                  | join(" ")' <<< "$list" > "$dir/files"
+                while read -r hash store_name url file; do
+                  path=$(nix store prefetch-file --json --expected-hash "$hash" --name "$store_name" "$url" | jq -r .storePath)
+                  ln -s "$path" "$dir/signed/$file"
+                done < "$dir/files"
+                apk verify --keys-dir "$keys" "$dir/signed/packages.adb"
+                jq -r '.packages | keys[]' <<< "$list" > "$dir/names"
+                mapfile -t names < "$dir/names"
+                if [ "''${#names[@]}" -eq 0 ]; then continue; fi
+                apk fetch --quiet --root "$dir/root" --arch x86_64 --keys-dir "$keys" \
+                  --repositories-file /dev/null --no-cache --repository "$dir/signed/packages.adb" \
+                  --output "$dir/verified" "''${names[@]}"
+              done < "$dir/lists"
+
+              jq --sort-keys . "$dir/lock.json" | prettier --parser json > "$dir/formatted.json"
+              cp --no-preserve=mode "$dir/formatted.json" "$out/$name.lock.json"
+              echo "locked $name $release" >&2
+            }
+
+            ${lib.concatStrings (lib.mapAttrsToList lockRelease imagebuilders)}
+          '';
+        };
       };
     });
 }

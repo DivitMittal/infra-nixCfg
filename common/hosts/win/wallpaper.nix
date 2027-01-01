@@ -1,5 +1,5 @@
-## Live wallpaper on every Windows host: the spinning ASCII Qezta logo, the same
-## loop qezta-wall plays on macOS and Sway (home/gui/wallpaper.nix).
+## Live wallpaper on every Windows host: the spinning ASCII Qezta logo.
+## macOS and Sway play a newer loop (home/gui/wallpaper.nix).
 ##
 ## Replaces Lively. scoop cleanup is "none", so a host that already has Lively
 ## keeps it until `scoop uninstall lively`; both would draw behind the icons.

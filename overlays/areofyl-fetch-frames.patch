@@ -1,0 +1,250 @@
+diff --git a/fetch.c b/fetch.c
+index abb69b7..7da1696 100644
+--- a/fetch.c
++++ b/fetch.c
+@@ -13,6 +13,7 @@
+ #include <net/if.h>
+ #include <netinet/in.h>
+ #include <sys/ioctl.h>
++#include <sys/stat.h>
+ #include <sys/statvfs.h>
+ #include <sys/utsname.h>
+ #include <sys/wait.h>
+@@ -1021,6 +1022,7 @@ static int config_solid_edges = 0;
+ static char config_logo_outer[32] = "";
+ static char config_logo_inner[32] = "";
+ static int config_fastfetch = 0; // info from fastfetch, re-run every n seconds
++static int config_fps = 0;       // frame rate of the frames= files
+ #define MAX_EXTRA_DISKS 8
+ static char extra_disks[MAX_EXTRA_DISKS][128];
+ static int extra_disk_count = 0;
+@@ -1095,6 +1097,79 @@ static void set_config_color(const char *key, const char *value, char *out,
+   snprintf(out, size, escape ? "\033[1;%sm" : "%s", code);
+ }
+ 
++// --- frames=<file>: a drawn animation in place of the spinning logo ---
++// Plain text with color escapes, one form feed between frames. Given more than
++// once, the largest one that fits the terminal plays; if none fits, the logo
++// spins as usual.
++#define MAX_CLIPS 4
++struct clip {
++  char **lines; // rows * count
++  int rows, cols, count;
++};
++static struct clip clips[MAX_CLIPS];
++static int clip_count = 0;
++static const struct clip *clip = NULL; // the one playing
++
++static void load_frames(const char *path) {
++  char full[1024];
++  const char *home = getenv("HOME");
++  if (path[0] == '~' && home)
++    snprintf(full, sizeof(full), "%s%s", home, path + 1);
++  else
++    snprintf(full, sizeof(full), "%s", path);
++  FILE *fp = clip_count < MAX_CLIPS ? fopen(full, "r") : NULL;
++  struct stat st;
++  if (!fp || fstat(fileno(fp), &st) < 0 || st.st_size <= 0) {
++    fprintf(stderr, "fetch: can't read frames from %s\n", full);
++    if (fp)
++      fclose(fp);
++    return;
++  }
++  char *text = malloc((size_t)st.st_size + 1);
++  size_t len = text ? fread(text, 1, (size_t)st.st_size, fp) : 0;
++  fclose(fp);
++  if (!len) {
++    free(text);
++    return;
++  }
++  text[len] = '\0';
++
++  struct clip c = {.count = 1};
++  int rows = 0;
++  for (const char *p = text; *p; p++) {
++    if (*p == '\n' && ++rows > c.rows)
++      c.rows = rows;
++    if (*p == '\f') {
++      c.count++;
++      rows = 0;
++    }
++  }
++  c.lines = c.rows ? calloc((size_t)c.rows * c.count, sizeof(*c.lines)) : NULL;
++  if (!c.lines) {
++    free(text);
++    return;
++  }
++  int frame = 0, row = 0;
++  for (char *p = text; *p;) {
++    if (*p == '\f') {
++      frame++;
++      row = 0;
++      p++;
++      continue;
++    }
++    char *nl = strchr(p, '\n');
++    if (!nl)
++      break; // the last line has no newline: not counted above either
++    *nl = '\0';
++    c.lines[frame * c.rows + row++] = p;
++    int w = visible_width(p);
++    if (w > c.cols)
++      c.cols = w;
++    p = nl + 1;
++  }
++  clips[clip_count++] = c;
++}
++
+ static void load_config(void) {
+   const char *home = getenv("HOME");
+   if (!home)
+@@ -1137,6 +1212,16 @@ static void load_config(void) {
+       parse_integer("height", val, 1, MAX_HEIGHT, &config_height);
+       continue;
+     }
++    if (strncmp(line, "frames=", 7) == 0) {
++      load_frames(line + 7);
++      continue;
++    }
++    if (strncmp(line, "fps=", 4) == 0) {
++      char *val = line + 4;
++      strip_inline_hint(val);
++      parse_integer("fps", val, 1, 60, &config_fps);
++      continue;
++    }
+     if (strncmp(line, "fastfetch=", 10) == 0) {
+       char *val = line + 10;
+       strip_inline_hint(val);
+@@ -4389,7 +4474,7 @@ static const char *cell_glyph(int row, int col, int smax, int *color_out) {
+ // Wide terminals get the full 60-col canvas beside the info; medium ones
+ // shrink the canvas to keep the info intact; phone-width ones stack the
+ // info below the logo. Info lines clip instead of wrapping.
+-static void apply_layout(int show_info) {
++static void layout_canvas(int show_info) {
+   int rows = term_rows; 
+   int cols = term_cols;
+   if (rows > 1)
+@@ -4475,6 +4560,15 @@ static void apply_layout(int show_info) {
+   }
+ }
+ 
++static void apply_layout(int show_info) {
++  layout_canvas(show_info);
++  clip = NULL;
++  for (int i = 0; i < clip_count; i++)
++    if (clips[i].cols <= anim_width && clips[i].rows < render_height &&
++        (!clip || clips[i].rows > clip->rows))
++      clip = &clips[i];
++}
++
+ static void build_points(void) {
+   const float sx = 0.07f;
+   const float sy = 0.14f;
+@@ -5265,6 +5359,19 @@ int main(int argc, char **argv) {
+   }
+   if (config_box && !config_fastfetch)
+     box_wrap_lines();
++  for (int i = 0; !use_color && i < clip_count; i++)
++    for (int j = 0; j < clips[i].rows * clips[i].count; j++) {
++      char *out = clips[i].lines[j];
++      for (const char *in = out; in && *in;) {
++        int a = skip_ansi(in);
++        if (a)
++          in += a;
++        else
++          *out++ = *in++;
++      }
++      if (out)
++        *out = '\0';
++    }
+   apply_layout(show_info);
+ 
+   build_points();
+@@ -5304,7 +5411,8 @@ int main(int argc, char **argv) {
+   // Tighten render_height to fit the face-on logo + info,
+   // but not when the user explicitly set --height
+   if (config_height == 0) {
+-    int logo_bottom = (int)(fixed_y_center + face_dn) + 2;
++    int logo_bottom =
++        clip ? clip->rows + 2 : (int)(fixed_y_center + face_dn) + 2;
+     int info_bottom = show_info ? fetch_start + fetch_line_count + 1 : 0;
+     int needed = logo_bottom > info_bottom ? logo_bottom : info_bottom;
+     if (needed < render_height)
+@@ -5363,6 +5471,7 @@ int main(int argc, char **argv) {
+                        (now.tv_nsec - benchmark_start.tv_nsec) / 1e9;
+       if (elapsed >= duration) break;
+     }
++    const int rate = clip && config_fps ? config_fps : 20; // frames per second
+     // Read input: mouse events control rotation, any other key exits.
+     // Peek one byte first — only consume input if it's an escape (mouse).
+     // Non-escape bytes stay in the buffer so the shell gets the keypress.
+@@ -5480,7 +5589,7 @@ int main(int argc, char **argv) {
+         if (fetch_line_count != old_count)
+           term_resized = 1;
+       }
+-      if (frame > 0 && frame % (20ULL * config_fastfetch) == 0)
++      if (frame > 0 && frame % ((unsigned long long)rate * config_fastfetch) == 0)
+         ff_start();
+     }
+     // Handle terminal resize: recompute the same layout as startup
+@@ -5504,7 +5613,7 @@ int main(int argc, char **argv) {
+     // so they don't hitch the animation. GPU usage is sysfs too; its one
+     // subprocess (nvidia-smi, ~25 ms per call on a two-board box) only runs
+     // every 5th tick. Disk/ip use popen and stay static (restart to refresh).
+-    if (show_info && frame > 0 && frame % 20 == 0) {
++    if (show_info && frame > 0 && frame % rate == 0) {
+       is_refresh_pass = 1;
+       if (field_line[F_UPTIME] >= 0) {
+         current_field = F_UPTIME;
+@@ -5530,7 +5639,8 @@ int main(int argc, char **argv) {
+       is_refresh_pass = 0;
+     }
+ 
+-    clear_buf();
++    if (!clip)
++      clear_buf();
+     if (!mouse_dragging) {
+       if (drag_vx != 0.0f || drag_vy != 0.0f) {
+         A += drag_vx;
+@@ -5554,7 +5664,7 @@ int main(int argc, char **argv) {
+     const float k1x2 = K1 * 2.0f;
+     const int aw = anim_width;
+ 
+-    for (int i = 0; i < POINT_COUNT; i++) {
++    for (int i = 0; !clip && i < POINT_COUNT; i++) {
+       float px = PX[i], py = PY[i], pz = PZ[i];
+       float nx = NX[i], ny = NY[i], nz = NZ[i];
+ 
+@@ -5651,7 +5761,22 @@ int main(int argc, char **argv) {
+         p += left_padding;
+       }
+ 
+-      if (!use_color) {
++      if (clip) {
++        // Row 0 is padding, as for the spinning logo; centred on the canvas.
++        const char *line = NULL;
++        if (i > 0 && i <= clip->rows)
++          line = clip->lines[(frame % clip->count) * clip->rows + i - 1];
++        int left = (aw - clip->cols) / 2, used = line ? left : 0;
++        if (line) {
++          memset(p, ' ', left);
++          p = emit_clipped(p + left, end, line, clip->cols);
++          used += visible_width(line);
++        }
++        if (used < aw && p + aw - used < end) {
++          memset(p, ' ', aw - used);
++          p += aw - used;
++        }
++      } else if (!use_color) {
+         for (int j = 0; j < aw && p + 8 < end; j++) {
+           int c = 0;
+           const char *sc = cell_glyph(i, j, smax, &c);
+@@ -5735,7 +5860,7 @@ int main(int argc, char **argv) {
+       rendered_frames++;
+       if (max_frames > 0 && rendered_frames >= (unsigned long long)max_frames)
+         break;
+-      unsigned int delay = 50000;
++      unsigned int delay = 1000000u / rate;
+       if (duration > 0) {
+         struct timespec now;
+         if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {

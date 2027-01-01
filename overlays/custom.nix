@@ -222,10 +222,11 @@
       });
       # areofyl/fetch, plus a `fastfetch=<seconds>` config key: its info lines come
       # from fastfetch's own output (the user's fastfetch config, minus the logo)
-      # instead of fetch's built-in fields, so the two can't drift apart.
+      # instead of fetch's built-in fields, so the two can't drift apart. And a
+      # `frames=<file>` key that plays a drawn animation instead of spinning a logo.
       # Used by home/tty/ascii/fetch.nix.
       areofyl-fetch = (self.callPackage "${inputs.areofyl-fetch}/nix/package.nix" {}).overrideAttrs (old: {
-        patches = (old.patches or []) ++ [./areofyl-fetch-info.patch];
+        patches = (old.patches or []) ++ [./areofyl-fetch-info.patch ./areofyl-fetch-frames.patch];
       });
       # lazyjj 0.6.1's `commander::files::tests::get_file_diff` insta snapshot
       # predates jujutsu 0.48.0's hunk header context (`@@ -0,0 +1,1 @@ AAA`).

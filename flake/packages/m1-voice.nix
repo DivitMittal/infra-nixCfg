@@ -30,7 +30,8 @@ _: {
       m1-voice-apk = apk;
       m1-voice = pkgs.writeShellApplication {
         name = "m1-voice";
-        runtimeInputs = [pkgs.android-tools pkgs.jdk21 pkgs.openssl pkgs.coreutils pkgs.gnugrep];
+        runtimeInputs = [pkgs.android-tools pkgs.jdk21 pkgs.openssl pkgs.coreutils pkgs.gnugrep pkgs.python3];
+        runtimeEnv.VOICE_PREFS = "${src + "/voice_prefs.py"}";
         runtimeEnv.VOICE_APK = "${apk}";
         text = builtins.readFile (src + "/deploy.sh");
       };

@@ -64,30 +64,4 @@ DEVICE
 ime=dev.divit.localvoice/.VoiceIme
 phone shell 'su -c "ime enable dev.divit.localvoice/.VoiceIme"'
 phone shell ime list -s | grep -Fx "$ime"
-# Unexpected Keyboard 2.2.1 stores a comma-terminated list of voice IMEs.
-# Keep Google's fallback enabled. If the list changes UK shows its own picker.
-phone shell -T 'su -c "sh -s"' <<'DEVICE'
-set -eu
-localime=dev.divit.localvoice/.VoiceIme
-google=com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
-known=$(ime list -s | while read -r id; do
-  case "$id" in "$google"|"$localime") printf '%s,' "$id";; esac
-done)
-case "$known" in *"$localime,"*) ;; *) exit 1;; esac
-prefs=shared_prefs/juloo.keyboard2_preferences.xml
-for root in /data/user/0 /data/user_de/0; do
-  file=$root/juloo.keyboard2/$prefs
-  grep -q '</map>' "$file"
-  if grep -Fq "name=\"voice_ime_last_used\">$localime</string>" "$file" &&
-     grep -Fq "name=\"voice_ime_known\">$known</string>" "$file"; then continue; fi
-  am force-stop juloo.keyboard2
-  tmp=$(mktemp "$file.XXXXXX")
-  sed '/name="voice_ime_last_used"/d; /name="voice_ime_known"/d; /<\/map>/d' "$file" >"$tmp"
-  printf '    <string name="voice_ime_last_used">%s</string>\n    <string name="voice_ime_known">%s</string>\n</map>\n' "$localime" "$known" >>"$tmp"
-  chown "$(stat -c %u:%g "$file")" "$tmp"
-  chmod "$(stat -c %a "$file")" "$tmp"
-  chcon "$(stat -c %C "$file")" "$tmp"
-  mv -f "$tmp" "$file"
-done
-ime set juloo.keyboard2/.Keyboard2
-DEVICE
+python3 "$VOICE_PREFS" "$serial"

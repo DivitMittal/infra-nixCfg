@@ -1,6 +1,6 @@
 <div id="top">
     <div align="center">
-        <img alt='An abstract image of a donut-like object' title='Qezta' height=250 width=250 src='./assets/qezta.gif' style="position: relative; top: 0; right: 0;" /><sup>™</sup>
+        <img alt='An abstract image of a donut-like object' title='Qezta' height=250 width=250 src='https://qezta.com/qezta.webp' style="position: relative; top: 0; right: 0;" /><sup>™</sup>
         <h1 align='center'>infra-nixCfg</h1>
         <p>The Qezta torus logo, including its animated version, is a trademark of Qezta (OPC) Pvt. Ltd.</p>
         <strong>Multi-evaluator Nix monorepo. Typed lowering and heterogeneous convergence across firmware, L2 to L7, orchestration, userland and external control planes.</strong>
@@ -123,9 +123,10 @@ flowchart LR
 ### Home Manager closure
 
 `x86_64-darwin` user generation, rendered by
-[nix-visualize](https://github.com/craigmbooth/nix-visualize). March 2026 snapshot.
+[nix-visualize](https://github.com/craigmbooth/nix-visualize). CI replaces it on the
+[`home-graph`](https://github.com/DivitMittal/infra-nixCfg/tree/home-graph) branch after each successful `home*` build.
 
-![Home Manager closure dependency graph](./assets/home_graph.png)
+![Home Manager closure dependency graph](https://raw.githubusercontent.com/DivitMittal/infra-nixCfg/home-graph/home_graph.webp)
 
 ## Convergence semantics
 

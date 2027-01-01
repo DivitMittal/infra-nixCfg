@@ -267,7 +267,9 @@ in {
     defaultListenAddresses = [];
     proxyResolveWhileRunning = true;
     recommendedProxySettings = false;
-    resolver.addresses = ["1.1.1.1" "1.0.0.1"];
+    # systemd-resolved's stub (resolved.nix). gixy, which checks this config at
+    # build time, rejects resolvers outside the host.
+    resolver.addresses = ["127.0.0.53"];
     resolver.valid = "30s";
     virtualHosts =
       lib.mapAttrs proxyVHost proxies

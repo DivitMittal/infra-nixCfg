@@ -129,7 +129,7 @@
 
             lock() {
               local name=$1 release=$2 imagebuilder=$3 release2nix=$4 keys=$5
-              local dir="$work/$name" list base
+              local dir="$work/$name" list base hash store_name url file path names
               mkdir -p "$dir"/root/{etc/apk,lib/apk/db}
 
               "$release2nix" -o "$dir/cache" "$release" ${commonArgs.target}/${commonArgs.variant}
@@ -142,26 +142,30 @@
                 })" > "$dir/lock.json"
 
               # Every list must carry the release key's signature, and every
-              # package must be the one its signed list names.
+              # package must be the one its signed list names: apk fetch copies
+              # a package only if it matches. Nix downloads them, because it
+              # resumes the transfers OpenWrt's server keeps cutting off.
               jq -c '.cache | .corePackages, .kmods[], .feeds.feeds[]' "$dir/lock.json" > "$dir/lists"
               while read -r list; do
                 base=$(jq -r .baseUrl <<< "$list")
                 echo "verifying $base" >&2
-                jq -r '.sourceInfo | .hash, .name, .url' <<< "$list" > "$dir/source"
-                mapfile -t source < "$dir/source"
-                apk verify --keys-dir "$keys" "$(nix store prefetch-file --json \
-                  --expected-hash "''${source[0]}" --name "''${source[1]}" "''${source[2]}" | jq -r .storePath)"
-
+                rm -rf "$dir"/{signed,verified}
+                mkdir "$dir"/{signed,verified}
+                jq -r '.baseUrl as $base
+                  | (.sourceInfo | [.hash, .name, .url, "packages.adb"]),
+                    (.packages[] | ["sha256:" + .sha256, (.filename | gsub("~"; "-")), $base + .filename, .filename])
+                  | join(" ")' <<< "$list" > "$dir/files"
+                while read -r hash store_name url file; do
+                  path=$(nix store prefetch-file --json --expected-hash "$hash" --name "$store_name" "$url" | jq -r .storePath)
+                  ln -s "$path" "$dir/signed/$file"
+                done < "$dir/files"
+                apk verify --keys-dir "$keys" "$dir/signed/packages.adb"
                 jq -r '.packages | keys[]' <<< "$list" > "$dir/names"
                 mapfile -t names < "$dir/names"
                 if [ "''${#names[@]}" -eq 0 ]; then continue; fi
-                rm -rf "$dir/packages"
-                mkdir "$dir/packages"
                 apk fetch --quiet --root "$dir/root" --arch x86_64 --keys-dir "$keys" \
-                  --repositories-file /dev/null --no-cache --repository "''${source[2]}" \
-                  --output "$dir/packages" "''${names[@]}"
-                jq -r '.packages[] | "\(.sha256)  \(.filename)"' <<< "$list" > "$dir/sums"
-                (cd "$dir/packages" && sha256sum --check --strict --quiet "$dir/sums")
+                  --repositories-file /dev/null --no-cache --repository "$dir/signed/packages.adb" \
+                  --output "$dir/verified" "''${names[@]}"
               done < "$dir/lists"
 
               jq --sort-keys . "$dir/lock.json" | prettier --parser json > "$dir/formatted.json"

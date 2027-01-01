@@ -11,7 +11,7 @@ in {
     inputs.nixos-hardware.nixosModules.apple-t2
   ];
 
-  image.fileName = mkForce "nixos-l1n-${hostPlatform.system}.iso";
+  image.baseName = mkForce "nixos-l1n-${hostPlatform.system}";
 
   nix.settings = {
     trusted-substituters = [

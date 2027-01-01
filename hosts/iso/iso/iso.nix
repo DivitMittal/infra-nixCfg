@@ -3,5 +3,5 @@
   hostPlatform,
   ...
 }: {
-  image.fileName = lib.mkForce "nixos-custom-${hostPlatform.system}.iso";
+  image.baseName = lib.mkForce "nixos-custom-${hostPlatform.system}";
 }

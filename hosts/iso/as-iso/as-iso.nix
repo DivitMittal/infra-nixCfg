@@ -8,7 +8,7 @@
     inputs.nixos-apple-silicon.nixosModules.apple-silicon-installer
   ];
 
-  image.fileName = lib.mkForce "nixos-as-${hostPlatform.system}.iso";
+  image.baseName = lib.mkForce "nixos-as-${hostPlatform.system}";
 
   # The installer module reads config.nixpkgs.hostPlatform (to decide on
   # cross overlays), which mkCfg leaves unset because it passes `pkgs` in.

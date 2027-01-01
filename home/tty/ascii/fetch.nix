@@ -25,9 +25,9 @@ in {
     ip
     label_color=magenta
 
-    # The logo with moving spikes: the largest size that fits beside the info.
-    frames=${logo}/58.txt
-    frames=${logo}/44.txt
+    # The logo with moving spikes, 40 x 20 like fastfetch's image, or the
+    # largest smaller size that fits beside the info.
+    frames=${logo}/40.txt
     frames=${logo}/34.txt
     frames=${logo}/24.txt
     fps=10

@@ -1,0 +1,1884 @@
+{
+  "cache": {
+    "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/",
+    "corePackages": {
+      "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/packages/",
+      "packages": {
+        "base-files": {
+          "depends": [
+            "busybox",
+            "fstools",
+            "fwtool",
+            "jsonfilter",
+            "libc",
+            "netifd",
+            "openwrt-keyring",
+            "procd",
+            "procd-seccomp",
+            "usign"
+          ],
+          "filename": "base-files-1722~be3d18fc70.apk",
+          "provides": ["base-files-any"],
+          "sha256": "79c96d1ec963b15d1b236445bd3016fffd2f9ff3b6bc30d9827c4233de03464c",
+          "version": "1722~be3d18fc70"
+        },
+        "dropbear": {
+          "depends": ["libc"],
+          "filename": "dropbear-2026.95-r2.apk",
+          "provides": ["dropbear-any"],
+          "sha256": "8b34a1cf8cc1123c35274815faec840ea5c29ada49de1a4368f91126b1c6415a",
+          "version": "2026.95-r2"
+        },
+        "fstools": {
+          "depends": ["libc", "ubox"],
+          "filename": "fstools-2026.05.23~16718b6e-r1.apk",
+          "provides": ["fstools-any"],
+          "sha256": "73eecd9bf26eaa8e6550f3f6ae95d3380e478b63d9912b2d52c08fb082665b06",
+          "version": "2026.05.23~16718b6e-r1"
+        },
+        "fwtool": {
+          "depends": ["libc"],
+          "filename": "fwtool-2025.10.03~04cd252e-r1.apk",
+          "provides": ["fwtool-any"],
+          "sha256": "468fc7b43ee5b550cada39ec1127e89485adea06047d1af8925c57829c113dd6",
+          "version": "2025.10.03~04cd252e-r1"
+        },
+        "grub2-bios-setup": {
+          "depends": ["libc"],
+          "filename": "grub2-bios-setup-2.12-r1.apk",
+          "provides": ["grub2-bios-setup-any"],
+          "sha256": "bd0b8d6a188166cdfb66d140df158399712b2e0e677a5599428b14673c1a08dc",
+          "version": "2.12-r1"
+        },
+        "ip6tables-nft": {
+          "depends": ["kmod-ip6tables", "libc", "xtables-nft"],
+          "filename": "ip6tables-nft-1.8.10-r3.apk",
+          "provides": ["ip6tables", "ip6tables-nft-any"],
+          "sha256": "4a64ee4021bb81621b4c0f7050460375fbec9de0cb400e83502799ff93e4af3e",
+          "version": "1.8.10-r3"
+        },
+        "ip6tables-zz-legacy": {
+          "depends": ["kmod-ip6tables", "libc", "xtables-legacy"],
+          "filename": "ip6tables-zz-legacy-1.8.10-r3.apk",
+          "provides": [
+            "ip6tables",
+            "ip6tables-legacy",
+            "ip6tables-zz-legacy-any"
+          ],
+          "sha256": "14ca615efd9647f0a2e7a9c2f74dc1e2d20e1a9f65fc289191fed85edcac4570",
+          "version": "1.8.10-r3"
+        },
+        "iptables-mod-conntrack-extra": {
+          "depends": ["kmod-ipt-conntrack-extra", "libc", "libxtables12"],
+          "filename": "iptables-mod-conntrack-extra-1.8.10-r3.apk",
+          "provides": ["iptables-mod-conntrack-extra-any"],
+          "sha256": "7f7b567e355d832b38f2156b5d73a89494f6999148447b294fe8b392d4344121",
+          "version": "1.8.10-r3"
+        },
+        "iptables-mod-ipopt": {
+          "depends": ["kmod-ipt-ipopt", "libc", "libxtables12"],
+          "filename": "iptables-mod-ipopt-1.8.10-r3.apk",
+          "provides": ["iptables-mod-ipopt-any"],
+          "sha256": "4d2ba98dddc30570f8bcb3837be096cdede9c3200ee50fddcaf0c8672e0cee85",
+          "version": "1.8.10-r3"
+        },
+        "iptables-nft": {
+          "depends": ["kmod-ipt-core", "libc", "xtables-nft"],
+          "filename": "iptables-nft-1.8.10-r3.apk",
+          "provides": ["iptables", "iptables-nft-any"],
+          "sha256": "63bb8b89f36d2a6e0613bc590eabdb6fb94569ce205c6f31ddab7cfcf27e7193",
+          "version": "1.8.10-r3"
+        },
+        "iptables-zz-legacy": {
+          "depends": ["libc", "xtables-legacy"],
+          "filename": "iptables-zz-legacy-1.8.10-r3.apk",
+          "provides": ["iptables", "iptables-legacy", "iptables-zz-legacy-any"],
+          "sha256": "f5310793b7b965dc5ce906ea8a730d0b52433609e42e1ce5d16e7f8ce281cd5b",
+          "version": "1.8.10-r3"
+        },
+        "kernel": {
+          "depends": ["libc"],
+          "filename": "kernel-6.12.122~4ccadfe0a10b67abfe7925d582844108-r1.apk",
+          "provides": ["kernel-any"],
+          "sha256": "74de378036cd588159b4fa79e6b3336fe94f967e1e8d76fa959aa39d4da1fc16",
+          "version": "6.12.122~4ccadfe0a10b67abfe7925d582844108-r1"
+        },
+        "libc": {
+          "depends": ["libgcc1"],
+          "filename": "libc-1.2.5-r5.apk",
+          "provides": ["libc-any"],
+          "sha256": "917b9cd87d573e6593f94ab5266c0dc8c7010a6f0ed99bb4c34d94be15791827",
+          "version": "1.2.5-r5"
+        },
+        "libgcc1": {
+          "filename": "libgcc1-14.3.0-r5.apk",
+          "provides": ["libgcc", "libgcc-any"],
+          "sha256": "e3f17588dd89eab3cac20f88ffa8a7acaa4146e6c83e3a1192be6450fd231d01",
+          "version": "14.3.0-r5"
+        },
+        "libip4tc2": {
+          "depends": ["libc"],
+          "filename": "libip4tc2-1.8.10-r3.apk",
+          "provides": ["libip4tc", "libip4tc-any"],
+          "sha256": "ab797c31a0869fa2ca63963d3b3a38c4435286096cea2894eb49d4cd9c63e7b8",
+          "version": "1.8.10-r3"
+        },
+        "libip6tc2": {
+          "depends": ["libc"],
+          "filename": "libip6tc2-1.8.10-r3.apk",
+          "provides": ["libip6tc", "libip6tc-any"],
+          "sha256": "cb19647d2d52e2c90c8b1f1e60af0c67437c3bdc79edd52f5211057036ea7f58",
+          "version": "1.8.10-r3"
+        },
+        "libiptext-nft0": {
+          "depends": ["libc", "libxtables12"],
+          "filename": "libiptext-nft0-1.8.10-r3.apk",
+          "provides": ["libiptext-nft", "libiptext-nft-any"],
+          "sha256": "93737f973e0341f05e31f7b9b004616ea9b9714c85a8c5fff0b9535c6221246d",
+          "version": "1.8.10-r3"
+        },
+        "libiptext0": {
+          "depends": ["libc", "libxtables12"],
+          "filename": "libiptext0-1.8.10-r3.apk",
+          "provides": ["libiptext", "libiptext-any"],
+          "sha256": "c9b03303005003caa989d0803f0942be933a652134429c1f8e5fcf6e7c710a89",
+          "version": "1.8.10-r3"
+        },
+        "libiptext6-0": {
+          "depends": ["libc", "libxtables12"],
+          "filename": "libiptext6-0-1.8.10-r3.apk",
+          "provides": ["libiptext6", "libiptext6-any"],
+          "sha256": "5568c1e39089caec8da76cb2ff715fef50472130e59224b1cf5d4bc46066fadb",
+          "version": "1.8.10-r3"
+        },
+        "libpthread": {
+          "depends": ["libgcc1"],
+          "filename": "libpthread-1.2.5-r5.apk",
+          "provides": ["libpthread-any"],
+          "sha256": "244a991e57e85b64847b74d5595cf5b94cf7962e250e6905373963ef838745b2",
+          "version": "1.2.5-r5"
+        },
+        "librt": {
+          "depends": ["libpthread"],
+          "filename": "librt-1.2.5-r5.apk",
+          "provides": ["librt-any"],
+          "sha256": "1e17d37bc3d5c4ffb60f6f8ef172d2d5a29612746356b11c87099d1a0b606a05",
+          "version": "1.2.5-r5"
+        },
+        "libxtables12": {
+          "depends": ["libc"],
+          "filename": "libxtables12-1.8.10-r3.apk",
+          "provides": ["libxtables", "libxtables-any"],
+          "sha256": "e642f005e8df7ea6b17b9201dc1ed8b9bc39cf7d3b4ad0932c3b2dd24868c942",
+          "version": "1.8.10-r3"
+        },
+        "mtd": {
+          "depends": ["libc", "libubox20260213"],
+          "filename": "mtd-27.apk",
+          "provides": ["mtd-any"],
+          "sha256": "e8272def2334886f20ffc36889e9812bc361310fd111a0b3694a8a5f43f665c6",
+          "version": "27"
+        },
+        "xtables-legacy": {
+          "depends": [
+            "kmod-ipt-core",
+            "libc",
+            "libip4tc2",
+            "libip6tc2",
+            "libiptext0",
+            "libiptext6-0",
+            "libxtables12"
+          ],
+          "filename": "xtables-legacy-1.8.10-r3.apk",
+          "provides": ["xtables-legacy-any"],
+          "sha256": "8c48e485986dcc5212ada08abf6a62b13fe2242542c95c3c4878b43b9be17a98",
+          "version": "1.8.10-r3"
+        },
+        "xtables-nft": {
+          "depends": [
+            "kmod-nft-compat",
+            "libc",
+            "libiptext-nft0",
+            "libiptext0",
+            "libiptext6-0",
+            "libnftnl11"
+          ],
+          "filename": "xtables-nft-1.8.10-r3.apk",
+          "provides": ["xtables-nft-any"],
+          "sha256": "3647a8045919309f6a67b99c2a0d08a166c2c190f6571f5f238a3e447eabd784",
+          "version": "1.8.10-r3"
+        }
+      },
+      "sourceInfo": {
+        "hash": "sha256-LlPO/R4d4lFVXM/T4S9w6yBA6blUsCtt8do5ofpCvoI=",
+        "name": "x86_64-packages.adb",
+        "url": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/packages/packages.adb"
+      }
+    },
+    "feeds": {
+      "feeds": {
+        "base": {
+          "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/base/",
+          "packages": {
+            "apk-mbedtls": {
+              "depends": ["libc", "libmbedtls21", "wget-any", "zlib"],
+              "filename": "apk-mbedtls-3.0.5-r3.apk",
+              "provides": ["apk", "apk-mbedtls-any"],
+              "sha256": "ea3a19605ecf399a53d7f81c466b146d3c5d5641f3d85bc8753112be25b07268",
+              "version": "3.0.5-r3"
+            },
+            "bnx2-firmware": {
+              "depends": ["libc"],
+              "filename": "bnx2-firmware-20261019-r3.apk",
+              "provides": ["bnx2-firmware-any"],
+              "sha256": "962017f32088437cb70bf7ca50742d56d31f2b5ec36b0603243d462226dd6df7",
+              "version": "20261019-r3"
+            },
+            "busybox": {
+              "depends": ["libc"],
+              "filename": "busybox-1.37.0-r8.apk",
+              "provides": ["busybox-any"],
+              "sha256": "a6598c56bee82e84e8ea4dbe31c9c7a8a26030550a762a770c141873ce8cc486",
+              "version": "1.37.0-r8"
+            },
+            "ca-bundle": {
+              "depends": ["libc"],
+              "filename": "ca-bundle-20261130-r1.apk",
+              "provides": ["ca-bundle-any", "ca-certificates-any", "ca-certs"],
+              "sha256": "064d437f33e932122be4052be4496bfdd900b9d2bd2994a78a28ac26e0a4ddfc",
+              "version": "20261130-r1"
+            },
+            "dnsmasq": {
+              "depends": ["libc", "libubus20251202"],
+              "filename": "dnsmasq-2.93-r6.apk",
+              "provides": ["dnsmasq-any"],
+              "sha256": "9f2e2428bb93f70bead2825b4f0657d142756a897c354267de9570a66ef3fb6f",
+              "version": "2.93-r6"
+            },
+            "e2fsprogs": {
+              "depends": ["libc", "libe2p2", "libext2fs2", "libuuid1"],
+              "filename": "e2fsprogs-1.47.3-r1.apk",
+              "provides": ["e2fsprogs-any"],
+              "sha256": "2e6f1a128232f00b0afa85e404af0e20c039fdc798736bea19d484e2bc505ea3",
+              "version": "1.47.3-r1"
+            },
+            "firewall4": {
+              "depends": [
+                "kmod-nft-core",
+                "kmod-nft-fib",
+                "kmod-nft-nat",
+                "kmod-nft-offload",
+                "libc",
+                "nftables-json",
+                "ucode",
+                "ucode-mod-fs",
+                "ucode-mod-ubus",
+                "ucode-mod-uci"
+              ],
+              "filename": "firewall4-2025.03.17~b6e51575-r2.apk",
+              "provides": ["firewall4-any", "uci-firewall"],
+              "sha256": "000781e712e9e813ebc382b9b38050ae86df92ba724da6ed903dcaadfc129f12",
+              "version": "2025.03.17~b6e51575-r2"
+            },
+            "getrandom": {
+              "depends": ["libc"],
+              "filename": "getrandom-2025.10.30~6f78fa49-r1.apk",
+              "provides": ["getrandom-any"],
+              "sha256": "1d34332cc350e8a6676a4cacb2a337f22bf5bb628169f55f8d828964ea0ecc3b",
+              "version": "2025.10.30~6f78fa49-r1"
+            },
+            "i915-firmware-dmc": {
+              "depends": ["libc"],
+              "filename": "i915-firmware-dmc-20261019-r3.apk",
+              "provides": ["i915-firmware-dmc-any"],
+              "sha256": "81f44a6ba689d5bb75bf7d3cec4c47e04527b31670632dbf30308e2d44f7cbdb",
+              "version": "20261019-r3"
+            },
+            "ip-full": {
+              "depends": ["libbpf1", "libc", "libmnl0", "libnl-tiny1"],
+              "filename": "ip-full-6.18.0-r2.apk",
+              "provides": ["ip", "ip-full-any"],
+              "sha256": "ccb056ae416635ceeedec2bf1d137c1b9a181069f818e0f1404547e8e16ad22d",
+              "version": "6.18.0-r2"
+            },
+            "ip-tiny": {
+              "depends": ["libc", "libmnl0", "libnl-tiny1"],
+              "filename": "ip-tiny-6.18.0-r2.apk",
+              "provides": ["ip", "ip-tiny-any"],
+              "sha256": "d66e76239af16c93200087b2be5d9108906d2854280d1b39a29b2ca440a1d130",
+              "version": "6.18.0-r2"
+            },
+            "ipset": {
+              "depends": ["kmod-ipt-ipset", "libc", "libipset13", "libmnl0"],
+              "filename": "ipset-7.24-r1.apk",
+              "provides": ["ipset-any"],
+              "sha256": "87c666a1161302f71bc47f29f1a0596764890fc8a554058645d69e583b04735e",
+              "version": "7.24-r1"
+            },
+            "jansson4": {
+              "depends": ["libc"],
+              "filename": "jansson4-2.14.1-r1.apk",
+              "provides": ["jansson", "jansson-any"],
+              "sha256": "a660c034b76a67534b45957375d4dc3f499353075a2e75f4f928fd53549a51e7",
+              "version": "2.14.1-r1"
+            },
+            "jshn": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libjson-c5",
+                "libubox20260213"
+              ],
+              "filename": "jshn-2026.11.02~ff13b89e-r1.apk",
+              "provides": ["jshn-any"],
+              "sha256": "1e6853450e0923f18e3133a359382cf495598bdefd6aa429089b735c1b13755c",
+              "version": "2026.11.02~ff13b89e-r1"
+            },
+            "jsonfilter": {
+              "depends": ["libc", "libjson-c5", "libubox20260213"],
+              "filename": "jsonfilter-2026.03.16~b9034210-r1.apk",
+              "provides": ["jsonfilter-any"],
+              "sha256": "ec2499f386a7432407bb1d1581681aac6dcd17a85469e2d0a280a01d5aab7389",
+              "version": "2026.03.16~b9034210-r1"
+            },
+            "libblkid1": {
+              "depends": ["libc", "libuuid1"],
+              "filename": "libblkid1-2.41.5-r1.apk",
+              "provides": ["libblkid", "libblkid-any"],
+              "sha256": "64e207fedafbd09f347cfecbe7dc6c0cb5f2dcf98c79b1f9f5bbe1f68ff3e9d6",
+              "version": "2.41.5-r1"
+            },
+            "libblobmsg-json20260213": {
+              "depends": ["libc", "libjson-c5", "libubox20260213"],
+              "filename": "libblobmsg-json20260213-2026.11.02~ff13b89e-r1.apk",
+              "provides": ["libblobmsg-json", "libblobmsg-json-any"],
+              "sha256": "4d729b65e27b98fa309ee5a013b3e0d77c7f8bb3cbb14ef8126153e7e1fd96aa",
+              "version": "2026.11.02~ff13b89e-r1"
+            },
+            "libbpf1": {
+              "depends": ["libc", "libelf1"],
+              "filename": "libbpf1-1.6.2-r1.apk",
+              "provides": ["libbpf", "libbpf-any"],
+              "sha256": "60511f7f251599c0c27246aaa3c2cc46f267d52dd76070195eb9f707124f1699",
+              "version": "1.6.2-r1"
+            },
+            "libcomerr0": {
+              "depends": ["libc", "libuuid1"],
+              "filename": "libcomerr0-1.47.3-r1.apk",
+              "provides": ["libcomerr", "libcomerr-any"],
+              "sha256": "33bebace1e3cad5fa38e09da72cb690d03036833ccc5893b358f33bf869fede3",
+              "version": "1.47.3-r1"
+            },
+            "libe2p2": {
+              "depends": ["libc", "libuuid1"],
+              "filename": "libe2p2-1.47.3-r1.apk",
+              "provides": ["libe2p", "libe2p-any"],
+              "sha256": "c5ce24be40064305d3886344ce767a142435671c5d5e41eb015d77071d9ec44b",
+              "version": "1.47.3-r1"
+            },
+            "libelf1": {
+              "depends": ["libc", "zlib"],
+              "filename": "libelf1-0.192-r1.apk",
+              "provides": ["libelf", "libelf-any"],
+              "sha256": "4be2515c167afb10cd36b6168e013dea85dab398a0ef5bd808abf7619f2bdd76",
+              "version": "0.192-r1"
+            },
+            "libext2fs2": {
+              "depends": [
+                "libblkid1",
+                "libc",
+                "libcomerr0",
+                "libss2",
+                "libuuid1"
+              ],
+              "filename": "libext2fs2-1.47.3-r1.apk",
+              "provides": ["libext2fs", "libext2fs-any"],
+              "sha256": "c48e1d0f8eb914d83e18b071dbe7744f4a8e7db64cd2684f3587ec4165ec0cf7",
+              "version": "1.47.3-r1"
+            },
+            "libf2fs6": {
+              "depends": ["libc", "libuuid1"],
+              "filename": "libf2fs6-1.16.0-r4.apk",
+              "provides": ["libf2fs", "libf2fs-any"],
+              "sha256": "d74f9e3773199d93a9e59da438abf697cb08d3e8f0afbf172b6b0640675ca9a6",
+              "version": "1.16.0-r4"
+            },
+            "libipset13": {
+              "depends": ["kmod-ipt-ipset", "libc", "libmnl0"],
+              "filename": "libipset13-7.24-r1.apk",
+              "provides": ["libipset", "libipset-any"],
+              "sha256": "d84508820aa323405d60b8ad0e22e09a6657d56630665c6e243922424ec0119e",
+              "version": "7.24-r1"
+            },
+            "libjson-c5": {
+              "depends": ["libc"],
+              "filename": "libjson-c5-0.18-r1.apk",
+              "provides": ["libjson-c", "libjson-c-any"],
+              "sha256": "e67219e48abd443ecda0904396d15117f6fcd88806ba094057885f1c0e923196",
+              "version": "0.18-r1"
+            },
+            "libjson-script20260213": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "libjson-script20260213-2026.11.02~ff13b89e-r1.apk",
+              "provides": ["libjson-script", "libjson-script-any"],
+              "sha256": "c5f1917bc2ace7f0df4dc8cbef68a65845beec99078d6809c490e9959be68bbb",
+              "version": "2026.11.02~ff13b89e-r1"
+            },
+            "libmbedtls21": {
+              "depends": ["libc"],
+              "filename": "libmbedtls21-3.6.8-r1.apk",
+              "provides": ["libmbedtls", "libmbedtls-any"],
+              "sha256": "3dbc67ae2618f531ee62c1825bbdb771b6960785bcecad100ad1d112362ad64a",
+              "version": "3.6.8-r1"
+            },
+            "libmnl0": {
+              "depends": ["libc"],
+              "filename": "libmnl0-1.0.5-r1.apk",
+              "provides": ["libmnl", "libmnl-any"],
+              "sha256": "971eb9cffd0f85f0b2efb285cc1e2aeaef53c57d4f91fc0c8465e347592d5411",
+              "version": "1.0.5-r1"
+            },
+            "libnftnl11": {
+              "depends": ["libc", "libmnl0"],
+              "filename": "libnftnl11-1.3.1-r1.apk",
+              "provides": ["libnftnl", "libnftnl-any"],
+              "sha256": "698ce141395be09db008ddcd2a520a2d07c5062b5c13371430a64fc87c0e7454",
+              "version": "1.3.1-r1"
+            },
+            "libnl-tiny1": {
+              "depends": ["libc"],
+              "filename": "libnl-tiny1-2025.12.02~40493a65-r1.apk",
+              "provides": ["libnl-tiny", "libnl-tiny-any"],
+              "sha256": "3965075532625a1e5b067f739cc7aa40d89df0dbc7149e5515e44acbec785bee",
+              "version": "2025.12.02~40493a65-r1"
+            },
+            "libopenssl3": {
+              "depends": ["libc"],
+              "filename": "libopenssl3-3.5.10-r1.apk",
+              "provides": ["libopenssl", "libopenssl-any"],
+              "sha256": "f2f6bd9598bd3aa55fbf8eec9dbd36707dc57ec89446cb5e4d7183b3990d8953",
+              "version": "3.5.10-r1"
+            },
+            "libpcre2": {
+              "depends": ["libc"],
+              "filename": "libpcre2-10.47-r1.apk",
+              "provides": ["libpcre2-any"],
+              "sha256": "1d39bb696d6051fa3a8da7380c07e091da857827c4822381f9ea4d1104e5afca",
+              "version": "10.47-r1"
+            },
+            "libsmartcols1": {
+              "depends": ["libc", "librt"],
+              "filename": "libsmartcols1-2.41.5-r1.apk",
+              "provides": ["libsmartcols", "libsmartcols-any"],
+              "sha256": "0a6a5e7974cd01edd2260bf237d16f904d9e0685ca2e89dcf8bea8d7048b2e0f",
+              "version": "2.41.5-r1"
+            },
+            "libss2": {
+              "depends": ["libc", "libcomerr0"],
+              "filename": "libss2-1.47.3-r1.apk",
+              "provides": ["libss", "libss-any"],
+              "sha256": "97d176d1099524acaf28e59976429755ddb6542d64724f899b760a096122dfc4",
+              "version": "1.47.3-r1"
+            },
+            "libubox20260213": {
+              "depends": ["libc"],
+              "filename": "libubox20260213-2026.11.02~ff13b89e-r1.apk",
+              "provides": ["libubox", "libubox-any"],
+              "sha256": "03f19ae396f4125671e639abfa2280813294eb14959fcd27558b73c69707ab61",
+              "version": "2026.11.02~ff13b89e-r1"
+            },
+            "libubus20251202": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "libubus20251202-2026.06.28~24864e78-r2.apk",
+              "provides": ["libubus", "libubus-any"],
+              "sha256": "c4030c9462c6755b47f831581d1bab8a13fa2480afa4ed67badba2223b725fac",
+              "version": "2026.06.28~24864e78-r2"
+            },
+            "libuci20250120": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "libuci20250120-2025.12.02~66127cd7-r1.apk",
+              "provides": ["libuci", "libuci-any"],
+              "sha256": "2faf23f8ad6409fbb441e5d037970594795aee4af9a0e7a434a49da015232d02",
+              "version": "2025.12.02~66127cd7-r1"
+            },
+            "libuclient20201210": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "libuclient20201210-2026.06.07~daad21fa-r2.apk",
+              "provides": ["libuclient", "libuclient-any"],
+              "sha256": "deb364681bd9fd8693e9af5d386c29153691beadd9826d20d4b2f6bb4be435f3",
+              "version": "2026.06.07~daad21fa-r2"
+            },
+            "libucode20230711": {
+              "depends": ["libc", "libjson-c5"],
+              "filename": "libucode20230711-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["libucode", "libucode-any"],
+              "sha256": "fafd17c4b7bbbe6b99066365e418d14caac5fb4716fa209d098784dcf12a87c3",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "libudebug": {
+              "depends": ["libc", "libubox20260213", "libubus20251202"],
+              "filename": "libudebug-2026.01.16~875e1a7a.apk",
+              "provides": ["libudebug-any"],
+              "sha256": "1e4edb1c2004eb70a5da730d3cec8daddf180709e6f3c10dd387e3901c5c1d81",
+              "version": "2026.01.16~875e1a7a"
+            },
+            "libustream-mbedtls20201210": {
+              "depends": ["libc", "libmbedtls21", "libubox20260213"],
+              "filename": "libustream-mbedtls20201210-2026.03.01~99f1c0db-r2.apk",
+              "provides": ["libustream-mbedtls", "libustream-mbedtls-any"],
+              "sha256": "48b008618ea97d8764d1c93fd5f0f15d04c4c668c7392c5e923428cabb1b9eba",
+              "version": "2026.03.01~99f1c0db-r2"
+            },
+            "libuuid1": {
+              "depends": ["libc", "librt"],
+              "filename": "libuuid1-2.41.5-r1.apk",
+              "provides": ["libuuid", "libuuid-any"],
+              "sha256": "a96bfcc3b0342770609dbbcb72719a0ccb65eb80490226843f3c9166293ae909",
+              "version": "2.41.5-r1"
+            },
+            "logd": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libubox20260213",
+                "libubus20251202",
+                "libudebug"
+              ],
+              "filename": "logd-2025.10.30~6f78fa49-r1.apk",
+              "provides": ["logd-any"],
+              "sha256": "d3d96ef9f99ef0fd1d0bc55c866ed9fe1540078912e8e19fb4cd578e62d49788",
+              "version": "2025.10.30~6f78fa49-r1"
+            },
+            "mkf2fs": {
+              "depends": ["libc", "libf2fs6"],
+              "filename": "mkf2fs-1.16.0-r4.apk",
+              "provides": ["mkf2fs-any"],
+              "sha256": "28188fa5bc7ce3d84e6dc3a4773c72ebc8d45d89351c85948b715120d4d83536",
+              "version": "1.16.0-r4"
+            },
+            "netifd": {
+              "depends": [
+                "jshn",
+                "libc",
+                "libnl-tiny1",
+                "libubox20260213",
+                "libubus20251202",
+                "libuci20250120",
+                "libudebug",
+                "ubus",
+                "ubusd",
+                "ucode",
+                "ucode-mod-fs",
+                "ucode-mod-ubus",
+                "ucode-mod-uci",
+                "ucode-mod-uloop"
+              ],
+              "filename": "netifd-2026.02.26~cbb83a18-r2.apk",
+              "provides": ["netifd-any"],
+              "sha256": "b773a77b621fbe16928c2450ed163566cd1c3759a85829574bb1f93bc4a4e2fe",
+              "version": "2026.02.26~cbb83a18-r2"
+            },
+            "nftables-json": {
+              "depends": ["jansson4", "kmod-nft-core", "libc", "libnftnl11"],
+              "filename": "nftables-json-1.1.6-r2.apk",
+              "provides": ["nftables", "nftables-json-any"],
+              "sha256": "0b06822073a2c09afddc466ac7ff79c8d6f29f25ddee121759f5ae5136784776",
+              "version": "1.1.6-r2"
+            },
+            "nftables-nojson": {
+              "depends": ["kmod-nft-core", "libc", "libnftnl11"],
+              "filename": "nftables-nojson-1.1.6-r2.apk",
+              "provides": ["nftables", "nftables-nojson-any"],
+              "sha256": "67c19b9aa90b1957db8ea056d25b4c9e25a7c8c6301ba05acb080c26edcec441",
+              "version": "1.1.6-r2"
+            },
+            "odhcp6c": {
+              "depends": ["libc", "libubox20260213", "libubus20251202"],
+              "filename": "odhcp6c-2026.06.27~10a52220-r3.apk",
+              "provides": ["odhcp6c-any"],
+              "sha256": "adf1afa719413c084f8c703ba7e42130e5074744c9847f00eb52da84444ea181",
+              "version": "2026.06.27~10a52220-r3"
+            },
+            "odhcpd-ipv6only": {
+              "depends": [
+                "libc",
+                "libjson-c5",
+                "libnl-tiny1",
+                "libubox20260213",
+                "libubus20251202",
+                "libuci20250120"
+              ],
+              "filename": "odhcpd-ipv6only-2026.12.14~f2d9ebda-r1.apk",
+              "provides": ["odhcpd-ipv6only-any"],
+              "sha256": "8f7e37066e76c83e9acff3c5d27137db136fd125ee988d79b75781dcf510a2af",
+              "version": "2026.12.14~f2d9ebda-r1"
+            },
+            "openwrt-keyring": {
+              "depends": ["libc"],
+              "filename": "openwrt-keyring-2025.12.10~f0670054-r1.apk",
+              "provides": ["lede-keyring", "openwrt-keyring-any"],
+              "sha256": "cd8a7baccc0ae60ac0aad64a573d4acba0246736f7aa4665de1888b01f372872",
+              "version": "2025.12.10~f0670054-r1"
+            },
+            "partx-utils": {
+              "depends": ["libblkid1", "libc", "libsmartcols1"],
+              "filename": "partx-utils-2.41.5-r1.apk",
+              "provides": ["partx-utils-any"],
+              "sha256": "21943ccdefb3d5bd8b65d469b26077bf5d89ea70f22694020887bec871cf1887",
+              "version": "2.41.5-r1"
+            },
+            "ppp": {
+              "depends": ["kmod-ppp", "libc"],
+              "filename": "ppp-2.5.2-r5.apk",
+              "provides": ["ppp-any"],
+              "sha256": "a6e7598af59395922df6a0c87a58239a55e3f83377ed89981a5ddfe599e0e383",
+              "version": "2.5.2-r5"
+            },
+            "ppp-mod-pppoe": {
+              "depends": ["kmod-pppoe", "libc"],
+              "filename": "ppp-mod-pppoe-2.5.2-r5.apk",
+              "provides": ["ppp-mod-pppoe-any"],
+              "sha256": "132cf279456476e57b1b7540271062c67da80bba5675cb9883688ab4ca22a20b",
+              "version": "2.5.2-r5"
+            },
+            "procd": {
+              "depends": [
+                "jshn",
+                "libblobmsg-json20260213",
+                "libc",
+                "libjson-c5",
+                "libjson-script20260213",
+                "libubox20260213",
+                "libubus20251202",
+                "libudebug",
+                "ubox",
+                "ubus",
+                "ubusd"
+              ],
+              "filename": "procd-2026.03.13~58eb263d-r2.apk",
+              "provides": ["procd-any"],
+              "sha256": "a305f7b9e915e3fbe0bf3e6073d1ab230eb7cacc1c1d8a45dcbf794d6e51dd27",
+              "version": "2026.03.13~58eb263d-r2"
+            },
+            "procd-seccomp": {
+              "depends": ["libblobmsg-json20260213", "libc", "libubox20260213"],
+              "filename": "procd-seccomp-2026.03.13~58eb263d-r2.apk",
+              "provides": ["procd-seccomp-any"],
+              "sha256": "8d96d8bd1767cef2862519749776fbb90b71b7917c69fd780879216e4879d4d4",
+              "version": "2026.03.13~58eb263d-r2"
+            },
+            "procd-ujail": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libubox20260213",
+                "libubus20251202",
+                "libuci20250120"
+              ],
+              "filename": "procd-ujail-2026.03.13~58eb263d-r2.apk",
+              "provides": ["procd-ujail-any"],
+              "sha256": "1a1ca43a0a34f5607e332d08dfc4cb278c556224a17c3d6260db01ab8295aa67",
+              "version": "2026.03.13~58eb263d-r2"
+            },
+            "r8169-firmware": {
+              "depends": ["libc"],
+              "filename": "r8169-firmware-20261019-r3.apk",
+              "provides": ["r8169-firmware-any"],
+              "sha256": "420ea41aad6e7009321df4c9cc3e792e548bc40b9aa6270b77c3c236675a4d2b",
+              "version": "20261019-r3"
+            },
+            "rpcd": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libjson-c5",
+                "libubox20260213",
+                "libubus20251202",
+                "libuci20250120"
+              ],
+              "filename": "rpcd-2026.10.04~d99f703e-r1.apk",
+              "provides": ["rpcd-any"],
+              "sha256": "ad4af847462b89d92d27177348e0cbebd49e45b434f73adfc0e72dc0b2aabb26",
+              "version": "2026.10.04~d99f703e-r1"
+            },
+            "rpcd-mod-file": {
+              "depends": ["libc", "libubox20260213", "libubus20251202", "rpcd"],
+              "filename": "rpcd-mod-file-2026.10.04~d99f703e-r1.apk",
+              "provides": ["rpcd-mod-file-any"],
+              "sha256": "41159fac64e1d6e2a6c9b819f8b5bacd243a7683ef9e0c60db862753a7cacff7",
+              "version": "2026.10.04~d99f703e-r1"
+            },
+            "rpcd-mod-ucode": {
+              "depends": [
+                "libc",
+                "libubox20260213",
+                "libubus20251202",
+                "libucode20230711",
+                "rpcd"
+              ],
+              "filename": "rpcd-mod-ucode-2026.10.04~d99f703e-r1.apk",
+              "provides": ["rpcd-mod-ucode-any"],
+              "sha256": "c051637ec5491ac4cd29019dec2664e26a6b71759b734fbf4da927fc76c75489",
+              "version": "2026.10.04~d99f703e-r1"
+            },
+            "ubox": {
+              "depends": [
+                "libc",
+                "libubox20260213",
+                "libubus20251202",
+                "libuci20250120",
+                "ubus",
+                "ubusd"
+              ],
+              "filename": "ubox-2025.10.30~6f78fa49-r1.apk",
+              "provides": ["ubox-any"],
+              "sha256": "162e2b2dbb130986b2f9e096e543abfe2c507f35a2ad6428a8b35ea8ab57e1dd",
+              "version": "2025.10.30~6f78fa49-r1"
+            },
+            "ubus": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libubus20251202",
+                "ubusd"
+              ],
+              "filename": "ubus-2026.06.28~24864e78-r2.apk",
+              "provides": ["ubus-any"],
+              "sha256": "14637b9d90aae581b3bad99303353165d1e12860be28f286066aa51ead7e2255",
+              "version": "2026.06.28~24864e78-r2"
+            },
+            "ubusd": {
+              "depends": ["libblobmsg-json20260213", "libc", "libubox20260213"],
+              "filename": "ubusd-2026.06.28~24864e78-r2.apk",
+              "provides": ["ubusd-any"],
+              "sha256": "2f036dd8b9c5086304007c532f770300614d5dfc546c5cf5a16912e0edbc7f12",
+              "version": "2026.06.28~24864e78-r2"
+            },
+            "uci": {
+              "depends": ["libc", "libuci20250120"],
+              "filename": "uci-2025.12.02~66127cd7-r1.apk",
+              "provides": ["uci-any"],
+              "sha256": "6d249ef84c3480c7263a90e73e13412a45d92934df5d023682087086c6a729be",
+              "version": "2025.12.02~66127cd7-r1"
+            },
+            "uclient-fetch": {
+              "depends": ["libc", "libuclient20201210"],
+              "filename": "uclient-fetch-2026.06.07~daad21fa-r2.apk",
+              "provides": ["uclient-fetch-any", "wget-any"],
+              "sha256": "7bdbe7c860f2797ecc3910238a4b14d93b619a8923bbbaeaabfc0c5d466e08c9",
+              "version": "2026.06.07~daad21fa-r2"
+            },
+            "ucode": {
+              "depends": ["libc", "libucode20230711"],
+              "filename": "ucode-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-any"],
+              "sha256": "b76ebbc128f5583f95b3b64acfc6e5701c2a2eca819489f94744d3ea8450db16",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-fs": {
+              "depends": ["libc", "ucode"],
+              "filename": "ucode-mod-fs-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-fs-any"],
+              "sha256": "042415427f0cddb1f6f3e665131ce97863827c7112beec4bf6fa4aac48701323",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-log": {
+              "depends": ["libc", "libubox20260213", "ucode"],
+              "filename": "ucode-mod-log-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-log-any"],
+              "sha256": "6d19e4efc61e94193c3d4b7312fcd082cc53b2a440ec2a36f715a8295e6c4f38",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-math": {
+              "depends": ["libc", "ucode"],
+              "filename": "ucode-mod-math-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-math-any"],
+              "sha256": "412c601ed6c7c78af8de296b31e03ce9d7dbec83137217ab514e136054748867",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-ubus": {
+              "depends": [
+                "libblobmsg-json20260213",
+                "libc",
+                "libubus20251202",
+                "ucode"
+              ],
+              "filename": "ucode-mod-ubus-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-ubus-any"],
+              "sha256": "5263e78926bc043b3fa8ac3b6229f52e85f07893ca2a41a80521e6ec9d796a3a",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-uci": {
+              "depends": ["libc", "libuci20250120", "ucode"],
+              "filename": "ucode-mod-uci-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-uci-any"],
+              "sha256": "a9013db256f8ea21613a8b1f9cad564aabfd9e7e24551256ea4fad2b9ca70566",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "ucode-mod-uloop": {
+              "depends": ["libc", "libubox20260213", "ucode"],
+              "filename": "ucode-mod-uloop-2026.07.09~b885dd0f-r5.apk",
+              "provides": ["ucode-mod-uloop-any"],
+              "sha256": "d7a222198f481701802d2408dfd899c8ca0c4e468ea1506d446c1408d62f002c",
+              "version": "2026.07.09~b885dd0f-r5"
+            },
+            "urandom-seed": {
+              "depends": ["getrandom", "libc"],
+              "filename": "urandom-seed-3.apk",
+              "provides": ["urandom-seed-any"],
+              "sha256": "af8910e27d4a8a4f628ea539d16f76035659ef4046fa85f4a17836f754f44cac",
+              "version": "3"
+            },
+            "urngd": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "urngd-2025.10.03~f17e33d9-r1.apk",
+              "provides": ["urngd-any"],
+              "sha256": "f0f87c346945e440aeb04c9ccb92bd2fbf91b2663033070777a6a6798a4de0f6",
+              "version": "2025.10.03~f17e33d9-r1"
+            },
+            "usign": {
+              "depends": ["libc", "libubox20260213"],
+              "filename": "usign-2025.10.03~c4c72b1b-r1.apk",
+              "provides": ["usign-any"],
+              "sha256": "7e707722f90b3c4ee13a36d937eed82f7b4abfed2f42d80ec191f8382e4296e3",
+              "version": "2025.10.03~c4c72b1b-r1"
+            },
+            "wireguard-tools": {
+              "depends": ["ip", "kmod-wireguard", "libc"],
+              "filename": "wireguard-tools-1.0.20260223-r1.apk",
+              "provides": ["wireguard-tools-any"],
+              "sha256": "9568acd20552d3cfb752b662fb0c808b7574890b41342abe412a12afad49a785",
+              "version": "1.0.20260223-r1"
+            },
+            "zlib": {
+              "depends": ["libc"],
+              "filename": "zlib-1.3.2-r2.apk",
+              "provides": ["zlib-any"],
+              "sha256": "8de515045cd48fae552a2e8df3e00559c7045b26ab64e011c84f5112032adb1a",
+              "version": "1.3.2-r2"
+            }
+          },
+          "sourceInfo": {
+            "hash": "sha256-07L9jIK/akk0Mgh2X66nW4ZC+NiGD1iOHDyaFkNAIKk=",
+            "name": "x86_64-base-packages.adb",
+            "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/base/packages.adb"
+          }
+        },
+        "luci": {
+          "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/luci/",
+          "packages": {
+            "liblucihttp-ucode": {
+              "depends": ["libc", "liblucihttp0", "libucode20230711"],
+              "filename": "liblucihttp-ucode-2023.03.15~9b5b683f-r1.apk",
+              "provides": ["liblucihttp-ucode-any"],
+              "sha256": "3d1639ee31b31543ac0c8df7645106a375e3ba2e28d1d28080725d96ff9dfe51",
+              "version": "2023.03.15~9b5b683f-r1"
+            },
+            "liblucihttp0": {
+              "depends": ["libc"],
+              "filename": "liblucihttp0-2023.03.15~9b5b683f-r1.apk",
+              "provides": ["liblucihttp", "liblucihttp-any"],
+              "sha256": "d3cdf06310ca8f04d953c5d03e6727f3d3d7a71c7e7303f5e062aea859933905",
+              "version": "2023.03.15~9b5b683f-r1"
+            },
+            "luci-app-mwan3": {
+              "depends": ["libc", "luci-base", "mwan3"],
+              "filename": "luci-app-mwan3-26.363.61380~1d5ca2b.apk",
+              "provides": ["luci-app-mwan3-any"],
+              "sha256": "7198b79a8862bcaa129e5ba71c74cf230b99e19bd2acba58973723bd4cf6b1f5",
+              "version": "26.363.61380~1d5ca2b"
+            },
+            "luci-base": {
+              "depends": [
+                "cgi-io",
+                "libc",
+                "liblucihttp-ucode",
+                "rpcd",
+                "rpcd-mod-file",
+                "rpcd-mod-luci",
+                "rpcd-mod-ucode",
+                "ucode",
+                "ucode-mod-fs",
+                "ucode-mod-html",
+                "ucode-mod-log",
+                "ucode-mod-math",
+                "ucode-mod-ubus",
+                "ucode-mod-uci"
+              ],
+              "filename": "luci-base-26.363.61380~1d5ca2b.apk",
+              "provides": ["luci-base-any"],
+              "sha256": "ebac724ee0ffdb6d145f3be4004b9f5fcdb3e6d7adbd22a397e1a2e5f5efac8d",
+              "version": "26.363.61380~1d5ca2b"
+            },
+            "rpcd-mod-luci": {
+              "depends": [
+                "libc",
+                "libnl-tiny1",
+                "libubox20260213",
+                "libubus20251202",
+                "rpcd"
+              ],
+              "filename": "rpcd-mod-luci-20240305-r1.apk",
+              "provides": ["rpcd-mod-luci-any"],
+              "sha256": "bbd77c21c104677b0f224ea978aff38863aaace651a53d71900792a2939364d9",
+              "version": "20240305-r1"
+            },
+            "ucode-mod-html": {
+              "depends": ["libc", "libucode20230711"],
+              "filename": "ucode-mod-html-1.apk",
+              "provides": ["ucode-mod-html-any"],
+              "sha256": "dd4bf1fa6279e1eb798edda54d4d5a5ec61638e7288416284260476febbc4fa7",
+              "version": "1"
+            }
+          },
+          "sourceInfo": {
+            "hash": "sha256-8vjso1ZFsZcR3wFhT9dfLuDTY1Xe9itYLDH6JllXlNc=",
+            "name": "x86_64-luci-packages.adb",
+            "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/luci/packages.adb"
+          }
+        },
+        "packages": {
+          "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/packages/",
+          "packages": {
+            "cgi-io": {
+              "depends": ["libc", "libubox20260213", "libubus20251202"],
+              "filename": "cgi-io-2026.07.21~31cb3c89-r1.apk",
+              "provides": ["cgi-io-any"],
+              "sha256": "8553e0e7adf422a4ef8559ff34e053a8a140a7a94bfd2a60c475ee9fdecf99de",
+              "version": "2026.07.21~31cb3c89-r1"
+            },
+            "mwan3": {
+              "depends": [
+                "ip",
+                "ip6tables",
+                "ipset",
+                "iptables",
+                "iptables-mod-conntrack-extra",
+                "iptables-mod-ipopt",
+                "jshn",
+                "libc",
+                "rpcd-mod-ucode"
+              ],
+              "filename": "mwan3-2.12.0-r3.apk",
+              "provides": ["mwan3-any"],
+              "sha256": "cff7822cbac8cf334b0a90d0667c059c3218a2c52ee869516ab4f61fd0f7c3b7",
+              "version": "2.12.0-r3"
+            },
+            "wget-nossl": {
+              "depends": ["libc", "libpcre2", "zlib"],
+              "filename": "wget-nossl-1.25.0-r3.apk",
+              "provides": ["wget", "wget-any", "wget-nossl-any"],
+              "sha256": "0df028f8ce2f261007ff4eb7fa9a43e0b69f33ef37d1a48a252cbfbf0e9332ff",
+              "version": "1.25.0-r3"
+            },
+            "wget-ssl": {
+              "depends": ["libc", "libopenssl3", "libpcre2", "librt", "zlib"],
+              "filename": "wget-ssl-1.25.0-r3.apk",
+              "provides": ["wget", "wget-any", "wget-ssl-any"],
+              "sha256": "caf0221e44eed01c22938bd01df5672a3639c30c9fe2faffc9fffc8b8244e42f",
+              "version": "1.25.0-r3"
+            }
+          },
+          "sourceInfo": {
+            "hash": "sha256-ZNiM8kPHtKj3NaAFcBRD1uFhrk6+xtAT9S++nWtMO1Q=",
+            "name": "x86_64-packages-packages.adb",
+            "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/packages/packages.adb"
+          }
+        },
+        "routing": {
+          "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/routing/",
+          "packages": {},
+          "sourceInfo": {
+            "hash": "sha256-VerXCOxmUg8JSIL19SfzXsCjgVKZUvh0BqWS3ELQ1DA=",
+            "name": "x86_64-routing-packages.adb",
+            "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/routing/packages.adb"
+          }
+        },
+        "telephony": {
+          "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/telephony/",
+          "packages": {},
+          "sourceInfo": {
+            "hash": "sha256-dBdCJGUzWgDFvUMxUJpiL5Ee4RN+lOztpkbdLj27aG8=",
+            "name": "x86_64-telephony-packages.adb",
+            "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/telephony/packages.adb"
+          }
+        }
+      },
+      "sha256sums": {
+        "hash": "sha256-JLwLPMbxsR9PRNHhIqflsued3elAJkW72dsY/MdPPyY=",
+        "name": "x86_64-sha256sums",
+        "url": "https://downloads.openwrt.org/releases/25.12.7/packages/x86_64/sha256sums"
+      }
+    },
+    "imagebuilder": {
+      "filename": "openwrt-imagebuilder-25.12.7-x86-64.Linux-x86_64.tar.zst",
+      "sha256": "84464235e60b2da69131508881e353946ec9d4d9c2003cd5bad32094c69e271c"
+    },
+    "kmods": {
+      "6.12.122-1-4ccadfe0a10b67abfe7925d582844108": {
+        "baseUrl": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/kmods/6.12.122-1-4ccadfe0a10b67abfe7925d582844108/",
+        "packages": {
+          "kmod-acpi-video": {
+            "depends": ["kernel", "kmod-backlight"],
+            "filename": "kmod-acpi-video-6.12.122-r1.apk",
+            "provides": ["kmod-acpi-video-any"],
+            "sha256": "e285f812ed7cb607d499f6656e9e47c54e2ddbcedfd31f0ad24a315e478252fc",
+            "version": "6.12.122-r1"
+          },
+          "kmod-amazon-ena": {
+            "depends": ["kernel"],
+            "filename": "kmod-amazon-ena-6.12.122-r1.apk",
+            "provides": ["kmod-amazon-ena-any"],
+            "sha256": "4be5ba7950ee93154118e586dd2824145d447ff13ddf5dd5275bc676070e63cc",
+            "version": "6.12.122-r1"
+          },
+          "kmod-amd-xgbe": {
+            "depends": [
+              "kernel",
+              "kmod-lib-crc32c",
+              "kmod-libphy",
+              "kmod-mdio-devres",
+              "kmod-ptp"
+            ],
+            "filename": "kmod-amd-xgbe-6.12.122-r1.apk",
+            "provides": ["kmod-amd-xgbe-any"],
+            "sha256": "dd79fa2d92fb1d1e87d92090968a33ce95be946a245ecefe9b52ec74079317c4",
+            "version": "6.12.122-r1"
+          },
+          "kmod-backlight": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-backlight-6.12.122-r1.apk",
+            "provides": ["kmod-backlight-any"],
+            "sha256": "f4751b26c9a4541649d1a42aa0dc9ea071564a0827edb5c344ea76d92d1f30ef",
+            "version": "6.12.122-r1"
+          },
+          "kmod-bnx2": {
+            "depends": ["bnx2-firmware", "kernel"],
+            "filename": "kmod-bnx2-6.12.122-r1.apk",
+            "provides": ["kmod-bnx2-any"],
+            "sha256": "cebe73944dbaa2e6ab7e4eae54ee4ae67503b43d84caa770cd45a9a9acb0c71b",
+            "version": "6.12.122-r1"
+          },
+          "kmod-button-hotplug": {
+            "depends": ["kernel", "kmod-input-core"],
+            "filename": "kmod-button-hotplug-6.12.122-r3.apk",
+            "provides": ["kmod-button-hotplug-any"],
+            "sha256": "d43c87454394a6bb05202c2055a8a992912121ca613aaffbae36885d82fc2810",
+            "version": "6.12.122-r3"
+          },
+          "kmod-crypto-crc32c": {
+            "depends": ["kernel", "kmod-crypto-hash"],
+            "filename": "kmod-crypto-crc32c-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-crc32c-any"],
+            "sha256": "6ff1297b2f722be65c4720f96fa2a2958aa93cd0499d09af0033779e2c0bf64f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-hash": {
+            "depends": ["kernel"],
+            "filename": "kmod-crypto-hash-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-hash-any"],
+            "sha256": "2f0fa5a76daf72aa898260e37db30f91f2a846f70c1f8c4dde2708a6ccf30325",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-kpp": {
+            "depends": ["kernel"],
+            "filename": "kmod-crypto-kpp-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-kpp-any"],
+            "sha256": "2cf8d4bf971f1d930ad8e5fc7c5dbc81e4a81139322a273def5da7a19835ca56",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-lib-chacha20": {
+            "depends": ["kernel"],
+            "filename": "kmod-crypto-lib-chacha20-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-lib-chacha20-any"],
+            "sha256": "5c3a6c310a3064f5ef8da309dd44d947ac29afda0f1ea1aa7337f693af258f65",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-lib-chacha20poly1305": {
+            "depends": [
+              "kernel",
+              "kmod-crypto-lib-chacha20",
+              "kmod-crypto-lib-poly1305"
+            ],
+            "filename": "kmod-crypto-lib-chacha20poly1305-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-lib-chacha20poly1305-any"],
+            "sha256": "ae86b14a64b68034587683aff4a44483d1ad61446254d345a99ce5c6fd5b49d9",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-lib-curve25519": {
+            "depends": ["kernel", "kmod-crypto-kpp"],
+            "filename": "kmod-crypto-lib-curve25519-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-lib-curve25519-any"],
+            "sha256": "5f83812b8c84b4e007bd6d6d6e36207735bb9aeccfe7cacfcdf031485aa7ce89",
+            "version": "6.12.122-r1"
+          },
+          "kmod-crypto-lib-poly1305": {
+            "depends": ["kernel", "kmod-crypto-hash"],
+            "filename": "kmod-crypto-lib-poly1305-6.12.122-r1.apk",
+            "provides": ["kmod-crypto-lib-poly1305-any"],
+            "sha256": "98cbc0146d72e0abe3cbb946a5b526a3920d7c6867955fcdc9f2a1f7c916ed92",
+            "version": "6.12.122-r1"
+          },
+          "kmod-dma-buf": {
+            "depends": ["kernel"],
+            "filename": "kmod-dma-buf-6.12.122-r1.apk",
+            "provides": ["kmod-dma-buf-any"],
+            "sha256": "db9a49ca4994c9c71d2feb55efe2d8c2dc50de76aec3da8818d4add9f615ebc2",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm": {
+            "depends": [
+              "kernel",
+              "kmod-backlight",
+              "kmod-dma-buf",
+              "kmod-fb",
+              "kmod-i2c-core"
+            ],
+            "filename": "kmod-drm-6.12.122-r1.apk",
+            "provides": ["kmod-drm-any"],
+            "sha256": "8c64fd1ea7b1438ed3bff2482db32eea9c4bbacfac69879bb58fdf8faa089705",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-buddy": {
+            "depends": ["kernel", "kmod-drm"],
+            "filename": "kmod-drm-buddy-6.12.122-r1.apk",
+            "provides": ["kmod-drm-buddy-any"],
+            "sha256": "0873c8995c840e893dc4fd7e4e8afa97d47ef0a3579fc8ec1af9846c3b18969f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-display-helper": {
+            "depends": ["kernel", "kmod-drm-kms-helper"],
+            "filename": "kmod-drm-display-helper-6.12.122-r1.apk",
+            "provides": ["kmod-drm-display-helper-any"],
+            "sha256": "cd3e3d3e15952866a3aed0a00a0b3e2d5923f8176a260bdd61a1d7a013896604",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-exec": {
+            "depends": ["kernel", "kmod-drm"],
+            "filename": "kmod-drm-exec-6.12.122-r1.apk",
+            "provides": ["kmod-drm-exec-any"],
+            "sha256": "aee251580db813809fb17175900b6e4bb3c001d3b06080e1378382804815aaff",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-i915": {
+            "depends": [
+              "i915-firmware-dmc",
+              "kernel",
+              "kmod-acpi-video",
+              "kmod-backlight",
+              "kmod-drm-buddy",
+              "kmod-drm-display-helper",
+              "kmod-drm-exec",
+              "kmod-drm-kms-helper",
+              "kmod-drm-suballoc-helper",
+              "kmod-drm-ttm",
+              "kmod-drm-ttm-helper",
+              "kmod-i2c-algo-bit"
+            ],
+            "filename": "kmod-drm-i915-6.12.122-r1.apk",
+            "provides": ["kmod-drm-i915-any"],
+            "sha256": "10b6a276ace66bebbe1ee2bf3ae78a97aff40f87d5180bee2590157087087c2e",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-kms-helper": {
+            "depends": [
+              "kernel",
+              "kmod-drm",
+              "kmod-fb",
+              "kmod-fb-cfb-copyarea",
+              "kmod-fb-cfb-fillrect",
+              "kmod-fb-cfb-imgblt",
+              "kmod-fb-sys-fops",
+              "kmod-fb-sys-ram"
+            ],
+            "filename": "kmod-drm-kms-helper-6.12.122-r1.apk",
+            "provides": ["kmod-drm-kms-helper-any"],
+            "sha256": "3f54e4a2f11d97230ca9a86a0a9f264034022b67d436a3b53962820fd496200e",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-suballoc-helper": {
+            "depends": ["kernel", "kmod-drm"],
+            "filename": "kmod-drm-suballoc-helper-6.12.122-r1.apk",
+            "provides": ["kmod-drm-suballoc-helper-any"],
+            "sha256": "303f999e6685b25c57107fe50f8032fbeee6a3a969d82a4d76c3f146feb00fd6",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-ttm": {
+            "depends": ["kernel", "kmod-drm"],
+            "filename": "kmod-drm-ttm-6.12.122-r1.apk",
+            "provides": ["kmod-drm-ttm-any"],
+            "sha256": "3d938350d6ac945cae872e924e59f13ccd3f9f4ba529d23753afd20a300252f8",
+            "version": "6.12.122-r1"
+          },
+          "kmod-drm-ttm-helper": {
+            "depends": ["kernel", "kmod-drm-kms-helper", "kmod-drm-ttm"],
+            "filename": "kmod-drm-ttm-helper-6.12.122-r1.apk",
+            "provides": ["kmod-drm-ttm-helper-any"],
+            "sha256": "e3bac258b95e3eb1cb5c77ab82b6b0255ddbe8448bfc434da5d1da1714641f4f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-dwmac-intel": {
+            "depends": ["kernel", "kmod-stmmac-core"],
+            "filename": "kmod-dwmac-intel-6.12.122-r1.apk",
+            "provides": ["kmod-dwmac-intel-any"],
+            "sha256": "32bbee33451aefcd0bf2b2e6de2ffba0d502a852f373f55a886ea1c427d53733",
+            "version": "6.12.122-r1"
+          },
+          "kmod-e1000": {
+            "depends": ["kernel"],
+            "filename": "kmod-e1000-6.12.122-r1.apk",
+            "provides": ["kmod-e1000-any"],
+            "sha256": "814af7b97e6bc3c6ce4131608f5208806de78a17db6e4bae832e3a79f55053ea",
+            "version": "6.12.122-r1"
+          },
+          "kmod-e1000e": {
+            "depends": ["kernel", "kmod-ptp"],
+            "filename": "kmod-e1000e-6.12.122-r1.apk",
+            "provides": ["kmod-e1000e-any"],
+            "sha256": "43ab8690371b7e9c5256bd47543fb9793101361172b326699f3cc33809067f6c",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb": {
+            "depends": ["kernel"],
+            "filename": "kmod-fb-6.12.122-r1.apk",
+            "provides": ["kmod-fb-any"],
+            "sha256": "5e3afe185cee0deb73a88e8992a12da71378078bd8c9d31f9c60a46f4f503410",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb-cfb-copyarea": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-fb-cfb-copyarea-6.12.122-r1.apk",
+            "provides": ["kmod-fb-cfb-copyarea-any"],
+            "sha256": "9e579ea7f5a4425ecc23464641e15c4fc33d9a1bd2a4277abbe49022053ea284",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb-cfb-fillrect": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-fb-cfb-fillrect-6.12.122-r1.apk",
+            "provides": ["kmod-fb-cfb-fillrect-any"],
+            "sha256": "ea4670d90b33e90f664879bb35cac49f5715514dc1d71fada99cb897dad77b73",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb-cfb-imgblt": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-fb-cfb-imgblt-6.12.122-r1.apk",
+            "provides": ["kmod-fb-cfb-imgblt-any"],
+            "sha256": "5484009739d6485c6415d7e1c4a4d64939323ff761346a1cef6698c2e8f3afb3",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb-sys-fops": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-fb-sys-fops-6.12.122-r1.apk",
+            "provides": ["kmod-fb-sys-fops-any"],
+            "sha256": "82179627fa3aaa0e571a17185fc5af89949072d8269ee89f420ac580d06d6480",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fb-sys-ram": {
+            "depends": ["kernel", "kmod-fb"],
+            "filename": "kmod-fb-sys-ram-6.12.122-r1.apk",
+            "provides": ["kmod-fb-sys-ram-any"],
+            "sha256": "951254f0d0b569eebf3e0cd1a6bcb2b26a58a8e33d162a746feb24203df4b0a3",
+            "version": "6.12.122-r1"
+          },
+          "kmod-forcedeth": {
+            "depends": ["kernel"],
+            "filename": "kmod-forcedeth-6.12.122-r1.apk",
+            "provides": ["kmod-forcedeth-any"],
+            "sha256": "358d4d4e094eef540c78a2928e6fba0f091598e99b72a0cfafdf26740d9cb31e",
+            "version": "6.12.122-r1"
+          },
+          "kmod-fs-vfat": {
+            "depends": [
+              "kernel",
+              "kmod-nls-base",
+              "kmod-nls-cp437",
+              "kmod-nls-iso8859-1",
+              "kmod-nls-utf8"
+            ],
+            "filename": "kmod-fs-vfat-6.12.122-r1.apk",
+            "provides": ["kmod-fs-vfat-any"],
+            "sha256": "7eab2fd93f8b1f99e13259412b558bf64e3097147d5d7bf6312f20ae899cf6e7",
+            "version": "6.12.122-r1"
+          },
+          "kmod-hwmon-core": {
+            "depends": ["kernel", "kmod-i2c-core"],
+            "filename": "kmod-hwmon-core-6.12.122-r1.apk",
+            "provides": ["kmod-hwmon-core-any"],
+            "sha256": "fde35b13f0fc123fea6304ef9dda960f87624270dd2996b6b813dffd035bc665",
+            "version": "6.12.122-r1"
+          },
+          "kmod-i2c-algo-bit": {
+            "depends": ["kernel", "kmod-i2c-core"],
+            "filename": "kmod-i2c-algo-bit-6.12.122-r1.apk",
+            "provides": ["kmod-i2c-algo-bit-any"],
+            "sha256": "0cf009c6fda19798e95a0725199e1fe296c732c4e1d8c961e2837284d7b6a978",
+            "version": "6.12.122-r1"
+          },
+          "kmod-i2c-core": {
+            "depends": ["kernel"],
+            "filename": "kmod-i2c-core-6.12.122-r1.apk",
+            "provides": ["kmod-i2c-core-any"],
+            "sha256": "3d524c473257b8cfcd807c5dff7413bdc09c619f23923e54e8f97174c6abf4f8",
+            "version": "6.12.122-r1"
+          },
+          "kmod-igb": {
+            "depends": [
+              "kernel",
+              "kmod-hwmon-core",
+              "kmod-i2c-algo-bit",
+              "kmod-i2c-core",
+              "kmod-ptp"
+            ],
+            "filename": "kmod-igb-6.12.122-r1.apk",
+            "provides": ["kmod-igb-any"],
+            "sha256": "4481985c51c779382c5faa97d3eaea9b45543047254a7f46cc564a36950d7a4f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-igc": {
+            "depends": ["kernel", "kmod-ptp"],
+            "filename": "kmod-igc-6.12.122-r1.apk",
+            "provides": ["kmod-igc-any"],
+            "sha256": "60fe27b4da6c513e5bf7fd7dfeb389e000294d9fabd50004a498bb79d087b995",
+            "version": "6.12.122-r1"
+          },
+          "kmod-input-core": {
+            "depends": ["kernel"],
+            "filename": "kmod-input-core-6.12.122-r1.apk",
+            "provides": ["kmod-input-core-any"],
+            "sha256": "f6450bf3c369d0e240a34856f9f8cb412593e99184a5bf0d1bc6ecfc743823ca",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ip6tables": {
+            "depends": [
+              "kernel",
+              "kmod-ipt-core",
+              "kmod-nf-ipt6",
+              "kmod-nf-reject6"
+            ],
+            "filename": "kmod-ip6tables-6.12.122-r1.apk",
+            "provides": ["kmod-ip6tables-any"],
+            "sha256": "c4e95825015291ad106897660ef80034e039a6a752ed5f5adc3a024a2ff18309",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ipt-conntrack": {
+            "depends": ["kernel", "kmod-ipt-core", "kmod-nf-conntrack"],
+            "filename": "kmod-ipt-conntrack-6.12.122-r1.apk",
+            "provides": ["kmod-ipt-conntrack-any"],
+            "sha256": "f9640738030cac55aa62076ec7930017f0500ac31f15071ca984486e297f7c36",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ipt-conntrack-extra": {
+            "depends": [
+              "kernel",
+              "kmod-ipt-conntrack",
+              "kmod-ipt-core",
+              "kmod-nf-conncount"
+            ],
+            "filename": "kmod-ipt-conntrack-extra-6.12.122-r1.apk",
+            "provides": ["kmod-ipt-conntrack-extra-any"],
+            "sha256": "34496c5744d835e54248d79d0fbc2aed59e6a48eef7904889e457be9c4307f4d",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ipt-core": {
+            "depends": [
+              "kernel",
+              "kmod-nf-ipt",
+              "kmod-nf-log",
+              "kmod-nf-reject"
+            ],
+            "filename": "kmod-ipt-core-6.12.122-r1.apk",
+            "provides": ["kmod-ipt-core-any"],
+            "sha256": "d203dd252cd6d9121a6d45a1cb7474d9e3a434075b74054feffb243b653f7402",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ipt-ipopt": {
+            "depends": ["kernel", "kmod-ipt-core"],
+            "filename": "kmod-ipt-ipopt-6.12.122-r1.apk",
+            "provides": ["kmod-ipt-ipopt-any"],
+            "sha256": "d825b9ea430fff96b38b16a465d8849880f5e97f46efbe203f7105b91b2143c5",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ipt-ipset": {
+            "depends": ["kernel", "kmod-ipt-core", "kmod-nfnetlink"],
+            "filename": "kmod-ipt-ipset-6.12.122-r1.apk",
+            "provides": ["kmod-ipt-ipset-any"],
+            "sha256": "d800f51d87c5979c63496cd52412ec344850e381701ce97f9c3be9ddfbd49e2d",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ixgbe": {
+            "depends": [
+              "kernel",
+              "kmod-hwmon-core",
+              "kmod-libphy",
+              "kmod-mdio",
+              "kmod-mdio-devres",
+              "kmod-ptp"
+            ],
+            "filename": "kmod-ixgbe-6.12.122-r1.apk",
+            "provides": ["kmod-ixgbe-any"],
+            "sha256": "cd57b2a58c932d4e87779614be95150799c36b5658885f49ab11ddd2c723f778",
+            "version": "6.12.122-r1"
+          },
+          "kmod-lib-crc-ccitt": {
+            "depends": ["kernel"],
+            "filename": "kmod-lib-crc-ccitt-6.12.122-r1.apk",
+            "provides": ["kmod-lib-crc-ccitt-any"],
+            "sha256": "6c5f1a1a3baaceb24940b16358247dc35baf8eefce379bf1d7be24ba2fed9ab8",
+            "version": "6.12.122-r1"
+          },
+          "kmod-lib-crc32c": {
+            "depends": ["kernel", "kmod-crypto-crc32c"],
+            "filename": "kmod-lib-crc32c-6.12.122-r1.apk",
+            "provides": ["kmod-lib-crc32c-any"],
+            "sha256": "cbefaa86c22fd10e16b0a3c2b229cf13ddc5bb740cbf2ab149925aedf03a62d6",
+            "version": "6.12.122-r1"
+          },
+          "kmod-libphy": {
+            "depends": ["kernel"],
+            "filename": "kmod-libphy-6.12.122-r1.apk",
+            "provides": ["kmod-libphy-any"],
+            "sha256": "8904af62c89028c75a7096ca17e48dfa47a46408a50bd7c543dab02a738f419a",
+            "version": "6.12.122-r1"
+          },
+          "kmod-macvlan": {
+            "depends": ["kernel"],
+            "filename": "kmod-macvlan-6.12.122-r1.apk",
+            "provides": ["kmod-macvlan-any"],
+            "sha256": "46bd2e7d852eaa3c8ee65951e56767d30befd940fb6a6d99d5dfa4dc22fd112d",
+            "version": "6.12.122-r1"
+          },
+          "kmod-mdio": {
+            "depends": ["kernel"],
+            "filename": "kmod-mdio-6.12.122-r1.apk",
+            "provides": ["kmod-mdio-any"],
+            "sha256": "337c21c7b4cfcd1fa382f486066ba38fa29e8e6916977ee9f76d6ee7660e5935",
+            "version": "6.12.122-r1"
+          },
+          "kmod-mdio-devres": {
+            "depends": ["kernel", "kmod-libphy"],
+            "filename": "kmod-mdio-devres-6.12.122-r1.apk",
+            "provides": ["kmod-mdio-devres-any"],
+            "sha256": "96e02993c12e98f89f3aa17abfaa87765f6737d3041f302c481ebb8036037879",
+            "version": "6.12.122-r1"
+          },
+          "kmod-mii": {
+            "depends": ["kernel"],
+            "filename": "kmod-mii-6.12.122-r1.apk",
+            "provides": ["kmod-mii-any"],
+            "sha256": "648116e691ab8b91d5b63b8d20c66800001e1985b0aef5823a46f19156af2501",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-conncount": {
+            "depends": ["kernel", "kmod-nf-conntrack"],
+            "filename": "kmod-nf-conncount-6.12.122-r1.apk",
+            "provides": ["kmod-nf-conncount-any"],
+            "sha256": "c46befbde7a2ef3ba0d2a330903759240c1f10c2835e8bc5fbbed49d699183a1",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-conntrack": {
+            "depends": ["kernel"],
+            "filename": "kmod-nf-conntrack-6.12.122-r1.apk",
+            "provides": ["kmod-nf-conntrack-any"],
+            "sha256": "540a34eabc60ce4abbdf6a6d637fd916591951fcd210b39488516b91adcec5e5",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-conntrack6": {
+            "depends": ["kernel", "kmod-nf-conntrack"],
+            "filename": "kmod-nf-conntrack6-6.12.122-r1.apk",
+            "provides": ["kmod-nf-conntrack6-any"],
+            "sha256": "83aedf121ce1e3c73e5215a9d3c158b34572fa6e295b93867db3a7a3e20e82a6",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-flow": {
+            "depends": ["kernel", "kmod-nf-conntrack"],
+            "filename": "kmod-nf-flow-6.12.122-r1.apk",
+            "provides": ["kmod-nf-flow-any"],
+            "sha256": "2f863aead14bb2ffcdd14cae21f6dff70fd12ba3728cc14cd8d17a29cd4eb8bb",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-ipt": {
+            "depends": ["kernel"],
+            "filename": "kmod-nf-ipt-6.12.122-r1.apk",
+            "provides": ["kmod-nf-ipt-any"],
+            "sha256": "df9557246c7aeb0b6a1eee58d297df82683b566aacde4985c3347960f5003319",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-ipt6": {
+            "depends": ["kernel", "kmod-nf-ipt", "kmod-nf-log6"],
+            "filename": "kmod-nf-ipt6-6.12.122-r1.apk",
+            "provides": ["kmod-nf-ipt6-any"],
+            "sha256": "82841298e1595af519a1474e51dc71d5079ff50d8d159002a912832ee4fa2abd",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-log": {
+            "depends": ["kernel"],
+            "filename": "kmod-nf-log-6.12.122-r1.apk",
+            "provides": ["kmod-nf-log-any"],
+            "sha256": "f52479dcb6d2aa8aa4ca29f77ff213e2684a28b3614847aa4c9bc9c0f1643769",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-log6": {
+            "depends": ["kernel", "kmod-nf-log"],
+            "filename": "kmod-nf-log6-6.12.122-r1.apk",
+            "provides": ["kmod-nf-log6-any"],
+            "sha256": "174a565679adf062aea7c94b79b6661a437e7e0bc49842ce2eb590ef31f6e3bc",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-nat": {
+            "depends": ["kernel", "kmod-nf-conntrack"],
+            "filename": "kmod-nf-nat-6.12.122-r1.apk",
+            "provides": ["kmod-nf-nat-any"],
+            "sha256": "ed74dd347ad6698239d1ef8c35efcdfb4b07b5b9e3831d7b8f268b7b8f77b6af",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-reject": {
+            "depends": ["kernel"],
+            "filename": "kmod-nf-reject-6.12.122-r1.apk",
+            "provides": ["kmod-nf-reject-any"],
+            "sha256": "fb8fe5ed4fda6076551523ca7b43f0e3c702c44f9b64fc2e0fdefc7752a675af",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nf-reject6": {
+            "depends": ["kernel"],
+            "filename": "kmod-nf-reject6-6.12.122-r1.apk",
+            "provides": ["kmod-nf-reject6-any"],
+            "sha256": "5b34d6b540d0e4d0d2700b53babc104b1c873e84632d0b30a9b7a42af75de3d1",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nfnetlink": {
+            "depends": ["kernel"],
+            "filename": "kmod-nfnetlink-6.12.122-r1.apk",
+            "provides": ["kmod-nfnetlink-any"],
+            "sha256": "14dc3af0ab4b7a6af49a8326308d7c72ada9f9f929ffab4bc35e5d32f8b2c408",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nft-compat": {
+            "depends": ["kernel", "kmod-nf-ipt", "kmod-nft-core"],
+            "filename": "kmod-nft-compat-6.12.122-r1.apk",
+            "provides": ["kmod-nft-compat-any"],
+            "sha256": "6cac3a7e3316ba309f1e577eaee393166d408af54bca148f4e03927254039847",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nft-core": {
+            "depends": [
+              "kernel",
+              "kmod-lib-crc32c",
+              "kmod-nf-conntrack6",
+              "kmod-nf-log",
+              "kmod-nf-log6",
+              "kmod-nf-nat",
+              "kmod-nf-reject",
+              "kmod-nf-reject6",
+              "kmod-nfnetlink"
+            ],
+            "filename": "kmod-nft-core-6.12.122-r1.apk",
+            "provides": ["kmod-nft-core-any"],
+            "sha256": "85c7ebf4bdc5d61753e398346b205ee53ccdb07480912c4c9954c1c8190056dd",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nft-fib": {
+            "depends": ["kernel", "kmod-nft-core"],
+            "filename": "kmod-nft-fib-6.12.122-r1.apk",
+            "provides": ["kmod-nft-fib-any"],
+            "sha256": "5127550887ea13d44e4fc8ea5c363e766d2702347cfdda7ad8ca2a74f1f33afc",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nft-nat": {
+            "depends": ["kernel", "kmod-nf-nat", "kmod-nft-core"],
+            "filename": "kmod-nft-nat-6.12.122-r1.apk",
+            "provides": ["kmod-nft-nat-any"],
+            "sha256": "33d12c044f7c299f048212b524cafa3ba28bb5a46185e2816ef88dccae88123f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nft-offload": {
+            "depends": ["kernel", "kmod-nf-flow", "kmod-nft-nat"],
+            "filename": "kmod-nft-offload-6.12.122-r1.apk",
+            "provides": ["kmod-nft-offload-any"],
+            "sha256": "3e4a9e27bdddb645be66f20fea514b1af391fb4b927bbe8e54419f512e9930df",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nls-base": {
+            "depends": ["kernel"],
+            "filename": "kmod-nls-base-6.12.122-r1.apk",
+            "provides": ["kmod-nls-base-any"],
+            "sha256": "30e27d6142bf0706749e27ecb6d2a34a9237c8a06bc20b0fb6239b35315efda4",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nls-cp437": {
+            "depends": ["kernel", "kmod-nls-base"],
+            "filename": "kmod-nls-cp437-6.12.122-r1.apk",
+            "provides": ["kmod-nls-cp437-any"],
+            "sha256": "279d0f761660b702fe59a15a37c06443476c7975cab6a6f6b79bcd1228da6b3e",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nls-iso8859-1": {
+            "depends": ["kernel", "kmod-nls-base"],
+            "filename": "kmod-nls-iso8859-1-6.12.122-r1.apk",
+            "provides": ["kmod-nls-iso8859-1-any"],
+            "sha256": "6eaa9d7691250f7fd774174e963b964ed762d876bc38aea342a676a89f27e0f0",
+            "version": "6.12.122-r1"
+          },
+          "kmod-nls-utf8": {
+            "depends": ["kernel", "kmod-nls-base"],
+            "filename": "kmod-nls-utf8-6.12.122-r1.apk",
+            "provides": ["kmod-nls-utf8-any"],
+            "sha256": "bcec2568c5158b59d751010889bd8857e5213c6cf4d3a02deac35227a64b9edb",
+            "version": "6.12.122-r1"
+          },
+          "kmod-pcs-xpcs": {
+            "depends": ["kernel", "kmod-mdio-devres", "kmod-phylink"],
+            "filename": "kmod-pcs-xpcs-6.12.122-r1.apk",
+            "provides": ["kmod-pcs-xpcs-any"],
+            "sha256": "14eaf79ecb3d0f52b4d0baa99907d612349df296810b66898e00191e8cd51fff",
+            "version": "6.12.122-r1"
+          },
+          "kmod-phy-realtek": {
+            "depends": ["kernel", "kmod-hwmon-core", "kmod-libphy"],
+            "filename": "kmod-phy-realtek-6.12.122-r1.apk",
+            "provides": ["kmod-phy-realtek-any"],
+            "sha256": "da8d5900ecb45c1001a3e862be5a6411791f4be401a8588c9b1ab716d41c183f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-phylink": {
+            "depends": ["kernel", "kmod-libphy"],
+            "filename": "kmod-phylink-6.12.122-r1.apk",
+            "provides": ["kmod-phylink-any"],
+            "sha256": "57a4bd77f452e9c02ce392bd8b66b78cea209302028d9391cf0fcf961a246e50",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ppp": {
+            "depends": ["kernel", "kmod-lib-crc-ccitt", "kmod-slhc"],
+            "filename": "kmod-ppp-6.12.122-r1.apk",
+            "provides": ["kmod-ppp-any"],
+            "sha256": "42ed5df683f69c825ac936d872a5f8d4dc3919486024157ce8add265a6b0fd2c",
+            "version": "6.12.122-r1"
+          },
+          "kmod-pppoe": {
+            "depends": ["kernel", "kmod-ppp", "kmod-pppox"],
+            "filename": "kmod-pppoe-6.12.122-r1.apk",
+            "provides": ["kmod-pppoe-any"],
+            "sha256": "48dde466d54edc3b49ecff33f615254d0de0affb4c9fee4f23daa0712e1147de",
+            "version": "6.12.122-r1"
+          },
+          "kmod-pppox": {
+            "depends": ["kernel", "kmod-ppp"],
+            "filename": "kmod-pppox-6.12.122-r1.apk",
+            "provides": ["kmod-pppox-any"],
+            "sha256": "5cf2c04debe5b0b0cef2594e457e282381224e8fcd626f86280f4447965b91c8",
+            "version": "6.12.122-r1"
+          },
+          "kmod-pps": {
+            "depends": ["kernel"],
+            "filename": "kmod-pps-6.12.122-r1.apk",
+            "provides": ["kmod-pps-any"],
+            "sha256": "057af13df0edfb4b1e47ea94d754766100ab3435cf4220cbd07cce0c02a251a4",
+            "version": "6.12.122-r1"
+          },
+          "kmod-ptp": {
+            "depends": ["kernel", "kmod-pps"],
+            "filename": "kmod-ptp-6.12.122-r1.apk",
+            "provides": ["kmod-ptp-any"],
+            "sha256": "2d613d6ebc9ffb93cfc8a90b33be81d1a91e5cd31fd81e14068ae08725885ca2",
+            "version": "6.12.122-r1"
+          },
+          "kmod-r8169": {
+            "depends": [
+              "kernel",
+              "kmod-mdio-devres",
+              "kmod-mii",
+              "kmod-phy-realtek",
+              "r8169-firmware"
+            ],
+            "filename": "kmod-r8169-6.12.122-r1.apk",
+            "provides": ["kmod-r8169-any"],
+            "sha256": "0d251767a9dae4e48baba87d1f19526818e9fd34b783ebbc9df4e3bf12a0a43d",
+            "version": "6.12.122-r1"
+          },
+          "kmod-slhc": {
+            "depends": ["kernel", "kmod-lib-crc-ccitt"],
+            "filename": "kmod-slhc-6.12.122-r1.apk",
+            "provides": ["kmod-slhc-any"],
+            "sha256": "55ffd4188e9414bb6ee0b96a8eddf5cf322a363a4fa2ea00e53f18ae1eb479f1",
+            "version": "6.12.122-r1"
+          },
+          "kmod-stmmac-core": {
+            "depends": ["kernel", "kmod-pcs-xpcs", "kmod-ptp"],
+            "filename": "kmod-stmmac-core-6.12.122-r1.apk",
+            "provides": ["kmod-stmmac-core-any"],
+            "sha256": "4242645828c476d3a4393a22a6d0381ec174d6d2cb393ee988a6dec59e826b75",
+            "version": "6.12.122-r1"
+          },
+          "kmod-tg3": {
+            "depends": ["kernel", "kmod-libphy", "kmod-ptp"],
+            "filename": "kmod-tg3-6.12.122-r1.apk",
+            "provides": ["kmod-tg3-any"],
+            "sha256": "800798e34876101912f6149f9ecbb8bb608a3dbb9da3d191d56efd253dfc8b76",
+            "version": "6.12.122-r1"
+          },
+          "kmod-udptunnel4": {
+            "depends": ["kernel"],
+            "filename": "kmod-udptunnel4-6.12.122-r1.apk",
+            "provides": ["kmod-udptunnel4-any"],
+            "sha256": "4b946b947a5dec986eeaa1268312ff875bea1397a0d02d6d9172d78510bc076f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-udptunnel6": {
+            "depends": ["kernel"],
+            "filename": "kmod-udptunnel6-6.12.122-r1.apk",
+            "provides": ["kmod-udptunnel6-any"],
+            "sha256": "99205e2212720c4dfd04e5f8ff39971fdb856f41fdf34a4bcbcd4632f1c8386c",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-common": {
+            "depends": ["kernel"],
+            "filename": "kmod-usb-common-6.12.122-r1.apk",
+            "provides": ["kmod-usb-common-any"],
+            "sha256": "d130facea03fb9b5d52d1db48703313f7c406481a7f2a96d05e937a5f3c2a23b",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-core": {
+            "depends": ["kernel", "kmod-nls-base", "kmod-usb-common"],
+            "filename": "kmod-usb-core-6.12.122-r1.apk",
+            "provides": ["kmod-usb-core-any"],
+            "sha256": "32ab3c714f167c73e4c131ba6100eabe71a502a08151a6f0d80619699b60542d",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-net": {
+            "depends": ["kernel", "kmod-mii", "kmod-usb-core"],
+            "filename": "kmod-usb-net-6.12.122-r1.apk",
+            "provides": ["kmod-usb-net-any"],
+            "sha256": "09869f93935aa5c38bdd410bea3dc0b68800e94e45534546d85e2f9c4b7a8af1",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-net-cdc-ether": {
+            "depends": ["kernel", "kmod-usb-net"],
+            "filename": "kmod-usb-net-cdc-ether-6.12.122-r1.apk",
+            "provides": ["kmod-usb-net-cdc-ether-any"],
+            "sha256": "37bd8b56ba8907d21e3bf8a42a7670d0070550d1640a1145f22ef8e664ff966f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-net-cdc-ncm": {
+            "depends": ["kernel", "kmod-usb-net", "kmod-usb-net-cdc-ether"],
+            "filename": "kmod-usb-net-cdc-ncm-6.12.122-r1.apk",
+            "provides": ["kmod-usb-net-cdc-ncm-any"],
+            "sha256": "579bb66a40f78ac2c4f2d1ed54b575c4484dd2fbe4a93f0acc1564bbdc19406f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-net-rndis": {
+            "depends": ["kernel", "kmod-usb-net", "kmod-usb-net-cdc-ether"],
+            "filename": "kmod-usb-net-rndis-6.12.122-r1.apk",
+            "provides": ["kmod-usb-net-rndis-any"],
+            "sha256": "da75525e3033a9bf10c19975c1ff22fe2d46f4a3ee12ead23bbc4b2429df0a43",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb-xhci-hcd": {
+            "depends": ["kernel", "kmod-usb-core"],
+            "filename": "kmod-usb-xhci-hcd-6.12.122-r1.apk",
+            "provides": ["kmod-usb-xhci-hcd-any"],
+            "sha256": "3205dacb44d21c2c661fa91ec50502a1bd2780fb355f84be44ee43e4dd02da7f",
+            "version": "6.12.122-r1"
+          },
+          "kmod-usb3": {
+            "depends": ["kernel", "kmod-usb-core", "kmod-usb-xhci-hcd"],
+            "filename": "kmod-usb3-6.12.122-r1.apk",
+            "provides": ["kmod-usb3-any"],
+            "sha256": "c5868bd9e57e130052c7e895681d72355f049ec87acb09fe4e63743fe896e0a4",
+            "version": "6.12.122-r1"
+          },
+          "kmod-wireguard": {
+            "depends": [
+              "kernel",
+              "kmod-crypto-lib-chacha20poly1305",
+              "kmod-crypto-lib-curve25519",
+              "kmod-udptunnel4",
+              "kmod-udptunnel6"
+            ],
+            "filename": "kmod-wireguard-6.12.122-r1.apk",
+            "provides": ["kmod-wireguard-any"],
+            "sha256": "2d8508845f76400b09aa8d2698af181818fbfe78476707f352e4b9f8c9e2ce56",
+            "version": "6.12.122-r1"
+          }
+        },
+        "sourceInfo": {
+          "hash": "sha256-4rDZAEaTBpuMR/wFnlPIiNd7M27Qu4RIRsplhkeLgaI=",
+          "name": "kmods-x86_64-packages.adb",
+          "url": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/kmods/6.12.122-1-4ccadfe0a10b67abfe7925d582844108/packages.adb"
+        }
+      }
+    },
+    "packagesArch": "x86_64",
+    "profiles": {
+      "extract": {
+        "arch_packages": "x86_64",
+        "default_packages": [
+          "apk-mbedtls",
+          "base-files",
+          "ca-bundle",
+          "dnsmasq",
+          "dropbear",
+          "e2fsprogs",
+          "firewall4",
+          "fstools",
+          "grub2-bios-setup",
+          "kmod-button-hotplug",
+          "kmod-nft-offload",
+          "libc",
+          "libgcc",
+          "libustream-mbedtls",
+          "logd",
+          "mkf2fs",
+          "mtd",
+          "netifd",
+          "nftables",
+          "odhcp6c",
+          "odhcpd-ipv6only",
+          "partx-utils",
+          "ppp",
+          "ppp-mod-pppoe",
+          "procd-ujail",
+          "uci",
+          "uclient-fetch",
+          "urandom-seed",
+          "urngd"
+        ],
+        "kmods_target": "6.12.122-1-4ccadfe0a10b67abfe7925d582844108",
+        "linux_kernel": {
+          "release": "1",
+          "vermagic": "4ccadfe0a10b67abfe7925d582844108",
+          "version": "6.12.122"
+        },
+        "profiles": {
+          "generic": {
+            "device_packages": [
+              "kmod-amazon-ena",
+              "kmod-amd-xgbe",
+              "kmod-bnx2",
+              "kmod-dwmac-intel",
+              "kmod-e1000e",
+              "kmod-e1000",
+              "kmod-forcedeth",
+              "kmod-fs-vfat",
+              "kmod-igb",
+              "kmod-igc",
+              "kmod-ixgbe",
+              "kmod-r8169",
+              "kmod-tg3",
+              "kmod-drm-i915"
+            ]
+          }
+        }
+      },
+      "sourceInfo": {
+        "hash": "sha256-XMel4ey2dVHZtytlosam+/C593bCKSCIZYRtq9Ms5WE=",
+        "name": "x86_64-profiles.json",
+        "url": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/profiles.json"
+      }
+    },
+    "sha256sums": {
+      "hash": "sha256-R9YvngQgfTiq3IFGeChO66Ghv1h3tvskO4hsYXE9K38=",
+      "name": "x86_64-sha256sums",
+      "url": "https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/sha256sums"
+    }
+  },
+  "release": "25.12.7"
+}

@@ -2,6 +2,7 @@
   lib,
   config,
   hostPlatform,
+  options,
   pkgs,
   ...
 }: let
@@ -25,10 +26,8 @@ in {
     };
   };
 
-  environment.systemPackages = lib.attrsets.attrValues {
-    inherit
-      (pkgs)
-      clang
-      ;
-  };
+  # Keep compiler toolchains off installer ISOs so they stay under GitHub's 2 GiB cap.
+  environment.systemPackages = lib.optionals (!(options ? isoImage)) [
+    pkgs.clang
+  ];
 }

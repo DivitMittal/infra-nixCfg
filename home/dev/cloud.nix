@@ -33,7 +33,7 @@ in {
   home.packages =
     lib.attrsets.attrValues {
       #gcp = pkgs.google-cloud-sdk;
-      altr = pkgs.custom.altr-bin; # Altare CLI
+      altr = pkgs.custom.altr-bin; # Altare CLI, fetched on first run
       instabox = pkgs.custom.instabox-bin; # instabox.sh CLI
 
       wrangler = lib.custom.mkBunxBin "wrangler" "wrangler@latest";

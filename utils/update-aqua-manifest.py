@@ -16,22 +16,42 @@ def json_text(value):
 
 
 def component(value):
-    return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", value) is not None
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", value) is not None
+
+
+def require_object(value, name):
+    if not isinstance(value, dict):
+        raise ValueError(f"{name} must be a JSON object")
+    return value
+
+
+def require_string(value, name):
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{name} must be a nonempty string")
+    return value
 
 
 def materialize(spec, lock):
-    package, tag = spec["package"], spec["tag"]
+    require_object(spec, "spec")
+    require_object(lock, "lockfile")
+    checksums = lock["checksums"]
+    if not isinstance(checksums, list) or not all(isinstance(row, dict) for row in checksums):
+        raise ValueError("lockfile checksums must be a list of objects")
+    package = require_string(spec["package"], "package")
+    tag = require_string(spec["tag"], "tag")
     prefix = f"github_release/github.com/{package}/{tag}/"
     platforms = {}
-    for system, entry in spec["platforms"].items():
-        asset, fmt = entry["asset"], entry["format"]
+    for system, entry in require_object(spec["platforms"], "platforms").items():
+        require_object(entry, f"{system} platform")
+        asset = require_string(entry["asset"], f"{system} asset")
+        fmt = require_string(entry["format"], f"{system} format")
         if not component(asset) or fmt not in ("raw", "tar.gz"):
             raise ValueError(f"{system}: expected a raw or tar.gz release asset")
-        matches = [row for row in lock["checksums"] if row["id"] == prefix + asset]
+        matches = [row for row in checksums if row.get("id") == prefix + asset]
         if len(matches) != 1:
             raise ValueError(f"{system}: expected exactly one Aqua checksum for {prefix + asset}")
         row = matches[0]
-        if row["algorithm"] != "sha256" or not re.fullmatch(r"[0-9a-fA-F]{64}", row["checksum"]):
+        if row.get("algorithm") != "sha256" or not isinstance(row.get("checksum"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", row["checksum"]):
             raise ValueError(f"{system}: expected a valid SHA-256 checksum")
         digest = base64.b64encode(bytes.fromhex(row["checksum"])).decode("ascii")
         platforms[system] = {
@@ -40,7 +60,7 @@ def materialize(spec, lock):
             "url": f"https://github.com/{package}/releases/download/{quote(tag, safe='')}/{quote(asset, safe='')}",
         }
         if fmt == "tar.gz":
-            executable = entry["executable"]
+            executable = require_string(entry["executable"], f"{system} executable")
             if not re.fullmatch(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*", executable) or any(
                 part in (".", "..") for part in executable.split("/")
             ):
@@ -58,10 +78,11 @@ def materialize(spec, lock):
 
 
 def update(spec, aqua):
-    package = spec["package"].split("/")
+    require_object(spec, "spec")
+    package = require_string(spec["package"], "package").split("/")
     if len(package) != 2 or not all(component(part) for part in package):
         raise ValueError("package must be a GitHub owner/repo")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", spec["pname"]):
+    if not isinstance(spec["pname"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", spec["pname"]):
         raise ValueError("invalid executable name")
     if not all(component(spec[key]) for key in ("registryRef", "tag", "version")):
         raise ValueError("registryRef, tag and version must be nonempty release/ref components")

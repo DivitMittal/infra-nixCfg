@@ -78,10 +78,11 @@ def materialize(spec, lock):
 
 
 def update(spec, aqua):
-    package = spec["package"].split("/")
+    require_object(spec, "spec")
+    package = require_string(spec["package"], "package").split("/")
     if len(package) != 2 or not all(component(part) for part in package):
         raise ValueError("package must be a GitHub owner/repo")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", spec["pname"]):
+    if not isinstance(spec["pname"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", spec["pname"]):
         raise ValueError("invalid executable name")
     if not all(component(spec[key]) for key in ("registryRef", "tag", "version")):
         raise ValueError("registryRef, tag and version must be nonempty release/ref components")

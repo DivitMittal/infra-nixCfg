@@ -19,13 +19,22 @@ in {
       defaultText = lib.literalExpression ''"''${pkgs.custom.qezta-ascii}/wall.qwl"'';
       description = "The {file}`.qwl` loop to play.";
     };
+    still = mkOption {
+      type = types.path;
+      default = "${pkgs.custom.qezta-ascii}/wall.png";
+      defaultText = lib.literalExpression ''"''${pkgs.custom.qezta-ascii}/wall.png"'';
+      description = ''
+        A picture of the loop, for what shows a still instead of the player. On
+        macOS it becomes the desktop picture, which the lock screen uses too.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
     launchd.agents.qezta-wall = mkIf isDarwin {
       enable = true;
       config = {
-        ProgramArguments = ["${lib.getExe cfg.package}" "${cfg.loop}"];
+        ProgramArguments = ["${lib.getExe cfg.package}" "${cfg.loop}" "${cfg.still}"];
         RunAtLoad = true;
         KeepAlive.SuccessfulExit = false;
         ThrottleInterval = 30;

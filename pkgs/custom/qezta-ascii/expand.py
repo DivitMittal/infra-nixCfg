@@ -1,6 +1,7 @@
 """Expand cells.npz into the files the players read.
 
 OUT/wall.qwl       qezta-wall's loop, 96 x 48 cells
+OUT/wall.png       its first frame on a 16:9 screen, for lock screens and the like
 OUT/fetch/N.txt    areofyl/fetch's frames=, N columns wide
 OUT/fetch/logo.txt the still that fetch spins where no N fits
 """
@@ -44,6 +45,22 @@ def wall(glyphs, cells, font_path, cell=9, fill=0.5):
     return head + palette + atlas + cells.tobytes()
 
 
+def still(loop):
+    """The first frame of a .qwl as the player shows it: same pixels, same share of the screen."""
+    _, cols, rows, width, height, grid_rows, _, _, glyphs, colors, _ = struct.unpack_from("<4s10H", loop)
+    data = np.frombuffer(loop, np.uint8, offset=struct.calcsize("<4s10H"))
+    palette, atlas, cells = np.split(data, np.cumsum([colors * 4, glyphs * width * height]))
+    palette = palette.reshape(colors, 4)[:, 2::-1]
+    atlas = atlas.reshape(glyphs, height, width)
+    cells = cells[: cols * rows].reshape(rows, cols)
+    ink = atlas[cells >> 4].transpose(0, 2, 1, 3).reshape(rows * height, cols * width, 1).astype(np.uint32)
+    paint = palette[cells & 15].repeat(height, 0).repeat(width, 1)
+    logo = Image.fromarray((paint * (ink + (ink >> 7)) >> 8).astype(np.uint8))
+    screen = Image.new("RGB", (grid_rows * height * 16 // 9, grid_rows * height))
+    screen.paste(logo, ((screen.width - logo.width) // 2, (screen.height - logo.height) // 2))
+    return screen
+
+
 def text(glyphs, cells, escape):
     """One frame as text; escape(colour, twin) starts a colour. Terminals only join characters
     of one colour, so the second half of a pair that would join gets the colour's twin."""
@@ -80,12 +97,14 @@ def main():
     loops = {int(name[1:]): np.ascontiguousarray(np.moveaxis(data[name], -1, 0)) for name in data if name != "glyphs"}
 
     (args.out / "fetch").mkdir(parents=True)
-    (args.out / "wall.qwl").write_bytes(wall(glyphs, loops[96], args.font))
+    loop = wall(glyphs, loops[96], args.font)
+    (args.out / "wall.qwl").write_bytes(loop)
+    still(loop).save(args.out / "wall.png", optimize=True)
     for cols in FETCH:
         frames = (text(glyphs, cells, truecolor) for cells in loops[cols])
         (args.out / f"fetch/{cols}.txt").write_text("\f".join(frames))
-    still = text(glyphs.translate(RELIEF), loops[40][0], lambda color, _: f"\x1b[{ANSI[color]}m")
-    (args.out / "fetch/logo.txt").write_text(still)
+    relief = text(glyphs.translate(RELIEF), loops[40][0], lambda color, _: f"\x1b[{ANSI[color]}m")
+    (args.out / "fetch/logo.txt").write_text(relief)
 
 
 if __name__ == "__main__":

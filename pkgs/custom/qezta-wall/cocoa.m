@@ -2,6 +2,8 @@
 // turns as the contents of one Core Animation layer per display; the rest of
 // the desktop is a plain black layer with no pixels of its own.
 // Stops drawing while windows cover the desktop everywhere, and on battery.
+// The lock screen shows the system's desktop picture, not this window, so
+// STILL.png becomes that picture.
 #include "loop.h"
 #import <Cocoa/Cocoa.h>
 #import <IOKit/ps/IOPSKeys.h>
@@ -10,6 +12,7 @@
 #import <QuartzCore/QuartzCore.h>
 
 static const struct loop *loop;
+static NSURL *still;
 
 @interface Wall : NSObject <NSApplicationDelegate>
 - (void)update;
@@ -46,6 +49,11 @@ static void powerChanged(void *context) { [wall update]; }
   NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
   [center addObserver:self selector:@selector(rebuild) name:NSApplicationDidChangeScreenParametersNotification object:nil];
   [center addObserver:self selector:@selector(update) name:NSWindowDidChangeOcclusionStateNotification object:nil];
+  // macOS can only set the picture of the Space on screen, so the others get it when they show.
+  [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self
+                                                     selector:@selector(setPicture)
+                                                         name:NSWorkspaceActiveSpaceDidChangeNotification
+                                                       object:nil];
   CFRunLoopSourceRef power = IOPSNotificationCreateRunLoopSource(powerChanged, NULL);
   if (power) {
     CFRunLoopAddSource(CFRunLoopGetMain(), power, kCFRunLoopDefaultMode);
@@ -93,6 +101,23 @@ static void powerChanged(void *context) { [wall update]; }
   }
   [self show];
   [self update];
+  [self setPicture];
+}
+
+- (void)setPicture {
+  if (!still) return;
+  NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
+  NSDictionary *fill = @{
+    NSWorkspaceDesktopImageScalingKey : @(NSImageScaleProportionallyUpOrDown),
+    NSWorkspaceDesktopImageAllowClippingKey : @YES,
+    NSWorkspaceDesktopImageFillColorKey : NSColor.blackColor,
+  };
+  for (NSScreen *screen in NSScreen.screens) {
+    if ([[workspace desktopImageURLForScreen:screen].path isEqualToString:still.path]) continue;
+    NSError *error = nil;
+    if (![workspace setDesktopImageURL:still forScreen:screen options:fill error:&error])
+      fprintf(stderr, "desktop picture: %s\n", error.localizedDescription.UTF8String);
+  }
 }
 
 - (void)show {
@@ -129,12 +154,13 @@ static void powerChanged(void *context) { [wall update]; }
 @end
 
 int main(int argc, char **argv) {
-  if (argc != 2) {
-    fprintf(stderr, "usage: %s LOOP.qwl\n", argv[0]);
+  if (argc != 2 && argc != 3) {
+    fprintf(stderr, "usage: %s LOOP.qwl [STILL.png]\n", argv[0]);
     return 2;
   }
   loop = loop_open(argv[1]);
   @autoreleasepool {
+    if (argc == 3) still = [NSURL fileURLWithPath:@(argv[2])];
     NSApplication *app = NSApplication.sharedApplication;
     app.activationPolicy = NSApplicationActivationPolicyAccessory;
     wall = [Wall new];

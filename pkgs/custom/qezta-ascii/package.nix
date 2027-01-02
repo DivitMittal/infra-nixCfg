@@ -1,6 +1,7 @@
 # The Qezta logo in ASCII, moving like the original: its spikes reach in and out
 # while the ring stays still. One 15.8 s loop at 10 fps, for qezta-wall
-# (wall.qwl) and areofyl/fetch (fetch/<columns>.txt, fetch/logo.txt).
+# (wall.qwl, and its first frame as wall.png) and areofyl/fetch
+# (fetch/<columns>.txt, fetch/logo.txt).
 # cells.npz holds the characters; ./trace.py says how it was made.
 {
   lib,

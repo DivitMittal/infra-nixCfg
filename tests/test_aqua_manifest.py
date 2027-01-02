@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -60,6 +61,40 @@ class ManifestTest(unittest.TestCase):
         entry["executable"] = "release/../jq"
         with self.assertRaisesRegex(ValueError, "relative archive path"):
             updater.materialize(self.spec, self.lock)
+
+
+    def test_rejects_malformed_spec_and_lockfile_shapes(self):
+        cases = []
+
+        spec = copy.deepcopy(self.spec)
+        spec["platforms"] = [spec["platforms"]["x86_64-linux"]]
+        cases.append((spec, self.lock, "platforms must be a JSON object"))
+
+        spec = copy.deepcopy(self.spec)
+        spec["platforms"]["x86_64-linux"] = None
+        cases.append((spec, self.lock, "platform must be a JSON object"))
+
+        spec = copy.deepcopy(self.spec)
+        spec["platforms"]["x86_64-linux"]["asset"] = 123
+        cases.append((spec, self.lock, "asset must be a nonempty string"))
+
+        cases.append((self.spec, [self.row], "lockfile must be a JSON object"))
+        cases.append((self.spec, {"checksums": {"x": self.row}}, "checksums must be a list"))
+        cases.append((self.spec, {"checksums": ["row"]}, "checksums must be a list"))
+
+        row = dict(self.row, checksum=123)
+        cases.append((self.spec, {"checksums": [row]}, "valid SHA-256"))
+
+        for spec, lock, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                updater.materialize(spec, lock)
+
+    def test_update_rejects_non_string_fields(self):
+        for field, value in (("package", 123), ("pname", None), ("tag", ["jq-1.8.1"])):
+            spec = copy.deepcopy(self.spec)
+            spec[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                updater.update(spec, "aqua")
 
 
 if __name__ == "__main__":

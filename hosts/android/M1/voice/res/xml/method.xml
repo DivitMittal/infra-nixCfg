@@ -1,0 +1,4 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android">
+  <subtype android:imeSubtypeMode="voice" android:isAuxiliary="true"
+      android:overridesImplicitlyEnabledSubtype="true" />
+</input-method>

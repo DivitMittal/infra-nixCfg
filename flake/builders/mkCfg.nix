@@ -45,9 +45,7 @@
             (
               optionalAttrs (class == "home") (mergeAttrsList [
                 # Unstable toot 0.52.1 requires python-dateutil <3 but gets 4.0.
-                (optionalAttrs (hostName == "L2W") {
-                  toot = self.stable.toot;
-                })
+                {inherit (self.stable) toot;}
                 (inputs.nur.overlays.default self super)
                 (optionalAttrs hostPlatform.isDarwin (inputs.brew-nix.overlays.default self super))
               ])

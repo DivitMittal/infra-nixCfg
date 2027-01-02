@@ -417,7 +417,6 @@ in {
     timerConfig = {
       OnBootSec = "2min";
       OnUnitActiveSec = "1h";
-      Persistent = true;
     };
   };
 

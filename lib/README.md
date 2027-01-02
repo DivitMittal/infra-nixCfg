@@ -9,7 +9,8 @@ lib/
 ├── aqua.nix                # mkAquaBin: package a pinned Aqua registry asset with Nix
 ├── custom.nix              # lib.custom.* helpers (mkZbxBin, mkUvxBin, mkBunxBin, mkNixRunBin, mkDeferredDarwinApp, scanPaths)
 ├── deferred-darwin-app.nix # mkDeferredDarwinApp: lightweight macOS .app stub + CLI shims
-└── palette.nix             # Source-of-truth cyberpunk palette (base16 + fonts + opacity + wallpaper)
+├── palette.nix             # Source-of-truth cyberpunk palette (base16 + fonts + opacity + wallpaper)
+└── systemd-lint.nix        # Warnings for unit settings that systemd ignores, and units that clash
 ```
 
 ## `aqua.nix` — pinned release binaries
